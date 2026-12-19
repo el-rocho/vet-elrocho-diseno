@@ -909,6 +909,21 @@
         return 'bg-light-surface-container text-light-on-surface-variant';
       }
 
+      function getActiveHospitalStayForPet(petId) {
+        if (!petId) return null;
+        const stay = (state.hospitalStays || []).find(s => s.petId === petId && s.status !== 'Alta médica');
+        if (!stay) return null;
+        const cage = (state.hospitalCages || []).find(c => c.id === stay.cageId) || null;
+        return { stay, cage };
+      }
+
+      function hospitalStayPillClass(status) {
+        if (status === 'Crítico') return 'bg-light-error-container text-light-on-error-container';
+        if (status === 'Observación') return 'bg-status-waiting-bg text-status-waiting-fg';
+        if (status === 'Alta pendiente' || status === 'Alta médica') return 'bg-status-confirmed-bg text-status-confirmed-fg';
+        return 'bg-status-consulting-bg text-status-consulting-fg';
+      }
+
       function formatClientAddress(c) {
         if (!c) return '';
         const cpCity = [c.postalCode, c.city].filter(Boolean).join(' ');
@@ -2297,6 +2312,7 @@
         if (!p) return;
         const owner = getClientById(p.clientId);
         const temp = p.temperament && p.temperament !== '-' ? p.temperament : '';
+        const hospInfo = getActiveHospitalStayForPet(p.id);
         const panel = document.getElementById('pet-detail-panel');
         panel.innerHTML = `
           <div class="flex items-start justify-between gap-2">
@@ -2313,6 +2329,14 @@
               <span class="material-symbols-outlined text-[16px]">pets</span><span>Mascota</span>
             </button>
           </div>
+
+          ${hospInfo ? `<a id="pet-detail-hosp-badge" href="../hospitalizacion/Hospitalizacion.html?stayId=${escHtml(hospInfo.stay.id)}" class="flex items-center justify-between gap-2 px-gutter-md py-gutter-sm rounded ${hospitalStayPillClass(hospInfo.stay.status)} hover:opacity-90 transition-opacity">
+            <span class="inline-flex items-center gap-1.5 min-w-0 text-label-md">
+              <span class="material-symbols-outlined text-[17px] shrink-0">local_hospital</span>
+              <span class="truncate">Hospitalizado${hospInfo.cage ? ' · ' + escHtml(hospInfo.cage.code) : ''} (${escHtml(hospInfo.stay.status)})</span>
+            </span>
+            <span class="material-symbols-outlined text-[16px] shrink-0">arrow_forward</span>
+          </a>` : ''}
 
           <a href="../historial-clinico/HistorialClinico.html?petId=${p.id}&from=mascotas" class="w-full h-9 rounded bg-light-primary text-light-on-primary text-label-lg hover:bg-light-primary-container inline-flex items-center justify-center gap-1.5">
             <span class="material-symbols-outlined text-[18px]">medical_information</span>

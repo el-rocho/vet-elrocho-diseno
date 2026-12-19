@@ -808,6 +808,21 @@
         return 'bg-light-surface-container text-light-on-surface-variant';
       }
 
+      function getActiveHospitalStayForPet(petId) {
+        if (!petId) return null;
+        const stay = (state.hospitalStays || []).find(s => s.petId === petId && s.status !== 'Alta médica');
+        if (!stay) return null;
+        const cage = (state.hospitalCages || []).find(c => c.id === stay.cageId) || null;
+        return { stay, cage };
+      }
+
+      function hospitalStayPillClass(status) {
+        if (status === 'Crítico') return 'bg-light-error-container text-light-on-error-container';
+        if (status === 'Observación') return 'bg-status-waiting-bg text-status-waiting-fg';
+        if (status === 'Alta pendiente' || status === 'Alta médica') return 'bg-status-confirmed-bg text-status-confirmed-fg';
+        return 'bg-status-consulting-bg text-status-consulting-fg';
+      }
+
       function formatClientAddress(c) {
         if (!c) return '';
         const cpCity = [c.postalCode, c.city].filter(Boolean).join(' ');

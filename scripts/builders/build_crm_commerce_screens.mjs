@@ -998,6 +998,7 @@ ${renderCoreRuntimeJs()}
         if (!p) return;
         const owner = getClientById(p.clientId);
         const temp = p.temperament && p.temperament !== '-' ? p.temperament : '';
+        const hospInfo = getActiveHospitalStayForPet(p.id);
         const panel = document.getElementById('pet-detail-panel');
         panel.innerHTML = \`
           <div class="flex items-start justify-between gap-2">
@@ -1014,6 +1015,14 @@ ${renderCoreRuntimeJs()}
               <span class="material-symbols-outlined text-[16px]">pets</span><span>Mascota</span>
             </button>
           </div>
+
+          \${hospInfo ? \`<a id="pet-detail-hosp-badge" href="../hospitalizacion/Hospitalizacion.html?stayId=\${escHtml(hospInfo.stay.id)}" class="flex items-center justify-between gap-2 px-gutter-md py-gutter-sm rounded \${hospitalStayPillClass(hospInfo.stay.status)} hover:opacity-90 transition-opacity">
+            <span class="inline-flex items-center gap-1.5 min-w-0 text-label-md">
+              <span class="material-symbols-outlined text-[17px] shrink-0">local_hospital</span>
+              <span class="truncate">Hospitalizado\${hospInfo.cage ? ' · ' + escHtml(hospInfo.cage.code) : ''} (\${escHtml(hospInfo.stay.status)})</span>
+            </span>
+            <span class="material-symbols-outlined text-[16px] shrink-0">arrow_forward</span>
+          </a>\` : ''}
 
           <a href="../historial-clinico/HistorialClinico.html?petId=\${p.id}&from=mascotas" class="w-full h-9 rounded bg-light-primary text-light-on-primary text-label-lg hover:bg-light-primary-container inline-flex items-center justify-center gap-1.5">
             <span class="material-symbols-outlined text-[18px]">medical_information</span>

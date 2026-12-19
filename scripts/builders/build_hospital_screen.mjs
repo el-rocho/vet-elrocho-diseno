@@ -289,6 +289,23 @@ ${renderCoreRuntimeJs()}
       let selectedCageId = (state.hospitalCages.find(c => c.id === 'cage-uci1') || state.hospitalCages[0])?.id || '';
       let selectedStayId = '';
 
+      const initStayParam = urlParams.get('stayId');
+      const initCageParam = urlParams.get('cageId');
+      const initPetParam = urlParams.get('petId');
+      if (initStayParam) {
+        const matchStay = (state.hospitalStays || []).find(s => s.id === initStayParam);
+        if (matchStay) {
+          selectedStayId = matchStay.id;
+          if (matchStay.status !== 'Alta médica' && matchStay.cageId) selectedCageId = matchStay.cageId;
+          else activeTab = 'stays';
+        }
+      } else if (initCageParam && (state.hospitalCages || []).some(c => c.id === initCageParam)) {
+        selectedCageId = initCageParam;
+      } else if (initPetParam) {
+        const matchStay = (state.hospitalStays || []).find(s => s.petId === initPetParam && s.status !== 'Alta médica');
+        if (matchStay) { selectedStayId = matchStay.id; selectedCageId = matchStay.cageId; }
+      }
+
       function getActiveStayForCage(cageId) {
         return (state.hospitalStays || []).find(s => s.cageId === cageId && s.status !== 'Alta médica') || null;
       }

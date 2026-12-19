@@ -2148,6 +2148,10 @@ ${renderHeader()}
                     <span id="hc-temp-badge" hidden class="px-2 py-0.5 rounded-sm text-label-sm"></span>
                     <span id="hc-ppp-badge" hidden class="px-2 py-0.5 rounded-sm text-label-sm bg-light-error-container text-light-on-error-container">PPP</span>
                     <span id="hc-work-badge" hidden class="px-2 py-0.5 rounded-sm text-label-sm bg-light-secondary-container text-light-on-secondary-container">Actividad prof.</span>
+                    <a id="hc-hosp-badge" hidden href="../hospitalizacion/Hospitalizacion.html" class="px-2 py-0.5 rounded-sm text-label-sm inline-flex items-center gap-1 hover:opacity-90 transition-opacity">
+                      <span class="material-symbols-outlined text-[14px]">local_hospital</span>
+                      <span id="hc-hosp-badge-text"></span>
+                    </a>
                     <span id="hc-alert-pill" hidden class="px-2 py-0.5 rounded-sm text-label-sm bg-light-error-container text-light-on-error-container inline-flex items-center gap-1">
                       <span class="material-symbols-outlined text-[14px]">warning</span>
                       <span id="hc-alert-pill-text"></span>
@@ -2319,6 +2323,15 @@ ${renderCoreRuntimeJs()}
         } else tempBadge.hidden = true;
         document.getElementById('hc-ppp-badge').hidden = !pet.isPpp;
         document.getElementById('hc-work-badge').hidden = !pet.isWorkingDog;
+
+        const hospBadge = document.getElementById('hc-hosp-badge');
+        const hospInfo = getActiveHospitalStayForPet(pet.id);
+        if (hospInfo) {
+          hospBadge.href = '../hospitalizacion/Hospitalizacion.html?stayId=' + encodeURIComponent(hospInfo.stay.id);
+          hospBadge.className = 'px-2 py-0.5 rounded-sm text-label-sm inline-flex items-center gap-1 hover:opacity-90 transition-opacity ' + hospitalStayPillClass(hospInfo.stay.status);
+          document.getElementById('hc-hosp-badge-text').textContent = 'Hospitalizado' + (hospInfo.cage ? ' · ' + hospInfo.cage.code : '') + ' (' + hospInfo.stay.status + ')';
+          hospBadge.hidden = false;
+        } else hospBadge.hidden = true;
 
         const alertPill = document.getElementById('hc-alert-pill');
         if (pet.alerts) {
