@@ -2225,28 +2225,33 @@
 
         const exitReasonSel = document.getElementById('pm-exit-reason');
         const exitDateInp = document.getElementById('pm-exit-date');
+        const exitDateReq = document.getElementById('pm-exit-date-req');
         const exitNoteEl = document.getElementById('pm-exit-note');
-        function syncExitUi(autoFillDate) {
+        function syncExitUi() {
           const reason = exitReasonSel.value;
           const isExit = Boolean(reason);
           exitDateInp.disabled = !isExit;
           exitDateInp.required = isExit;
+          if (exitDateReq) exitDateReq.hidden = !isExit;
           if (isExit) {
-            if (autoFillDate && !exitDateInp.value) exitDateInp.value = '2026-12-17';
             exitNoteEl.textContent = reason === 'Fallecido'
-              ? 'La mascota quedará marcada como fallecida. Su historial clínico permanecerá consultable.'
-              : 'La mascota quedará marcada como perdida para alerta en recepción y trazabilidad de microchip.';
+              ? 'Obligatorio indicar la fecha de baja. La mascota quedará marcada como fallecida y su historial clínico permanecerá consultable.'
+              : 'Obligatorio indicar la fecha de baja (en caso de desaparición puede ser aproximada). La mascota quedará marcada como perdida para alerta en recepción y trazabilidad de microchip.';
             exitNoteEl.hidden = false;
           } else {
             exitDateInp.value = '';
             exitDateInp.setAttribute('aria-invalid', 'false');
             exitNoteEl.hidden = true;
+            if (formFeedback.textContent.includes('fecha de baja')) formFeedback.textContent = '';
           }
         }
         exitReasonSel.value = pet ? (pet.exitReason || '') : '';
         exitDateInp.value = pet ? (pet.exitDate || '') : '';
-        exitReasonSel.onchange = () => syncExitUi(true);
-        syncExitUi(false);
+        exitReasonSel.onchange = () => {
+          syncExitUi();
+          if (exitReasonSel.value && !exitDateInp.value) exitDateInp.focus();
+        };
+        syncExitUi();
 
         syncCanineLegalState();
 
@@ -2281,7 +2286,9 @@
           if (firstInvalid) {
             const panel = firstInvalid.closest('[role="tabpanel"]');
             if (panel) setPetModalTab(panel.id.replace('pm-panel-', ''));
-            formFeedback.textContent = firstInvalid.validationMessage || 'Completa los campos obligatorios.';
+            formFeedback.textContent = firstInvalid === exitDateInp
+              ? 'Debes indicar la fecha de baja (puede ser aproximada en caso de desaparición).'
+              : (firstInvalid.validationMessage || 'Completa los campos obligatorios.');
             firstInvalid.focus();
             return;
           }

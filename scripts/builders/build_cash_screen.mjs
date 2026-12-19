@@ -194,6 +194,7 @@ ${renderCoreRuntimeJs()}
       let countedCashInputVal = '';
       let leaveFloatInputVal = '';
       let cardCheckedVal = false;
+      let closeStaffNameVal = '';
       let closeNoteVal = '';
       let showBillHelper = false;
       const billCounts = { 50: 0, 20: 0, 10: 0, 5: 0, coins: 0 };
@@ -412,6 +413,7 @@ ${renderCoreRuntimeJs()}
               <p class="text-body-sm text-light-outline">Último cierre: \${escHtml(last ? last.date + ' · ' + last.closedAt : sess.date)}</p>
             </div>
             \${last ? \`<div class="p-gutter-md rounded bg-light-surface-container-low border border-light-outline-variant space-y-1.5 text-body-sm">
+              <p class="flex justify-between"><span class="text-light-outline">Cerrada por:</span><strong class="text-light-on-surface">\${escHtml(last.closedBy)}</strong></p>
               <p class="flex justify-between"><span class="text-light-outline">Total cobrado:</span><strong class="font-mono">\${fmtEuro(last.totalCollected)}</strong></p>
               <p class="flex justify-between"><span class="text-light-outline">Efectivo contado:</span><strong class="font-mono">\${fmtEuro(last.countedCash)}</strong></p>
               <p class="flex justify-between"><span class="text-light-outline">Cambio dejado en cajón:</span><strong class="font-mono text-light-primary">\${fmtEuro(last.leftForNextDay)}</strong></p>
@@ -432,6 +434,16 @@ ${renderCoreRuntimeJs()}
 
         if (countedCashInputVal === '') countedCashInputVal = t.expectedDrawer.toFixed(2);
         if (leaveFloatInputVal === '') leaveFloatInputVal = (sess.nextDayFloat ?? 150).toFixed(2);
+        const staffList = Array.isArray(state.staff) && state.staff.length
+          ? state.staff
+          : [{ id: 'vet1', name: (state.clinic?.activeUser?.name) || 'Dra. Marta Gómez', role: 'Equipo clínico' }];
+        if (!closeStaffNameVal) {
+          closeStaffNameVal = (state.clinic?.activeUser?.name) || staffList[0].name;
+        }
+        const staffOptsHtml = staffList.map(st => {
+          const sel = st.name === closeStaffNameVal ? ' selected' : '';
+          return \`<option value="\${escHtml(st.name)}"\${sel}>\${escHtml(st.name)}\${st.role ? ' · ' + escHtml(st.role) : ''}</option>\`;
+        }).join('');
 
         const counted = Math.max(0, parseFloat(countedCashInputVal) || 0);
         const diff = Number((counted - t.expectedDrawer).toFixed(2));
@@ -513,6 +525,12 @@ ${renderCoreRuntimeJs()}
               </div>
             </div>
             <div>
+              <label for="close-staff-select" class="block text-label-sm text-light-outline mb-1">Empleado que realiza el cierre *</label>
+              <select id="close-staff-select" class="w-full h-9 px-gutter-sm rounded bg-light-surface-container-low border border-light-outline-variant text-body-sm text-light-on-surface focus:bg-light-surface-container-lowest focus:border-light-primary">
+                \${staffOptsHtml}
+              </select>
+            </div>
+            <div>
               <label for="close-note" class="block text-label-sm text-light-outline mb-1">Nota del cierre (opcional)</label>
               <input id="close-note" type="text" value="\${escHtml(closeNoteVal)}" placeholder="Ej. Todo correcto, motivo de diferencia..." class="w-full h-9 px-gutter-md rounded bg-light-surface-container-low border border-light-outline-variant text-body-sm" />
             </div>
@@ -565,17 +583,19 @@ ${renderCoreRuntimeJs()}
         document.getElementById('close-counted-cash').addEventListener('input', syncCloseMathInPlace);
         document.getElementById('close-leave-float').addEventListener('input', syncCloseMathInPlace);
         document.getElementById('close-card-check').addEventListener('change', (e) => { cardCheckedVal = e.target.checked; });
+        document.getElementById('close-staff-select').addEventListener('change', (e) => { closeStaffNameVal = e.target.value; });
         document.getElementById('close-note').addEventListener('input', (e) => { closeNoteVal = e.target.value; });
 
         function buildDraftClosingObj() {
           const cVal = Math.max(0, parseFloat(document.getElementById('close-counted-cash').value) || 0);
           const lVal = Math.max(0, parseFloat(document.getElementById('close-leave-float').value) || 0);
+          const selectedStaff = document.getElementById('close-staff-select')?.value || closeStaffNameVal || (state.clinic?.activeUser?.name) || 'Dra. Marta Gómez';
           const nowT = new Date().toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' });
           return {
             id: 'CIERRE-' + Date.now(),
             date: sess.date,
             closedAt: nowT,
-            closedBy: (state.clinic?.activeUser?.name) || 'Dra. Marta Gómez',
+            closedBy: selectedStaff,
             openingFloat: t.opening,
             cashIn: Number((t.cashPayments + t.cashManualIn).toFixed(2)),
             cashOut: t.cashManualOut,
@@ -604,6 +624,7 @@ ${renderCoreRuntimeJs()}
           saveState(state);
           countedCashInputVal = '';
           leaveFloatInputVal = '';
+          closeStaffNameVal = '';
           closeNoteVal = '';
           cardCheckedVal = false;
           showBillHelper = false;
