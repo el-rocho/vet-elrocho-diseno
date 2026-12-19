@@ -1,5 +1,7 @@
 # VetElRocho — Prototipo de Diseño Visual
 
+![VetElRocho — Prototipo de Gestión Clínica Veterinaria](prototype/og-preview.png)
+
 Prototipo web navegable del diseño de **VetElRocho**, una aplicación de gestión para pequeñas clínicas veterinarias de código abierto, sincronizado con Google Stitch (`16590354596508879268`).
 
 - **Demo interactiva en línea (GitHub Pages):** https://el-rocho.github.io/vet-elrocho-diseno/
