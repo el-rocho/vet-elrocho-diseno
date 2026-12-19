@@ -191,6 +191,8 @@ export const CANONICAL_SEED = {
       referralSource: "Derivado de otro veterinario",
       rgpdInformed: true,
       acceptsReminders: true,
+      applyIrpf: true,
+      monthlyRecapBilling: true,
       plan: "Convenio Protectora",
       status: "Cita próxima",
       lastVisit: "17 dic 2026",
@@ -2696,6 +2698,15 @@ export function renderCoreRuntimeJs() {
                   if (p.policyNumber === undefined) p.policyNumber = sp ? (sp.policyNumber || '') : '';
                 });
                 parsed._petProfileV2Migrated = true;
+                dirty = true;
+              }
+              if (!parsed._clientFiscalFlagsV1Migrated) {
+                (parsed.clients || []).forEach(c => {
+                  const isEntity = c.type && c.type !== 'Particular';
+                  if (c.applyIrpf === undefined) c.applyIrpf = !!isEntity;
+                  if (c.monthlyRecapBilling === undefined) c.monthlyRecapBilling = !!isEntity;
+                });
+                parsed._clientFiscalFlagsV1Migrated = true;
                 dirty = true;
               }
               if (dirty) saveState(parsed);

@@ -141,6 +141,19 @@ ${renderHeader()}
                     <span id="cm-dni-error-text"></span>
                   </p>
                 </div>
+                <div class="sm:col-span-2 p-gutter-sm rounded border border-light-outline-variant bg-light-surface-container-low/60 space-y-1.5">
+                  <div class="flex flex-wrap items-center gap-x-gutter-xl gap-y-1.5">
+                    <label for="cm-apply-irpf" class="inline-flex items-center gap-2 text-body-sm text-light-on-surface cursor-pointer select-none">
+                      <input id="cm-apply-irpf" name="applyIrpf" type="checkbox" class="rounded border-light-outline-variant text-light-primary focus:ring-light-primary/30" />
+                      <span>Aplicar IRPF</span>
+                    </label>
+                    <label for="cm-monthly-billing" class="inline-flex items-center gap-2 text-body-sm text-light-on-surface cursor-pointer select-none">
+                      <input id="cm-monthly-billing" name="monthlyRecapBilling" type="checkbox" class="rounded border-light-outline-variant text-light-primary focus:ring-light-primary/30" />
+                      <span>Facturación recapitulativa mensual</span>
+                    </label>
+                  </div>
+                  <p id="cm-fiscal-auto-note" hidden class="text-label-sm text-light-outline">Activadas automáticamente al no ser Particular; puedes desactivarlas manualmente si es necesario.</p>
+                </div>
                 <div>
                   <label for="cm-dob" class="block text-label-md mb-1">Fecha de nacimiento</label>
                   <input id="cm-dob" name="dob" type="date" autocomplete="bday" class="w-full h-9 px-gutter-md rounded bg-light-surface-container-low border border-light-outline-variant text-body-sm font-mono" />
@@ -421,6 +434,8 @@ ${renderCoreRuntimeJs()}
                 <span class="material-symbols-outlined text-[13px]">\${c.acceptsReminders ? 'notifications_active' : 'notifications_off'}</span>
                 <span>\${c.acceptsReminders ? 'Recordatorios cita' : 'Sin recordatorios'}</span>
               </span>
+              \${c.applyIrpf ? '<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-sm text-[11px] font-medium bg-light-secondary-container text-light-on-secondary-container"><span class="material-symbols-outlined text-[13px]">percent</span><span>IRPF aplicable</span></span>' : ''}
+              \${c.monthlyRecapBilling ? '<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-sm text-[11px] font-medium bg-light-secondary-container text-light-on-secondary-container"><span class="material-symbols-outlined text-[13px]">calendar_month</span><span>Facturación mensual</span></span>' : ''}
             </div>
           </div>
 
@@ -674,18 +689,31 @@ ${renderCoreRuntimeJs()}
         }
       });
 
+      document.getElementById('cm-type').addEventListener('change', (e) => {
+        const isEntity = e.target.value !== 'Particular';
+        document.getElementById('cm-apply-irpf').checked = isEntity;
+        document.getElementById('cm-monthly-billing').checked = isEntity;
+        document.getElementById('cm-fiscal-auto-note').hidden = !isEntity;
+      });
+
       function openClientModal(client) {
         cmDniTouched = false;
         clearClientDniError();
         document.getElementById('cm-form-feedback').textContent = '';
         document.getElementById('client-form').querySelectorAll('[aria-invalid="true"]').forEach(el => el.setAttribute('aria-invalid', 'false'));
 
+        const resolvedType = client ? (client.type === 'Protectora' ? 'Refugio / Protectora' : (client.type || 'Particular')) : 'Particular';
+        const isEntity = resolvedType !== 'Particular';
+
         document.getElementById('client-modal-title').textContent = client ? 'Editar cliente · ' + client.name : 'Nuevo cliente';
         document.getElementById('cm-id').value = client ? client.id : '';
         document.getElementById('cm-name').value = client ? client.name : '';
-        document.getElementById('cm-type').value = client ? (client.type === 'Protectora' ? 'Refugio / Protectora' : (client.type || 'Particular')) : 'Particular';
+        document.getElementById('cm-type').value = resolvedType;
         document.getElementById('cm-dni').value = client ? (client.dni || '') : '';
         document.getElementById('cm-foreign-id').checked = client ? !!client.foreignId : false;
+        document.getElementById('cm-apply-irpf').checked = client ? (client.applyIrpf !== undefined ? !!client.applyIrpf : isEntity) : false;
+        document.getElementById('cm-monthly-billing').checked = client ? (client.monthlyRecapBilling !== undefined ? !!client.monthlyRecapBilling : isEntity) : false;
+        document.getElementById('cm-fiscal-auto-note').hidden = !isEntity;
         document.getElementById('cm-dni').placeholder = (client && client.foreignId) ? 'Pasaporte o ID fiscal extranjero' : '51903421B';
         document.getElementById('cm-dob').value = client ? (client.dob || '') : '';
         document.getElementById('cm-sex').value = client ? (client.sex || 'Sin especificar') : 'Sin especificar';
@@ -766,6 +794,8 @@ ${renderCoreRuntimeJs()}
           referralSource: document.getElementById('cm-referral-source').value,
           rgpdInformed: document.getElementById('cm-rgpd').checked,
           acceptsReminders: document.getElementById('cm-reminders').checked,
+          applyIrpf: document.getElementById('cm-apply-irpf').checked,
+          monthlyRecapBilling: document.getElementById('cm-monthly-billing').checked,
         };
         if (id) {
           const existing = state.clients.find(x => x.id === id);
