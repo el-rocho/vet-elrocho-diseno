@@ -2138,6 +2138,240 @@ export const CANONICAL_SEED = {
     { id: "srv22", code: "PEL-01", name: "Baño terapéutico dermatológico + secado", type: "Peluquería y bienestar", duration: 45, pvp: 34.0, shelterPvp: null, iva: 21, requiresVet: false, requiresConsent: false, active: true, notes: "Baño con champú medicado pautado, tiempo de contacto 10 min y secado templado." },
     { id: "srv23", code: "PEL-02", name: "Peluquería completa canina (baño + corte)", type: "Peluquería y bienestar", duration: 90, pvp: 45.0, shelterPvp: null, iva: 21, requiresVet: false, requiresConsent: false, active: true, notes: "Baño hidratante, cepillado, corte a tijera/máquina, limpieza de oídos y corte de uñas." },
   ],
+  suppliers: [
+    {
+      id: "sup1",
+      name: "Distrivet · Covetrus",
+      legalName: "Distrivet S.A.",
+      cif: "A08123457",
+      foreignId: false,
+      type: "Medicamentos / Distribuidor",
+      contactName: "Marcos Delgado",
+      phone: "935 860 120",
+      phone2: "610 482 119",
+      email: "pedidos@distrivet-demo.es",
+      ordersEmail: "facturacion@distrivet-demo.es",
+      website: "https://tienda.distrivet.es",
+      address: "Pol. Ind. Can Roqueta, C/ Ca n'Alzina 14",
+      postalCode: "08202",
+      city: "Sabadell",
+      province: "Barcelona",
+      country: "España",
+      paymentMethod: "Recibo domiciliado (SEPA)",
+      paymentTerms: "30 días fecha factura",
+      iban: "ES12 2100 0418 4502 0005 1332",
+      defaultIva: 10,
+      applyIrpf: false,
+      irpfRate: 0,
+      minOrder: 120.0,
+      deliveryDays: "24 h (corte 17:30)",
+      active: true,
+      notes: "Distribuidor principal de fármacos veterinarios, vacunas (cadena de frío) y estupefacientes con vale oficial.",
+    },
+    {
+      id: "sup2",
+      name: "Centauro Veterinaria",
+      legalName: "Centauro Distribución Veterinaria S.L.",
+      cif: "B61482014",
+      foreignId: false,
+      type: "Medicamentos / Distribuidor",
+      contactName: "Nuria Campos",
+      phone: "937 121 440",
+      phone2: "628 390 511",
+      email: "comercial@centauro-demo.es",
+      ordersEmail: "pedidos@centauro-demo.es",
+      website: "https://shop.centauro.es",
+      address: "Av. de la Industria 28, Nave 4",
+      postalCode: "28906",
+      city: "Getafe",
+      province: "Madrid",
+      country: "España",
+      paymentMethod: "Recibo domiciliado (SEPA)",
+      paymentTerms: "30 días fecha factura",
+      iban: "ES48 0049 1500 0512 3456 7892",
+      defaultIva: 10,
+      applyIrpf: false,
+      irpfRate: 0,
+      minOrder: 90.0,
+      deliveryDays: "24 h",
+      active: true,
+      notes: "Fármacos CIMAVet, antiparasitarios, higiene dermatológica y accesorios postquirúrgicos.",
+    },
+    {
+      id: "sup3",
+      name: "Royal Canin Ibérica",
+      legalName: "Royal Canin Ibérica S.A.",
+      cif: "A28391043",
+      foreignId: false,
+      type: "Alimentación y tienda",
+      contactName: "Beatriz Soler",
+      phone: "913 758 200",
+      phone2: "649 201 883",
+      email: "clinicas@royalcanin-demo.es",
+      ordersEmail: "pedidos.vet@royalcanin-demo.es",
+      website: "https://portal.royalcanin.es",
+      address: "Vía de los Poblados 1, Edif. B",
+      postalCode: "28033",
+      city: "Madrid",
+      province: "Madrid",
+      country: "España",
+      paymentMethod: "Transferencia bancaria",
+      paymentTerms: "30 días fecha factura",
+      iban: "ES77 0182 2370 4102 0154 8810",
+      defaultIva: 10,
+      applyIrpf: false,
+      irpfRate: 0,
+      minOrder: 150.0,
+      deliveryDays: "24–48 h",
+      active: true,
+      notes: "Dietas veterinarias de prescripción (Renal, Gastrointestinal, Urinary) y nutrición clínica.",
+    },
+    {
+      id: "sup4",
+      name: "B. Braun VetCare",
+      legalName: "B. Braun VetCare S.A.",
+      cif: "A08092744",
+      foreignId: false,
+      type: "Material clínico y fungibles",
+      contactName: "Óscar Peña",
+      phone: "935 866 200",
+      phone2: "",
+      email: "vetcare@bbraun-demo.es",
+      ordersEmail: "pedidos.vetcare@bbraun-demo.es",
+      website: "https://www.bbraun-vetcare.es",
+      address: "Carretera de Terrassa 121",
+      postalCode: "08191",
+      city: "Rubí",
+      province: "Barcelona",
+      country: "España",
+      paymentMethod: "Recibo domiciliado (SEPA)",
+      paymentTerms: "30 días fecha factura",
+      iban: "ES61 0081 0052 0900 0144 9201",
+      defaultIva: 21,
+      applyIrpf: false,
+      irpfRate: 0,
+      minOrder: 100.0,
+      deliveryDays: "24–48 h",
+      active: true,
+      notes: "Suturas quirúrgicas, fungibles estériles, sistemas de fluidoterapia y anestesia hospitalaria.",
+    },
+    {
+      id: "sup5",
+      name: "IDEXX Laboratorios",
+      legalName: "IDEXX Laboratorios S.L.",
+      cif: "B62849104",
+      foreignId: false,
+      type: "Laboratorio externo",
+      contactName: "Raquel Lozano",
+      phone: "934 142 608",
+      phone2: "600 912 440",
+      email: "soporte@idexx-demo.es",
+      ordersEmail: "facturacion@idexx-demo.es",
+      website: "https://www.vetconnectplus.com",
+      address: "C/ Plom 2–8, Zona Franca",
+      postalCode: "08038",
+      city: "Barcelona",
+      province: "Barcelona",
+      country: "España",
+      paymentMethod: "Recibo domiciliado (SEPA)",
+      paymentTerms: "Fin de mes",
+      iban: "ES90 2100 3012 9102 0019 4820",
+      defaultIva: 21,
+      applyIrpf: false,
+      irpfRate: 0,
+      minOrder: 0,
+      deliveryDays: "Recogida diaria 18:30",
+      active: true,
+      notes: "Analíticas de referencia, histopatología, PCR y reactivos de analizadores internos.",
+    },
+    {
+      id: "sup6",
+      name: "Envialia Clínicas",
+      legalName: "Envialia Transporte Sanitario S.L.",
+      cif: "B84910256",
+      foreignId: false,
+      type: "Servicios y mensajería",
+      contactName: "David Herrera",
+      phone: "914 820 315",
+      phone2: "",
+      email: "rutas@envialia-demo.es",
+      ordersEmail: "facturas@envialia-demo.es",
+      website: "",
+      address: "C/ Sierra de Guadarrama 12",
+      postalCode: "28830",
+      city: "San Fernando de Henares",
+      province: "Madrid",
+      country: "España",
+      paymentMethod: "Contado / Efectivo",
+      paymentTerms: "Al contado",
+      iban: "",
+      defaultIva: 21,
+      applyIrpf: false,
+      irpfRate: 0,
+      minOrder: 0,
+      deliveryDays: "Urgente mismo día",
+      active: true,
+      notes: "Envío urgente refrigerado de muestras biológicas y recogida de paquetería de clínica.",
+    },
+    {
+      id: "sup7",
+      name: "Iberdrola Energía Clínica",
+      legalName: "Iberdrola Clientes S.A.U.",
+      cif: "A95075578",
+      foreignId: false,
+      type: "Gastos generales y suministros",
+      contactName: "Atención Empresas",
+      phone: "900 225 235",
+      phone2: "",
+      email: "empresas@iberdrola-demo.es",
+      ordersEmail: "facturacion@iberdrola-demo.es",
+      website: "https://www.iberdrola.es",
+      address: "Plaza Euskadi 5",
+      postalCode: "48009",
+      city: "Bilbao",
+      province: "Vizcaya",
+      country: "España",
+      paymentMethod: "Recibo domiciliado (SEPA)",
+      paymentTerms: "Al contado",
+      iban: "",
+      defaultIva: 21,
+      applyIrpf: false,
+      irpfRate: 0,
+      minOrder: 0,
+      deliveryDays: "Suministro mensual",
+      active: true,
+      notes: "Suministro eléctrico de local clínico y climatización de hospitalización.",
+    },
+    {
+      id: "sup8",
+      name: "Asesoría Fiscal VetGest",
+      legalName: "VetGest Asesores Tributarios S.L.",
+      cif: "B28741924",
+      foreignId: false,
+      type: "Gastos generales y suministros",
+      contactName: "Lucía Méndez (Fiscalista)",
+      phone: "915 440 820",
+      phone2: "",
+      email: "fiscal@vetgest-demo.es",
+      ordersEmail: "administracion@vetgest-demo.es",
+      website: "",
+      address: "C/ O'Donnell 32, 3º Izq.",
+      postalCode: "28009",
+      city: "Madrid",
+      province: "Madrid",
+      country: "España",
+      paymentMethod: "Transferencia bancaria",
+      paymentTerms: "Fin de mes",
+      iban: "ES33 0075 0103 0106 0041 9920",
+      defaultIva: 21,
+      applyIrpf: true,
+      irpfRate: 15,
+      minOrder: 0,
+      deliveryDays: "Cuota mensual",
+      active: true,
+      notes: "Contabilidad, presentación de modelos AEAT, nóminas y asesoría laboral de la clínica.",
+    },
+  ],
 };
 
 export function renderHead(pageTitle) {
@@ -2213,7 +2447,7 @@ ${indent}</a>`;
   const navHtml = items.map((item) => renderNavEntry(item, "            ")).join("\n");
 
   const isEquipoOpen = activeKey === "personal";
-  const isAlmacenOpen = activeKey === "medicamentos" || activeKey === "productos";
+  const isAlmacenOpen = activeKey === "proveedores" || activeKey === "medicamentos" || activeKey === "productos";
   const isConfigOpen = activeKey === "razas";
   const isMoreOpen = activeKey === "lote" || activeKey === "servicios" || isEquipoOpen || isAlmacenOpen || isConfigOpen;
 
@@ -2245,7 +2479,7 @@ ${subHtml}
   ];
 
   const almacenItems = [
-    { key: "proveedores", label: "Proveedores", icon: "local_shipping", disabled: true },
+    { key: "proveedores", label: "Proveedores", icon: "local_shipping", href: "../proveedores/Proveedores.html" },
     { key: "medicamentos", label: "Medicamentos", icon: "medication", href: "../medicamentos/Medicamentos.html" },
     { key: "productos", label: "Productos", icon: "inventory_2", href: "../productos/Productos.html" },
     { key: "stock", label: "Stock", icon: "inventory", disabled: true },
@@ -3128,6 +3362,15 @@ export function renderCoreRuntimeJs() {
                 parsed.services = clone(SEED_DATA.services);
                 dirty = true;
               }
+              if (!Array.isArray(parsed.suppliers)) {
+                parsed.suppliers = clone(SEED_DATA.suppliers);
+                dirty = true;
+              }
+              if (!parsed._supplierLinksV1Migrated) {
+                ensureSupplierLinks(parsed);
+                parsed._supplierLinksV1Migrated = true;
+                dirty = true;
+              }
               if (dirty) saveState(parsed);
               return parsed;
             }
@@ -3135,8 +3378,26 @@ export function renderCoreRuntimeJs() {
         } catch (e) {}
         const fresh = clone(SEED_DATA);
         ensureShelterPets(fresh);
+        ensureSupplierLinks(fresh);
         saveState(fresh);
         return fresh;
+      }
+
+      function ensureSupplierLinks(st) {
+        (st.medications || []).forEach(m => {
+          if (m.supplierId === undefined) {
+            if (/braun/i.test(m.lab || '')) m.supplierId = 'sup4';
+            else if (/elanco|vetoquinol|karizoo/i.test(m.lab || '')) m.supplierId = 'sup2';
+            else m.supplierId = 'sup1';
+          }
+        });
+        (st.products || []).forEach(p => {
+          if (p.supplierId === undefined) {
+            if (/royal canin|hill|affinity|purina/i.test(p.brand || '')) p.supplierId = 'sup3';
+            else if (/braun/i.test(p.brand || '')) p.supplierId = 'sup4';
+            else p.supplierId = 'sup2';
+          }
+        });
       }
 
       function saveState(st) {
@@ -3326,6 +3587,43 @@ export function renderCoreRuntimeJs() {
 
       function getServiceById(id) {
         return (state.services || []).find(s => s.id === id) || null;
+      }
+
+      const SUPPLIER_TYPES = [
+        'Medicamentos / Distribuidor',
+        'Alimentación y tienda',
+        'Material clínico y fungibles',
+        'Laboratorio externo',
+        'Servicios y mensajería',
+        'Gastos generales y suministros',
+      ];
+
+      function getActiveSuppliers(typeFilter) {
+        const all = Array.isArray(state.suppliers) ? state.suppliers : [];
+        return all.filter(s => s.active !== false && (!typeFilter || s.type === typeFilter));
+      }
+
+      function getSupplierById(id) {
+        if (!id) return null;
+        return (state.suppliers || []).find(s => s.id === id) || null;
+      }
+
+      function buildSupplierOptionsHtml(selectedId, opts) {
+        const cfg = opts || {};
+        const emptyLabel = cfg.emptyLabel !== undefined ? cfg.emptyLabel : '— Sin proveedor asignado';
+        const rows = getActiveSuppliers(cfg.typeFilter);
+        const out = ['<option value="">' + escHtml(emptyLabel) + '</option>'];
+        rows.forEach(s => {
+          const sel = selectedId && s.id === selectedId ? ' selected' : '';
+          out.push(\`<option value="\${escHtml(s.id)}"\${sel}>\${escHtml(s.name)} (\${escHtml(s.cif || '—')})</option>\`);
+        });
+        if (selectedId && !rows.some(s => s.id === selectedId)) {
+          const hist = getSupplierById(selectedId);
+          if (hist) {
+            out.push(\`<option value="\${escHtml(hist.id)}" selected>\${escHtml(hist.name)} (inactivo)</option>\`);
+          }
+        }
+        return out.join('');
       }
 
       function buildStaffOptionsHtml(list, selectedValue, opts) {

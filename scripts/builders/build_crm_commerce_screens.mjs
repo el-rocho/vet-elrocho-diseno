@@ -2700,6 +2700,13 @@ ${renderHeader()}
             <div><label for="mm-type" class="block text-label-md mb-1">Clasificación</label><select id="mm-type" class="w-full h-9 px-gutter-md rounded bg-light-surface-container-low border border-light-outline-variant text-body-sm"><option value="Ordinario">Ordinario</option><option value="Antibiótico">Antibiótico</option><option value="Estupefaciente">Estupefaciente</option><option value="Psicótropo">Psicótropo</option><option value="Otros controles especiales">Otros controles especiales</option></select></div>
             <div><label for="mm-pres" class="block text-label-md mb-1">Presentación</label><input id="mm-pres" type="text" class="w-full h-9 px-gutter-md rounded bg-light-surface-container-low border border-light-outline-variant text-body-sm" /></div>
             <div><label for="mm-lab" class="block text-label-md mb-1">Laboratorio</label><input id="mm-lab" type="text" class="w-full h-9 px-gutter-md rounded bg-light-surface-container-low border border-light-outline-variant text-body-sm" /></div>
+            <div class="sm:col-span-2">
+              <div class="flex items-center justify-between gap-2 mb-1">
+                <label for="mm-supplier" class="text-label-md text-light-on-surface">Proveedor habitual</label>
+                <a href="../proveedores/Proveedores.html" class="text-label-sm text-light-primary hover:underline inline-flex items-center gap-0.5"><span>Gestionar proveedores</span><span class="material-symbols-outlined text-[13px]">open_in_new</span></a>
+              </div>
+              <select id="mm-supplier" class="w-full h-9 px-gutter-md rounded bg-light-surface-container-low border border-light-outline-variant text-body-sm text-light-on-surface"></select>
+            </div>
             <div><label for="mm-batch" class="block text-label-md mb-1">Lote</label><input id="mm-batch" type="text" class="w-full h-9 px-gutter-md rounded bg-light-surface-container-low border border-light-outline-variant font-mono text-body-sm" /></div>
             <div><label for="mm-expiry" class="block text-label-md mb-1">Caducidad</label><input id="mm-expiry" type="text" placeholder="Ej. 30 nov 2027" class="w-full h-9 px-gutter-md rounded bg-light-surface-container-low border border-light-outline-variant font-mono text-body-sm" /></div>
             <div class="grid grid-cols-3 gap-gutter-xs sm:col-span-2">
@@ -2857,6 +2864,7 @@ ${renderCoreRuntimeJs()}
           <div class="space-y-1 text-body-sm">
             <p><span class="text-light-outline">Principio activo:</span> \${escHtml(m.active || '—')}</p>
             <p><span class="text-light-outline">Presentación:</span> \${escHtml(m.presentation)}</p>
+            <p><span class="text-light-outline">Proveedor habitual:</span> \${(() => { const sup = getSupplierById(m.supplierId); return sup ? '<a href="../proveedores/Proveedores.html?supplierId=' + encodeURIComponent(sup.id) + '" class="text-light-primary hover:underline font-medium">' + escHtml(sup.name) + '</a>' : '<span class="text-light-outline">Sin asignar</span>'; })()}</p>
             <p><span class="text-light-outline">Ubicación:</span> \${escHtml(m.location)}</p>
           </div>
 
@@ -2902,6 +2910,7 @@ ${renderCoreRuntimeJs()}
         document.getElementById('mm-type').value = med ? med.type : 'Ordinario';
         document.getElementById('mm-pres').value = med ? med.presentation : '';
         document.getElementById('mm-lab').value = med ? med.lab : '';
+        document.getElementById('mm-supplier').innerHTML = buildSupplierOptionsHtml(med ? (med.supplierId || '') : '');
         document.getElementById('mm-batch').value = med ? med.batch : '';
         document.getElementById('mm-expiry').value = med ? med.expiry : '';
         document.getElementById('mm-cost').value = med ? med.cost : '';
@@ -2951,6 +2960,7 @@ ${renderCoreRuntimeJs()}
           type: document.getElementById('mm-type').value,
           presentation: document.getElementById('mm-pres').value.trim(),
           lab: document.getElementById('mm-lab').value.trim(),
+          supplierId: document.getElementById('mm-supplier').value || '',
           batch: document.getElementById('mm-batch').value.trim() || 'L-2026-001',
           expiry: document.getElementById('mm-expiry').value.trim() || '30 nov 2027',
           cost: parseFloat(document.getElementById('mm-cost').value) || 0,
@@ -3248,6 +3258,13 @@ ${renderHeader()}
             <div><label for="prm-brand" class="block text-label-md mb-1">Marca</label><input id="prm-brand" type="text" class="w-full h-9 px-gutter-md rounded bg-light-surface-container-low border border-light-outline-variant text-body-sm" /></div>
             <div><label for="prm-ean" class="block text-label-md mb-1">EAN / Código barras</label><input id="prm-ean" type="text" class="w-full h-9 px-gutter-md rounded bg-light-surface-container-low border border-light-outline-variant font-mono text-body-sm" /></div>
             <div><label for="prm-loc" class="block text-label-md mb-1">Ubicación</label><input id="prm-loc" type="text" class="w-full h-9 px-gutter-md rounded bg-light-surface-container-low border border-light-outline-variant text-body-sm" /></div>
+            <div class="sm:col-span-2">
+              <div class="flex items-center justify-between gap-2 mb-1">
+                <label for="prm-supplier" class="text-label-md text-light-on-surface">Proveedor habitual</label>
+                <a href="../proveedores/Proveedores.html" class="text-label-sm text-light-primary hover:underline inline-flex items-center gap-0.5"><span>Gestionar proveedores</span><span class="material-symbols-outlined text-[13px]">open_in_new</span></a>
+              </div>
+              <select id="prm-supplier" class="w-full h-9 px-gutter-md rounded bg-light-surface-container-low border border-light-outline-variant text-body-sm text-light-on-surface"></select>
+            </div>
             <div class="grid grid-cols-3 gap-gutter-xs sm:col-span-2">
               <div><label for="prm-cost" class="block text-label-sm text-light-outline mb-1">Coste (€)</label><input id="prm-cost" type="number" step="0.01" min="0" class="w-full h-9 px-2 rounded bg-light-surface-container-low border border-light-outline-variant font-mono text-body-sm text-right" /></div>
               <div><label for="prm-pvp" class="block text-label-sm text-light-outline mb-1">PVP (€) *</label><input id="prm-pvp" type="number" step="0.01" min="0" required class="w-full h-9 px-2 rounded bg-light-surface-container-low border border-light-outline-variant font-mono text-body-sm text-right" /></div>
@@ -3388,6 +3405,7 @@ ${renderCoreRuntimeJs()}
           <div class="space-y-1 text-body-sm">
             <p><span class="text-light-outline">Formato:</span> \${escHtml(p.format)}</p>
             <p><span class="text-light-outline">EAN:</span> <span class="font-mono">\${escHtml(p.ean || '—')}</span></p>
+            <p><span class="text-light-outline">Proveedor habitual:</span> \${(() => { const sup = getSupplierById(p.supplierId); return sup ? '<a href="../proveedores/Proveedores.html?supplierId=' + encodeURIComponent(sup.id) + '" class="text-light-primary hover:underline font-medium">' + escHtml(sup.name) + '</a>' : '<span class="text-light-outline">Sin asignar</span>'; })()}</p>
             <p><span class="text-light-outline">Ubicación:</span> \${escHtml(p.location)}</p>
           </div>
 
@@ -3433,6 +3451,7 @@ ${renderCoreRuntimeJs()}
         document.getElementById('prm-brand').value = prod ? prod.brand : '';
         document.getElementById('prm-ean').value = prod ? (prod.ean || '') : '';
         document.getElementById('prm-loc').value = prod ? (prod.location || '') : '';
+        document.getElementById('prm-supplier').innerHTML = buildSupplierOptionsHtml(prod ? (prod.supplierId || '') : '');
         document.getElementById('prm-cost').value = prod ? prod.cost : '';
         document.getElementById('prm-pvp').value = prod ? prod.pvp : '';
         document.getElementById('prm-iva').value = prod ? String(prod.iva) : '21';
@@ -3456,6 +3475,7 @@ ${renderCoreRuntimeJs()}
           brand: document.getElementById('prm-brand').value.trim(),
           ean: document.getElementById('prm-ean').value.trim(),
           location: document.getElementById('prm-loc').value.trim(),
+          supplierId: document.getElementById('prm-supplier').value || '',
           cost: parseFloat(document.getElementById('prm-cost').value) || 0,
           pvp: parseFloat(document.getElementById('prm-pvp').value) || 0,
           iva: Number(document.getElementById('prm-iva').value) || 21,

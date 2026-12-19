@@ -23,6 +23,7 @@ const screens = [
   { file: "screens/caja/Caja.html", expectedActive: "Caja", expectedRail: "380px" },
   { file: "screens/equipo-personal/EquipoPersonal.html", expectedActive: "Personal", expectedRail: "380px" },
   { file: "screens/servicios/Servicios.html", expectedActive: "Servicios", expectedRail: "380px" },
+  { file: "screens/proveedores/Proveedores.html", expectedActive: "Proveedores", expectedRail: "380px" },
 ];
 
 let errors = 0;
@@ -82,6 +83,7 @@ for (const s of screens) {
     "../ventas/Ventas.html",
     "../facturacion/Facturacion.html",
     "../caja/Caja.html",
+    "../proveedores/Proveedores.html",
     "../medicamentos/Medicamentos.html",
     "../productos/Productos.html",
     "../operacion-lote/OperacionLote.html",

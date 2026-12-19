@@ -27,6 +27,7 @@ const activeMap = {
   "Caja.html": { active: "Caja", rail: "380px" },
   "EquipoPersonal.html": { active: "Personal", rail: "380px" },
   "Servicios.html": { active: "Servicios", rail: "380px" },
+  "Proveedores.html": { active: "Proveedores", rail: "380px" },
 };
 
 const expectedSidebarHrefs = [
@@ -37,6 +38,7 @@ const expectedSidebarHrefs = [
   "../ventas/Ventas.html",
   "../facturacion/Facturacion.html",
   "../caja/Caja.html",
+  "../proveedores/Proveedores.html",
   "../medicamentos/Medicamentos.html",
   "../productos/Productos.html",
   "../equipo-personal/EquipoPersonal.html",
