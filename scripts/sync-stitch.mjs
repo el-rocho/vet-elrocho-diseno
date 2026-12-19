@@ -44,6 +44,7 @@ const knownMap = {
   node_16101962197908585524: "screens/operacion-lote/OperacionLote.html",
   node_10465373533722100844: "screens/configuracion-razas/ConfiguracionRazas.html",
   node_11658406509480700564: "screens/hospitalizacion/Hospitalizacion.html",
+  node_4409579278709740268: "screens/caja/Caja.html",
 };
 
 const activeScreenList = [];

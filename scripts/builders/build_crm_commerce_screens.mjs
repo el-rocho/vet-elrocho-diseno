@@ -846,6 +846,8 @@ ${renderHeader()}
                     <optgroup label="Clasificación y manejo">
                       <option value="ppp">PPP (RD 287/2002)</option>
                       <option value="working">Actividad prof. / asistencia</option>
+                      <option value="exit:Fallecido">Baja: Fallecido</option>
+                      <option value="exit:Perdido">Baja: Perdido</option>
                       <option value="temp:Reactivo">Carácter: Reactivo</option>
                       <option value="temp:Miedoso">Carácter: Miedoso</option>
                       <option value="temp:Nervioso">Carácter: Nervioso</option>
@@ -926,6 +928,7 @@ ${renderCoreRuntimeJs()}
           if (speciesTab !== 'all' && p.species !== speciesTab) return false;
           if (hf === 'ppp' && !p.isPpp) return false;
           if (hf === 'working' && !p.isWorkingDog) return false;
+          if (hf.startsWith('exit:') && (p.exitReason || '') !== hf.slice(5)) return false;
           if (hf.startsWith('temp:') && (p.temperament || '-') !== hf.slice(5)) return false;
           if (hf.startsWith('hab:') && (p.habitat || '') !== hf.slice(4)) return false;
           if (!q) return true;
@@ -956,10 +959,16 @@ ${renderCoreRuntimeJs()}
           const habShort = p.habitat ? p.habitat.split('·')[0].trim() : 'Sin especificar';
           const hospInfo = getActiveHospitalStayForPet(p.id);
           const hospTitle = hospInfo ? ('Hospitalizado' + (hospInfo.cage ? ' · ' + hospInfo.cage.code : '') + ' (' + hospInfo.stay.status + ')') : '';
-          return \`<button type="button" data-pid="\${p.id}" class="pet-row w-full text-left grid grid-cols-1 xl:grid-cols-[minmax(0,1.15fr)_90px_138px_minmax(0,0.95fr)_88px_132px] gap-gutter-sm px-gutter-md py-gutter-sm items-center transition-colors \${sel ? 'bg-light-secondary-container/45' : 'hover:bg-light-surface-container-low/70'}">
+          const exitBadge = p.exitReason === 'Fallecido'
+            ? '<span title="Fallecido' + (p.exitDate ? ' · ' + escHtml(formatIsoDateEs(p.exitDate)) : '') + '" class="px-1.5 py-0.5 rounded-sm bg-light-surface-container-highest text-light-on-surface-variant text-[10px] font-semibold shrink-0">Fallecido</span>'
+            : (p.exitReason === 'Perdido'
+              ? '<span title="Perdido' + (p.exitDate ? ' · ' + escHtml(formatIsoDateEs(p.exitDate)) : '') + '" class="px-1.5 py-0.5 rounded-sm bg-status-waiting-bg text-status-waiting-fg text-[10px] font-semibold shrink-0">Perdido</span>'
+              : '');
+          return \`<button type="button" data-pid="\${p.id}" class="pet-row w-full text-left grid grid-cols-1 xl:grid-cols-[minmax(0,1.15fr)_90px_138px_minmax(0,0.95fr)_88px_132px] gap-gutter-sm px-gutter-md py-gutter-sm items-center transition-colors \${sel ? 'bg-light-secondary-container/45' : 'hover:bg-light-surface-container-low/70'} \${p.exitReason === 'Fallecido' ? 'opacity-70' : ''}">
             <div class="min-w-0">
               <div class="flex items-center flex-wrap gap-1">
                 <p class="text-title-md text-light-on-surface truncate max-w-full">\${escHtml(p.name)}</p>
+                \${exitBadge}
                 \${hospInfo ? '<span title="' + escHtml(hospTitle) + '" class="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-sm text-[10px] font-semibold shrink-0 ' + hospitalStayPillClass(hospInfo.stay.status) + '"><span class="material-symbols-outlined text-[11px]" aria-hidden="true">local_hospital</span><span>Hosp.</span></span>' : ''}
                 \${p.isPpp ? '<span class="px-1.5 py-0.5 rounded-sm bg-light-error-container text-light-on-error-container text-[10px] font-semibold shrink-0">PPP</span>' : ''}
                 \${p.isWorkingDog ? '<span class="px-1.5 py-0.5 rounded-sm bg-light-secondary-container text-light-on-secondary-container text-[10px] font-semibold shrink-0">Trabajo</span>' : ''}
@@ -1018,6 +1027,14 @@ ${renderCoreRuntimeJs()}
               <span class="material-symbols-outlined text-[16px]">pets</span><span>Mascota</span>
             </button>
           </div>
+
+          \${p.exitReason ? \`<div id="pet-detail-exit-banner" class="flex items-center justify-between gap-2 px-gutter-md py-gutter-sm rounded \${p.exitReason === 'Fallecido' ? 'bg-light-surface-container text-light-on-surface-variant border border-light-outline-variant' : 'bg-status-waiting-bg text-status-waiting-fg'} text-label-md">
+            <span class="inline-flex items-center gap-1.5">
+              <span class="material-symbols-outlined text-[16px]">\${p.exitReason === 'Fallecido' ? 'sentiment_sad' : 'location_searching'}</span>
+              <span>Baja · \${escHtml(p.exitReason)}</span>
+            </span>
+            \${p.exitDate ? '<span class="font-mono text-label-sm">' + escHtml(formatIsoDateEs(p.exitDate)) + '</span>' : ''}
+          </div>\` : ''}
 
           \${hospInfo ? \`<a id="pet-detail-hosp-badge" href="../hospitalizacion/Hospitalizacion.html?stayId=\${escHtml(hospInfo.stay.id)}" class="flex items-center justify-between gap-2 px-gutter-md py-gutter-sm rounded \${hospitalStayPillClass(hospInfo.stay.status)} hover:opacity-90 transition-opacity">
             <span class="inline-flex items-center gap-1.5 min-w-0 text-label-md">

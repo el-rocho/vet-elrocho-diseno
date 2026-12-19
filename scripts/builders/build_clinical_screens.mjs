@@ -2148,6 +2148,7 @@ ${renderHeader()}
                     <span id="hc-temp-badge" hidden class="px-2 py-0.5 rounded-sm text-label-sm"></span>
                     <span id="hc-ppp-badge" hidden class="px-2 py-0.5 rounded-sm text-label-sm bg-light-error-container text-light-on-error-container">PPP</span>
                     <span id="hc-work-badge" hidden class="px-2 py-0.5 rounded-sm text-label-sm bg-light-secondary-container text-light-on-secondary-container">Actividad prof.</span>
+                    <span id="hc-exit-badge" hidden class="px-2 py-0.5 rounded-sm text-label-sm"></span>
                     <a id="hc-hosp-badge" hidden href="../hospitalizacion/Hospitalizacion.html" class="px-2 py-0.5 rounded-sm text-label-sm inline-flex items-center gap-1 hover:opacity-90 transition-opacity">
                       <span class="material-symbols-outlined text-[14px]">local_hospital</span>
                       <span id="hc-hosp-badge-text"></span>
@@ -2323,6 +2324,13 @@ ${renderCoreRuntimeJs()}
         } else tempBadge.hidden = true;
         document.getElementById('hc-ppp-badge').hidden = !pet.isPpp;
         document.getElementById('hc-work-badge').hidden = !pet.isWorkingDog;
+
+        const exitBadge = document.getElementById('hc-exit-badge');
+        if (pet.exitReason) {
+          exitBadge.textContent = 'Baja: ' + pet.exitReason + (pet.exitDate ? ' (' + formatIsoDateEs(pet.exitDate) + ')' : '');
+          exitBadge.className = 'px-2 py-0.5 rounded-sm text-label-sm ' + (pet.exitReason === 'Fallecido' ? 'bg-light-surface-container-highest text-light-on-surface-variant' : 'bg-status-waiting-bg text-status-waiting-fg');
+          exitBadge.hidden = false;
+        } else exitBadge.hidden = true;
 
         const hospBadge = document.getElementById('hc-hosp-badge');
         const hospInfo = getActiveHospitalStayForPet(pet.id);

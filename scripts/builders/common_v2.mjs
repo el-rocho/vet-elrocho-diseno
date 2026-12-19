@@ -944,6 +944,8 @@ export const CANONICAL_SEED = {
       clientId: "cli7",
       lastVisit: "03 oct 2026",
       status: "Baja",
+      exitReason: "Fallecido",
+      exitDate: "2026-10-03",
       vaccineStatus: "Histórico cerrado",
       alerts: "Paciente dado de baja del censo activo.",
       behaviorNote: "",
@@ -1940,6 +1942,66 @@ export const CANONICAL_SEED = {
       ],
     },
   ],
+  cashSession: {
+    id: "CAJA-2026-1217",
+    date: "17 dic 2026",
+    openedAt: "09:00",
+    openedBy: "Carmen Ruiz",
+    openingFloat: 150.0,
+    isOpen: true,
+    nextDayFloat: 150.0,
+    movements: [
+      { id: "mov-1", time: "09:00", type: "opening", method: "Efectivo", label: "Fondo de cambio inicial en cajón", clientName: "Clínica veterinaria El Rocho", docRef: "", amount: 150.0, by: "Carmen Ruiz" },
+      { id: "mov-2", time: "09:35", type: "payment", method: "Efectivo", label: "Cobro factura F-2026-1039 · Vacunación Thor", clientName: "Andrés Salgado", docRef: "F-2026-1039", amount: 66.5, by: "Carmen Ruiz" },
+      { id: "mov-3", time: "10:20", type: "payment", method: "Tarjeta", label: "Cobro consulta y analítica renal · Misu", clientName: "Elena Navarro", docRef: "F-2026-1041", amount: 112.0, by: "Carmen Ruiz" },
+      { id: "mov-4", time: "11:05", type: "payment", method: "Efectivo", label: "Venta mostrador alimentación y champú · Milo", clientName: "Laura Serrano", docRef: "V-2026-089", amount: 46.7, by: "Carmen Ruiz" },
+      { id: "mov-5", time: "11:45", type: "payment", method: "Tarjeta", label: "Cobro consulta digestiva · Kira", clientName: "Carlos Mendoza", docRef: "F-2026-1042", amount: 84.5, by: "Dra. Marta Gómez" },
+      { id: "mov-6", time: "12:30", type: "payment", method: "Bizum", label: "Venta dieta clínica felina · Nala", clientName: "Sofía Ortega", docRef: "V-2026-088", amount: 42.5, by: "Carmen Ruiz" },
+      { id: "mov-7", time: "13:15", type: "cash_out", method: "Efectivo", label: "Pago mensajería urgente de muestras (laboratorio)", clientName: "Envialia Clínicas", docRef: "", amount: -18.0, by: "Carmen Ruiz" },
+      { id: "mov-8", time: "16:40", type: "payment", method: "Efectivo", label: "Cobro revisión general · Bimba", clientName: "Lucía Fernández", docRef: "F-2026-1040", amount: 38.0, by: "Carmen Ruiz" },
+      { id: "mov-9", time: "17:20", type: "payment", method: "Tarjeta", label: "Reserva limpieza bucal · Otto", clientName: "Hugo Ramos", docRef: "F-2026-1037", amount: 48.5, by: "Carmen Ruiz" },
+    ],
+  },
+  cashClosings: [
+    {
+      id: "CIERRE-2026-1216",
+      date: "16 dic 2026",
+      closedAt: "20:10",
+      closedBy: "Carmen Ruiz",
+      openingFloat: 150.0,
+      cashIn: 184.5,
+      cashOut: 0.0,
+      expectedCash: 334.5,
+      countedCash: 334.5,
+      diff: 0.0,
+      cardTotal: 312.0,
+      otherTotal: 65.0,
+      totalCollected: 561.5,
+      leftForNextDay: 150.0,
+      withdrawn: 184.5,
+      cardChecked: true,
+      note: "Caja cuadrada sin incidencias. Sobre guardado en caja fuerte.",
+    },
+    {
+      id: "CIERRE-2026-1215",
+      date: "15 dic 2026",
+      closedAt: "20:05",
+      closedBy: "Dra. Marta Gómez",
+      openingFloat: 150.0,
+      cashIn: 128.0,
+      cashOut: 12.5,
+      expectedCash: 265.5,
+      countedCash: 265.0,
+      diff: -0.5,
+      cardTotal: 274.0,
+      otherTotal: 40.0,
+      totalCollected: 442.0,
+      leftForNextDay: 150.0,
+      withdrawn: 115.0,
+      cardChecked: true,
+      note: "Pequeña diferencia de 0,50 € en monedas de cambio.",
+    },
+  ],
 };
 
 export function renderHead(pageTitle) {
@@ -1991,7 +2053,7 @@ export function renderSidebar(activeKey) {
     { key: "hospitalizacion", label: "Hospitalización", icon: "local_hospital", href: "../hospitalizacion/Hospitalizacion.html" },
     { key: "ventas", label: "Ventas", icon: "point_of_sale", href: "../ventas/Ventas.html" },
     { key: "facturacion", label: "Facturación", icon: "receipt_long", href: "../facturacion/Facturacion.html" },
-    { key: "caja", label: "Caja", icon: "account_balance_wallet", disabled: true },
+    { key: "caja", label: "Caja", icon: "account_balance_wallet", href: "../caja/Caja.html" },
   ];
 
   const renderNavEntry = (item, indent = "            ") => {
@@ -2443,7 +2505,7 @@ export function renderPetModalHtml() {
           </button>
           <button type="button" role="tab" id="pm-tab-btn-legal" data-pm-tab="legal" aria-selected="false" aria-controls="pm-panel-legal" tabindex="-1" class="pm-tab-btn py-2.5 border-b-2 border-transparent text-label-lg text-light-on-surface-variant hover:text-light-on-surface inline-flex items-center gap-1.5 whitespace-nowrap">
             <span class="material-symbols-outlined text-[17px]">verified_user</span>
-            <span>Clasificación y seguro</span>
+            <span>Clasificación, seguro y baja</span>
           </button>
         </div>
 
@@ -2619,6 +2681,25 @@ export function renderPetModalHtml() {
                     <input id="pm-policy-number" name="policyNumber" type="text" autocorrect="off" spellcheck="false" placeholder="Ej. MPF-2026-88412" class="w-full h-9 px-gutter-md rounded bg-light-surface-container-low border border-light-outline-variant font-mono text-body-sm text-light-on-surface" />
                   </div>
                 </div>
+              </fieldset>
+
+              <fieldset class="border-t border-light-outline-variant pt-gutter-md space-y-gutter-sm">
+                <legend class="text-label-sm uppercase tracking-wide text-light-outline">Baja de la mascota</legend>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
+                  <div>
+                    <label for="pm-exit-reason" class="block text-label-md text-light-on-surface mb-1">Motivo de baja</label>
+                    <select id="pm-exit-reason" name="exitReason" class="w-full h-9 px-gutter-md rounded bg-light-surface-container-low border border-light-outline-variant text-body-sm text-light-on-surface">
+                      <option value="">Activa (sin baja)</option>
+                      <option value="Fallecido">Fallecido</option>
+                      <option value="Perdido">Perdido</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label for="pm-exit-date" class="block text-label-md text-light-on-surface mb-1">Fecha de baja</label>
+                    <input id="pm-exit-date" name="exitDate" type="date" disabled class="w-full h-9 px-gutter-md rounded bg-light-surface-container-low border border-light-outline-variant font-mono text-body-sm text-light-on-surface disabled:opacity-50 disabled:cursor-not-allowed" />
+                  </div>
+                </div>
+                <p id="pm-exit-note" hidden class="text-[11px] leading-[15px] font-normal text-light-outline"></p>
               </fieldset>
             </div>
           </div>
@@ -2850,6 +2931,26 @@ export function renderCoreRuntimeJs() {
                 parsed._hospitalMixedCagesMigrated = true;
                 dirty = true;
               }
+              if (!parsed._petExitFieldsMigrated) {
+                (parsed.pets || []).forEach(p => {
+                  if (p.exitReason === undefined) {
+                    p.exitReason = (p.id === 'pet14' || p.status === 'Baja') ? 'Fallecido' : '';
+                  }
+                  if (p.exitDate === undefined) {
+                    p.exitDate = (p.id === 'pet14' || p.status === 'Baja') ? '2026-10-03' : '';
+                  }
+                });
+                parsed._petExitFieldsMigrated = true;
+                dirty = true;
+              }
+              if (!parsed.cashSession || !Array.isArray(parsed.cashSession.movements)) {
+                parsed.cashSession = clone(SEED_DATA.cashSession);
+                dirty = true;
+              }
+              if (!Array.isArray(parsed.cashClosings)) {
+                parsed.cashClosings = clone(SEED_DATA.cashClosings);
+                dirty = true;
+              }
               if (dirty) saveState(parsed);
               return parsed;
             }
@@ -2926,6 +3027,12 @@ export function renderCoreRuntimeJs() {
         if (status === 'Observación') return 'bg-status-waiting-bg text-status-waiting-fg';
         if (status === 'Alta pendiente' || status === 'Alta médica') return 'bg-status-confirmed-bg text-status-confirmed-fg';
         return 'bg-status-consulting-bg text-status-consulting-fg';
+      }
+
+      function formatIsoDateEs(iso) {
+        if (!iso || !/^\\d{4}-\\d{2}-\\d{2}$/.test(iso)) return '';
+        const [y, m, d] = iso.split('-');
+        return d + '/' + m + '/' + y;
       }
 
       function formatClientAddress(c) {
@@ -3818,6 +3925,55 @@ export function renderCoreRuntimeJs() {
               inv.status = inv.paidAmount >= tot - 0.009 ? 'Pagada' : 'Parcial';
             }
           });
+          // Registrar automáticamente el cobro en la caja del día si está abierta
+          if (totalApplied > 0 && state.cashSession && state.cashSession.isOpen) {
+            const payerObj = getClientById(checkoutCtx.payerClientId);
+            const nowT = new Date().toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' });
+            const byUser = (state.clinic && state.clinic.activeUser && state.clinic.activeUser.name) || 'Dra. Marta Gómez';
+            const docRefs = appliedRows.map(r => r.id).join(', ');
+            if (checkoutCtx.method === 'Mixto') {
+              const cashPart = Math.max(0, parseFloat(document.getElementById('co-mix-cash').value) || 0);
+              const cardPart = Math.max(0, Number((totalApplied - cashPart).toFixed(2)));
+              if (cashPart > 0) {
+                state.cashSession.movements.push({
+                  id: 'mov-' + Date.now() + '-c',
+                  time: nowT,
+                  type: 'payment',
+                  method: 'Efectivo',
+                  label: 'Cobro mixto (efectivo) · ' + (docRefs || checkoutCtx.currentDocLabel),
+                  clientName: payerObj.name,
+                  docRef: appliedRows[0]?.id || '',
+                  amount: Number(Math.min(cashPart, totalApplied).toFixed(2)),
+                  by: byUser,
+                });
+              }
+              if (cardPart > 0) {
+                state.cashSession.movements.push({
+                  id: 'mov-' + Date.now() + '-t',
+                  time: nowT,
+                  type: 'payment',
+                  method: 'Tarjeta',
+                  label: 'Cobro mixto (tarjeta) · ' + (docRefs || checkoutCtx.currentDocLabel),
+                  clientName: payerObj.name,
+                  docRef: appliedRows[0]?.id || '',
+                  amount: cardPart,
+                  by: byUser,
+                });
+              }
+            } else {
+              state.cashSession.movements.push({
+                id: 'mov-' + Date.now(),
+                time: nowT,
+                type: 'payment',
+                method: checkoutCtx.method,
+                label: 'Cobro ' + (docRefs || checkoutCtx.currentDocLabel),
+                clientName: payerObj.name,
+                docRef: appliedRows[0]?.id || '',
+                amount: Number(totalApplied.toFixed(2)),
+                by: byUser,
+              });
+            }
+          }
           saveState(state);
           modal.hidden = true;
           if (typeof checkoutCtx.onConfirmed === 'function') {
@@ -4081,6 +4237,32 @@ export function renderCoreRuntimeJs() {
         workCb.checked = pet ? !!pet.isWorkingDog : false;
         document.getElementById('pm-insurer').value = pet ? (pet.insurer || '') : '';
         document.getElementById('pm-policy-number').value = pet ? (pet.policyNumber || '') : '';
+
+        const exitReasonSel = document.getElementById('pm-exit-reason');
+        const exitDateInp = document.getElementById('pm-exit-date');
+        const exitNoteEl = document.getElementById('pm-exit-note');
+        function syncExitUi(autoFillDate) {
+          const reason = exitReasonSel.value;
+          const isExit = Boolean(reason);
+          exitDateInp.disabled = !isExit;
+          exitDateInp.required = isExit;
+          if (isExit) {
+            if (autoFillDate && !exitDateInp.value) exitDateInp.value = '2026-12-17';
+            exitNoteEl.textContent = reason === 'Fallecido'
+              ? 'La mascota quedará marcada como fallecida. Su historial clínico permanecerá consultable.'
+              : 'La mascota quedará marcada como perdida para alerta en recepción y trazabilidad de microchip.';
+            exitNoteEl.hidden = false;
+          } else {
+            exitDateInp.value = '';
+            exitDateInp.setAttribute('aria-invalid', 'false');
+            exitNoteEl.hidden = true;
+          }
+        }
+        exitReasonSel.value = pet ? (pet.exitReason || '') : '';
+        exitDateInp.value = pet ? (pet.exitDate || '') : '';
+        exitReasonSel.onchange = () => syncExitUi(true);
+        syncExitUi(false);
+
         syncCanineLegalState();
 
         clientResults.hidden = true;
@@ -4143,6 +4325,8 @@ export function renderCoreRuntimeJs() {
             isWorkingDog: isDog ? workCb.checked : false,
             insurer: document.getElementById('pm-insurer').value.trim(),
             policyNumber: document.getElementById('pm-policy-number').value.trim(),
+            exitReason: exitReasonSel.value,
+            exitDate: exitReasonSel.value ? exitDateInp.value : '',
             clientId: selectedClientId,
             alerts: document.getElementById('pm-alerts').value.trim(),
             behaviorNote: document.getElementById('pm-notes').value.trim(),
