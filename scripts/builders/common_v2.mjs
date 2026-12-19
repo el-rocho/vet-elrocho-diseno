@@ -5,10 +5,25 @@ export const CANONICAL_SEED = {
   clinic: {
     software: "VetElRocho",
     name: "Clínica veterinaria El Rocho",
-    cif: "B-87654321",
+    legalName: "Clínica Veterinaria El Rocho S.L.P.",
+    cif: "B87654323",
+    collegiateRegistry: "Reg. Centros Vet. CAM-28/0419 · NIMA 2800914201",
+    streetAddress: "Av. de la Veterinaria 14",
+    postalCode: "28009",
+    city: "Madrid",
+    province: "Madrid",
+    country: "España",
     address: "Av. de la Veterinaria 14 · 28009 Madrid",
     phone: "910 482 310",
+    emergencyPhone: "600 911 240",
     email: "recepcion@vetelrocho.es",
+    billingEmail: "facturacion@vetelrocho.es",
+    website: "https://www.vetelrocho.es",
+    iban: "ES21 2100 0418 4002 0009 8412",
+    invoicePrefix: "F-2026-",
+    quotePrefix: "P-2026-",
+    invoiceFooter: "Inscrita en el Registro Mercantil de Madrid, Tomo 41208, Folio 94, Hoja M-730412. Conforme al RGPD (UE) 2016/679, los datos se tratan para la prestación de servicios veterinarios y gestión fiscal.",
+    logoDataUrl: "",
     activeUser: {
       staffId: "vet1",
       initials: "MG",
@@ -16,6 +31,15 @@ export const CANONICAL_SEED = {
       role: "Traumatología / General · Consulta 1",
     },
   },
+  rooms: [
+    { id: "room-1", name: "Consulta 1", type: "Consulta", bookableInAgenda: true, active: true, notes: "Consulta general, traumatología y exploración física." },
+    { id: "room-2", name: "Consulta 2", type: "Consulta", bookableInAgenda: true, active: true, notes: "Medicina interna, consulta felina y ecografía." },
+    { id: "room-3", name: "Quirófano", type: "Quirófano", bookableInAgenda: true, active: true, notes: "Cirugía, odontología y anestesia inhalatoria con monitorización." },
+    { id: "room-4", name: "Sala de Curas", type: "Curas / Diagnóstico", bookableInAgenda: true, active: true, notes: "Curas, retirada de puntos, extracciones, vacunas y laboratorio interno." },
+    { id: "room-5", name: "Hospitalización", type: "Hospitalización", bookableInAgenda: false, active: true, notes: "Área de jaulas, fluidoterapia y vigilancia clínica." },
+    { id: "room-6", name: "Recepción", type: "Recepción / Administración", bookableInAgenda: false, active: true, notes: "Atención al cliente, mostrador de ventas, caja y archivo." },
+    { id: "room-7", name: "Peluquería", type: "Peluquería / Bienestar", bookableInAgenda: true, active: true, notes: "Baños terapéuticos, higiene y estética canina y felina." },
+  ],
   staff: [
     {
       id: "vet1",
@@ -2448,7 +2472,7 @@ ${indent}</a>`;
 
   const isEquipoOpen = activeKey === "personal";
   const isAlmacenOpen = activeKey === "proveedores" || activeKey === "medicamentos" || activeKey === "productos";
-  const isConfigOpen = activeKey === "razas";
+  const isConfigOpen = activeKey === "clinica" || activeKey === "razas";
   const isMoreOpen = activeKey === "lote" || activeKey === "servicios" || isEquipoOpen || isAlmacenOpen || isConfigOpen;
 
   const renderSubmenuAccordion = ({ idPrefix, label, icon, items: subItems, open = false, muted = false }) => {
@@ -2487,9 +2511,8 @@ ${subHtml}
   ];
 
   const configItems = [
-    { key: "clinica", label: "Clínica", icon: "storefront", disabled: true },
+    { key: "clinica", label: "Clínica", icon: "storefront", href: "../configuracion-clinica/ConfiguracionClinica.html" },
     { key: "actividades", label: "Actividades", icon: "list_alt", disabled: true },
-    { key: "salas", label: "Salas", icon: "meeting_room", disabled: true },
     { key: "usuarios", label: "Usuarios", icon: "manage_accounts", disabled: true },
     { key: "avisos", label: "Avisos", icon: "notifications_active", disabled: true },
     { key: "razas", label: "Razas", icon: "cruelty_free", href: "../configuracion-razas/ConfiguracionRazas.html" },
@@ -2832,12 +2855,15 @@ export function renderPreviewModalHtml() {
   return `    <!-- Modal reutilizable: Previsualización de documento / receta / informe -->
     <div id="preview-modal" hidden class="modal-surface fixed inset-0 z-50 bg-light-on-surface/35 flex items-center justify-center p-gutter-lg">
       <div role="dialog" aria-modal="true" aria-labelledby="preview-modal-title" class="w-full max-w-2xl bg-light-surface-container-lowest border border-light-outline-variant rounded-md overflow-hidden max-h-[90vh] flex flex-col">
-        <div class="px-gutter-xl py-gutter-md border-b border-light-outline-variant flex items-center justify-between shrink-0">
-          <div>
-            <h2 id="preview-modal-title" class="font-headline text-headline-md text-light-on-surface">Vista previa</h2>
-            <p id="preview-modal-subtitle" class="text-label-md text-light-outline">Clínica veterinaria El Rocho</p>
+        <div class="px-gutter-xl py-gutter-md border-b border-light-outline-variant flex items-center justify-between gap-gutter-md shrink-0">
+          <div class="flex items-center gap-gutter-md min-w-0">
+            <img id="preview-modal-logo" hidden alt="Logotipo de la clínica" class="h-9 max-w-[110px] object-contain rounded shrink-0" />
+            <div class="min-w-0">
+              <h2 id="preview-modal-title" class="font-headline text-headline-md text-light-on-surface truncate">Vista previa</h2>
+              <p id="preview-modal-subtitle" class="text-label-md text-light-outline truncate">Clínica veterinaria El Rocho</p>
+            </div>
           </div>
-          <button type="button" id="close-preview-modal-btn" aria-label="Cerrar vista previa" class="w-8 h-8 rounded border border-light-outline-variant text-light-on-surface-variant hover:bg-light-surface-container-low flex items-center justify-center">
+          <button type="button" id="close-preview-modal-btn" aria-label="Cerrar vista previa" class="w-8 h-8 rounded border border-light-outline-variant text-light-on-surface-variant hover:bg-light-surface-container-low flex items-center justify-center shrink-0">
             <span class="material-symbols-outlined text-[18px]">close</span>
           </button>
         </div>
@@ -3390,6 +3416,32 @@ export function renderCoreRuntimeJs() {
                 parsed._supplierLinksV1Migrated = true;
                 dirty = true;
               }
+              if (!parsed._clinicProfileV1Migrated) {
+                parsed.clinic = parsed.clinic || clone(SEED_DATA.clinic);
+                const sc = SEED_DATA.clinic;
+                if (parsed.clinic.cif === 'B-87654321') parsed.clinic.cif = sc.cif;
+                if (parsed.clinic.legalName === undefined) parsed.clinic.legalName = sc.legalName;
+                if (parsed.clinic.collegiateRegistry === undefined) parsed.clinic.collegiateRegistry = sc.collegiateRegistry;
+                if (parsed.clinic.streetAddress === undefined) parsed.clinic.streetAddress = sc.streetAddress;
+                if (parsed.clinic.postalCode === undefined) parsed.clinic.postalCode = sc.postalCode;
+                if (parsed.clinic.city === undefined) parsed.clinic.city = sc.city;
+                if (parsed.clinic.province === undefined) parsed.clinic.province = sc.province;
+                if (parsed.clinic.country === undefined) parsed.clinic.country = sc.country;
+                if (parsed.clinic.emergencyPhone === undefined) parsed.clinic.emergencyPhone = sc.emergencyPhone;
+                if (parsed.clinic.billingEmail === undefined) parsed.clinic.billingEmail = sc.billingEmail;
+                if (parsed.clinic.website === undefined) parsed.clinic.website = sc.website;
+                if (parsed.clinic.iban === undefined) parsed.clinic.iban = sc.iban;
+                if (parsed.clinic.invoicePrefix === undefined) parsed.clinic.invoicePrefix = sc.invoicePrefix;
+                if (parsed.clinic.quotePrefix === undefined) parsed.clinic.quotePrefix = sc.quotePrefix;
+                if (parsed.clinic.invoiceFooter === undefined) parsed.clinic.invoiceFooter = sc.invoiceFooter;
+                if (parsed.clinic.logoDataUrl === undefined) parsed.clinic.logoDataUrl = '';
+                parsed._clinicProfileV1Migrated = true;
+                dirty = true;
+              }
+              if (!Array.isArray(parsed.rooms) || !parsed.rooms.length) {
+                parsed.rooms = clone(SEED_DATA.rooms);
+                dirty = true;
+              }
               if (dirty) saveState(parsed);
               return parsed;
             }
@@ -3629,6 +3681,48 @@ export function renderCoreRuntimeJs() {
       function getSupplierById(id) {
         if (!id) return null;
         return (state.suppliers || []).find(s => s.id === id) || null;
+      }
+
+      const ROOM_TYPES = [
+        'Consulta',
+        'Quirófano',
+        'Curas / Diagnóstico',
+        'Hospitalización',
+        'Recepción / Administración',
+        'Peluquería / Bienestar',
+        'Laboratorio / Rayos X',
+        'Otra zona',
+      ];
+
+      function getActiveRooms() {
+        const all = Array.isArray(state.rooms) && state.rooms.length ? state.rooms : SEED_DATA.rooms;
+        const act = all.filter(r => r.active !== false);
+        return act.length ? act : all;
+      }
+
+      function getBookableRooms() {
+        const act = getActiveRooms();
+        const bookable = act.filter(r => r.bookableInAgenda !== false);
+        return bookable.length ? bookable : act;
+      }
+
+      function buildRoomOptionsHtml(list, selectedValue, opts) {
+        const cfg = opts || {};
+        const rows = Array.isArray(list) ? list : [];
+        const out = [];
+        if (cfg.includeEmpty) {
+          out.push('<option value="">' + escHtml(cfg.emptyLabel !== undefined ? cfg.emptyLabel : '—') + '</option>');
+        }
+        rows.forEach(r => {
+          const sel = selectedValue && r.name === selectedValue ? ' selected' : '';
+          out.push(\`<option value="\${escHtml(r.name)}"\${sel}>\${escHtml(r.name)}</option>\`);
+        });
+        if (selectedValue && selectedValue !== 'Sin asignar' && !rows.some(r => r.name === selectedValue)) {
+          const hist = (state.rooms || []).find(r => r.name === selectedValue);
+          const label = hist ? (hist.name + (hist.active === false ? ' (inactiva)' : '')) : selectedValue;
+          out.push(\`<option value="\${escHtml(selectedValue)}" selected>\${escHtml(label)}</option>\`);
+        }
+        return out.join('');
       }
 
       function buildSupplierOptionsHtml(selectedId, opts) {
@@ -4240,6 +4334,12 @@ export function renderCoreRuntimeJs() {
         if (!modal) return;
         document.getElementById('preview-modal-title').textContent = title || 'Vista previa';
         document.getElementById('preview-modal-subtitle').textContent = subtitle || state.clinic.name;
+        const logoEl = document.getElementById('preview-modal-logo');
+        if (logoEl) {
+          const src = state.clinic && state.clinic.logoDataUrl ? state.clinic.logoDataUrl : '';
+          if (src) { logoEl.src = src; logoEl.hidden = false; }
+          else { logoEl.removeAttribute('src'); logoEl.hidden = true; }
+        }
         document.getElementById('preview-modal-body').innerHTML = html || '';
         modal.hidden = false;
       }

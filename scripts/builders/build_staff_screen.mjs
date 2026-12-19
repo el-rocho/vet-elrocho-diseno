@@ -106,17 +106,11 @@ ${renderHeader()}
                 <input id="sm-col" type="text" placeholder="Ej. Col. 28/5120" class="w-full h-9 px-gutter-md rounded bg-light-surface-container-low border border-light-outline-variant font-mono text-body-sm text-light-on-surface" />
               </div>
               <div>
-                <label for="sm-room" class="block text-label-md text-light-on-surface mb-1">Sala / Puesto habitual</label>
-                <select id="sm-room" class="w-full h-9 px-gutter-md rounded bg-light-surface-container-low border border-light-outline-variant text-body-sm text-light-on-surface">
-                  <option value="">—</option>
-                  <option value="Consulta 1">Consulta 1</option>
-                  <option value="Consulta 2">Consulta 2</option>
-                  <option value="Quirófano">Quirófano</option>
-                  <option value="Sala de Curas">Sala de Curas</option>
-                  <option value="Hospitalización">Hospitalización</option>
-                  <option value="Recepción">Recepción</option>
-                  <option value="Peluquería">Peluquería</option>
-                </select>
+                <div class="flex items-center justify-between gap-2 mb-1">
+                  <label for="sm-room" class="text-label-md text-light-on-surface">Sala / Puesto habitual</label>
+                  <a href="../configuracion-clinica/ConfiguracionClinica.html?tab=salas" class="text-label-sm text-light-primary hover:underline inline-flex items-center gap-0.5"><span>Configurar salas</span><span class="material-symbols-outlined text-[13px]">open_in_new</span></a>
+                </div>
+                <select id="sm-room" class="w-full h-9 px-gutter-md rounded bg-light-surface-container-low border border-light-outline-variant text-body-sm text-light-on-surface"></select>
               </div>
               <div>
                 <label for="sm-dni" class="block text-label-md text-light-on-surface mb-1">DNI / NIE</label>
@@ -454,7 +448,9 @@ ${renderCoreRuntimeJs()}
         smCategory.value = st ? (st.category || 'Veterinario') : 'Veterinario';
         document.getElementById('sm-role').value = st ? (st.role || '') : '';
         document.getElementById('sm-col').value = st ? (st.collegiateNumber || '') : '';
-        document.getElementById('sm-room').value = (st && st.room && st.room !== 'Sin asignar') ? st.room : '';
+        const curRoom = (st && st.room && st.room !== 'Sin asignar') ? st.room : '';
+        document.getElementById('sm-room').innerHTML = buildRoomOptionsHtml(getActiveRooms(), curRoom, { includeEmpty: true, emptyLabel: '—' });
+        document.getElementById('sm-room').value = curRoom;
         document.getElementById('sm-dni').value = st ? (st.dni || '') : '';
         document.getElementById('sm-phone').value = st ? (st.phone || '') : '';
         document.getElementById('sm-email').value = st ? (st.email || '') : '';

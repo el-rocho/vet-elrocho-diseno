@@ -933,13 +933,11 @@ ${renderHeader()}
                     <select id="c-vet" class="w-full h-9 px-gutter-md rounded bg-light-surface-container-low border border-light-outline-variant text-body-sm text-light-on-surface"></select>
                   </div>
                   <div>
-                    <label for="c-room" class="block text-label-md text-light-on-surface mb-1">Consulta / Sala</label>
-                    <select id="c-room" class="w-full h-9 px-gutter-md rounded bg-light-surface-container-low border border-light-outline-variant text-body-sm text-light-on-surface">
-                      <option value="Consulta 1">Consulta 1</option>
-                      <option value="Consulta 2">Consulta 2</option>
-                      <option value="Sala de Curas">Sala de Curas</option>
-                      <option value="Quirófano">Quirófano</option>
-                    </select>
+                    <div class="flex items-center justify-between gap-2 mb-1">
+                      <label for="c-room" class="text-label-md text-light-on-surface">Consulta / Sala</label>
+                      <a href="../configuracion-clinica/ConfiguracionClinica.html?tab=salas" class="text-label-sm text-light-primary hover:underline inline-flex items-center gap-0.5"><span>Configurar salas</span><span class="material-symbols-outlined text-[13px]">open_in_new</span></a>
+                    </div>
+                    <select id="c-room" class="w-full h-9 px-gutter-md rounded bg-light-surface-container-low border border-light-outline-variant text-body-sm text-light-on-surface"></select>
                   </div>
                 </div>
                 <div>
@@ -1038,6 +1036,7 @@ ${renderCoreRuntimeJs()}
       function populateStaticSelects() {
         clientSel.innerHTML = '<option value="">Seleccionar cliente...</option>' + state.clients.map(c => \`<option value="\${c.id}">\${escHtml(c.name)} · \${escHtml(c.phone)}</option>\`).join('');
         vetSel.innerHTML = buildStaffOptionsHtml(getClinicalStaff(), currentApt ? currentApt.vet : getActiveUserStaff().name, { valueField: 'name', showRole: true });
+        document.getElementById('c-room').innerHTML = buildRoomOptionsHtml(getBookableRooms(), currentApt ? currentApt.room : '');
         renderTypeSelect();
       }
 
@@ -1145,7 +1144,7 @@ ${renderCoreRuntimeJs()}
         document.getElementById('c-date').value = '2026-12-17';
         document.getElementById('c-time').value = '12:00';
         document.getElementById('c-duration').value = '30';
-        document.getElementById('c-room').value = 'Consulta 1';
+        document.getElementById('c-room').value = (getBookableRooms()[0]?.name) || 'Consulta 1';
         document.getElementById('c-reason').value = '';
         document.getElementById('c-notes').value = '';
         document.getElementById('cita-reminder-text').textContent = 'Sin enviar';
