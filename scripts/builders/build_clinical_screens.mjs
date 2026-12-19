@@ -1,0 +1,2534 @@
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import {
+  renderHead,
+  renderSidebar,
+  renderHeader,
+  renderCheckoutModalHtml,
+  renderPreviewModalHtml,
+  renderPetModalHtml,
+  renderCoreRuntimeJs,
+} from "./common_v2.mjs";
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const outRoot = path.resolve(__dirname, "../../prototype");
+
+function writeScreen(relPath, html) {
+  const full = path.join(outRoot, relPath);
+  fs.mkdirSync(path.dirname(full), { recursive: true });
+  fs.writeFileSync(full, html, "utf8");
+  console.log("Generated:", relPath, Buffer.byteLength(html, "utf8"), "bytes");
+}
+
+// ============================================================================
+// 1. AGENDA PRINCIPAL
+// ============================================================================
+const agendaHtml = `${renderHead("Agenda Principal")}
+  <body class="bg-light-surface text-light-on-surface font-body antialiased">
+    <div class="min-h-screen flex">
+${renderSidebar("agenda")}
+      <div class="flex-1 min-w-0 flex flex-col">
+${renderHeader()}
+        <main class="flex-1 p-page-margin">
+          <div class="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_340px] gap-gutter-xl items-start">
+            <!-- Columna izquierda: Agenda diaria (Citas | Tareas) -->
+            <section aria-label="Agenda diaria" class="min-w-0 space-y-gutter-lg">
+              <!-- Fecha única arriba + pestañas superiores: Citas | Tareas -->
+              <div class="space-y-gutter-md">
+                <h1 id="agenda-date-heading" class="font-headline text-headline-lg text-light-on-surface">Jueves, 17 de diciembre de 2026</h1>
+                <div role="tablist" aria-label="Vista de agenda" class="flex items-center gap-gutter-lg border-b border-light-outline-variant">
+                  <button type="button" role="tab" id="agenda-tab-citas" aria-selected="true" class="pb-gutter-sm border-b-2 border-light-primary text-light-primary font-headline text-title-md inline-flex items-center gap-2 transition-colors">
+                    <span class="material-symbols-outlined text-[18px]">calendar_month</span>
+                    <span>Citas</span>
+                    <span id="agenda-tab-citas-count" class="px-1.5 py-0.5 rounded-sm bg-light-secondary-container text-light-on-secondary-container text-label-sm font-mono">0</span>
+                  </button>
+                  <button type="button" role="tab" id="agenda-tab-tareas" aria-selected="false" class="pb-gutter-sm border-b-2 border-transparent text-light-on-surface-variant hover:text-light-on-surface font-headline text-title-md inline-flex items-center gap-2 transition-colors">
+                    <span class="material-symbols-outlined text-[18px]">task_alt</span>
+                    <span>Tareas</span>
+                    <span id="agenda-tab-tareas-count" class="px-1.5 py-0.5 rounded-sm bg-light-surface-container text-light-on-surface-variant text-label-sm font-mono">0</span>
+                  </button>
+                </div>
+              </div>
+
+              <!-- PESTAÑA 1: CITAS -->
+              <div id="agenda-citas-view" class="space-y-gutter-md">
+                <div class="flex flex-wrap items-center justify-between gap-gutter-md">
+                  <div class="flex flex-wrap items-center gap-gutter-sm min-w-0">
+                    <p class="text-body-sm text-light-outline">Pulsa en cualquier cita para iniciar Consulta / Visita. Reorganiza los horarios arrastrando una fila.</p>
+                    <span id="agenda-count-badge" class="px-2 py-0.5 rounded-sm bg-light-surface-container text-light-on-surface-variant text-label-sm font-mono shrink-0">0 citas</span>
+                  </div>
+                  <div class="flex flex-wrap items-center gap-gutter-sm">
+                    <select id="filter-professional" aria-label="Filtrar por profesional" class="h-9 px-gutter-md rounded bg-light-surface-container-lowest border border-light-outline-variant text-body-sm text-light-on-surface focus:border-light-primary focus:ring-2 focus:ring-light-primary/20">
+                      <option value="all">Todos los profesionales</option>
+                    </select>
+                    <select id="filter-status" aria-label="Filtrar por estado" class="h-9 px-gutter-md rounded bg-light-surface-container-lowest border border-light-outline-variant text-body-sm text-light-on-surface focus:border-light-primary focus:ring-2 focus:ring-light-primary/20">
+                      <option value="all">Todos los estados</option>
+                      <option value="Programada">Programada</option>
+                      <option value="Confirmada">Confirmada</option>
+                      <option value="En espera">En espera</option>
+                      <option value="En consulta">En consulta</option>
+                      <option value="Finalizada">Finalizada</option>
+                      <option value="Cancelada">Cancelada</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md overflow-hidden">
+                  <div class="hidden xl:grid xl:grid-cols-[76px_132px_128px_minmax(0,1fr)_120px_122px_58px] gap-gutter-sm px-gutter-md py-gutter-sm bg-light-surface-container-low border-b border-light-outline-variant text-label-sm uppercase tracking-wide text-light-outline">
+                    <span>Hora</span>
+                    <span>Mascota</span>
+                    <span>Propietario</span>
+                    <span>Motivo</span>
+                    <span>Profesional</span>
+                    <span>Estado</span>
+                    <span class="text-right">HC</span>
+                  </div>
+                  <div id="agenda-list" class="divide-y divide-light-outline-variant"></div>
+                  <div id="agenda-empty" hidden class="p-section text-center space-y-gutter-md">
+                    <span class="material-symbols-outlined text-[36px] text-light-outline">event_available</span>
+                    <div>
+                      <p class="text-title-md text-light-on-surface">Sin citas programadas para esta selección</p>
+                      <p class="text-body-sm text-light-outline mt-1">Cambia los filtros o programa una nueva cita en la agenda.</p>
+                    </div>
+                    <a href="../cita/Cita.html?mode=new" class="inline-flex items-center gap-gutter-sm px-gutter-lg py-gutter-sm rounded bg-light-primary text-light-on-primary text-label-lg hover:bg-light-primary-container">
+                      <span class="material-symbols-outlined text-[18px]">add</span>
+                      <span>Programar cita</span>
+                    </a>
+                  </div>
+                </div>
+              </div>
+
+              <!-- PESTAÑA 2: TAREAS -->
+              <div id="agenda-tareas-view" hidden class="space-y-gutter-md">
+                <div class="flex flex-wrap items-center justify-between gap-gutter-md">
+                  <div class="flex flex-wrap items-center gap-gutter-sm min-w-0">
+                    <p class="text-body-sm text-light-outline">Marca tareas como completadas, reprográmalas rápido o pulsa una fila para editarla.</p>
+                    <span id="tasks-count-badge" class="px-2 py-0.5 rounded-sm bg-light-surface-container text-light-on-surface-variant text-label-sm font-mono shrink-0">0 tareas</span>
+                  </div>
+                  <div class="flex flex-wrap items-center gap-gutter-sm">
+                    <select id="task-scope-filter" aria-label="Ámbito temporal de tareas" class="h-9 px-gutter-md rounded bg-light-surface-container-lowest border border-light-outline-variant text-body-sm text-light-on-surface focus:border-light-primary focus:ring-2 focus:ring-light-primary/20">
+                      <option value="day">Día seleccionado</option>
+                      <option value="week">Próximos 7 días</option>
+                      <option value="all">Todas las fechas</option>
+                    </select>
+                    <select id="task-staff-filter" aria-label="Filtrar tareas por empleado" class="h-9 px-gutter-md rounded bg-light-surface-container-lowest border border-light-outline-variant text-body-sm text-light-on-surface focus:border-light-primary focus:ring-2 focus:ring-light-primary/20">
+                      <option value="all">Todos los empleados</option>
+                      <option value="mine">Mis tareas (Dra. Marta Gómez)</option>
+                    </select>
+                    <select id="task-status-filter" aria-label="Filtrar tareas por estado o prioridad" class="h-9 px-gutter-md rounded bg-light-surface-container-lowest border border-light-outline-variant text-body-sm text-light-on-surface focus:border-light-primary focus:ring-2 focus:ring-light-primary/20">
+                      <option value="all">Todas</option>
+                      <option value="pending">Pendientes</option>
+                      <option value="urgent">Solo urgentes</option>
+                      <option value="completed">Completadas</option>
+                    </select>
+                  </div>
+                </div>
+
+                <!-- Bloque de tareas vencidas (con reprogramación rápida individual y masiva) -->
+                <div id="tasks-overdue-box" hidden class="bg-light-surface-container-lowest border border-status-cancelled-fg/35 rounded-md overflow-hidden">
+                  <div class="px-gutter-md py-gutter-sm bg-status-cancelled-bg/65 border-b border-status-cancelled-fg/20 flex flex-wrap items-center justify-between gap-gutter-sm">
+                    <div class="flex items-center gap-gutter-sm">
+                      <span class="material-symbols-outlined text-[18px] text-status-cancelled-fg">schedule</span>
+                      <span class="text-title-md text-status-cancelled-fg">Vencidas</span>
+                      <span id="tasks-overdue-count" class="px-2 py-0.5 rounded-sm bg-light-surface-container-lowest text-status-cancelled-fg text-label-sm font-mono">0</span>
+                      <span class="text-label-sm text-status-cancelled-fg/85 hidden sm:inline">Tareas de días anteriores aún pendientes</span>
+                    </div>
+                    <button type="button" id="reschedule-all-overdue-today-btn" class="h-7 px-gutter-md rounded border border-status-cancelled-fg/35 bg-light-surface-container-lowest text-label-sm text-status-cancelled-fg hover:bg-status-cancelled-bg inline-flex items-center gap-1">
+                      <span class="material-symbols-outlined text-[15px]">event_repeat</span>
+                      <span>Pasar todas a hoy</span>
+                    </button>
+                  </div>
+                  <div id="tasks-overdue-list" class="divide-y divide-light-outline-variant"></div>
+                </div>
+
+                <!-- Listado principal de tareas -->
+                <div class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md overflow-hidden">
+                  <div class="hidden xl:grid xl:grid-cols-[80px_minmax(0,1fr)_136px_132px_68px_196px] gap-gutter-sm px-gutter-md py-gutter-sm bg-light-surface-container-low border-b border-light-outline-variant text-label-sm uppercase tracking-wide text-light-outline">
+                    <span>Prioridad</span>
+                    <span>Tarea y detalles</span>
+                    <span>Cliente</span>
+                    <span>Asignada a</span>
+                    <span>Fecha</span>
+                    <span class="text-right">Acciones</span>
+                  </div>
+                  <div id="tasks-list" class="divide-y divide-light-outline-variant"></div>
+                  <div id="tasks-empty" hidden class="p-section text-center space-y-gutter-md">
+                    <span class="material-symbols-outlined text-[36px] text-light-outline">task_alt</span>
+                    <div>
+                      <p class="text-title-md text-light-on-surface">Sin tareas para esta selección</p>
+                      <p class="text-body-sm text-light-outline mt-1">Cambia los filtros, selecciona otro día en el calendario o crea una nueva tarea.</p>
+                    </div>
+                    <button type="button" id="tasks-empty-new-btn" class="inline-flex items-center gap-gutter-sm px-gutter-lg py-gutter-sm rounded bg-light-primary text-light-on-primary text-label-lg hover:bg-light-primary-container">
+                      <span class="material-symbols-outlined text-[18px]">add</span>
+                      <span>Nueva tarea</span>
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            <!-- Columna derecha (340px): Selector de fechas + resumen de tareas + leyenda -->
+            <aside aria-label="Selector de fechas y resumen" class="space-y-gutter-lg">
+              <div class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-lg space-y-gutter-md">
+                <div class="flex items-center justify-between gap-gutter-xs">
+                  <button type="button" id="prev-month-btn" aria-label="Mes anterior" class="w-8 h-8 rounded border border-light-outline-variant text-light-on-surface-variant hover:bg-light-surface-container-low flex items-center justify-center">
+                    <span class="material-symbols-outlined text-[18px]">chevron_left</span>
+                  </button>
+                  <div class="flex items-center gap-gutter-xs">
+                    <select id="calendar-month-select" aria-label="Mes" class="h-8 px-2 rounded bg-light-surface-container-low border border-light-outline-variant text-label-lg text-light-on-surface"></select>
+                    <select id="calendar-year-select" aria-label="Año" class="h-8 px-2 rounded bg-light-surface-container-low border border-light-outline-variant text-label-lg font-mono text-light-on-surface">
+                      <option value="2025">2025</option>
+                      <option value="2026" selected>2026</option>
+                      <option value="2027">2027</option>
+                      <option value="2028">2028</option>
+                    </select>
+                  </div>
+                  <button type="button" id="next-month-btn" aria-label="Mes siguiente" class="w-8 h-8 rounded border border-light-outline-variant text-light-on-surface-variant hover:bg-light-surface-container-low flex items-center justify-center">
+                    <span class="material-symbols-outlined text-[18px]">chevron_right</span>
+                  </button>
+                </div>
+                <div class="grid grid-cols-7 text-center text-label-sm text-light-outline">
+                  <span>L</span><span>M</span><span>X</span><span>J</span><span>V</span><span>S</span><span>D</span>
+                </div>
+                <div id="calendar-grid" class="grid grid-cols-7 gap-1"></div>
+                <div class="pt-gutter-sm border-t border-light-outline-variant flex items-center justify-between gap-2">
+                  <div class="flex items-center gap-gutter-sm text-label-sm text-light-outline">
+                    <span class="inline-flex items-center gap-1"><span class="w-1.5 h-1.5 rounded-full bg-light-primary"></span>Citas</span>
+                    <span class="inline-flex items-center gap-1"><span class="w-1.5 h-1.5 rounded-full bg-status-waiting-fg"></span>Tareas</span>
+                  </div>
+                  <button type="button" id="today-btn" class="px-gutter-md py-1 rounded border border-light-outline-variant text-label-md text-light-primary hover:bg-light-surface-container-low">Hoy</button>
+                </div>
+              </div>
+
+              <!-- Resumen compacto de tareas (visible en pestaña Citas) -->
+              <div id="agenda-tasks-summary-card" class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-lg space-y-gutter-sm">
+                <div class="flex items-center justify-between gap-2">
+                  <div class="flex items-center gap-1.5 min-w-0">
+                    <h2 class="font-headline text-title-md text-light-on-surface truncate">Tareas pendientes</h2>
+                    <span id="rail-tasks-badge" class="px-1.5 py-0.5 rounded-sm bg-light-surface-container text-light-on-surface-variant text-label-sm font-mono">0</span>
+                  </div>
+                  <button type="button" id="rail-view-all-tasks-btn" class="text-label-sm text-light-primary hover:underline shrink-0">Ver todas →</button>
+                </div>
+                <div id="rail-tasks-list" class="divide-y divide-light-outline-variant"></div>
+              </div>
+
+              <!-- Resumen numérico de tareas (visible en pestaña Tareas) -->
+              <div id="tasks-stats-card" hidden class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-lg space-y-gutter-md">
+                <h2 class="font-headline text-title-md text-light-on-surface">Control de tareas</h2>
+                <div class="grid grid-cols-2 gap-gutter-sm">
+                  <div class="p-gutter-sm rounded bg-status-cancelled-bg/50 border border-status-cancelled-fg/20">
+                    <p class="text-label-sm text-status-cancelled-fg">Vencidas</p>
+                    <p id="stat-tasks-overdue" class="font-mono text-headline-md text-status-cancelled-fg mt-0.5">0</p>
+                  </div>
+                  <div class="p-gutter-sm rounded bg-light-surface-container-low border border-light-outline-variant">
+                    <p class="text-label-sm text-light-outline">Para hoy</p>
+                    <p id="stat-tasks-today" class="font-mono text-headline-md text-light-primary mt-0.5">0</p>
+                  </div>
+                  <div class="p-gutter-sm rounded bg-status-waiting-bg/50 border border-light-outline-variant">
+                    <p class="text-label-sm text-status-waiting-fg">Urgentes</p>
+                    <p id="stat-tasks-urgent" class="font-mono text-headline-md text-status-waiting-fg mt-0.5">0</p>
+                  </div>
+                  <div class="p-gutter-sm rounded bg-status-confirmed-bg/50 border border-light-outline-variant">
+                    <p class="text-label-sm text-status-confirmed-fg">Completadas</p>
+                    <p id="stat-tasks-done" class="font-mono text-headline-md text-status-confirmed-fg mt-0.5">0</p>
+                  </div>
+                </div>
+                <button type="button" id="rail-new-task-btn" class="w-full h-9 rounded bg-light-primary text-light-on-primary text-label-lg hover:bg-light-primary-container inline-flex items-center justify-center gap-1.5">
+                  <span class="material-symbols-outlined text-[18px]">add</span>
+                  <span>Nueva tarea</span>
+                </button>
+              </div>
+
+              <div id="agenda-status-legend-card" class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-lg space-y-gutter-sm">
+                <h2 class="font-headline text-title-md text-light-on-surface">Estados de cita</h2>
+                <div class="flex flex-wrap gap-1.5">
+                  <span class="px-2 py-0.5 rounded-sm text-label-sm bg-status-scheduled-bg text-status-scheduled-fg">Programada</span>
+                  <span class="px-2 py-0.5 rounded-sm text-label-sm bg-status-confirmed-bg text-status-confirmed-fg">Confirmada</span>
+                  <span class="px-2 py-0.5 rounded-sm text-label-sm bg-status-waiting-bg text-status-waiting-fg">En espera</span>
+                  <span class="px-2 py-0.5 rounded-sm text-label-sm bg-status-consulting-bg text-status-consulting-fg">En consulta</span>
+                  <span class="px-2 py-0.5 rounded-sm text-label-sm bg-status-finished-bg text-status-finished-fg">Finalizada</span>
+                  <span class="px-2 py-0.5 rounded-sm text-label-sm bg-status-cancelled-bg text-status-cancelled-fg">Cancelada</span>
+                </div>
+              </div>
+            </aside>
+          </div>
+        </main>
+      </div>
+    </div>
+
+    <!-- Modal rápido: Vista rápida del paciente (con accesos a Abrir cita y Ver historial clínico) -->
+    <div id="quick-patient-modal" hidden class="modal-surface fixed inset-0 z-50 bg-light-on-surface/35 flex items-center justify-center p-gutter-lg">
+      <div role="dialog" aria-modal="true" aria-labelledby="quick-patient-title" class="w-full max-w-lg bg-light-surface-container-lowest border border-light-outline-variant rounded-md overflow-hidden">
+        <div class="px-gutter-xl py-gutter-md border-b border-light-outline-variant flex items-center justify-between">
+          <div>
+            <h2 id="quick-patient-title" class="font-headline text-headline-md text-light-on-surface">Vista rápida del paciente</h2>
+            <p id="qp-subtitle" class="text-label-md text-light-outline"></p>
+          </div>
+          <button type="button" id="close-qp-btn" aria-label="Cerrar" class="w-8 h-8 rounded border border-light-outline-variant text-light-on-surface-variant hover:bg-light-surface-container-low flex items-center justify-center">
+            <span class="material-symbols-outlined text-[18px]">close</span>
+          </button>
+        </div>
+        <div id="qp-body" class="p-gutter-xl space-y-gutter-md text-body-sm"></div>
+        <div class="px-gutter-xl py-gutter-md border-t border-light-outline-variant flex flex-wrap items-center justify-end gap-gutter-sm">
+          <a id="qp-history-link" href="../historial-clinico/HistorialClinico.html" class="h-9 px-gutter-md rounded border border-light-outline-variant bg-light-surface-container-lowest text-label-lg text-light-on-surface hover:bg-light-surface-container-low inline-flex items-center gap-1.5">
+            <span class="material-symbols-outlined text-[18px]">medical_information</span>
+            <span>Ver historial clínico</span>
+          </a>
+          <a id="qp-cita-link" href="../cita/Cita.html" class="h-9 px-gutter-lg rounded bg-light-primary text-light-on-primary text-label-lg hover:bg-light-primary-container inline-flex items-center gap-1.5">
+            <span class="material-symbols-outlined text-[18px]">edit_calendar</span>
+            <span>Abrir cita</span>
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <script>
+${renderCoreRuntimeJs()}
+      initShell();
+
+      const MONTHS = ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
+      const MONTHS_SHORT = ['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
+      const DAYS_FULL = ['Domingo','Lunes','Martes','Miércoles','Jueves','Viernes','Sábado'];
+      const TODAY_ISO = '2026-12-17';
+
+      let activeTab = urlParams.get('tab') === 'tareas' ? 'tareas' : 'citas';
+      let selectedDate = TODAY_ISO;
+      let viewYear = 2026;
+      let viewMonth = 11; // 0-indexed Dec
+      let dragId = null;
+      let openRescheduleTaskId = null;
+
+      // Populate staff filters
+      const profSel = document.getElementById('filter-professional');
+      const taskStaffSel = document.getElementById('task-staff-filter');
+      state.staff.forEach(s => {
+        const opt = document.createElement('option');
+        opt.value = s.name;
+        opt.textContent = s.name;
+        profSel.appendChild(opt);
+
+        const topt = document.createElement('option');
+        topt.value = s.id;
+        topt.textContent = s.name;
+        taskStaffSel.appendChild(topt);
+      });
+
+      const monthSel = document.getElementById('calendar-month-select');
+      MONTHS.forEach((m, i) => {
+        const opt = document.createElement('option');
+        opt.value = String(i);
+        opt.textContent = m;
+        monthSel.appendChild(opt);
+      });
+
+      function formatLongDate(iso) {
+        const [y, m, d] = iso.split('-').map(Number);
+        const dt = new Date(y, m - 1, d);
+        return DAYS_FULL[dt.getDay()] + ', ' + d + ' de ' + MONTHS[m - 1].toLowerCase() + ' de ' + y;
+      }
+
+      function formatShortDate(iso) {
+        if (!iso) return '—';
+        if (iso === TODAY_ISO) return 'Hoy';
+        if (iso === addDaysIso(TODAY_ISO, 1)) return 'Mañana';
+        const [, m, d] = iso.split('-').map(Number);
+        return String(d).padStart(2, '0') + ' ' + MONTHS_SHORT[m - 1];
+      }
+
+      function addDaysIso(iso, days) {
+        const [y, m, d] = iso.split('-').map(Number);
+        const dt = new Date(y, m - 1, d + days);
+        return dt.getFullYear() + '-' + String(dt.getMonth() + 1).padStart(2, '0') + '-' + String(dt.getDate()).padStart(2, '0');
+      }
+
+      function prioRank(p) {
+        return p === 'Urgente' ? 0 : (p === 'Normal' ? 1 : 2);
+      }
+
+      function prioBadgeClass(p) {
+        if (p === 'Urgente') return 'bg-status-cancelled-bg text-status-cancelled-fg';
+        if (p === 'Baja') return 'bg-light-surface-container text-light-on-surface-variant';
+        return 'bg-status-scheduled-bg text-status-scheduled-fg';
+      }
+
+      function setAgendaTab(tab) {
+        activeTab = tab === 'tareas' ? 'tareas' : 'citas';
+        const isCitas = activeTab === 'citas';
+        document.getElementById('agenda-citas-view').hidden = !isCitas;
+        document.getElementById('agenda-tareas-view').hidden = isCitas;
+        document.getElementById('agenda-tasks-summary-card').hidden = !isCitas;
+        document.getElementById('agenda-status-legend-card').hidden = !isCitas;
+        document.getElementById('tasks-stats-card').hidden = isCitas;
+        const cBtn = document.getElementById('agenda-tab-citas');
+        const tBtn = document.getElementById('agenda-tab-tareas');
+        cBtn.setAttribute('aria-selected', String(isCitas));
+        tBtn.setAttribute('aria-selected', String(!isCitas));
+        cBtn.className = isCitas
+          ? 'pb-gutter-sm border-b-2 border-light-primary text-light-primary font-headline text-title-md inline-flex items-center gap-2 transition-colors'
+          : 'pb-gutter-sm border-b-2 border-transparent text-light-on-surface-variant hover:text-light-on-surface font-headline text-title-md inline-flex items-center gap-2 transition-colors';
+        tBtn.className = !isCitas
+          ? 'pb-gutter-sm border-b-2 border-light-primary text-light-primary font-headline text-title-md inline-flex items-center gap-2 transition-colors'
+          : 'pb-gutter-sm border-b-2 border-transparent text-light-on-surface-variant hover:text-light-on-surface font-headline text-title-md inline-flex items-center gap-2 transition-colors';
+        openRescheduleTaskId = null;
+        renderAll();
+      }
+
+      function rescheduleTask(taskId, newIso) {
+        const t = (state.tasks || []).find(x => x.id === taskId);
+        if (!t || !newIso) return;
+        t.dueDate = newIso;
+        if (t.status === 'Completada') t.status = 'Pendiente';
+        openRescheduleTaskId = null;
+        saveState(state);
+        renderAll();
+        if (window.showGlobalToast) window.showGlobalToast('Tarea reprogramada para ' + formatShortDate(newIso) + ' (' + newIso.split('-').reverse().join('/') + ').');
+      }
+
+      function toggleTaskDone(taskId) {
+        const t = (state.tasks || []).find(x => x.id === taskId);
+        if (!t) return;
+        t.status = t.status === 'Completada' ? 'Pendiente' : 'Completada';
+        if (openRescheduleTaskId === taskId) openRescheduleTaskId = null;
+        saveState(state);
+        renderAll();
+      }
+
+      function renderTaskRowHtml(t, isOverdue) {
+        const done = t.status === 'Completada';
+        const showResch = !done && openRescheduleTaskId === t.id;
+        const tomorrowIso = addDaysIso(TODAY_ISO, 1);
+        const nextWeekIso = addDaysIso(TODAY_ISO, 7);
+        return \`<div class="task-row-wrap">
+          <div data-task-id="\${t.id}" class="task-row cursor-pointer grid grid-cols-1 xl:grid-cols-[80px_minmax(0,1fr)_136px_132px_68px_196px] gap-gutter-sm px-gutter-md py-gutter-sm items-center transition-colors \${done ? 'bg-light-surface-container/85 hover:bg-light-surface-container' : 'hover:bg-light-surface-container-low/70'}">
+            <div>
+              <span class="px-2 py-0.5 rounded-sm text-label-sm font-medium \${done ? 'bg-light-surface-container-high text-light-on-surface-variant' : prioBadgeClass(t.priority)}">\${escHtml(t.priority)}</span>
+            </div>
+            <div class="min-w-0">
+              <p class="text-body-md font-medium truncate \${done ? 'line-through text-light-on-surface-variant' : 'text-light-on-surface'}">\${escHtml(t.title)}</p>
+              \${t.details ? \`<p class="text-label-sm text-light-outline truncate">\${escHtml(t.details)}</p>\` : ''}
+            </div>
+            <div class="min-w-0">
+              \${t.clientId ? \`<a href="../clientes/Clientes.html?clientId=\${t.clientId}" class="task-stop-prop text-body-sm \${done ? 'text-light-on-surface-variant' : 'text-light-primary'} hover:underline truncate block">\${escHtml(t.clientName || getClientById(t.clientId).name)}</a>\` : '<span class="text-label-sm text-light-outline">Sin cliente</span>'}
+            </div>
+            <p class="text-body-sm text-light-on-surface-variant truncate">\${escHtml(t.staffName)}</p>
+            <span class="text-label-md font-mono \${done ? 'text-light-outline' : (isOverdue ? 'text-status-cancelled-fg font-semibold' : (t.dueDate === TODAY_ISO ? 'text-light-primary font-semibold' : 'text-light-outline'))}">\${formatShortDate(t.dueDate)}</span>
+            <div class="flex items-center justify-end gap-1.5">
+              \${done
+                ? \`<span class="h-7 px-2 rounded border border-light-outline-variant bg-light-surface-container-high text-light-on-surface-variant text-label-sm inline-flex items-center gap-1 select-none" title="Pulsa la fila para editar o volver a activar">
+                    <span class="material-symbols-outlined text-[15px]">check_circle</span>
+                    <span>Completada</span>
+                  </span>\`
+                : \`<button type="button" data-toggle-task="\${t.id}" title="Marcar tarea como completada" class="task-stop-prop h-7 px-2 rounded border border-light-primary/40 bg-light-surface-container-lowest text-light-primary hover:bg-light-secondary-container/50 text-label-sm inline-flex items-center gap-1 transition-colors">
+                    <span class="material-symbols-outlined text-[15px]">check</span>
+                    <span>Completar</span>
+                  </button>\`
+              }
+              <button type="button" \${done ? 'disabled aria-disabled="true"' : \`data-open-resch="\${t.id}"\`} class="task-stop-prop h-7 px-2 rounded border text-label-sm inline-flex items-center gap-1 \${done ? 'border-light-outline-variant bg-light-surface-container-low text-light-outline opacity-45 cursor-not-allowed' : (showResch ? 'border-light-primary bg-light-secondary-container text-light-on-secondary-container' : (isOverdue ? 'border-status-cancelled-fg/40 bg-light-surface-container-lowest text-status-cancelled-fg hover:bg-status-cancelled-bg' : 'border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface-variant hover:border-light-primary hover:text-light-primary'))}" title="\${done ? 'Reprogramación bloqueada en tareas completadas' : 'Reprogramar fecha'}">
+                <span class="material-symbols-outlined text-[15px]">event_repeat</span>
+                <span>\${isOverdue && !done ? 'Reprog.' : 'Fecha'}</span>
+              </button>
+            </div>
+          </div>
+          \${showResch ? \`<div class="px-gutter-md py-gutter-sm bg-light-surface-container-low/90 border-t border-light-outline-variant flex flex-wrap items-center justify-between gap-gutter-sm">
+            <div class="flex flex-wrap items-center gap-1.5">
+              <span class="text-label-sm text-light-outline mr-1">Reprogramar a:</span>
+              <button type="button" data-resch-id="\${t.id}" data-resch-date="\${TODAY_ISO}" class="resch-apply-btn h-7 px-2.5 rounded border border-light-primary bg-light-surface-container-lowest text-label-sm text-light-primary hover:bg-light-secondary-container/50">Hoy (17 dic)</button>
+              <button type="button" data-resch-id="\${t.id}" data-resch-date="\${tomorrowIso}" class="resch-apply-btn h-7 px-2.5 rounded border border-light-outline-variant bg-light-surface-container-lowest text-label-sm text-light-on-surface hover:border-light-primary">Mañana (18 dic)</button>
+              <button type="button" data-resch-id="\${t.id}" data-resch-date="\${nextWeekIso}" class="resch-apply-btn h-7 px-2.5 rounded border border-light-outline-variant bg-light-surface-container-lowest text-label-sm text-light-on-surface hover:border-light-primary">+7 días (24 dic)</button>
+              <label class="inline-flex items-center gap-1.5 ml-1 text-label-sm text-light-outline">
+                <span>Otra fecha:</span>
+                <input type="date" data-resch-input="\${t.id}" value="\${t.dueDate}" class="resch-date-input h-7 px-2 rounded bg-light-surface-container-lowest border border-light-outline-variant text-label-sm font-mono text-light-on-surface" />
+              </label>
+            </div>
+            <button type="button" data-close-resch="\${t.id}" class="resch-close-btn h-7 px-2 rounded text-label-sm text-light-outline hover:text-light-on-surface">Cerrar</button>
+          </div>\` : ''}
+        </div>\`;
+      }
+
+      function bindTaskRowInteractions(container) {
+        container.querySelectorAll('.task-stop-prop').forEach(el => el.addEventListener('click', (e) => e.stopPropagation()));
+        container.querySelectorAll('[data-toggle-task]').forEach(btn => {
+          btn.addEventListener('click', () => toggleTaskDone(btn.dataset.toggleTask));
+        });
+        container.querySelectorAll('[data-open-resch]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            openRescheduleTaskId = openRescheduleTaskId === btn.dataset.openResch ? null : btn.dataset.openResch;
+            renderTasksView();
+          });
+        });
+        container.querySelectorAll('.resch-apply-btn').forEach(btn => {
+          btn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            rescheduleTask(btn.dataset.reschId, btn.dataset.reschDate);
+          });
+        });
+        container.querySelectorAll('.resch-date-input').forEach(inp => {
+          inp.addEventListener('click', (e) => e.stopPropagation());
+          inp.addEventListener('change', () => {
+            if (inp.value) rescheduleTask(inp.dataset.reschInput, inp.value);
+          });
+        });
+        container.querySelectorAll('.resch-close-btn').forEach(btn => {
+          btn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            openRescheduleTaskId = null;
+            renderTasksView();
+          });
+        });
+        container.querySelectorAll('.task-row').forEach(row => {
+          row.addEventListener('click', (e) => {
+            if (e.target.closest('button, a, input, select')) return;
+            const task = (state.tasks || []).find(x => x.id === row.dataset.taskId);
+            if (task && window.openTaskModal) window.openTaskModal(task);
+          });
+        });
+      }
+
+      function renderTasksView() {
+        const allTasks = state.tasks || [];
+        const scope = document.getElementById('task-scope-filter').value;
+        const staffVal = taskStaffSel.value;
+        const statusVal = document.getElementById('task-status-filter').value;
+
+        // Global stats & tab badges
+        const allPending = allTasks.filter(t => t.status !== 'Completada');
+        const allOverdue = allPending.filter(t => t.dueDate < TODAY_ISO);
+        const allToday = allPending.filter(t => t.dueDate === TODAY_ISO);
+        const allUrgent = allPending.filter(t => t.priority === 'Urgente');
+        const allDone = allTasks.filter(t => t.status === 'Completada');
+
+        const tabBadge = document.getElementById('agenda-tab-tareas-count');
+        tabBadge.textContent = String(allPending.length);
+        tabBadge.className = allOverdue.length > 0
+          ? 'px-1.5 py-0.5 rounded-sm bg-status-cancelled-bg text-status-cancelled-fg text-label-sm font-mono font-semibold'
+          : 'px-1.5 py-0.5 rounded-sm bg-light-surface-container text-light-on-surface-variant text-label-sm font-mono';
+
+        document.getElementById('stat-tasks-overdue').textContent = String(allOverdue.length);
+        document.getElementById('stat-tasks-today').textContent = String(allToday.length);
+        document.getElementById('stat-tasks-urgent').textContent = String(allUrgent.length);
+        document.getElementById('stat-tasks-done').textContent = String(allDone.length);
+
+        // Compact right-rail summary card (visible on Citas tab)
+        const railBadge = document.getElementById('rail-tasks-badge');
+        railBadge.textContent = String(allPending.length);
+        railBadge.className = allOverdue.length > 0
+          ? 'px-1.5 py-0.5 rounded-sm bg-status-cancelled-bg text-status-cancelled-fg text-label-sm font-mono font-semibold'
+          : 'px-1.5 py-0.5 rounded-sm bg-light-surface-container text-light-on-surface-variant text-label-sm font-mono';
+        const railFocus = allPending
+          .filter(t => t.dueDate <= selectedDate || t.dueDate <= TODAY_ISO)
+          .sort((a, b) => (a.dueDate < TODAY_ISO ? -1 : 0) - (b.dueDate < TODAY_ISO ? -1 : 0) || prioRank(a.priority) - prioRank(b.priority) || a.dueDate.localeCompare(b.dueDate))
+          .slice(0, 3);
+        const railList = document.getElementById('rail-tasks-list');
+        if (!railFocus.length) {
+          railList.innerHTML = '<p class="py-gutter-sm text-body-sm text-light-outline">Sin tareas pendientes para hoy.</p>';
+        } else {
+          railList.innerHTML = railFocus.map(t => {
+            const ov = t.dueDate < TODAY_ISO;
+            return \`<div class="py-gutter-sm space-y-1.5">
+              <button type="button" data-rail-edit="\${t.id}" class="text-left text-body-sm font-medium text-light-on-surface hover:text-light-primary line-clamp-2 leading-snug block w-full">\${escHtml(t.title)}</button>
+              <div class="flex flex-wrap items-center justify-between gap-1.5">
+                <div class="flex flex-wrap items-center gap-1.5 min-w-0">
+                  <span class="px-1.5 py-0.5 rounded-sm text-[11px] font-medium \${prioBadgeClass(t.priority)}">\${escHtml(t.priority)}</span>
+                  <span class="text-label-sm text-light-outline truncate">\${escHtml(t.staffName)}</span>
+                  <span class="text-label-sm font-mono \${ov ? 'text-status-cancelled-fg font-semibold' : 'text-light-outline'}">\${ov ? 'Vencida · ' + formatShortDate(t.dueDate) : formatShortDate(t.dueDate)}</span>
+                </div>
+                <div class="flex items-center gap-1 shrink-0">
+                  <button type="button" data-rail-done="\${t.id}" class="px-1.5 py-0.5 rounded-sm border border-light-primary/40 text-[11px] text-light-primary hover:bg-light-secondary-container/40">Completar</button>
+                  \${ov ? \`<button type="button" data-rail-today="\${t.id}" class="px-1.5 py-0.5 rounded-sm border border-light-outline-variant text-[11px] text-light-on-surface-variant hover:border-light-primary hover:text-light-primary">Hoy</button>\` : ''}
+                </div>
+              </div>
+            </div>\`;
+          }).join('');
+          railList.querySelectorAll('[data-rail-done]').forEach(b => b.addEventListener('click', () => toggleTaskDone(b.dataset.railDone)));
+          railList.querySelectorAll('[data-rail-today]').forEach(b => b.addEventListener('click', () => rescheduleTask(b.dataset.railToday, TODAY_ISO)));
+          railList.querySelectorAll('[data-rail-edit]').forEach(b => b.addEventListener('click', () => {
+            const t = allTasks.find(x => x.id === b.dataset.railEdit);
+            if (t && window.openTaskModal) window.openTaskModal(t);
+          }));
+        }
+
+        const matchStaff = (t) => staffVal === 'all' || (staffVal === 'mine' ? t.staffId === 'vet1' : t.staffId === staffVal);
+        const matchStatus = (t) => {
+          if (statusVal === 'pending') return t.status !== 'Completada';
+          if (statusVal === 'urgent') return t.status !== 'Completada' && t.priority === 'Urgente';
+          if (statusVal === 'completed') return t.status === 'Completada';
+          return true;
+        };
+
+        // Overdue block (shown whenever viewing pending/urgent/all, never duplicated in main list)
+        const overdueVisible = statusVal === 'completed'
+          ? []
+          : allTasks
+              .filter(t => t.status !== 'Completada' && t.dueDate < TODAY_ISO)
+              .filter(matchStaff)
+              .filter(t => statusVal !== 'urgent' || t.priority === 'Urgente')
+              .sort((a, b) => prioRank(a.priority) - prioRank(b.priority) || a.dueDate.localeCompare(b.dueDate));
+
+        const overdueBox = document.getElementById('tasks-overdue-box');
+        const overdueList = document.getElementById('tasks-overdue-list');
+        if (overdueVisible.length) {
+          overdueBox.hidden = false;
+          document.getElementById('tasks-overdue-count').textContent = String(overdueVisible.length);
+          overdueList.innerHTML = overdueVisible.map(t => renderTaskRowHtml(t, true)).join('');
+          bindTaskRowInteractions(overdueList);
+        } else {
+          overdueBox.hidden = true;
+          overdueList.innerHTML = '';
+        }
+
+        const overdueIds = new Set(overdueVisible.map(t => t.id));
+        const weekEnd = addDaysIso(selectedDate, 6);
+        const mainTasks = allTasks
+          .filter(t => !overdueIds.has(t.id))
+          .filter(matchStaff)
+          .filter(matchStatus)
+          .filter(t => {
+            if (scope === 'day') return t.dueDate === selectedDate;
+            if (scope === 'week') return t.dueDate >= selectedDate && t.dueDate <= weekEnd;
+            return true;
+          })
+          .sort((a, b) => (a.status === 'Completada' ? 1 : 0) - (b.status === 'Completada' ? 1 : 0) || a.dueDate.localeCompare(b.dueDate) || prioRank(a.priority) - prioRank(b.priority));
+
+        const totalShown = overdueVisible.length + mainTasks.length;
+        document.getElementById('tasks-count-badge').textContent = totalShown + (totalShown === 1 ? ' tarea' : ' tareas');
+
+        const mainList = document.getElementById('tasks-list');
+        const mainEmpty = document.getElementById('tasks-empty');
+        if (!mainTasks.length) {
+          mainList.innerHTML = '';
+          mainEmpty.hidden = overdueVisible.length > 0;
+        } else {
+          mainEmpty.hidden = true;
+          mainList.innerHTML = mainTasks.map(t => renderTaskRowHtml(t, t.dueDate < TODAY_ISO)).join('');
+          bindTaskRowInteractions(mainList);
+        }
+      }
+
+      function renderAgenda() {
+        document.getElementById('agenda-date-heading').textContent = formatLongDate(selectedDate);
+        const prof = profSel.value;
+        const st = document.getElementById('filter-status').value;
+        const dayAll = state.appointments.filter(a => a.date === selectedDate);
+        document.getElementById('agenda-tab-citas-count').textContent = String(dayAll.length);
+        const rows = dayAll
+          .filter(a => prof === 'all' || a.vet === prof)
+          .filter(a => st === 'all' || a.status === st)
+          .sort((a, b) => a.time.localeCompare(b.time));
+
+        document.getElementById('agenda-count-badge').textContent = rows.length + (rows.length === 1 ? ' cita' : ' citas');
+        const listEl = document.getElementById('agenda-list');
+        const emptyEl = document.getElementById('agenda-empty');
+        if (!rows.length) {
+          listEl.innerHTML = '';
+          emptyEl.hidden = false;
+          return;
+        }
+        emptyEl.hidden = true;
+        listEl.innerHTML = rows.map(a => {
+          const pet = getPetById(a.petId);
+          const owner = getClientById(a.clientId);
+          return \`<div draggable="true" data-apt-id="\${a.id}" data-cita-href="../cita/Cita.html?appointmentId=\${a.id}" class="agenda-row cursor-pointer grid grid-cols-1 xl:grid-cols-[76px_132px_128px_minmax(0,1fr)_120px_122px_58px] gap-gutter-sm px-gutter-md py-gutter-sm items-center hover:bg-light-surface-container-low/70 transition-colors">
+            <div class="flex items-center gap-1.5">
+              <span class="material-symbols-outlined text-[16px] text-light-outline cursor-grab" title="Arrastrar para intercambiar horario">drag_indicator</span>
+              <div>
+                <p class="font-mono text-mono-md text-light-on-surface">\${escHtml(a.time)}</p>
+                <p class="text-label-sm text-light-outline font-mono">\${a.duration} min</p>
+              </div>
+            </div>
+            <div class="min-w-0">
+              <button type="button" data-qp-apt="\${a.id}" class="open-qp-btn text-left text-title-md text-light-primary hover:underline truncate block max-w-full">\${escHtml(pet ? pet.name : 'Sin mascota')}</button>
+              <p class="text-label-sm text-light-outline truncate">\${escHtml(pet ? pet.species + ' · ' + pet.breed : '—')}</p>
+            </div>
+            <div class="min-w-0">
+              <a href="../clientes/Clientes.html?clientId=\${owner.id}" class="row-stop-prop text-body-sm text-light-on-surface hover:text-light-primary hover:underline truncate block">\${escHtml(owner.name)}</a>
+              <p class="text-label-sm font-mono text-light-outline truncate">\${escHtml(owner.phone)}</p>
+            </div>
+            <div class="min-w-0">
+              <p class="text-body-sm text-light-on-surface truncate">\${escHtml(a.reason)}</p>
+              <p class="text-label-sm text-light-outline truncate">\${escHtml(a.type)} · \${escHtml(a.room)}</p>
+            </div>
+            <p class="text-body-sm text-light-on-surface-variant truncate">\${escHtml(a.vet)}</p>
+            <div>
+              <select data-status-apt="\${a.id}" aria-label="Estado de la cita" class="apt-status-sel row-stop-prop w-full h-7 px-2 rounded-sm border-0 text-label-sm font-semibold \${badgeClassFor(a.status)}">
+                \${['Programada','Confirmada','En espera','En consulta','Finalizada','Cancelada'].map(s => \`<option value="\${s}" \${a.status === s ? 'selected' : ''}>\${s}</option>\`).join('')}
+              </select>
+            </div>
+            <div class="flex items-center justify-end">
+              <a href="../historial-clinico/HistorialClinico.html?petId=\${a.petId}&from=agenda" title="Abrir historial clínico" class="row-stop-prop h-7 px-2.5 rounded border border-light-outline-variant bg-light-surface-container-lowest text-label-sm font-mono text-light-on-surface-variant hover:text-light-primary hover:border-light-primary inline-flex items-center justify-center">HC</a>
+            </div>
+          </div>\`;
+        }).join('');
+
+        // Clicking anywhere on the row navigates to Cita, preserving internal interactive controls
+        listEl.querySelectorAll('.row-stop-prop').forEach(el => {
+          el.addEventListener('click', (e) => e.stopPropagation());
+        });
+        listEl.querySelectorAll('.agenda-row').forEach(row => {
+          row.addEventListener('click', (e) => {
+            if (e.target.closest('button, a, select, input')) return;
+            const href = row.dataset.citaHref;
+            if (href) window.location.href = href;
+          });
+        });
+
+        // Status change
+        listEl.querySelectorAll('.apt-status-sel').forEach(sel => {
+          sel.addEventListener('change', () => {
+            const apt = state.appointments.find(x => x.id === sel.dataset.statusApt);
+            if (apt) { apt.status = sel.value; saveState(state); renderAgenda(); }
+          });
+        });
+
+        // Quick patient modal
+        listEl.querySelectorAll('.open-qp-btn').forEach(btn => {
+          btn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            const apt = state.appointments.find(x => x.id === btn.dataset.qpApt);
+            if (!apt) return;
+            const pet = getPetById(apt.petId);
+            const owner = getClientById(apt.clientId);
+            const debt = getClientPendingDebt(owner.id);
+            document.getElementById('qp-subtitle').textContent = (pet ? pet.name + ' · ' + pet.species + ' (' + pet.breed + ')' : '') + ' · Cita ' + apt.time;
+            document.getElementById('qp-body').innerHTML = \`
+              <div class="grid grid-cols-2 gap-gutter-md p-gutter-md rounded bg-light-surface-container-low border border-light-outline-variant">
+                <div><p class="text-label-sm text-light-outline">Propietario</p><p class="text-title-md text-light-on-surface">\${escHtml(owner.name)}</p><p class="text-label-md font-mono text-light-outline">\${escHtml(owner.phone)}</p></div>
+                <div><p class="text-label-sm text-light-outline">Datos paciente</p><p class="text-body-sm text-light-on-surface">\${escHtml(pet ? pet.age + ' · ' + pet.weight + ' kg' : '—')}</p><p class="text-label-sm font-mono text-light-outline">Chip: \${escHtml(pet ? pet.chip : '—')}</p></div>
+              </div>
+              \${pet && pet.alerts ? \`<div class="p-gutter-md rounded bg-light-error-container text-light-on-error-container flex items-start gap-2"><span class="material-symbols-outlined text-[18px] shrink-0">warning</span><p class="text-body-sm">\${escHtml(pet.alerts)}</p></div>\` : ''}
+              <div><p class="text-label-sm text-light-outline">Motivo de la cita (\${escHtml(apt.vet)} · \${escHtml(apt.room)})</p><p class="text-body-md text-light-on-surface mt-0.5">\${escHtml(apt.reason)}</p></div>
+              \${apt.notes ? \`<div><p class="text-label-sm text-light-outline">Notas de recepción</p><p class="text-body-sm text-light-on-surface-variant mt-0.5">\${escHtml(apt.notes)}</p></div>\` : ''}
+              <div class="flex items-center justify-between pt-gutter-sm border-t border-light-outline-variant">
+                <span class="text-label-md text-light-outline">Saldo pendiente del cliente</span>
+                <span class="font-mono text-label-lg \${debt > 0 ? 'text-status-waiting-fg' : 'text-status-confirmed-fg'}">\${fmtEuro(debt)}</span>
+              </div>
+            \`;
+            document.getElementById('qp-history-link').href = '../historial-clinico/HistorialClinico.html?petId=' + apt.petId + '&from=agenda';
+            document.getElementById('qp-cita-link').href = '../cita/Cita.html?appointmentId=' + apt.id;
+            document.getElementById('quick-patient-modal').hidden = false;
+          });
+        });
+
+        // Drag and drop time swap
+        listEl.querySelectorAll('.agenda-row').forEach(row => {
+          row.addEventListener('dragstart', () => { dragId = row.dataset.aptId; row.classList.add('opacity-50'); });
+          row.addEventListener('dragend', () => { row.classList.remove('opacity-50'); });
+          row.addEventListener('dragover', (e) => { e.preventDefault(); });
+          row.addEventListener('drop', (e) => {
+            e.preventDefault();
+            const targetId = row.dataset.aptId;
+            if (!dragId || dragId === targetId) return;
+            const a1 = state.appointments.find(x => x.id === dragId);
+            const a2 = state.appointments.find(x => x.id === targetId);
+            if (a1 && a2) {
+              const tmp = a1.time; a1.time = a2.time; a2.time = tmp;
+              saveState(state);
+              renderAgenda();
+            }
+          });
+        });
+      }
+
+      function renderCalendar() {
+        monthSel.value = String(viewMonth);
+        document.getElementById('calendar-year-select').value = String(viewYear);
+        const grid = document.getElementById('calendar-grid');
+        const firstDay = new Date(viewYear, viewMonth, 1);
+        const startOffset = (firstDay.getDay() + 6) % 7; // Monday = 0
+        const daysInMonth = new Date(viewYear, viewMonth + 1, 0).getDate();
+        const busyDates = new Set(state.appointments.map(a => a.date));
+        const taskDates = new Set((state.tasks || []).filter(t => t.status !== 'Completada').map(t => t.dueDate));
+
+        let html = '';
+        for (let i = 0; i < startOffset; i++) html += '<div></div>';
+        for (let d = 1; d <= daysInMonth; d++) {
+          const iso = viewYear + '-' + String(viewMonth + 1).padStart(2, '0') + '-' + String(d).padStart(2, '0');
+          const isSel = iso === selectedDate;
+          const isToday = iso === TODAY_ISO;
+          const hasApts = busyDates.has(iso);
+          const hasTasks = taskDates.has(iso);
+          const cls = isSel
+            ? 'bg-light-primary text-light-on-primary font-semibold'
+            : (isToday ? 'bg-light-secondary-container text-light-on-secondary-container font-semibold' : 'text-light-on-surface hover:bg-light-surface-container-low');
+          html += \`<button type="button" data-cal-date="\${iso}" class="cal-day-btn relative h-9 rounded text-label-md font-mono flex flex-col items-center justify-center transition-colors \${cls}">
+            <span>\${d}</span>
+            \${(hasApts || hasTasks) ? \`<span class="flex items-center gap-0.5 mt-0.5">\${hasApts ? \`<span class="w-1 h-1 rounded-full \${isSel ? 'bg-light-on-primary' : 'bg-light-primary'}"></span>\` : ''}\${hasTasks ? \`<span class="w-1 h-1 rounded-full \${isSel ? 'bg-light-on-primary/80' : 'bg-status-waiting-fg'}"></span>\` : ''}</span>\` : ''}
+          </button>\`;
+        }
+        grid.innerHTML = html;
+        grid.querySelectorAll('.cal-day-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            selectedDate = btn.dataset.calDate;
+            if (activeTab === 'tareas') document.getElementById('task-scope-filter').value = 'day';
+            renderAll();
+          });
+        });
+      }
+
+      function renderAll() {
+        renderCalendar();
+        renderAgenda();
+        renderTasksView();
+      }
+
+      document.getElementById('agenda-tab-citas').addEventListener('click', () => setAgendaTab('citas'));
+      document.getElementById('agenda-tab-tareas').addEventListener('click', () => setAgendaTab('tareas'));
+      document.getElementById('rail-view-all-tasks-btn').addEventListener('click', () => setAgendaTab('tareas'));
+      document.getElementById('rail-new-task-btn').addEventListener('click', () => window.openTaskModal && window.openTaskModal(null));
+      document.getElementById('tasks-empty-new-btn').addEventListener('click', () => window.openTaskModal && window.openTaskModal(null));
+      document.getElementById('task-scope-filter').addEventListener('change', renderTasksView);
+      taskStaffSel.addEventListener('change', renderTasksView);
+      document.getElementById('task-status-filter').addEventListener('change', renderTasksView);
+      document.getElementById('reschedule-all-overdue-today-btn').addEventListener('click', () => {
+        let moved = 0;
+        (state.tasks || []).forEach(t => {
+          if (t.status !== 'Completada' && t.dueDate < TODAY_ISO) {
+            t.dueDate = TODAY_ISO;
+            moved++;
+          }
+        });
+        if (!moved) return;
+        openRescheduleTaskId = null;
+        saveState(state);
+        renderAll();
+        if (window.showGlobalToast) window.showGlobalToast(moved + (moved === 1 ? ' tarea vencida pasada a hoy.' : ' tareas vencidas pasadas a hoy.'));
+      });
+      window.addEventListener('vetelrocho:tasks-updated', renderAll);
+
+      document.getElementById('close-qp-btn').addEventListener('click', () => { document.getElementById('quick-patient-modal').hidden = true; });
+      profSel.addEventListener('change', renderAgenda);
+      document.getElementById('filter-status').addEventListener('change', renderAgenda);
+      monthSel.addEventListener('change', () => { viewMonth = Number(monthSel.value); renderCalendar(); });
+      document.getElementById('calendar-year-select').addEventListener('change', (e) => { viewYear = Number(e.target.value); renderCalendar(); });
+      document.getElementById('prev-month-btn').addEventListener('click', () => {
+        viewMonth--;
+        if (viewMonth < 0) { viewMonth = 11; viewYear = Math.max(2025, viewYear - 1); }
+        renderCalendar();
+      });
+      document.getElementById('next-month-btn').addEventListener('click', () => {
+        viewMonth++;
+        if (viewMonth > 11) { viewMonth = 0; viewYear = Math.min(2028, viewYear + 1); }
+        renderCalendar();
+      });
+      document.getElementById('today-btn').addEventListener('click', () => {
+        selectedDate = TODAY_ISO; viewYear = 2026; viewMonth = 11;
+        renderAll();
+      });
+
+      setAgendaTab(activeTab);
+    </script>
+  </body>
+</html>`;
+
+writeScreen("screens/agenda-principal/AgendaPrincipal.html", agendaHtml);
+
+// ============================================================================
+// 2. CITA (Creación y Edición — Active parent: Agenda)
+// ============================================================================
+const citaHtml = `${renderHead("Cita")}
+  <body class="bg-light-surface text-light-on-surface font-body antialiased">
+    <div class="min-h-screen flex">
+${renderSidebar("agenda")}
+      <div class="flex-1 min-w-0 flex flex-col">
+${renderHeader()}
+        <main class="flex-1 p-page-margin space-y-gutter-lg">
+          <!-- Cabecera de Cita -->
+          <div class="flex flex-wrap items-center justify-between gap-gutter-md">
+            <div class="flex items-center gap-gutter-md min-w-0">
+              <a href="../agenda-principal/AgendaPrincipal.html" class="h-9 px-gutter-md rounded border border-light-outline-variant bg-light-surface-container-lowest text-label-lg text-light-on-surface-variant hover:bg-light-surface-container-low inline-flex items-center gap-1.5">
+                <span class="material-symbols-outlined text-[18px]">arrow_back</span>
+                <span>Agenda</span>
+              </a>
+              <div class="min-w-0">
+                <div class="flex flex-wrap items-center gap-gutter-sm">
+                  <h1 id="cita-heading" class="font-headline text-headline-lg text-light-on-surface truncate">Cita C-2026-1142 · Kira</h1>
+                  <span id="cita-status-badge" class="px-2 py-0.5 rounded-sm text-label-sm bg-status-consulting-bg text-status-consulting-fg">En consulta</span>
+                </div>
+                <p id="cita-subtitle" class="text-body-sm text-light-outline mt-0.5">Jueves, 17 de diciembre de 2026 · 10:00 (30 min) · Dra. Marta Gómez</p>
+              </div>
+            </div>
+            <div class="flex flex-wrap items-center gap-gutter-sm">
+              <button type="button" id="save-cita-btn" class="h-9 px-gutter-lg rounded border border-light-outline-variant bg-light-surface-container-lowest text-label-lg text-light-on-surface hover:bg-light-surface-container-low inline-flex items-center gap-1.5">
+                <span class="material-symbols-outlined text-[18px]">save</span>
+                <span>Guardar cita</span>
+              </button>
+              <a id="start-batch-btn" hidden href="../operacion-lote/OperacionLote.html" class="h-9 px-gutter-md rounded border border-light-primary bg-light-secondary-container/35 text-label-lg text-light-primary hover:bg-light-secondary-container inline-flex items-center gap-1.5">
+                <span class="material-symbols-outlined text-[18px]">layers</span>
+                <span>Iniciar lote</span>
+              </a>
+              <a id="start-visit-btn" href="../consulta-visita/ConsultaVisita.html" class="h-9 px-gutter-lg rounded bg-light-primary text-light-on-primary text-label-lg hover:bg-light-primary-container inline-flex items-center gap-1.5">
+                <span class="material-symbols-outlined text-[18px]">stethoscope</span>
+                <span>Iniciar Consulta / Visita</span>
+              </a>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_340px] gap-gutter-xl items-start">
+            <!-- Formulario principal -->
+            <div class="space-y-gutter-lg">
+              <section class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-xl space-y-gutter-md">
+                <div class="flex items-center justify-between gap-2">
+                  <h2 class="font-headline text-headline-md text-light-on-surface">Cliente y paciente</h2>
+                  <div class="flex items-center gap-gutter-sm">
+                    <a id="cita-client-link" href="../clientes/Clientes.html" class="text-label-md text-light-primary hover:underline inline-flex items-center gap-1">
+                      <span class="material-symbols-outlined text-[16px]">group</span><span>Propietario</span>
+                    </a>
+                    <a id="cita-history-link" href="../historial-clinico/HistorialClinico.html" class="text-label-md text-light-primary hover:underline inline-flex items-center gap-1">
+                      <span class="material-symbols-outlined text-[16px]">medical_information</span><span>Ver historial clínico</span>
+                    </a>
+                  </div>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-gutter-md">
+                  <div>
+                    <label for="c-client" class="block text-label-md text-light-on-surface mb-1">Cliente / Propietario *</label>
+                    <select id="c-client" class="w-full h-9 px-gutter-md rounded bg-light-surface-container-low border border-light-outline-variant text-body-sm text-light-on-surface focus:bg-light-surface-container-lowest focus:border-light-primary"></select>
+                  </div>
+                  <div>
+                    <label for="c-pet" class="block text-label-md text-light-on-surface mb-1">Mascota / Paciente *</label>
+                    <select id="c-pet" class="w-full h-9 px-gutter-md rounded bg-light-surface-container-low border border-light-outline-variant text-body-sm text-light-on-surface focus:bg-light-surface-container-lowest focus:border-light-primary"></select>
+                  </div>
+                </div>
+                <div id="cita-alert-box" hidden class="p-gutter-md rounded bg-light-error-container text-light-on-error-container flex items-start gap-2 text-body-sm">
+                  <span class="material-symbols-outlined text-[18px] shrink-0">warning</span>
+                  <span id="cita-alert-text"></span>
+                </div>
+              </section>
+
+              <section class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-xl space-y-gutter-md">
+                <div class="flex items-center justify-between gap-2">
+                  <h2 class="font-headline text-headline-md text-light-on-surface">Fecha, horario y asignación</h2>
+                  <button type="button" id="config-types-btn" class="h-8 px-gutter-md rounded border border-light-outline-variant text-label-md text-light-on-surface-variant hover:bg-light-surface-container-low inline-flex items-center gap-1">
+                    <span class="material-symbols-outlined text-[16px]">tune</span><span>Tipos de cita</span>
+                  </button>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-gutter-md">
+                  <div>
+                    <label for="c-date" class="block text-label-md text-light-on-surface mb-1">Fecha *</label>
+                    <input id="c-date" type="date" class="w-full h-9 px-gutter-md rounded bg-light-surface-container-low border border-light-outline-variant text-mono-md font-mono text-light-on-surface focus:bg-light-surface-container-lowest focus:border-light-primary" />
+                  </div>
+                  <div>
+                    <label for="c-time" class="block text-label-md text-light-on-surface mb-1">Hora de inicio *</label>
+                    <input id="c-time" type="time" class="w-full h-9 px-gutter-md rounded bg-light-surface-container-low border border-light-outline-variant text-mono-md font-mono text-light-on-surface focus:bg-light-surface-container-lowest focus:border-light-primary" />
+                  </div>
+                  <div>
+                    <label for="c-duration" class="block text-label-md text-light-on-surface mb-1">Duración</label>
+                    <select id="c-duration" class="w-full h-9 px-gutter-md rounded bg-light-surface-container-low border border-light-outline-variant text-body-sm text-light-on-surface">
+                      <option value="15">15 min</option>
+                      <option value="30">30 min</option>
+                      <option value="45">45 min</option>
+                      <option value="60">60 min</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label for="c-type" class="block text-label-md text-light-on-surface mb-1">Tipo de cita / visita</label>
+                    <select id="c-type" class="w-full h-9 px-gutter-md rounded bg-light-surface-container-low border border-light-outline-variant text-body-sm text-light-on-surface"></select>
+                  </div>
+                  <div>
+                    <label for="c-vet" class="block text-label-md text-light-on-surface mb-1">Profesional asignado</label>
+                    <select id="c-vet" class="w-full h-9 px-gutter-md rounded bg-light-surface-container-low border border-light-outline-variant text-body-sm text-light-on-surface"></select>
+                  </div>
+                  <div>
+                    <label for="c-room" class="block text-label-md text-light-on-surface mb-1">Consulta / Sala</label>
+                    <select id="c-room" class="w-full h-9 px-gutter-md rounded bg-light-surface-container-low border border-light-outline-variant text-body-sm text-light-on-surface">
+                      <option value="Consulta 1">Consulta 1</option>
+                      <option value="Consulta 2">Consulta 2</option>
+                      <option value="Sala de Curas">Sala de Curas</option>
+                      <option value="Quirófano">Quirófano</option>
+                    </select>
+                  </div>
+                </div>
+                <div>
+                  <label for="c-reason" class="block text-label-md text-light-on-surface mb-1">Motivo de la cita *</label>
+                  <input id="c-reason" type="text" placeholder="Ej. Cojera en extremidad posterior derecha, vacunación anual..." class="w-full h-9 px-gutter-md rounded bg-light-surface-container-low border border-light-outline-variant text-body-sm text-light-on-surface focus:bg-light-surface-container-lowest focus:border-light-primary" />
+                </div>
+                <div>
+                  <label for="c-notes" class="block text-label-md text-light-on-surface mb-1">Notas de recepción</label>
+                  <textarea id="c-notes" rows="3" placeholder="Indicaciones de ayuno, confirmación telefónica, preferencias..." class="w-full p-gutter-md rounded bg-light-surface-container-low border border-light-outline-variant text-body-sm text-light-on-surface focus:bg-light-surface-container-lowest focus:border-light-primary"></textarea>
+                </div>
+              </section>
+            </div>
+
+            <!-- Panel derecho (340px): Control de cita -->
+            <aside class="space-y-gutter-lg">
+              <div class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-lg space-y-gutter-md">
+                <h2 class="font-headline text-title-md text-light-on-surface">Control de cita</h2>
+                <div class="grid grid-cols-2 gap-gutter-xs" id="cita-state-buttons">
+                  <button type="button" data-state="Programada" class="cita-state-btn h-8 rounded border border-light-outline-variant text-label-md text-light-on-surface-variant hover:bg-light-surface-container-low">Programada</button>
+                  <button type="button" data-state="Confirmada" class="cita-state-btn h-8 rounded border border-light-outline-variant text-label-md text-light-on-surface-variant hover:bg-light-surface-container-low">Confirmada</button>
+                  <button type="button" data-state="En espera" class="cita-state-btn h-8 rounded border border-light-outline-variant text-label-md text-light-on-surface-variant hover:bg-light-surface-container-low">En espera</button>
+                  <button type="button" data-state="En consulta" class="cita-state-btn h-8 rounded border border-light-outline-variant text-label-md text-light-on-surface-variant hover:bg-light-surface-container-low">En consulta</button>
+                  <button type="button" data-state="Finalizada" class="cita-state-btn h-8 rounded border border-light-outline-variant text-label-md text-light-on-surface-variant hover:bg-light-surface-container-low">Finalizada</button>
+                  <button type="button" data-state="Cancelada" class="cita-state-btn h-8 rounded border border-light-outline-variant text-label-md text-light-on-surface-variant hover:bg-light-surface-container-low">Cancelada</button>
+                </div>
+                <div class="pt-gutter-sm border-t border-light-outline-variant space-y-gutter-sm text-body-sm">
+                  <div class="flex items-center justify-between">
+                    <span class="text-light-outline">Recordatorio</span>
+                    <span id="cita-reminder-text" class="text-label-md text-light-on-surface">WhatsApp OK</span>
+                  </div>
+                  <button type="button" id="resend-reminder-btn" class="w-full h-8 rounded border border-light-outline-variant text-label-md text-light-on-surface-variant hover:bg-light-surface-container-low">Reenviar recordatorio</button>
+                </div>
+                <div class="pt-gutter-sm border-t border-light-outline-variant space-y-1 text-body-sm">
+                  <div class="flex items-center justify-between">
+                    <span class="text-light-outline">Deuda pendiente del cliente</span>
+                    <span id="cita-debt-amount" class="font-mono text-label-lg text-status-confirmed-fg">0,00 €</span>
+                  </div>
+                  <a id="cita-invoices-link" href="../facturacion/Facturacion.html" class="text-label-sm text-light-primary hover:underline">Ver facturación del cliente</a>
+                </div>
+                <div id="cita-feedback" hidden class="p-gutter-sm rounded bg-status-confirmed-bg text-status-confirmed-fg text-label-md"></div>
+                <div class="pt-gutter-sm border-t border-light-outline-variant">
+                  <button type="button" id="delete-cita-btn" class="w-full h-8 rounded border border-light-outline-variant text-label-md text-status-cancelled-fg hover:bg-status-cancelled-bg">Eliminar cita</button>
+                </div>
+              </div>
+            </aside>
+          </div>
+        </main>
+      </div>
+    </div>
+
+    <!-- Modal: Tipos de cita -->
+    <div id="type-modal" hidden class="modal-surface fixed inset-0 z-50 bg-light-on-surface/35 flex items-center justify-center p-gutter-lg">
+      <div role="dialog" aria-modal="true" aria-labelledby="type-modal-title" class="w-full max-w-md bg-light-surface-container-lowest border border-light-outline-variant rounded-md overflow-hidden">
+        <div class="px-gutter-xl py-gutter-md border-b border-light-outline-variant flex items-center justify-between">
+          <h2 id="type-modal-title" class="font-headline text-headline-md text-light-on-surface">Tipos de cita / visita</h2>
+          <button type="button" id="close-type-modal-btn" class="w-8 h-8 rounded border border-light-outline-variant flex items-center justify-center"><span class="material-symbols-outlined text-[18px]">close</span></button>
+        </div>
+        <div class="p-gutter-xl space-y-gutter-md">
+          <ul id="type-list" class="divide-y divide-light-outline-variant border border-light-outline-variant rounded"></ul>
+          <form id="add-type-form" class="flex gap-gutter-sm">
+            <input id="new-type-input" type="text" required placeholder="Ej. Ecografía, Domicilio..." class="flex-1 h-9 px-gutter-md rounded bg-light-surface-container-low border border-light-outline-variant text-body-sm" />
+            <button type="submit" class="h-9 px-gutter-md rounded bg-light-primary text-light-on-primary text-label-lg">Añadir</button>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <script>
+${renderCoreRuntimeJs()}
+      initShell();
+
+      const MONTHS = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+      const DAYS_FULL = ['Domingo','Lunes','Martes','Miércoles','Jueves','Viernes','Sábado'];
+      function formatLongDate(iso) {
+        if (!iso) return 'Fecha sin asignar';
+        const [y, m, d] = iso.split('-').map(Number);
+        const dt = new Date(y, m - 1, d);
+        return DAYS_FULL[dt.getDay()] + ', ' + d + ' de ' + MONTHS[m - 1] + ' de ' + y;
+      }
+
+      const isNewMode = urlParams.get('mode') === 'new';
+      const paramAptId = urlParams.get('appointmentId');
+      const paramClientId = urlParams.get('clientId');
+      const paramPetId = urlParams.get('petId');
+
+      let currentApt = isNewMode
+        ? null
+        : (state.appointments.find(a => a.id === paramAptId) || state.appointments.find(a => a.id === 'C-2026-1142') || state.appointments[0]);
+      let currentStatus = currentApt ? currentApt.status : 'Programada';
+
+      const clientSel = document.getElementById('c-client');
+      const petSel = document.getElementById('c-pet');
+      const typeSel = document.getElementById('c-type');
+      const vetSel = document.getElementById('c-vet');
+
+      function populateStaticSelects() {
+        clientSel.innerHTML = '<option value="">Seleccionar cliente...</option>' + state.clients.map(c => \`<option value="\${c.id}">\${escHtml(c.name)} · \${escHtml(c.phone)}</option>\`).join('');
+        vetSel.innerHTML = state.staff.map(s => \`<option value="\${s.name}">\${escHtml(s.name)} (\${escHtml(s.role)})</option>\`).join('');
+        renderTypeSelect();
+      }
+
+      function renderTypeSelect(selectedVal) {
+        const prev = selectedVal || typeSel.value;
+        typeSel.innerHTML = state.appointmentTypes.map(t => \`<option value="\${escHtml(t)}">\${escHtml(t)}</option>\`).join('');
+        if (prev && state.appointmentTypes.includes(prev)) typeSel.value = prev;
+      }
+
+      function populatePetsForClient(clientId, selectedPetId) {
+        if (!clientId) {
+          petSel.innerHTML = '<option value="">Selecciona primero un cliente...</option>';
+          syncContextCards();
+          return;
+        }
+        const pets = state.pets.filter(p => p.clientId === clientId).sort((a, b) => a.name.localeCompare(b.name, 'es'));
+        petSel.innerHTML = '<option value="">Seleccionar mascota (' + pets.length + ')...</option>' + pets.map(p => \`<option value="\${p.id}">\${escHtml(p.name)} (\${escHtml(p.species)} · \${escHtml(p.chip)})</option>\`).join('');
+        if (selectedPetId && pets.some(p => p.id === selectedPetId)) petSel.value = selectedPetId;
+        else if (pets.length === 1) petSel.value = pets[0].id;
+        syncContextCards();
+      }
+
+      function syncContextCards() {
+        const cId = clientSel.value;
+        const pId = petSel.value;
+        const pet = getPetById(pId);
+        const owner = cId ? getClientById(cId) : null;
+        const alertBox = document.getElementById('cita-alert-box');
+        if (pet && pet.alerts) {
+          document.getElementById('cita-alert-text').textContent = pet.alerts;
+          alertBox.hidden = false;
+        } else {
+          alertBox.hidden = true;
+        }
+        document.getElementById('cita-client-link').href = '../clientes/Clientes.html' + (cId ? '?clientId=' + cId : '');
+        document.getElementById('cita-history-link').href = '../historial-clinico/HistorialClinico.html' + (pId ? '?petId=' + pId + '&from=cita' : '?from=cita');
+        const debt = cId ? getClientPendingDebt(cId) : 0;
+        const debtEl = document.getElementById('cita-debt-amount');
+        debtEl.textContent = fmtEuro(debt);
+        debtEl.className = 'font-mono text-label-lg ' + (debt > 0 ? 'text-status-waiting-fg' : 'text-status-confirmed-fg');
+
+        const startBtn = document.getElementById('start-visit-btn');
+        const qs = new URLSearchParams({ from: 'cita' });
+        if (currentApt) qs.set('appointmentId', currentApt.id);
+        if (pId) qs.set('petId', pId);
+        if (cId) qs.set('clientId', cId);
+        startBtn.href = '../consulta-visita/ConsultaVisita.html?' + qs.toString();
+
+        const batchBtn = document.getElementById('start-batch-btn');
+        if (batchBtn) {
+          const ownerPetsCount = cId ? state.pets.filter(p => p.clientId === cId).length : 0;
+          batchBtn.hidden = !(ownerPetsCount >= 2 || (owner && owner.type === 'Protectora'));
+          const bqs = new URLSearchParams({ from: 'cita' });
+          if (currentApt) bqs.set('appointmentId', currentApt.id);
+          if (cId) bqs.set('clientId', cId);
+          batchBtn.href = '../operacion-lote/OperacionLote.html?' + bqs.toString();
+        }
+
+        const titlePrefix = currentApt ? 'Cita ' + currentApt.id : 'Nueva cita';
+        document.getElementById('cita-heading').textContent = titlePrefix + (pet ? ' · ' + pet.name : '');
+        const dateVal = document.getElementById('c-date').value;
+        const timeVal = document.getElementById('c-time').value || '—';
+        const durVal = document.getElementById('c-duration').value || '30';
+        document.getElementById('cita-subtitle').textContent = formatLongDate(dateVal) + ' · ' + timeVal + ' (' + durVal + ' min) · ' + (vetSel.value || '');
+      }
+
+      function syncStateButtons() {
+        const badge = document.getElementById('cita-status-badge');
+        badge.textContent = currentStatus;
+        badge.className = 'px-2 py-0.5 rounded-sm text-label-sm ' + badgeClassFor(currentStatus);
+        document.querySelectorAll('.cita-state-btn').forEach(btn => {
+          const active = btn.dataset.state === currentStatus;
+          btn.className = active
+            ? 'cita-state-btn h-8 rounded border border-light-primary bg-light-secondary-container text-light-on-secondary-container text-label-md font-semibold'
+            : 'cita-state-btn h-8 rounded border border-light-outline-variant text-label-md text-light-on-surface-variant hover:bg-light-surface-container-low';
+        });
+      }
+
+      function showFeedback(msg) {
+        const fb = document.getElementById('cita-feedback');
+        fb.textContent = msg;
+        fb.hidden = false;
+      }
+
+      populateStaticSelects();
+
+      if (currentApt) {
+        clientSel.value = currentApt.clientId;
+        populatePetsForClient(currentApt.clientId, currentApt.petId);
+        document.getElementById('c-date').value = currentApt.date;
+        document.getElementById('c-time').value = currentApt.time;
+        document.getElementById('c-duration').value = String(currentApt.duration);
+        renderTypeSelect(currentApt.type);
+        vetSel.value = currentApt.vet;
+        document.getElementById('c-room').value = currentApt.room;
+        document.getElementById('c-reason').value = currentApt.reason;
+        document.getElementById('c-notes').value = currentApt.notes || '';
+        document.getElementById('cita-reminder-text').textContent = currentApt.reminder || 'Pendiente';
+      } else {
+        // Modo creación vacío (preseleccionando solo si llegó clientId/petId)
+        const initPet = paramPetId ? getPetById(paramPetId) : null;
+        const initClientId = paramClientId || (initPet ? initPet.clientId : '');
+        clientSel.value = initClientId;
+        populatePetsForClient(initClientId, initPet ? initPet.id : '');
+        document.getElementById('c-date').value = '2026-12-17';
+        document.getElementById('c-time').value = '12:00';
+        document.getElementById('c-duration').value = '30';
+        document.getElementById('c-room').value = 'Consulta 1';
+        document.getElementById('c-reason').value = '';
+        document.getElementById('c-notes').value = '';
+        document.getElementById('cita-reminder-text').textContent = 'Sin enviar';
+        document.getElementById('delete-cita-btn').hidden = true;
+      }
+      syncStateButtons();
+      syncContextCards();
+
+      clientSel.addEventListener('change', () => populatePetsForClient(clientSel.value, ''));
+      petSel.addEventListener('change', syncContextCards);
+      ['c-date', 'c-time', 'c-duration', 'c-vet'].forEach(id => {
+        document.getElementById(id).addEventListener('change', syncContextCards);
+      });
+
+      document.querySelectorAll('.cita-state-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          currentStatus = btn.dataset.state;
+          if (currentApt) { currentApt.status = currentStatus; saveState(state); }
+          syncStateButtons();
+        });
+      });
+
+      document.getElementById('start-visit-btn').addEventListener('click', (e) => {
+        if (!petSel.value) {
+          e.preventDefault();
+          showFeedback('Selecciona primero un cliente y una mascota para iniciar Consulta / Visita.');
+          return;
+        }
+        if (currentApt) {
+          currentApt.status = 'En consulta';
+          currentApt.clientId = clientSel.value;
+          currentApt.petId = petSel.value;
+          currentApt.vet = vetSel.value;
+          currentApt.type = typeSel.value;
+          currentApt.reason = document.getElementById('c-reason').value.trim() || currentApt.reason;
+          saveState(state);
+        }
+      });
+
+      document.getElementById('save-cita-btn').addEventListener('click', () => {
+        if (!clientSel.value || !petSel.value || !document.getElementById('c-reason').value.trim()) {
+          showFeedback('Completa cliente, mascota y motivo de la cita antes de guardar.');
+          return;
+        }
+        const payload = {
+          date: document.getElementById('c-date').value,
+          time: document.getElementById('c-time').value,
+          duration: Number(document.getElementById('c-duration').value),
+          clientId: clientSel.value,
+          petId: petSel.value,
+          type: typeSel.value,
+          vet: vetSel.value,
+          room: document.getElementById('c-room').value,
+          reason: document.getElementById('c-reason').value.trim(),
+          notes: document.getElementById('c-notes').value.trim(),
+          status: currentStatus,
+        };
+        if (currentApt) {
+          Object.assign(currentApt, payload);
+        } else {
+          currentApt = {
+            id: 'C-2026-' + (1153 + state.appointments.length),
+            reminder: 'Pendiente',
+            ...payload,
+          };
+          state.appointments.push(currentApt);
+          document.getElementById('delete-cita-btn').hidden = false;
+        }
+        saveState(state);
+        syncContextCards();
+        showFeedback('Cita ' + currentApt.id + ' guardada correctamente en la agenda.');
+      });
+
+      document.getElementById('resend-reminder-btn').addEventListener('click', () => {
+        const text = 'WhatsApp reenviado · Hoy';
+        document.getElementById('cita-reminder-text').textContent = text;
+        if (currentApt) { currentApt.reminder = text; saveState(state); }
+        showFeedback('Recordatorio reenviado al propietario.');
+      });
+
+      document.getElementById('delete-cita-btn').addEventListener('click', () => {
+        if (!currentApt) return;
+        if (!confirm('¿Seguro que deseas eliminar la cita ' + currentApt.id + '?')) return;
+        state.appointments = state.appointments.filter(a => a.id !== currentApt.id);
+        saveState(state);
+        window.location.href = '../agenda-principal/AgendaPrincipal.html';
+      });
+
+      // Types modal
+      function renderTypeList() {
+        const ul = document.getElementById('type-list');
+        ul.innerHTML = state.appointmentTypes.map((t, i) => \`<li class="px-gutter-md py-gutter-sm flex items-center justify-between text-body-sm">
+          <span>\${escHtml(t)}</span>
+          <button type="button" data-del-type="\${i}" class="text-light-outline hover:text-status-cancelled-fg"><span class="material-symbols-outlined text-[16px]">delete</span></button>
+        </li>\`).join('');
+        ul.querySelectorAll('[data-del-type]').forEach(b => {
+          b.addEventListener('click', () => {
+            if (state.appointmentTypes.length <= 1) return;
+            state.appointmentTypes.splice(Number(b.dataset.delType), 1);
+            saveState(state); renderTypeList(); renderTypeSelect();
+          });
+        });
+      }
+      document.getElementById('config-types-btn').addEventListener('click', () => { renderTypeList(); document.getElementById('type-modal').hidden = false; });
+      document.getElementById('close-type-modal-btn').addEventListener('click', () => { document.getElementById('type-modal').hidden = true; });
+      document.getElementById('add-type-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const val = document.getElementById('new-type-input').value.trim();
+        if (!val) return;
+        state.appointmentTypes.push(val);
+        document.getElementById('new-type-input').value = '';
+        saveState(state); renderTypeList(); renderTypeSelect(val);
+      });
+    </script>
+  </body>
+</html>`;
+
+writeScreen("screens/cita/Cita.html", citaHtml);
+
+// ============================================================================
+// 3. CONSULTA / VISITA (Active parent: Agenda)
+// ============================================================================
+const consultaHtml = `${renderHead("Consulta / Visita")}
+  <body class="bg-light-surface text-light-on-surface font-body antialiased">
+    <div class="min-h-screen flex">
+${renderSidebar("agenda")}
+      <div class="flex-1 min-w-0 flex flex-col">
+${renderHeader()}
+        <main class="flex-1 p-page-margin space-y-gutter-lg">
+          <!-- Cabecera de Consulta / Visita -->
+          <div class="flex flex-wrap items-center justify-between gap-gutter-md">
+            <div class="flex items-center gap-gutter-md min-w-0">
+              <a id="visit-back-btn" href="../agenda-principal/AgendaPrincipal.html" class="h-9 px-gutter-md rounded border border-light-outline-variant bg-light-surface-container-lowest text-label-lg text-light-on-surface-variant hover:bg-light-surface-container-low inline-flex items-center gap-1.5">
+                <span class="material-symbols-outlined text-[18px]">arrow_back</span>
+                <span id="visit-back-label">Agenda</span>
+              </a>
+              <div class="min-w-0">
+                <div class="flex flex-wrap items-center gap-gutter-sm">
+                  <h1 id="visit-heading" class="font-headline text-headline-lg text-light-on-surface truncate">Consulta / Visita · Kira</h1>
+                  <span id="visit-status-badge" class="px-2 py-0.5 rounded-sm text-label-sm bg-status-consulting-bg text-status-consulting-fg">En consulta</span>
+                  <span id="visit-autosave-badge" class="px-2 py-0.5 rounded-sm text-label-sm bg-light-surface-container text-light-on-surface-variant inline-flex items-center gap-1">
+                    <span class="material-symbols-outlined text-[14px] text-light-primary">cloud_done</span>
+                    <span id="autosave-text">Guardado automático activo</span>
+                  </span>
+                </div>
+                <p id="visit-subtitle" class="text-body-sm text-light-outline mt-0.5">Propietario: Carlos Mendoza · 17 dic 2026 · 10:00</p>
+              </div>
+            </div>
+            <div class="flex flex-wrap items-center gap-gutter-sm">
+              <select id="visit-patient-select" aria-label="Cambiar entre las mascotas del propietario" title="Mascotas del cliente propietario" class="h-9 px-gutter-md rounded bg-light-surface-container-lowest border border-light-outline-variant text-body-sm text-light-on-surface"></select>
+              <select id="visit-vet-select" aria-label="Profesional" class="h-9 px-gutter-md rounded bg-light-surface-container-lowest border border-light-outline-variant text-body-sm text-light-on-surface"></select>
+              <a id="visit-history-btn" href="../historial-clinico/HistorialClinico.html?from=consulta" class="h-9 px-gutter-md rounded border border-light-outline-variant bg-light-surface-container-lowest text-label-lg text-light-on-surface hover:bg-light-surface-container-low inline-flex items-center gap-1.5">
+                <span class="material-symbols-outlined text-[18px]">medical_information</span>
+                <span>Historial clínico</span>
+              </a>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_340px] gap-gutter-xl items-start">
+            <!-- Panel principal con 4 pestañas -->
+            <section class="min-w-0 bg-light-surface-container-lowest border border-light-outline-variant rounded-md overflow-hidden">
+              <div role="tablist" aria-label="Secciones de Consulta / Visita" class="flex flex-wrap border-b border-light-outline-variant px-gutter-lg pt-gutter-sm gap-gutter-md bg-light-surface-container-low/40">
+                <button type="button" data-vtab="anamnesis" class="vtab-btn pb-gutter-sm border-b-2 border-light-primary text-light-primary text-label-lg">1. Anamnesis y constantes</button>
+                <button type="button" data-vtab="diagnosis" class="vtab-btn pb-gutter-sm border-b-2 border-transparent text-light-on-surface-variant hover:text-light-on-surface text-label-lg">2. Diagnóstico y tratamiento</button>
+                <button type="button" data-vtab="tests" class="vtab-btn pb-gutter-sm border-b-2 border-transparent text-light-on-surface-variant hover:text-light-on-surface text-label-lg">3. Pruebas y adjuntos (<span id="tab-tests-count">3</span>)</button>
+                <button type="button" data-vtab="billing" class="vtab-btn pb-gutter-sm border-b-2 border-transparent text-light-on-surface-variant hover:text-light-on-surface text-label-lg">4. Conceptos y cobro (<span id="tab-concepts-count">4</span>)</button>
+              </div>
+
+              <!-- Pestaña 1: Anamnesis y constantes (guardado automático) -->
+              <div id="panel-anamnesis" class="vtab-panel p-gutter-xl space-y-gutter-lg">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-gutter-md">
+                  <div>
+                    <label for="v-reason" class="block text-label-md text-light-on-surface mb-1">Motivo de la Consulta / Visita</label>
+                    <input id="v-reason" type="text" class="autosave-field w-full h-9 px-gutter-md rounded bg-light-surface-container-low border border-light-outline-variant text-body-sm text-light-on-surface focus:bg-light-surface-container-lowest focus:border-light-primary" />
+                  </div>
+                  <div>
+                    <label for="v-type" class="block text-label-md text-light-on-surface mb-1">Tipo de Consulta / Visita</label>
+                    <select id="v-type" class="autosave-field w-full h-9 px-gutter-md rounded bg-light-surface-container-low border border-light-outline-variant text-body-sm text-light-on-surface"></select>
+                  </div>
+                </div>
+                <div>
+                  <h2 class="font-headline text-title-md text-light-on-surface mb-gutter-sm">Constantes vitales</h2>
+                  <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-gutter-sm">
+                    <div><label for="vit-weight" class="block text-label-sm text-light-outline mb-1">Peso (kg)</label><input id="vit-weight" type="text" class="autosave-field w-full h-9 px-gutter-sm rounded bg-light-surface-container-low border border-light-outline-variant font-mono text-mono-md text-light-on-surface" /></div>
+                    <div><label for="vit-temp" class="block text-label-sm text-light-outline mb-1">Temp. (°C)</label><input id="vit-temp" type="text" class="autosave-field w-full h-9 px-gutter-sm rounded bg-light-surface-container-low border border-light-outline-variant font-mono text-mono-md text-light-on-surface" /></div>
+                    <div><label for="vit-hr" class="block text-label-sm text-light-outline mb-1">FC (lpm)</label><input id="vit-hr" type="text" class="autosave-field w-full h-9 px-gutter-sm rounded bg-light-surface-container-low border border-light-outline-variant font-mono text-mono-md text-light-on-surface" /></div>
+                    <div><label for="vit-rr" class="block text-label-sm text-light-outline mb-1">FR (rpm)</label><input id="vit-rr" type="text" class="autosave-field w-full h-9 px-gutter-sm rounded bg-light-surface-container-low border border-light-outline-variant font-mono text-mono-md text-light-on-surface" /></div>
+                    <div><label for="vit-trc" class="block text-label-sm text-light-outline mb-1">TRC</label><input id="vit-trc" type="text" class="autosave-field w-full h-9 px-gutter-sm rounded bg-light-surface-container-low border border-light-outline-variant text-body-sm text-light-on-surface" /></div>
+                    <div><label for="vit-mucosa" class="block text-label-sm text-light-outline mb-1">Mucosas</label><input id="vit-mucosa" type="text" class="autosave-field w-full h-9 px-gutter-sm rounded bg-light-surface-container-low border border-light-outline-variant text-body-sm text-light-on-surface" /></div>
+                  </div>
+                </div>
+                <div>
+                  <label for="v-anamnesis" class="block text-label-md text-light-on-surface mb-1">Anamnesis</label>
+                  <textarea id="v-anamnesis" rows="3" class="autosave-field w-full p-gutter-md rounded bg-light-surface-container-low border border-light-outline-variant text-body-sm text-light-on-surface focus:bg-light-surface-container-lowest focus:border-light-primary"></textarea>
+                </div>
+                <div>
+                  <label for="v-exam" class="block text-label-md text-light-on-surface mb-1">Exploración física</label>
+                  <textarea id="v-exam" rows="3" class="autosave-field w-full p-gutter-md rounded bg-light-surface-container-low border border-light-outline-variant text-body-sm text-light-on-surface focus:bg-light-surface-container-lowest focus:border-light-primary"></textarea>
+                </div>
+              </div>
+
+              <!-- Pestaña 2: Diagnóstico y tratamiento (guardado automático) -->
+              <div id="panel-diagnosis" hidden class="vtab-panel p-gutter-xl space-y-gutter-lg">
+                <div>
+                  <label for="v-diagnosis" class="block text-label-md text-light-on-surface mb-1">Diagnóstico clínico</label>
+                  <textarea id="v-diagnosis" rows="3" class="autosave-field w-full p-gutter-md rounded bg-light-surface-container-low border border-light-outline-variant text-body-sm text-light-on-surface focus:bg-light-surface-container-lowest focus:border-light-primary"></textarea>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-gutter-md">
+                  <div>
+                    <label for="v-clinic-med" class="block text-label-md text-light-on-surface mb-1">Medicación aplicada en consulta (CIMAVet)</label>
+                    <input id="v-clinic-med" type="text" class="autosave-field w-full h-9 px-gutter-md rounded bg-light-surface-container-low border border-light-outline-variant text-body-sm text-light-on-surface" />
+                  </div>
+                  <div>
+                    <label for="v-next-review" class="block text-label-md text-light-on-surface mb-1">Próxima revisión recomendada</label>
+                    <input id="v-next-review" type="text" class="autosave-field w-full h-9 px-gutter-md rounded bg-light-surface-container-low border border-light-outline-variant text-body-sm text-light-on-surface" />
+                  </div>
+                </div>
+                <div>
+                  <label for="v-rx" class="block text-label-md text-light-on-surface mb-1">Tratamiento pautado e indicaciones para casa</label>
+                  <textarea id="v-rx" rows="4" class="autosave-field w-full p-gutter-md rounded bg-light-surface-container-low border border-light-outline-variant text-body-sm text-light-on-surface"></textarea>
+                </div>
+                <div class="border border-light-outline-variant rounded-md overflow-hidden">
+                  <div class="px-gutter-lg py-gutter-sm bg-light-surface-container-low border-b border-light-outline-variant flex items-center justify-between">
+                    <div>
+                      <h2 class="font-headline text-title-md text-light-on-surface">Prescripciones</h2>
+                      <p class="text-label-sm text-light-outline">Sincronizadas automáticamente con el tratamiento pautado</p>
+                    </div>
+                    <button type="button" id="open-prescribe-modal-btn" class="h-8 px-gutter-md rounded bg-light-primary text-light-on-primary text-label-md hover:bg-light-primary-container inline-flex items-center gap-1">
+                      <span class="material-symbols-outlined text-[16px]">prescriptions</span><span>Nueva prescripción</span>
+                    </button>
+                  </div>
+                  <div id="structured-rx-list" class="divide-y divide-light-outline-variant"></div>
+                </div>
+              </div>
+
+              <!-- Pestaña 3: Pruebas y adjuntos (guardado automático) -->
+              <div id="panel-tests" hidden class="vtab-panel p-gutter-xl space-y-gutter-md">
+                <div class="flex items-center justify-between">
+                  <p class="text-body-sm text-light-outline">Pruebas diagnósticas, analíticas e informes asociados a esta Consulta / Visita.</p>
+                  <button type="button" id="add-test-btn" class="h-8 px-gutter-md rounded border border-light-outline-variant text-label-md text-light-on-surface hover:bg-light-surface-container-low inline-flex items-center gap-1">
+                    <span class="material-symbols-outlined text-[16px]">attach_file</span><span>Adjuntar documento</span>
+                  </button>
+                </div>
+                <div id="visit-tests-list" class="divide-y divide-light-outline-variant border border-light-outline-variant rounded-md overflow-hidden"></div>
+              </div>
+
+              <!-- Pestaña 4: Conceptos y cobro -->
+              <div id="panel-billing" hidden class="vtab-panel p-gutter-xl space-y-gutter-lg">
+                <!-- Cliente pagador (puede ser distinto al propietario) -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-gutter-md p-gutter-md rounded bg-light-surface-container-low border border-light-outline-variant">
+                  <div>
+                    <label for="v-payer-select" class="block text-label-sm text-light-outline mb-1">Cliente pagador de la factura (puede diferir del propietario)</label>
+                    <select id="v-payer-select" class="w-full h-9 px-gutter-sm rounded bg-light-surface-container-lowest border border-light-outline-variant text-body-sm text-light-on-surface"></select>
+                  </div>
+                  <div class="flex flex-col justify-center">
+                    <span class="text-label-sm text-light-outline">Criterio de aplicación</span>
+                    <p class="text-body-sm text-light-on-surface-variant mt-0.5">Los medicamentos se aplican como servicio clínico (10% IVA) y descuentan stock automáticamente.</p>
+                  </div>
+                </div>
+
+                <!-- Añadir concepto -->
+                <form id="add-concept-form" class="grid grid-cols-1 md:grid-cols-[140px_minmax(0,1fr)_72px_96px_auto] gap-gutter-sm items-end">
+                  <div>
+                    <label for="c-kind" class="block text-label-sm text-light-outline mb-1">Tipo</label>
+                    <select id="c-kind" class="w-full h-9 px-2 rounded bg-light-surface-container-low border border-light-outline-variant text-body-sm">
+                      <option value="Servicio">Servicio</option>
+                      <option value="Medicamento">Medicamento</option>
+                      <option value="Venta">Producto</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label for="c-preset" class="block text-label-sm text-light-outline mb-1">Concepto / Catálogo</label>
+                    <select id="c-preset" class="w-full h-9 px-2 rounded bg-light-surface-container-low border border-light-outline-variant text-body-sm"></select>
+                  </div>
+                  <div>
+                    <label for="c-qty" class="block text-label-sm text-light-outline mb-1">Ud.</label>
+                    <input id="c-qty" type="number" min="1" value="1" class="w-full h-9 px-2 rounded bg-light-surface-container-low border border-light-outline-variant font-mono text-body-sm text-right" />
+                  </div>
+                  <div>
+                    <label for="c-price" class="block text-label-sm text-light-outline mb-1">PVP (€)</label>
+                    <input id="c-price" type="number" step="0.01" min="0" class="w-full h-9 px-2 rounded bg-light-surface-container-low border border-light-outline-variant font-mono text-body-sm text-right" />
+                  </div>
+                  <button type="submit" class="h-9 px-gutter-md rounded bg-light-primary text-light-on-primary text-label-lg hover:bg-light-primary-container inline-flex items-center gap-1">
+                    <span class="material-symbols-outlined text-[18px]">add</span><span>Añadir</span>
+                  </button>
+                </form>
+
+                <!-- Tabla conceptos -->
+                <div class="border border-light-outline-variant rounded-md overflow-hidden">
+                  <div class="hidden xl:grid xl:grid-cols-[100px_minmax(0,1fr)_56px_64px_92px_40px] gap-gutter-sm px-gutter-md py-gutter-sm bg-light-surface-container-low border-b border-light-outline-variant text-label-sm uppercase text-light-outline">
+                    <span>Tipo</span><span>Concepto</span><span class="text-right">Ud.</span><span class="text-right">IVA</span><span class="text-right">Importe</span><span></span>
+                  </div>
+                  <div id="concepts-table" class="divide-y divide-light-outline-variant"></div>
+                </div>
+
+                <!-- Desglose multi-IVA + botones independientes -->
+                <div class="flex flex-wrap items-end justify-between gap-gutter-lg pt-gutter-md border-t border-light-outline-variant">
+                  <div id="visit-tax-breakdown" class="space-y-1 text-body-sm text-light-on-surface-variant"></div>
+                  <div class="flex flex-wrap items-center gap-gutter-sm">
+                    <button type="button" id="save-draft-btn" class="h-9 px-gutter-md rounded border border-light-outline-variant bg-light-surface-container-lowest text-label-lg text-light-on-surface hover:bg-light-surface-container-low">Guardar borrador</button>
+                    <button type="button" id="create-invoice-btn" class="h-9 px-gutter-lg rounded bg-light-primary text-light-on-primary text-label-lg hover:bg-light-primary-container">Generar factura</button>
+                  </div>
+                </div>
+                <div id="visit-billing-feedback" hidden class="p-gutter-sm rounded bg-status-confirmed-bg text-status-confirmed-fg text-label-md"></div>
+              </div>
+            </section>
+
+            <!-- Columna derecha (340px): Resumen de visita + Cobro independiente -->
+            <aside class="space-y-gutter-lg">
+              <div class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-lg space-y-gutter-md">
+                <h2 class="font-headline text-title-md text-light-on-surface">Resumen de Consulta / Visita</h2>
+                <div id="side-alert-box" hidden class="p-gutter-sm rounded bg-light-error-container text-light-on-error-container text-label-md flex items-start gap-1.5">
+                  <span class="material-symbols-outlined text-[16px] shrink-0 mt-0.5">warning</span>
+                  <span id="side-alert-text"></span>
+                </div>
+                <div class="space-y-gutter-xs text-body-sm">
+                  <div class="flex justify-between gap-2"><span class="text-light-outline">Paciente</span><span id="side-pet" class="font-medium text-light-on-surface text-right">—</span></div>
+                  <div class="flex justify-between gap-2"><span class="text-light-outline">Propietario</span><a id="side-owner-link" href="../clientes/Clientes.html" class="text-light-primary hover:underline text-right">—</a></div>
+                  <div class="flex justify-between gap-2"><span class="text-light-outline">Profesional</span><span id="side-vet" class="text-light-on-surface text-right">—</span></div>
+                  <div class="flex justify-between gap-2"><span class="text-light-outline">Peso / Temp.</span><span id="side-vitals" class="font-mono text-light-on-surface text-right">—</span></div>
+                </div>
+                <div class="pt-gutter-md border-t border-light-outline-variant space-y-gutter-sm">
+                  <div class="flex items-center justify-between">
+                    <span class="text-label-md text-light-outline">Estado de la consulta</span>
+                    <button type="button" id="finish-visit-btn" class="h-7 px-2.5 rounded border border-light-outline-variant text-label-sm text-light-primary hover:bg-light-surface-container-low inline-flex items-center gap-1">
+                      <span class="material-symbols-outlined text-[14px]">task_alt</span><span id="finish-visit-label">Finalizar consulta</span>
+                    </button>
+                  </div>
+                  <div class="flex items-center justify-between">
+                    <span class="text-label-md text-light-outline">Estado facturación</span>
+                    <span id="side-billing-badge" class="px-2 py-0.5 rounded-sm text-label-sm bg-status-waiting-bg text-status-waiting-fg">Pendiente</span>
+                  </div>
+                  <div class="flex items-center justify-between">
+                    <span class="text-label-md text-light-outline">Total Consulta / Visita</span>
+                    <span id="side-total" class="font-mono text-headline-md text-light-primary">0,00 €</span>
+                  </div>
+                  <button type="button" id="side-checkout-btn" class="w-full h-10 rounded bg-light-primary text-light-on-primary text-label-lg hover:bg-light-primary-container flex items-center justify-center gap-gutter-xs">
+                    <span class="material-symbols-outlined text-[18px]">payments</span>
+                    <span>Cobrar ahora</span>
+                  </button>
+                  <p class="text-label-sm text-light-outline text-center">El cobro es independiente y permite gestionar deudas pendientes y pagos mixtos.</p>
+                </div>
+              </div>
+            </aside>
+          </div>
+        </main>
+      </div>
+    </div>
+
+    <!-- Modal: Nueva prescripción -->
+    <div id="prescribe-modal" hidden class="modal-surface fixed inset-0 z-50 bg-light-on-surface/35 flex items-center justify-center p-gutter-lg">
+      <div role="dialog" aria-modal="true" aria-labelledby="prescribe-modal-title" class="w-full max-w-lg bg-light-surface-container-lowest border border-light-outline-variant rounded-md overflow-hidden">
+        <div class="px-gutter-xl py-gutter-md border-b border-light-outline-variant flex items-center justify-between">
+          <h2 id="prescribe-modal-title" class="font-headline text-headline-md text-light-on-surface">Nueva prescripción</h2>
+          <button type="button" id="close-prescribe-modal-btn" class="w-8 h-8 rounded border border-light-outline-variant flex items-center justify-center"><span class="material-symbols-outlined text-[18px]">close</span></button>
+        </div>
+        <form id="prescribe-modal-form" class="p-gutter-xl space-y-gutter-md">
+          <div>
+            <label for="rxm-med" class="block text-label-md text-light-on-surface mb-1">Medicamento (CIMAVet) *</label>
+            <input id="rxm-med" type="text" required list="rx-meds-list" placeholder="Ej. Omeprazol 20 mg cápsulas" class="w-full h-9 px-gutter-md rounded bg-light-surface-container-low border border-light-outline-variant text-body-sm" />
+            <datalist id="rx-meds-list"></datalist>
+          </div>
+          <div class="grid grid-cols-3 gap-gutter-sm">
+            <div><label for="rxm-dose" class="block text-label-sm text-light-outline mb-1">Dosis *</label><input id="rxm-dose" type="text" required placeholder="1 cápsula" class="w-full h-9 px-2 rounded bg-light-surface-container-low border border-light-outline-variant text-body-sm" /></div>
+            <div><label for="rxm-freq" class="block text-label-sm text-light-outline mb-1">Frecuencia *</label><input id="rxm-freq" type="text" required placeholder="cada 24 h" class="w-full h-9 px-2 rounded bg-light-surface-container-low border border-light-outline-variant text-body-sm" /></div>
+            <div><label for="rxm-days" class="block text-label-sm text-light-outline mb-1">Duración *</label><input id="rxm-days" type="text" required placeholder="10 días" class="w-full h-9 px-2 rounded bg-light-surface-container-low border border-light-outline-variant text-body-sm" /></div>
+          </div>
+          <div class="grid grid-cols-2 gap-gutter-sm">
+            <div><label for="rxm-route" class="block text-label-sm text-light-outline mb-1">Vía</label><select id="rxm-route" class="w-full h-9 px-2 rounded bg-light-surface-container-low border border-light-outline-variant text-body-sm"><option>Vía oral</option><option>Vía tópica</option><option>Vía ótica</option><option>Subcutánea</option></select></div>
+            <div><label for="rxm-notes" class="block text-label-sm text-light-outline mb-1">Indicaciones</label><input id="rxm-notes" type="text" placeholder="Administrar en ayunas" class="w-full h-9 px-2 rounded bg-light-surface-container-low border border-light-outline-variant text-body-sm" /></div>
+          </div>
+          <div class="flex justify-end gap-gutter-sm pt-gutter-sm border-t border-light-outline-variant">
+            <button type="button" id="cancel-prescribe-modal-btn" class="h-9 px-gutter-lg rounded border border-light-outline-variant text-label-lg">Cancelar</button>
+            <button type="submit" class="h-9 px-gutter-lg rounded bg-light-primary text-light-on-primary text-label-lg">Añadir prescripción</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+${renderCheckoutModalHtml()}
+${renderPreviewModalHtml()}
+
+    <script>
+${renderCoreRuntimeJs()}
+      initShell();
+      initPreviewModal();
+
+      // Dynamic Back button
+      const from = urlParams.get('from');
+      const backBtn = document.getElementById('visit-back-btn');
+      const backLbl = document.getElementById('visit-back-label');
+      if (from === 'historial') {
+        backBtn.href = '../historial-clinico/HistorialClinico.html?petId=' + (urlParams.get('petId') || 'pet1');
+        backLbl.textContent = 'Historial clínico';
+      } else if (from === 'cita') {
+        backBtn.href = '../cita/Cita.html' + (urlParams.get('appointmentId') ? '?appointmentId=' + urlParams.get('appointmentId') : '');
+        backLbl.textContent = 'Cita';
+      }
+
+      // Resolve visit accurately from visitId, appointmentId, or petId (never falling back to Kira when another patient was requested!)
+      const isNew = urlParams.get('mode') === 'new';
+      const paramVisitId = urlParams.get('visitId') || urlParams.get('visit');
+      const paramAptId = urlParams.get('appointmentId');
+      const paramPetId = urlParams.get('petId');
+      const paramClientId = urlParams.get('clientId');
+
+      function createVisitFor({ pet, apt }) {
+        const chosenPet = pet || state.pets[0];
+        const newVisit = {
+          id: 'V-2026-' + (414 + state.visits.length),
+          appointmentId: apt ? apt.id : null,
+          petId: chosenPet.id,
+          clientId: apt ? apt.clientId : chosenPet.clientId,
+          payerClientId: apt ? apt.clientId : chosenPet.clientId,
+          date: '17 dic 2026',
+          time: apt ? apt.time : '12:00',
+          type: apt ? apt.type : state.appointmentTypes[0],
+          vet: apt ? apt.vet : 'Dra. Marta Gómez',
+          status: 'En consulta',
+          weight: String(chosenPet.weight).replace('.', ','),
+          temp: '38,5',
+          hr: '96',
+          rr: '22',
+          trc: '< 2 s',
+          mucosa: 'Rosadas',
+          reason: apt ? apt.reason : '',
+          anamnesis: '',
+          exam: '',
+          diagnosis: '',
+          clinicMed: '',
+          nextReview: '',
+          rxText: '',
+          prescriptions: [],
+          tests: [],
+          concepts: [{ id: 'con-' + Date.now(), kind: 'Servicio', name: 'Consulta clínica general', qty: 1, unitPrice: 38.0, iva: 21, refId: null }],
+          invoiceId: null,
+          billingStatus: 'Borrador',
+          total: 38.0,
+        };
+        state.visits.unshift(newVisit);
+        saveState(state);
+        return newVisit;
+      }
+
+      let visit = null;
+      if (paramVisitId) {
+        visit = state.visits.find(v => v.id === paramVisitId);
+      }
+      if (!visit && paramAptId) {
+        const apt = state.appointments.find(a => a.id === paramAptId);
+        // Reuse existing visit for this exact appointment if one exists
+        visit = state.visits.find(v => v.appointmentId === paramAptId);
+        if (!visit && apt) {
+          const aptPet = getPetById(paramPetId || apt.petId);
+          visit = createVisitFor({ pet: aptPet, apt });
+        }
+      }
+      if (!visit && (isNew || paramPetId || paramClientId)) {
+        const chosenPet = (paramPetId && getPetById(paramPetId)) || (paramClientId && state.pets.find(p => p.clientId === paramClientId)) || state.pets[0];
+        if (!isNew && chosenPet) {
+          visit = state.visits.find(v => v.petId === chosenPet.id && v.status === 'En consulta') || createVisitFor({ pet: chosenPet, apt: null });
+        } else {
+          visit = createVisitFor({ pet: chosenPet, apt: null });
+        }
+      }
+      if (!visit) visit = state.visits[0];
+      if (!visit.prescriptions) visit.prescriptions = [];
+      if (!visit.tests) visit.tests = [];
+      if (!visit.concepts) visit.concepts = [{ id: 'con-def', kind: 'Servicio', name: 'Consulta clínica general', qty: 1, unitPrice: 38.0, iva: 21, refId: null }];
+
+      // Populate patient selector EXCLUSIVELY with the pets of the current owner (scales cleanly to thousands of pets)
+      const patSel = document.getElementById('visit-patient-select');
+      function populateOwnerPetsSelect() {
+        const ownerPets = state.pets.filter(p => p.clientId === visit.clientId).sort((a, b) => a.name.localeCompare(b.name, 'es'));
+        const list = ownerPets.length ? ownerPets : [getPetById(visit.petId)].filter(Boolean);
+        patSel.innerHTML = list.map(p => \`<option value="\${p.id}">\${escHtml(p.name)} (\${escHtml(p.species)} · \${escHtml(p.chip)})</option>\`).join('');
+        patSel.value = visit.petId;
+        patSel.disabled = list.length <= 1;
+        patSel.title = list.length > 1
+          ? 'Cambiar entre las ' + list.length + ' mascotas del propietario'
+          : 'Única mascota registrada de este propietario';
+      }
+      populateOwnerPetsSelect();
+
+      // Ensure linked appointment reflects 'En consulta' when opened (unless already Finalizada)
+      function syncLinkedAppointmentStatus(newStatus) {
+        let apt = visit.appointmentId
+          ? state.appointments.find(a => a.id === visit.appointmentId)
+          : state.appointments.find(a => a.petId === visit.petId && a.date === '2026-12-17' && a.status !== 'Cancelada');
+        if (apt) {
+          visit.appointmentId = apt.id;
+          if (newStatus === 'Finalizada' || (newStatus === 'En consulta' && apt.status !== 'Finalizada')) {
+            apt.status = newStatus;
+          }
+          saveState(state);
+        }
+      }
+      if (visit.status !== 'Finalizada') {
+        syncLinkedAppointmentStatus('En consulta');
+      }
+
+      const vetSel = document.getElementById('visit-vet-select');
+      vetSel.innerHTML = state.staff.map(s => \`<option value="\${s.name}">\${escHtml(s.name)}</option>\`).join('');
+      vetSel.value = visit.vet;
+
+      const vTypeSel = document.getElementById('v-type');
+      vTypeSel.innerHTML = state.appointmentTypes.map(t => \`<option value="\${escHtml(t)}">\${escHtml(t)}</option>\`).join('');
+      vTypeSel.value = visit.type || state.appointmentTypes[0];
+
+      const payerSel = document.getElementById('v-payer-select');
+      payerSel.innerHTML = [
+        ...[...state.clients].sort((a, b) => a.name.localeCompare(b.name, 'es')).map(c => \`<option value="\${c.id}">\${escHtml(c.name)} (\${escHtml(c.dni)})</option>\`),
+        '<option value="walkin">Cliente de paso</option>',
+      ].join('');
+      payerSel.value = visit.payerClientId || visit.clientId;
+
+      document.getElementById('rx-meds-list').innerHTML = state.medications.map(m => \`<option value="\${escHtml(m.name)}"></option>\`).join('');
+
+      const SERVICES_CATALOG = [
+        { name: 'Consulta clínica general', price: 38.0, iva: 21 },
+        { name: 'Radiografía digital (2 proyecciones)', price: 65.0, iva: 21 },
+        { name: 'Panel bioquímico básico + Hemograma', price: 54.0, iva: 21 },
+        { name: 'Ecografía abdominal completa', price: 68.0, iva: 21 },
+        { name: 'Cura y vendaje de extremidad', price: 24.0, iva: 21 },
+      ];
+
+      function populateConceptPreset() {
+        const kind = document.getElementById('c-kind').value;
+        const sel = document.getElementById('c-preset');
+        let list = [];
+        if (kind === 'Servicio') list = SERVICES_CATALOG.map((x, i) => ({ val: 'srv-' + i, name: x.name, price: x.price, iva: x.iva, refId: null }));
+        else if (kind === 'Medicamento') list = state.medications.map(m => ({ val: m.id, name: m.name + ' (aplicación clínica)', price: m.pvp, iva: m.iva || 10, refId: m.id }));
+        else list = state.products.map(p => ({ val: p.id, name: p.name, price: p.pvp, iva: p.iva, refId: p.id }));
+        sel.innerHTML = list.map(x => \`<option value="\${x.val}" data-name="\${escHtml(x.name)}" data-price="\${x.price}" data-iva="\${x.iva}" data-ref="\${x.refId || ''}">\${escHtml(x.name)} (\${fmtEuro(x.price)} · \${x.iva}%)</option>\`).join('');
+        if (list[0]) document.getElementById('c-price').value = list[0].price.toFixed(2);
+      }
+
+      document.getElementById('c-kind').addEventListener('change', populateConceptPreset);
+      document.getElementById('c-preset').addEventListener('change', () => {
+        const opt = document.getElementById('c-preset').selectedOptions[0];
+        if (opt) document.getElementById('c-price').value = Number(opt.dataset.price || 0).toFixed(2);
+      });
+      populateConceptPreset();
+
+      function syncVisitHeaderAndSide() {
+        const pet = getPetById(visit.petId);
+        const owner = getClientById(visit.clientId);
+        document.getElementById('visit-heading').textContent = 'Consulta / Visita · ' + (pet ? pet.name : 'Paciente');
+        document.getElementById('visit-subtitle').textContent = 'Propietario: ' + owner.name + ' (' + owner.phone + ') · ' + visit.date + ' · ' + visit.time;
+        document.getElementById('visit-history-btn').href = '../historial-clinico/HistorialClinico.html?petId=' + visit.petId + '&from=consulta';
+        document.getElementById('side-pet').textContent = pet ? pet.name + ' (' + pet.breed + ')' : '—';
+        const ownerLink = document.getElementById('side-owner-link');
+        ownerLink.textContent = owner.name;
+        ownerLink.href = '../clientes/Clientes.html?clientId=' + owner.id;
+        document.getElementById('side-vet').textContent = visit.vet;
+        document.getElementById('side-vitals').textContent = (visit.weight || '—') + ' kg · ' + (visit.temp || '—') + ' °C';
+        const alertBox = document.getElementById('side-alert-box');
+        if (pet && pet.alerts) {
+          document.getElementById('side-alert-text').textContent = pet.alerts;
+          alertBox.hidden = false;
+        } else alertBox.hidden = true;
+
+        const bBadge = document.getElementById('side-billing-badge');
+        bBadge.textContent = visit.billingStatus || 'Borrador';
+        bBadge.className = 'px-2 py-0.5 rounded-sm text-label-sm ' + badgeClassFor(visit.billingStatus || 'Borrador');
+
+        const vBadge = document.getElementById('visit-status-badge');
+        const vStatus = visit.status || 'En consulta';
+        vBadge.textContent = vStatus;
+        vBadge.className = 'px-2 py-0.5 rounded-sm text-label-sm ' + badgeClassFor(vStatus);
+
+        const finBtn = document.getElementById('finish-visit-btn');
+        const finLbl = document.getElementById('finish-visit-label');
+        if (finBtn && finLbl) {
+          const done = vStatus === 'Finalizada';
+          finLbl.textContent = done ? 'Consulta finalizada' : 'Finalizar consulta';
+          finBtn.className = done
+            ? 'h-7 px-2.5 rounded bg-status-finished-bg text-status-finished-fg text-label-sm inline-flex items-center gap-1'
+            : 'h-7 px-2.5 rounded border border-light-primary text-label-sm text-light-primary hover:bg-light-secondary-container/40 inline-flex items-center gap-1';
+        }
+      }
+
+      function loadVisitFields() {
+        document.getElementById('v-reason').value = visit.reason || '';
+        document.getElementById('v-type').value = visit.type || state.appointmentTypes[0];
+        document.getElementById('vit-weight').value = visit.weight || '';
+        document.getElementById('vit-temp').value = visit.temp || '';
+        document.getElementById('vit-hr').value = visit.hr || '';
+        document.getElementById('vit-rr').value = visit.rr || '';
+        document.getElementById('vit-trc').value = visit.trc || '';
+        document.getElementById('vit-mucosa').value = visit.mucosa || '';
+        document.getElementById('v-anamnesis').value = visit.anamnesis || '';
+        document.getElementById('v-exam').value = visit.exam || '';
+        document.getElementById('v-diagnosis').value = visit.diagnosis || '';
+        document.getElementById('v-clinic-med').value = visit.clinicMed || '';
+        document.getElementById('v-next-review').value = visit.nextReview || '';
+        document.getElementById('v-rx').value = visit.rxText || '';
+      }
+
+      // Autosave for Tabs 1, 2, 3
+      let autosaveTimer = null;
+      document.querySelectorAll('.autosave-field').forEach(el => {
+        el.addEventListener('input', () => {
+          visit.reason = document.getElementById('v-reason').value;
+          visit.type = document.getElementById('v-type').value;
+          visit.weight = document.getElementById('vit-weight').value;
+          visit.temp = document.getElementById('vit-temp').value;
+          visit.hr = document.getElementById('vit-hr').value;
+          visit.rr = document.getElementById('vit-rr').value;
+          visit.trc = document.getElementById('vit-trc').value;
+          visit.mucosa = document.getElementById('vit-mucosa').value;
+          visit.anamnesis = document.getElementById('v-anamnesis').value;
+          visit.exam = document.getElementById('v-exam').value;
+          visit.diagnosis = document.getElementById('v-diagnosis').value;
+          visit.clinicMed = document.getElementById('v-clinic-med').value;
+          visit.nextReview = document.getElementById('v-next-review').value;
+          visit.rxText = document.getElementById('v-rx').value;
+          saveState(state);
+          syncVisitHeaderAndSide();
+          document.getElementById('autosave-text').textContent = 'Guardado automáticamente';
+          clearTimeout(autosaveTimer);
+          autosaveTimer = setTimeout(() => { document.getElementById('autosave-text').textContent = 'Guardado automático activo'; }, 1500);
+        });
+      });
+
+      function renderPrescriptions() {
+        const list = document.getElementById('structured-rx-list');
+        if (!visit.prescriptions.length) {
+          list.innerHTML = '<div class="p-gutter-lg text-body-sm text-light-outline">Sin prescripciones estructuradas añadidas.</div>';
+          return;
+        }
+        list.innerHTML = visit.prescriptions.map((rx, idx) => \`<div class="px-gutter-lg py-gutter-sm flex flex-wrap items-center justify-between gap-2">
+          <div class="min-w-0">
+            <p class="text-title-md text-light-on-surface">\${escHtml(rx.med)} <span class="text-body-sm font-normal text-light-on-surface-variant">· \${escHtml(rx.dose)} \${escHtml(rx.freq)} durante \${escHtml(rx.days)}</span></p>
+            <p class="text-label-sm text-light-outline">\${escHtml(rx.route)}\${rx.notes ? ' · ' + escHtml(rx.notes) : ''}</p>
+          </div>
+          <div class="flex items-center gap-gutter-xs">
+            <button type="button" data-rx-issue="\${idx}" class="h-7 px-2.5 rounded border border-light-outline-variant text-label-sm \${rx.issued ? 'bg-status-confirmed-bg text-status-confirmed-fg border-transparent' : 'text-light-primary hover:bg-light-surface-container-low'}">\${rx.issued ? 'Receta emitida' : 'Emitir receta'}</button>
+            <button type="button" data-rx-del="\${idx}" title="Eliminar prescripción" class="w-7 h-7 rounded border border-light-outline-variant text-light-outline hover:text-status-cancelled-fg flex items-center justify-center"><span class="material-symbols-outlined text-[16px]">delete</span></button>
+          </div>
+        </div>\`).join('');
+
+        list.querySelectorAll('[data-rx-issue]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const rx = visit.prescriptions[Number(btn.dataset.rxIssue)];
+            const wasIssued = Boolean(rx.issued);
+            rx.issued = true;
+            if (!wasIssued) {
+              state.prescriptions = state.prescriptions || [];
+              const matchedMed = state.medications.find(m => rx.med.toLowerCase().includes(m.name.split(' ')[0].toLowerCase()));
+              const mType = matchedMed ? matchedMed.type : 'Ordinario';
+              const rxId = 'RX-2026-' + String(state.nextPrescriptionSeq || 149).padStart(4, '0');
+              state.nextPrescriptionSeq = (state.nextPrescriptionSeq || 149) + 1;
+              state.prescriptions.unshift({
+                id: rxId,
+                dateIso: '2026-12-17',
+                date: visit.date || '17 dic 2026',
+                medId: matchedMed ? matchedMed.id : null,
+                medName: rx.med,
+                active: matchedMed ? matchedMed.active : '—',
+                regNumber: matchedMed ? matchedMed.regNumber : 'CIMAVet',
+                batch: matchedMed ? matchedMed.batch : '—',
+                medType: mType,
+                petId: visit.petId,
+                clientId: visit.clientId,
+                vet: visit.vet,
+                vetCol: 'Col. 28/4109',
+                visitId: visit.id,
+                dosage: rx.dose + ' ' + rx.freq + ' durante ' + rx.days + ' (' + rx.route + ')',
+                notes: rx.notes || '',
+                status: mType === 'Antibiótico' ? 'Notificada PRESVET' : (mType === 'Estupefaciente' ? 'Libro oficial' : 'Emitida'),
+              });
+            }
+            saveState(state);
+            renderPrescriptions();
+            const pet = getPetById(visit.petId);
+            const owner = getClientById(visit.clientId);
+            openPreviewModal({
+              title: 'Receta veterinaria',
+              subtitle: state.clinic.name + ' · ' + state.clinic.address,
+              html: \`
+                <div class="grid grid-cols-2 gap-gutter-md p-gutter-md rounded bg-light-surface-container-low border border-light-outline-variant">
+                  <div><p class="text-label-sm text-light-outline">Paciente</p><p class="text-title-md">\${escHtml(pet?.name || '')} (\${escHtml(pet?.species || '')} · \${escHtml(pet?.breed || '')})</p><p class="text-label-sm font-mono">Chip: \${escHtml(pet?.chip || '—')}</p></div>
+                  <div><p class="text-label-sm text-light-outline">Propietario</p><p class="text-title-md">\${escHtml(owner.name)}</p><p class="text-label-sm font-mono">\${escHtml(owner.phone)} · \${escHtml(owner.dni)}</p></div>
+                </div>
+                <div class="p-gutter-lg border border-light-outline-variant rounded space-y-2">
+                  <p class="text-label-sm uppercase text-light-outline">Prescripción facultativa</p>
+                  <p class="text-headline-md font-headline text-light-on-surface">\${escHtml(rx.med)}</p>
+                  <p class="text-body-md">Pauta: <strong>\${escHtml(rx.dose)} \${escHtml(rx.freq)}</strong> durante <strong>\${escHtml(rx.days)}</strong> (\${escHtml(rx.route)}).</p>
+                  \${rx.notes ? '<p class="text-body-sm text-light-on-surface-variant">Indicaciones: ' + escHtml(rx.notes) + '</p>' : ''}
+                </div>
+                <div class="flex justify-between text-label-md text-light-outline pt-gutter-sm border-t border-light-outline-variant">
+                  <span>Facultativo: \${escHtml(visit.vet)}</span>
+                  <span>Fecha: \${escHtml(visit.date)}</span>
+                </div>
+              \`,
+            });
+          });
+        });
+
+        list.querySelectorAll('[data-rx-del]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const idx = Number(btn.dataset.rxDel);
+            const removed = visit.prescriptions.splice(idx, 1)[0];
+            // Sync deletion with #v-rx textarea!
+            if (removed) {
+              const lines = (visit.rxText || '').split('\\n').filter(l => !l.toLowerCase().includes(removed.med.toLowerCase().split(' ')[0]));
+              visit.rxText = lines.join('\\n');
+              document.getElementById('v-rx').value = visit.rxText;
+            }
+            saveState(state);
+            renderPrescriptions();
+          });
+        });
+      }
+
+      function renderTests() {
+        document.getElementById('tab-tests-count').textContent = String(visit.tests.length);
+        const list = document.getElementById('visit-tests-list');
+        if (!visit.tests.length) {
+          list.innerHTML = '<div class="p-gutter-lg text-body-sm text-light-outline">No hay pruebas adjuntas en esta Consulta / Visita.</div>';
+          return;
+        }
+        list.innerHTML = visit.tests.map((t, idx) => \`<div class="px-gutter-lg py-gutter-md flex flex-wrap items-center justify-between gap-2">
+          <div class="min-w-0">
+            <p class="text-title-md text-light-on-surface">\${escHtml(t.name)}</p>
+            <p class="text-label-sm text-light-outline">\${escHtml(t.kind)} · \${escHtml(t.date)}</p>
+            \${t.summary ? '<p class="text-body-sm text-light-on-surface-variant mt-0.5">' + escHtml(t.summary) + '</p>' : ''}
+          </div>
+          <div class="flex items-center gap-gutter-sm">
+            <span class="px-2 py-0.5 rounded-sm text-label-sm bg-status-confirmed-bg text-status-confirmed-fg">\${escHtml(t.status)}</span>
+            <button type="button" data-view-test="\${idx}" class="h-8 px-gutter-md rounded border border-light-outline-variant text-label-md text-light-primary hover:bg-light-surface-container-low">Ver adjunto</button>
+          </div>
+        </div>\`).join('');
+
+        list.querySelectorAll('[data-view-test]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const t = visit.tests[Number(btn.dataset.viewTest)];
+            const pet = getPetById(visit.petId);
+            openPreviewModal({
+              title: t.name,
+              subtitle: state.clinic.name + ' · ' + t.kind + ' · ' + t.date,
+              html: \`
+                <div class="p-gutter-md rounded bg-light-surface-container-low border border-light-outline-variant">
+                  <p class="text-label-sm text-light-outline">Paciente</p>
+                  <p class="text-title-md">\${escHtml(pet?.name || '')} · \${escHtml(pet?.species || '')} (\${escHtml(pet?.breed || '')})</p>
+                </div>
+                <div class="p-gutter-lg border border-light-outline-variant rounded space-y-2">
+                  <p class="text-label-sm uppercase text-light-outline">Resultado / Informe adjunto</p>
+                  <p class="text-body-md text-light-on-surface">\${escHtml(t.summary || 'Documento clínico adjuntado sin observaciones adicionales.')}</p>
+                </div>
+              \`,
+            });
+          });
+        });
+      }
+
+      function renderConcepts() {
+        document.getElementById('tab-concepts-count').textContent = String(visit.concepts.length);
+        const tbl = document.getElementById('concepts-table');
+        tbl.innerHTML = visit.concepts.map((c, idx) => {
+          const lineTotal = c.qty * c.unitPrice;
+          return \`<div class="grid grid-cols-1 xl:grid-cols-[100px_minmax(0,1fr)_56px_64px_92px_40px] gap-gutter-sm px-gutter-md py-gutter-sm items-center text-body-sm">
+            <div><span class="px-2 py-0.5 rounded-sm text-label-sm \${c.kind === 'Medicamento' ? 'bg-status-consulting-bg text-status-consulting-fg' : (c.kind === 'Venta' ? 'bg-status-waiting-bg text-status-waiting-fg' : 'bg-status-scheduled-bg text-status-scheduled-fg')}">\${escHtml(c.kind)}</span></div>
+            <p class="text-light-on-surface truncate">\${escHtml(c.name)}</p>
+            <span class="font-mono text-right">\${c.qty}</span>
+            <span class="font-mono text-right text-light-outline">\${c.iva}%</span>
+            <span class="font-mono text-right font-semibold text-light-on-surface">\${fmtEuro(lineTotal)}</span>
+            <button type="button" data-del-con="\${idx}" class="w-7 h-7 rounded text-light-outline hover:text-status-cancelled-fg flex items-center justify-center justify-self-end"><span class="material-symbols-outlined text-[16px]">delete</span></button>
+          </div>\`;
+        }).join('');
+
+        tbl.querySelectorAll('[data-del-con]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            visit.concepts.splice(Number(btn.dataset.delCon), 1);
+            saveState(state);
+            renderConcepts();
+          });
+        });
+
+        const br = calcInvoiceBreakdown(visit.concepts);
+        visit.total = Number(br.total.toFixed(2));
+        document.getElementById('side-total').textContent = fmtEuro(br.total);
+        document.getElementById('visit-tax-breakdown').innerHTML = \`
+          \${br.base10 > 0 ? \`<p>Base 10%: <strong class="font-mono">\${fmtEuro(br.base10)}</strong> · IVA 10%: <strong class="font-mono">\${fmtEuro(br.iva10)}</strong></p>\` : ''}
+          \${br.base21 > 0 ? \`<p>Base 21%: <strong class="font-mono">\${fmtEuro(br.base21)}</strong> · IVA 21%: <strong class="font-mono">\${fmtEuro(br.iva21)}</strong></p>\` : ''}
+          <p class="text-title-md text-light-on-surface">Total IVA incluido: <strong class="font-mono text-light-primary">\${fmtEuro(br.total)}</strong></p>
+        \`;
+      }
+
+      // Tabs switching
+      document.querySelectorAll('.vtab-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const target = btn.dataset.vtab;
+          document.querySelectorAll('.vtab-btn').forEach(b => {
+            const on = b === btn;
+            b.className = on
+              ? 'vtab-btn pb-gutter-sm border-b-2 border-light-primary text-light-primary text-label-lg'
+              : 'vtab-btn pb-gutter-sm border-b-2 border-transparent text-light-on-surface-variant hover:text-light-on-surface text-label-lg';
+          });
+          document.querySelectorAll('.vtab-panel').forEach(p => { p.hidden = p.id !== 'panel-' + target; });
+        });
+      });
+
+      patSel.addEventListener('change', () => {
+        const p = getPetById(patSel.value);
+        if (!p) return;
+        visit.petId = p.id;
+        visit.weight = String(p.weight).replace('.', ',');
+        document.getElementById('vit-weight').value = visit.weight;
+        saveState(state);
+        syncVisitHeaderAndSide();
+      });
+
+      function markVisitCompleted() {
+        visit.status = 'Finalizada';
+        syncLinkedAppointmentStatus('Finalizada');
+        saveState(state);
+        syncVisitHeaderAndSide();
+      }
+
+      document.getElementById('finish-visit-btn')?.addEventListener('click', () => {
+        if (visit.status === 'Finalizada') {
+          visit.status = 'En consulta';
+          syncLinkedAppointmentStatus('En consulta');
+          saveState(state);
+          syncVisitHeaderAndSide();
+        } else {
+          markVisitCompleted();
+        }
+      });
+      vetSel.addEventListener('change', () => { visit.vet = vetSel.value; saveState(state); syncVisitHeaderAndSide(); });
+      payerSel.addEventListener('change', () => { visit.payerClientId = payerSel.value; saveState(state); });
+
+      // Add concept + auto stock deduction!
+      document.getElementById('add-concept-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const kind = document.getElementById('c-kind').value;
+        const opt = document.getElementById('c-preset').selectedOptions[0];
+        const qty = Math.max(1, parseInt(document.getElementById('c-qty').value, 10) || 1);
+        const price = Math.max(0, parseFloat(document.getElementById('c-price').value) || 0);
+        const iva = Number(opt?.dataset.iva) === 10 ? 10 : 21;
+        const refId = opt?.dataset.ref || null;
+        visit.concepts.push({ id: 'con-' + Date.now(), kind, name: opt?.dataset.name || 'Concepto', qty, unitPrice: price, iva, refId });
+
+        // Automatic stock deduction for Medicamento or Producto
+        if (kind === 'Medicamento' && refId) {
+          const med = state.medications.find(m => m.id === refId);
+          if (med) { med.stock = Math.max(0, med.stock - qty); med.status = computeMedStatus(med); }
+        } else if (kind === 'Venta' && refId) {
+          const prod = state.products.find(p => p.id === refId);
+          if (prod) { prod.stock = Math.max(0, prod.stock - qty); }
+        }
+        saveState(state);
+        renderConcepts();
+      });
+
+      function upsertVisitInvoice(asDraft) {
+        const pet = getPetById(visit.petId);
+        let inv = visit.invoiceId ? state.invoices.find(x => x.id === visit.invoiceId) : null;
+        const items = visit.concepts.map(c => ({ desc: c.name, qty: c.qty, unitPrice: c.unitPrice, iva: c.iva }));
+        if (!inv) {
+          const newId = asDraft ? 'draft-' + Date.now() : 'F-2026-' + (state.nextInvoiceSeq++);
+          inv = {
+            id: newId,
+            isDraft: asDraft,
+            date: visit.date,
+            origin: 'Consulta / Visita · ' + visit.id,
+            ownerClientId: visit.clientId,
+            payerClientId: visit.payerClientId || visit.clientId,
+            petId: visit.petId,
+            petLabel: pet ? pet.name + ' (' + pet.species + ')' : '—',
+            status: asDraft ? 'Borrador' : 'Pendiente',
+            method: '—',
+            paidAmount: 0,
+            items,
+          };
+          state.invoices.unshift(inv);
+          visit.invoiceId = inv.id;
+        } else {
+          if (!asDraft && inv.isDraft) {
+            inv.id = 'F-2026-' + (state.nextInvoiceSeq++);
+            inv.isDraft = false;
+            inv.status = 'Pendiente';
+            visit.invoiceId = inv.id;
+          }
+          inv.payerClientId = visit.payerClientId || visit.clientId;
+          inv.items = items;
+        }
+        visit.billingStatus = inv.isDraft ? 'Borrador' : inv.status;
+        if (!asDraft) {
+          markVisitCompleted();
+        } else {
+          saveState(state);
+          syncVisitHeaderAndSide();
+        }
+        const fb = document.getElementById('visit-billing-feedback');
+        fb.textContent = inv.isDraft
+          ? 'Borrador guardado en Facturación (' + inv.id + '). El cobro sigue disponible de forma independiente.'
+          : 'Factura ' + inv.id + ' emitida en Facturación y cita marcada automáticamente como Finalizada.';
+        fb.hidden = false;
+        return inv;
+      }
+
+      document.getElementById('save-draft-btn').addEventListener('click', () => upsertVisitInvoice(true));
+      document.getElementById('create-invoice-btn').addEventListener('click', () => upsertVisitInvoice(false));
+
+      document.getElementById('side-checkout-btn').addEventListener('click', () => {
+        const pet = getPetById(visit.petId);
+        const br = calcInvoiceBreakdown(visit.concepts);
+        openCheckoutModal({
+          payerClientId: visit.payerClientId || visit.clientId,
+          ownerClientId: visit.clientId,
+          petName: pet ? pet.name : '',
+          currentDocId: visit.invoiceId || visit.id,
+          currentDocLabel: 'Consulta / Visita · ' + (pet ? pet.name : ''),
+          currentAmount: br.total,
+          onConfirmed: ({ totalApplied }) => {
+            if (totalApplied >= br.total - 0.009) visit.billingStatus = 'Cobrada';
+            else if (totalApplied > 0) visit.billingStatus = 'Parcial';
+            markVisitCompleted();
+          },
+        });
+      });
+
+      // Prescribe modal
+      document.getElementById('open-prescribe-modal-btn').addEventListener('click', () => { document.getElementById('prescribe-modal').hidden = false; });
+      const closeRxModal = () => { document.getElementById('prescribe-modal').hidden = true; };
+      document.getElementById('close-prescribe-modal-btn').addEventListener('click', closeRxModal);
+      document.getElementById('cancel-prescribe-modal-btn').addEventListener('click', closeRxModal);
+      document.getElementById('prescribe-modal-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const rx = {
+          id: 'rx-' + Date.now(),
+          med: document.getElementById('rxm-med').value.trim(),
+          dose: document.getElementById('rxm-dose').value.trim(),
+          freq: document.getElementById('rxm-freq').value.trim(),
+          days: document.getElementById('rxm-days').value.trim(),
+          route: document.getElementById('rxm-route').value,
+          notes: document.getElementById('rxm-notes').value.trim(),
+          issued: false,
+        };
+        visit.prescriptions.push(rx);
+        const line = (visit.prescriptions.length + 1) + '. ' + rx.med + ': ' + rx.dose + ' ' + rx.freq + ' durante ' + rx.days + ' (' + rx.route + (rx.notes ? ' · ' + rx.notes : '') + ').';
+        visit.rxText = (visit.rxText ? visit.rxText + '\\n' : '') + line;
+        document.getElementById('v-rx').value = visit.rxText;
+        saveState(state);
+        renderPrescriptions();
+        e.target.reset();
+        closeRxModal();
+      });
+
+      // Add demo document mock
+      const DEMO_DOCS = [
+        { name: 'Ecografía musculoesquelética rodilla dcha.pdf', kind: 'Imagen · Ecógrafo', summary: 'Estudio complementario adjuntado durante la Consulta / Visita.' },
+        { name: 'Informe radiográfico complementario.pdf', kind: 'Imagen · DICOM', summary: 'Proyección adicional de control articular sin fractura.' },
+        { name: 'Analítica laboratorio externo.pdf', kind: 'Analítica · Laboratorio', summary: 'Perfil hepático y renal dentro de valores de referencia.' },
+      ];
+      document.getElementById('add-test-btn').addEventListener('click', () => {
+        const sample = DEMO_DOCS[visit.tests.length % DEMO_DOCS.length];
+        visit.tests.push({
+          id: 't-' + Date.now(),
+          name: sample.name,
+          kind: sample.kind,
+          date: '17 dic 2026 · 10:25',
+          status: 'Disponible',
+          summary: sample.summary,
+        });
+        saveState(state);
+        renderTests();
+      });
+
+      loadVisitFields();
+      syncVisitHeaderAndSide();
+      renderPrescriptions();
+      renderTests();
+      renderConcepts();
+    </script>
+  </body>
+</html>`;
+
+writeScreen("screens/consulta-visita/ConsultaVisita.html", consultaHtml);
+
+// ============================================================================
+// 4. HISTORIAL CLÍNICO (Active parent: Mascotas)
+// ============================================================================
+const historialHtml = `${renderHead("Historial Clínico")}
+  <body class="bg-light-surface text-light-on-surface font-body antialiased">
+    <div class="min-h-screen flex">
+${renderSidebar("mascotas")}
+      <div class="flex-1 min-w-0 flex flex-col">
+${renderHeader()}
+        <main class="flex-1 p-page-margin space-y-gutter-lg">
+          <!-- Cabecera resumen del paciente -->
+          <section class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-xl">
+            <div class="flex flex-wrap items-start justify-between gap-gutter-lg">
+              <div class="flex items-start gap-gutter-md min-w-0">
+                <a id="hc-back-btn" href="../mascotas/Mascotas.html" class="h-9 px-gutter-md rounded border border-light-outline-variant bg-light-surface-container-lowest text-label-lg text-light-on-surface-variant hover:bg-light-surface-container-low inline-flex items-center gap-1.5 shrink-0">
+                  <span class="material-symbols-outlined text-[18px]">arrow_back</span>
+                  <span id="hc-back-label">Volver</span>
+                </a>
+                <div class="min-w-0">
+                  <div class="flex flex-wrap items-center gap-gutter-sm">
+                    <h1 id="hc-title" class="font-headline text-headline-lg text-light-on-surface">Historial clínico · Kira</h1>
+                    <span id="hc-status-badge" class="px-2 py-0.5 rounded-sm text-label-sm bg-status-consulting-bg text-status-consulting-fg">En tratamiento</span>
+                    <span id="hc-alert-pill" hidden class="px-2 py-0.5 rounded-sm text-label-sm bg-light-error-container text-light-on-error-container inline-flex items-center gap-1">
+                      <span class="material-symbols-outlined text-[14px]">warning</span>
+                      <span id="hc-alert-pill-text"></span>
+                    </span>
+                  </div>
+                  <p id="hc-meta" class="text-body-sm text-light-on-surface-variant mt-1"></p>
+                  <p id="hc-chip" class="text-label-md font-mono text-light-outline mt-0.5"></p>
+                </div>
+              </div>
+              <div class="flex flex-wrap items-center gap-gutter-md">
+                <a id="hc-owner-card" href="../clientes/Clientes.html" class="px-gutter-md py-gutter-sm rounded bg-light-surface-container-low border border-light-outline-variant hover:border-light-primary transition-colors block">
+                  <p class="text-label-sm text-light-outline flex items-center gap-1"><span class="material-symbols-outlined text-[14px]">group</span><span>Propietario</span></p>
+                  <p id="hc-owner-name" class="text-title-md text-light-primary">—</p>
+                  <p id="hc-owner-contact" class="text-label-sm font-mono text-light-on-surface-variant">—</p>
+                </a>
+                <button type="button" id="edit-pet-btn" aria-label="Editar datos de la mascota" class="h-9 px-gutter-md rounded border border-light-outline-variant bg-light-surface-container-lowest text-label-lg text-light-on-surface hover:bg-light-surface-container-low inline-flex items-center gap-1.5">
+                  <span class="material-symbols-outlined text-[18px]">pets</span>
+                  <span>Mascota</span>
+                </button>
+              </div>
+            </div>
+          </section>
+
+          <div class="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_340px] gap-gutter-xl items-start">
+            <!-- Columna izquierda: 4 pestañas -->
+            <section class="min-w-0 bg-light-surface-container-lowest border border-light-outline-variant rounded-md overflow-hidden">
+              <div role="tablist" class="flex flex-wrap border-b border-light-outline-variant px-gutter-lg pt-gutter-sm gap-gutter-md bg-light-surface-container-low/40">
+                <button type="button" data-hctab="visitas" class="hctab-btn pb-gutter-sm border-b-2 border-light-primary text-light-primary text-label-lg">Visitas realizadas (<span id="hc-visits-count">0</span>)</button>
+                <button type="button" data-hctab="vacunas" class="hctab-btn pb-gutter-sm border-b-2 border-transparent text-light-on-surface-variant hover:text-light-on-surface text-label-lg">Vacunas y desparasitaciones</button>
+                <button type="button" data-hctab="analiticas" class="hctab-btn pb-gutter-sm border-b-2 border-transparent text-light-on-surface-variant hover:text-light-on-surface text-label-lg">Analíticas y pruebas</button>
+                <button type="button" data-hctab="medicacion" class="hctab-btn pb-gutter-sm border-b-2 border-transparent text-light-on-surface-variant hover:text-light-on-surface text-label-lg">Medicación actual</button>
+              </div>
+
+              <!-- Tab 1: Visitas -->
+              <div id="hctab-visitas" class="hc-panel p-gutter-lg space-y-gutter-md">
+                <div class="flex flex-wrap items-center justify-between gap-gutter-sm">
+                  <div class="flex flex-wrap items-center gap-gutter-sm">
+                    <input id="hc-search" type="search" placeholder="Buscar motivo, diagnóstico o medicación..." class="h-9 w-64 px-gutter-md rounded bg-light-surface-container-low border border-light-outline-variant text-body-sm" />
+                    <select id="hc-type-filter" class="h-9 px-gutter-md rounded bg-light-surface-container-low border border-light-outline-variant text-body-sm">
+                      <option value="all">Todos los tipos</option>
+                    </select>
+                  </div>
+                  <a id="hc-new-visit-btn" href="../consulta-visita/ConsultaVisita.html?mode=new&from=historial" class="h-9 px-gutter-md rounded bg-light-primary text-light-on-primary text-label-lg hover:bg-light-primary-container inline-flex items-center gap-1.5">
+                    <span class="material-symbols-outlined text-[18px]">stethoscope</span>
+                    <span id="hc-new-visit-label">Nueva Consulta / Visita</span>
+                  </a>
+                </div>
+                <div id="hc-visits-list" class="divide-y divide-light-outline-variant border border-light-outline-variant rounded-md overflow-hidden"></div>
+              </div>
+
+              <!-- Tab 2: Vacunas -->
+              <div id="hctab-vacunas" hidden class="hc-panel p-gutter-lg">
+                <div id="hc-vaccines-list" class="divide-y divide-light-outline-variant border border-light-outline-variant rounded-md overflow-hidden"></div>
+              </div>
+
+              <!-- Tab 3: Analíticas y pruebas -->
+              <div id="hctab-analiticas" hidden class="hc-panel p-gutter-lg">
+                <div id="hc-tests-list" class="divide-y divide-light-outline-variant border border-light-outline-variant rounded-md overflow-hidden"></div>
+              </div>
+
+              <!-- Tab 4: Medicación actual -->
+              <div id="hctab-medicacion" hidden class="hc-panel p-gutter-lg space-y-gutter-md">
+                <div class="flex items-center justify-between">
+                  <p class="text-body-sm text-light-outline">Tratamientos activos prescritos para el paciente.</p>
+                  <button type="button" id="hc-open-rx-btn" class="h-8 px-gutter-md rounded bg-light-primary text-light-on-primary text-label-md inline-flex items-center gap-1">
+                    <span class="material-symbols-outlined text-[16px]">add</span><span>Nueva prescripción</span>
+                  </button>
+                </div>
+                <div id="hc-meds-list" class="divide-y divide-light-outline-variant border border-light-outline-variant rounded-md overflow-hidden"></div>
+              </div>
+            </section>
+
+            <!-- Columna derecha (340px): Alertas, Constantes y Citas -->
+            <aside class="space-y-gutter-lg">
+              <div class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-lg space-y-gutter-sm">
+                <h2 class="font-headline text-title-md text-light-on-surface flex items-center gap-1.5">
+                  <span class="material-symbols-outlined text-[18px] text-status-cancelled-fg">warning</span>
+                  <span>Alertas y alergias</span>
+                </h2>
+                <div id="hc-alerts-card" class="space-y-gutter-xs text-body-sm"></div>
+              </div>
+
+              <div class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-lg space-y-gutter-sm">
+                <h2 class="font-headline text-title-md text-light-on-surface">Últimas constantes</h2>
+                <div id="hc-vitals-card" class="grid grid-cols-2 gap-gutter-sm"></div>
+              </div>
+
+              <div class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-lg space-y-gutter-sm">
+                <div class="flex items-center justify-between">
+                  <h2 class="font-headline text-title-md text-light-on-surface">Citas programadas</h2>
+                  <a id="hc-new-cita-btn" href="../cita/Cita.html?mode=new" class="text-label-sm text-light-primary hover:underline inline-flex items-center gap-0.5">
+                    <span class="material-symbols-outlined text-[14px]">add</span><span>Nueva cita</span>
+                  </a>
+                </div>
+                <div id="hc-upcoming-apts" class="space-y-gutter-xs"></div>
+              </div>
+            </aside>
+          </div>
+        </main>
+      </div>
+    </div>
+
+    <!-- Modal: Nueva prescripción desde Historial -->
+    <div id="hc-rx-modal" hidden class="modal-surface fixed inset-0 z-50 bg-light-on-surface/35 flex items-center justify-center p-gutter-lg">
+      <div role="dialog" aria-modal="true" class="w-full max-w-lg bg-light-surface-container-lowest border border-light-outline-variant rounded-md overflow-hidden">
+        <div class="px-gutter-xl py-gutter-md border-b border-light-outline-variant flex items-center justify-between">
+          <h2 class="font-headline text-headline-md text-light-on-surface">Nueva prescripción</h2>
+          <button type="button" id="close-hc-rx-btn" class="w-8 h-8 rounded border border-light-outline-variant flex items-center justify-center"><span class="material-symbols-outlined text-[18px]">close</span></button>
+        </div>
+        <form id="hc-rx-form" class="p-gutter-xl space-y-gutter-md">
+          <div><label for="hcrx-med" class="block text-label-md mb-1">Medicamento *</label><input id="hcrx-med" type="text" required placeholder="Ej. Omeprazol 20 mg cápsulas" class="w-full h-9 px-gutter-md rounded bg-light-surface-container-low border border-light-outline-variant text-body-sm" /></div>
+          <div class="grid grid-cols-3 gap-gutter-sm">
+            <div><label for="hcrx-dose" class="block text-label-sm text-light-outline mb-1">Dosis *</label><input id="hcrx-dose" type="text" required placeholder="1 cápsula" class="w-full h-9 px-2 rounded bg-light-surface-container-low border border-light-outline-variant text-body-sm" /></div>
+            <div><label for="hcrx-freq" class="block text-label-sm text-light-outline mb-1">Frecuencia *</label><input id="hcrx-freq" type="text" required placeholder="cada 24 h" class="w-full h-9 px-2 rounded bg-light-surface-container-low border border-light-outline-variant text-body-sm" /></div>
+            <div><label for="hcrx-days" class="block text-label-sm text-light-outline mb-1">Duración *</label><input id="hcrx-days" type="text" required placeholder="10 días" class="w-full h-9 px-2 rounded bg-light-surface-container-low border border-light-outline-variant text-body-sm" /></div>
+          </div>
+          <div class="flex justify-end gap-gutter-sm pt-gutter-sm border-t border-light-outline-variant">
+            <button type="button" id="cancel-hc-rx-btn" class="h-9 px-gutter-lg rounded border border-light-outline-variant text-label-lg">Cancelar</button>
+            <button type="submit" class="h-9 px-gutter-lg rounded bg-light-primary text-light-on-primary text-label-lg">Guardar prescripción</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+${renderPetModalHtml()}
+${renderPreviewModalHtml()}
+
+    <script>
+${renderCoreRuntimeJs()}
+      initShell();
+      initPreviewModal();
+
+      const petId = urlParams.get('petId') || 'pet1';
+      let pet = getPetById(petId) || state.pets[0];
+
+      // Dynamic back button
+      const from = urlParams.get('from');
+      const backBtn = document.getElementById('hc-back-btn');
+      const backLbl = document.getElementById('hc-back-label');
+      const backMap = {
+        agenda: ['../agenda-principal/AgendaPrincipal.html', 'Agenda'],
+        clientes: ['../clientes/Clientes.html?clientId=' + pet.clientId, 'Clientes'],
+        mascotas: ['../mascotas/Mascotas.html?petId=' + pet.id, 'Mascotas'],
+        cita: ['../cita/Cita.html', 'Cita'],
+        consulta: ['../consulta-visita/ConsultaVisita.html?petId=' + pet.id, 'Consulta / Visita'],
+      };
+      if (from && backMap[from]) {
+        backBtn.href = backMap[from][0];
+        backLbl.textContent = backMap[from][1];
+      }
+
+      const typeFilter = document.getElementById('hc-type-filter');
+      state.appointmentTypes.forEach(t => {
+        const opt = document.createElement('option');
+        opt.value = t; opt.textContent = t;
+        typeFilter.appendChild(opt);
+      });
+
+      function renderAll() {
+        pet = getPetById(pet.id) || state.pets[0];
+        const owner = getClientById(pet.clientId);
+
+        document.getElementById('hc-title').textContent = 'Historial clínico · ' + pet.name;
+        const stBadge = document.getElementById('hc-status-badge');
+        stBadge.textContent = pet.status;
+        stBadge.className = 'px-2 py-0.5 rounded-sm text-label-sm ' + badgeClassFor(pet.status);
+
+        const alertPill = document.getElementById('hc-alert-pill');
+        if (pet.alerts) {
+          document.getElementById('hc-alert-pill-text').textContent = pet.alerts.split('·')[0].trim();
+          alertPill.hidden = false;
+        } else alertPill.hidden = true;
+
+        document.getElementById('hc-meta').textContent = pet.species + ' · ' + pet.breed + ' · ' + pet.sex + (pet.neutered ? ' est.' : '') + ' · ' + pet.dob + ' (' + pet.age + ') · ' + String(pet.weight).replace('.', ',') + ' kg';
+        document.getElementById('hc-chip').textContent = 'Microchip: ' + pet.chip;
+
+        document.getElementById('hc-owner-card').href = '../clientes/Clientes.html?clientId=' + owner.id;
+        document.getElementById('hc-owner-name').textContent = owner.name;
+        document.getElementById('hc-owner-contact').textContent = owner.phone + ' · ' + owner.dni;
+
+        document.getElementById('hc-new-visit-btn').href = '../consulta-visita/ConsultaVisita.html?mode=new&petId=' + pet.id + '&clientId=' + owner.id + '&from=historial';
+        document.getElementById('hc-new-visit-label').textContent = 'Nueva Consulta / Visita (' + pet.name + ')';
+        document.getElementById('hc-new-cita-btn').href = '../cita/Cita.html?mode=new&petId=' + pet.id + '&clientId=' + owner.id;
+
+        // Alerts card
+        const alertsEl = document.getElementById('hc-alerts-card');
+        if (pet.alerts || pet.behaviorNote) {
+          alertsEl.innerHTML =
+            (pet.alerts ? '<div class="p-gutter-sm rounded bg-light-error-container text-light-on-error-container">' + escHtml(pet.alerts) + '</div>' : '') +
+            (pet.behaviorNote ? '<div class="p-gutter-sm rounded bg-status-waiting-bg text-status-waiting-fg">' + escHtml(pet.behaviorNote) + '</div>' : '');
+        } else {
+          alertsEl.innerHTML = '<p class="text-light-outline">Sin alertas ni alergias registradas.</p>';
+        }
+
+        // Latest vitals (synced with pet weight & latest visit)
+        const petVisits = state.visits.filter(v => v.petId === pet.id);
+        const latestV = petVisits[0];
+        document.getElementById('hc-vitals-card').innerHTML = \`
+          <div class="p-gutter-sm rounded bg-light-surface-container-low"><p class="text-label-sm text-light-outline">Peso</p><p class="font-mono text-title-md">\${String(pet.weight).replace('.', ',')} kg</p></div>
+          <div class="p-gutter-sm rounded bg-light-surface-container-low"><p class="text-label-sm text-light-outline">Temperatura</p><p class="font-mono text-title-md">\${escHtml(latestV?.temp || '38,5')} °C</p></div>
+          <div class="p-gutter-sm rounded bg-light-surface-container-low"><p class="text-label-sm text-light-outline">Frec. cardíaca</p><p class="font-mono text-title-md">\${escHtml(latestV?.hr || '98')} lpm</p></div>
+          <div class="p-gutter-sm rounded bg-light-surface-container-low"><p class="text-label-sm text-light-outline">Frec. resp.</p><p class="font-mono text-title-md">\${escHtml(latestV?.rr || '22')} rpm</p></div>
+        \`;
+
+        // Scheduled appointments
+        const apts = state.appointments.filter(a => a.petId === pet.id && a.status !== 'Finalizada' && a.status !== 'Cancelada');
+        document.getElementById('hc-upcoming-apts').innerHTML = apts.length
+          ? apts.map(a => \`<a href="../cita/Cita.html?appointmentId=\${a.id}" class="block p-gutter-sm rounded border border-light-outline-variant hover:border-light-primary transition-colors">
+              <div class="flex items-center justify-between gap-2">
+                <span class="font-mono text-label-md text-light-on-surface">\${escHtml(a.date)} · \${escHtml(a.time)}</span>
+                <span class="px-1.5 py-0.5 rounded-sm text-[11px] font-semibold \${badgeClassFor(a.status)}">\${escHtml(a.status)}</span>
+              </div>
+              <p class="text-body-sm text-light-on-surface-variant truncate mt-0.5">\${escHtml(a.reason)}</p>
+            </a>\`).join('')
+          : '<p class="text-body-sm text-light-outline">Sin citas programadas.</p>';
+
+        renderVisits();
+        renderVaccines();
+        renderTests();
+        renderMeds();
+      }
+
+      function renderVisits() {
+        const q = document.getElementById('hc-search').value.trim().toLowerCase();
+        const tf = typeFilter.value;
+        const rows = state.visits
+          .filter(v => v.petId === pet.id)
+          .filter(v => tf === 'all' || v.type === tf)
+          .filter(v => !q || (v.reason + ' ' + v.diagnosis + ' ' + (v.rxText || '')).toLowerCase().includes(q));
+        document.getElementById('hc-visits-count').textContent = String(rows.length);
+        const list = document.getElementById('hc-visits-list');
+        if (!rows.length) {
+          list.innerHTML = '<div class="p-gutter-lg text-body-sm text-light-outline">Sin visitas registradas con los filtros actuales.</div>';
+          return;
+        }
+        list.innerHTML = rows.map(v => \`<a href="../consulta-visita/ConsultaVisita.html?visitId=\${v.id}&petId=\${pet.id}&from=historial" class="block p-gutter-md hover:bg-light-surface-container-low/70 transition-colors space-y-1.5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-gutter-sm">
+              <span class="font-mono text-label-md text-light-primary">\${escHtml(v.date)} · \${escHtml(v.time)}</span>
+              <span class="px-2 py-0.5 rounded-sm text-label-sm bg-status-scheduled-bg text-status-scheduled-fg">\${escHtml(v.type)}</span>
+              <span class="text-label-sm text-light-outline">\${escHtml(v.vet)}</span>
+            </div>
+            <span class="px-2 py-0.5 rounded-sm text-label-sm font-mono \${badgeClassFor(v.billingStatus || 'Cobrada')}">\${escHtml(v.billingStatus || 'Cobrada')} · \${fmtEuro(v.total || 0)}</span>
+          </div>
+          <p class="text-body-sm text-light-on-surface"><strong>Motivo:</strong> \${escHtml(v.reason)}</p>
+          \${v.diagnosis ? '<p class="text-body-sm text-light-on-surface-variant"><strong>Diagnóstico:</strong> ' + escHtml(v.diagnosis) + '</p>' : ''}
+        </a>\`).join('');
+      }
+
+      function renderVaccines() {
+        const rows = state.vaccines.filter(x => x.petId === pet.id);
+        const list = document.getElementById('hc-vaccines-list');
+        list.innerHTML = rows.length
+          ? rows.map(v => \`<div class="px-gutter-md py-gutter-sm flex flex-wrap items-center justify-between gap-2 text-body-sm">
+              <div><p class="text-title-md text-light-on-surface">\${escHtml(v.name)}</p><p class="text-label-sm text-light-outline">Lote \${escHtml(v.batch)} · \${escHtml(v.vet)}</p></div>
+              <div class="flex items-center gap-gutter-md">
+                <div class="text-right font-mono text-label-sm"><p>Aplicada: \${escHtml(v.date)}</p><p class="text-light-outline">Próxima: \${escHtml(v.next)}</p></div>
+                <span class="px-2 py-0.5 rounded-sm text-label-sm \${badgeClassFor(v.status)}">\${escHtml(v.status)}</span>
+              </div>
+            </div>\`).join('')
+          : '<div class="p-gutter-lg text-body-sm text-light-outline">Sin registros vacunales para este paciente.</div>';
+      }
+
+      function renderTests() {
+        const allTests = state.visits.filter(v => v.petId === pet.id).flatMap(v => v.tests || []);
+        const list = document.getElementById('hc-tests-list');
+        list.innerHTML = allTests.length
+          ? allTests.map((t, idx) => \`<div class="px-gutter-md py-gutter-sm flex flex-wrap items-center justify-between gap-2 text-body-sm">
+              <div class="min-w-0">
+                <p class="text-title-md text-light-on-surface">\${escHtml(t.name)}</p>
+                <p class="text-label-sm text-light-outline">\${escHtml(t.kind)} · \${escHtml(t.date)}</p>
+                <p class="text-body-sm text-light-on-surface-variant">\${escHtml(t.summary || '')}</p>
+              </div>
+              <div class="flex items-center gap-gutter-sm">
+                <span class="px-2 py-0.5 rounded-sm text-label-sm bg-status-confirmed-bg text-status-confirmed-fg">\${escHtml(t.status)}</span>
+                <button type="button" data-hc-test="\${idx}" class="h-8 px-gutter-md rounded border border-light-outline-variant text-label-md text-light-primary hover:bg-light-surface-container-low">Ver informe</button>
+              </div>
+            </div>\`).join('')
+          : '<div class="p-gutter-lg text-body-sm text-light-outline">Sin pruebas ni analíticas registradas.</div>';
+        list.querySelectorAll('[data-hc-test]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const t = allTests[Number(btn.dataset.hcTest)];
+            openPreviewModal({
+              title: t.name,
+              subtitle: state.clinic.name + ' · ' + t.kind + ' · ' + t.date,
+              html: '<div class="p-gutter-lg border border-light-outline-variant rounded space-y-2"><p class="text-label-sm uppercase text-light-outline">Informe clínico</p><p class="text-body-md">' + escHtml(t.summary || 'Informe disponible sin incidencias.') + '</p></div>',
+            });
+          });
+        });
+      }
+
+      function renderMeds() {
+        const latestV = state.visits.find(v => v.petId === pet.id);
+        const meds = (latestV && latestV.prescriptions) ? latestV.prescriptions : [];
+        const list = document.getElementById('hc-meds-list');
+        list.innerHTML = meds.length
+          ? meds.map((rx, idx) => \`<div class="px-gutter-md py-gutter-sm flex flex-wrap items-center justify-between gap-2 text-body-sm">
+              <div>
+                <p class="text-title-md text-light-on-surface">\${escHtml(rx.med)}</p>
+                <p class="text-label-sm text-light-outline">\${escHtml(rx.dose)} \${escHtml(rx.freq)} · \${escHtml(rx.days)} (\${escHtml(rx.route || 'Vía oral')})</p>
+              </div>
+              <div class="flex items-center gap-gutter-xs">
+                <button type="button" data-hcrx-issue="\${idx}" class="h-7 px-2.5 rounded border border-light-outline-variant text-label-sm \${rx.issued ? 'bg-status-confirmed-bg text-status-confirmed-fg border-transparent' : 'text-light-primary hover:bg-light-surface-container-low'}">\${rx.issued ? 'Receta emitida' : 'Emitir receta'}</button>
+                <button type="button" data-hcrx-del="\${idx}" class="w-7 h-7 rounded border border-light-outline-variant text-light-outline hover:text-status-cancelled-fg flex items-center justify-center"><span class="material-symbols-outlined text-[16px]">delete</span></button>
+              </div>
+            </div>\`).join('')
+          : '<div class="p-gutter-lg text-body-sm text-light-outline">Sin medicación activa prescrita.</div>';
+
+        list.querySelectorAll('[data-hcrx-issue]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const rx = meds[Number(btn.dataset.hcrxIssue)];
+            rx.issued = true; saveState(state); renderMeds();
+            const owner = getClientById(pet.clientId);
+            openPreviewModal({
+              title: 'Receta veterinaria',
+              subtitle: state.clinic.name + ' · ' + state.clinic.address,
+              html: \`<div class="p-gutter-lg border border-light-outline-variant rounded space-y-2">
+                <p class="text-label-sm text-light-outline">Paciente: <strong>\${escHtml(pet.name)}</strong> · Propietario: <strong>\${escHtml(owner.name)}</strong></p>
+                <p class="text-headline-md font-headline">\${escHtml(rx.med)}</p>
+                <p class="text-body-md">Pauta: <strong>\${escHtml(rx.dose)} \${escHtml(rx.freq)}</strong> durante <strong>\${escHtml(rx.days)}</strong>.</p>
+              </div>\`,
+            });
+          });
+        });
+        list.querySelectorAll('[data-hcrx-del]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            if (!confirm('¿Eliminar esta prescripción de la medicación actual?')) return;
+            meds.splice(Number(btn.dataset.hcrxDel), 1);
+            saveState(state); renderMeds();
+          });
+        });
+      }
+
+      // Tabs
+      document.querySelectorAll('.hctab-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const t = btn.dataset.hctab;
+          document.querySelectorAll('.hctab-btn').forEach(b => {
+            const on = b === btn;
+            b.className = on
+              ? 'hctab-btn pb-gutter-sm border-b-2 border-light-primary text-light-primary text-label-lg'
+              : 'hctab-btn pb-gutter-sm border-b-2 border-transparent text-light-on-surface-variant hover:text-light-on-surface text-label-lg';
+          });
+          document.querySelectorAll('.hc-panel').forEach(p => { p.hidden = p.id !== 'hctab-' + t; });
+        });
+      });
+
+      document.getElementById('hc-search').addEventListener('input', renderVisits);
+      typeFilter.addEventListener('change', renderVisits);
+      document.getElementById('edit-pet-btn').addEventListener('click', () => {
+        openUnifiedPetModal({ petId: pet.id, onSaved: () => renderAll() });
+      });
+
+      document.getElementById('hc-open-rx-btn').addEventListener('click', () => { document.getElementById('hc-rx-modal').hidden = false; });
+      const closeHcRx = () => { document.getElementById('hc-rx-modal').hidden = true; };
+      document.getElementById('close-hc-rx-btn').addEventListener('click', closeHcRx);
+      document.getElementById('cancel-hc-rx-btn').addEventListener('click', closeHcRx);
+      document.getElementById('hc-rx-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        let latestV = state.visits.find(v => v.petId === pet.id);
+        if (!latestV) {
+          latestV = { id: 'V-2026-' + (414 + state.visits.length), petId: pet.id, clientId: pet.clientId, date: '17 dic 2026', time: '12:00', type: state.appointmentTypes[0], vet: 'Dra. Marta Gómez', reason: 'Prescripción directa', prescriptions: [], tests: [], concepts: [], billingStatus: 'Cobrada', total: 0 };
+          state.visits.unshift(latestV);
+        }
+        if (!latestV.prescriptions) latestV.prescriptions = [];
+        latestV.prescriptions.unshift({
+          id: 'rx-' + Date.now(),
+          med: document.getElementById('hcrx-med').value.trim(),
+          dose: document.getElementById('hcrx-dose').value.trim(),
+          freq: document.getElementById('hcrx-freq').value.trim(),
+          days: document.getElementById('hcrx-days').value.trim(),
+          route: 'Vía oral',
+          issued: false,
+        });
+        saveState(state);
+        renderMeds();
+        e.target.reset();
+        closeHcRx();
+      });
+
+      renderAll();
+    </script>
+  </body>
+</html>`;
+
+writeScreen("screens/historial-clinico/HistorialClinico.html", historialHtml);

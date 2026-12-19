@@ -141,8 +141,11 @@ Especificación aprobada e incorporada al prototipo (`screens/operacion-lote/Ope
 
 ---
 
-## 8. Protocolo de mantenimiento con Google Stitch
+## 8. Protocolo de mantenimiento con Google Stitch, GitHub y GitHub Pages
 
-Cada vez que se incorporen o actualicen pantallas en Google Stitch:
-1. Re-sincronizar los archivos intactos en `stitch-originals/` mediante `npx @google/stitch` actualizando `stitch-originals/manifest.json`.
-2. Ejecutar una nueva comprobación de coherencia comparando `etag`/contenido frente a estas decisiones e informar de cualquier conflicto antes de trasladarlo al prototipo.
+El protocolo operativo paso a paso (con comandos exactos) está centralizado en [`AGENTS.md`](../AGENTS.md). Tras cada cambio de diseño:
+1. Editar los generadores en `scripts/builders/` y ejecutar `node scripts/build-all.mjs` (`0` errores).
+2. Subir las pantallas modificadas a Google Stitch con `node scripts/push-stitch.mjs <ruta>` (o `--all` si cambió `common_v2.mjs`).
+3. Re-sincronizar los originales intactos y validar coherencia mediante `node scripts/sync-stitch.mjs` (`0` conflictos).
+4. Verificar visualmente en `http://localhost:4173` a `1440×900` (`0` errores de consola) y documentar la decisión aquí.
+5. Hacer `git commit` y `git push origin main`, comprobando que `.github/workflows/pages.yml` completa en verde la publicación en `https://el-rocho.github.io/vet-elrocho-diseno/`.

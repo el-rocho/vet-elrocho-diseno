@@ -5,6 +5,7 @@
 Prototipo web navegable del diseño de **VetElRocho**, una aplicación de gestión para pequeñas clínicas veterinarias de código abierto, sincronizado con Google Stitch (`16590354596508879268`).
 
 - **Demo interactiva en línea (GitHub Pages):** https://el-rocho.github.io/vet-elrocho-diseno/
+- **Guía rápida de continuidad y flujo de publicación:** [AGENTS.md](AGENTS.md)
 - **Documentación de decisiones de diseño:** [docs/decisiones-diseno.md](docs/decisiones-diseno.md)
 
 > Este repositorio contiene exclusivamente el **prototipo visual interactivo** y su sincronización con Google Stitch (datos 100 % ficticios en `localStorage`, sin backend ni lógica fiscal real). El desarrollo de la aplicación completa se realizará en un repositorio independiente.
@@ -30,10 +31,24 @@ Prototipo web navegable del diseño de **VetElRocho**, una aplicación de gesti�
   - `stitch-originals/v1-inicial/` — Copia histórica intacta de las pantallas iniciales.
   - `stitch-originals/screens/` — Las 11 pantallas actuales sincronizadas.
   - `stitch-originals/manifest.json` — Registro de nodos, `etag` y fecha de sincronización.
-- `scripts/` — Utilidades de mantenimiento con Google Stitch:
-  - `scripts/sync-stitch.mjs` — Re-sincroniza desde Google Stitch, actualiza `prototype/` y ejecuta el chequeo de coherencia.
+- `scripts/` — Generadores, validación y sincronización con Google Stitch:
+  - `scripts/builders/` — Fuentes modulares (`common_v2.mjs` y generadores de las 11 pantallas).
+  - `scripts/build-all.mjs` — Regenera todas las pantallas en `prototype/` y ejecuta `scripts/validate.mjs`.
+  - `scripts/push-stitch.mjs` — Sube pantallas específicas (`<ruta>`) o todas (`--all`) a Google Stitch.
+  - `scripts/sync-stitch.mjs` — Re-sincroniza desde Google Stitch, actualiza `stitch-originals/` y `prototype/`, y ejecuta el chequeo de coherencia.
   - `scripts/check-coherence.mjs` — Validador automático de coherencia visual, terminológica, estructural y de sintaxis JS.
 - `.github/workflows/pages.yml` — Flujo de GitHub Actions que despliega automáticamente `prototype/` en GitHub Pages al hacer `push` a `main`.
+
+## Flujo de trabajo tras cada cambio
+
+Consulta el protocolo completo en [AGENTS.md](AGENTS.md). En resumen:
+
+```powershell
+node scripts/build-all.mjs
+node scripts/push-stitch.mjs --all   # o la ruta de la pantalla concreta
+node scripts/sync-stitch.mjs
+git add -A; git commit -m "Descripción del cambio"; git push origin main
+```
 
 ## Ejecutar localmente
 

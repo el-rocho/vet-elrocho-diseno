@@ -1,0 +1,15 @@
+import { execFileSync } from "node:child_process";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const scripts = [
+  path.join(__dirname, "builders/build_clinical_screens.mjs"),
+  path.join(__dirname, "builders/build_crm_commerce_screens.mjs"),
+  path.join(__dirname, "builders/build_batch_screen.mjs"),
+  path.join(__dirname, "validate.mjs"),
+];
+
+for (const script of scripts) {
+  execFileSync(process.execPath, [script], { stdio: "inherit" });
+}
