@@ -2138,6 +2138,14 @@ export const CANONICAL_SEED = {
     { id: "srv22", code: "PEL-01", name: "Baño terapéutico dermatológico + secado", type: "Peluquería y bienestar", duration: 45, pvp: 34.0, shelterPvp: null, iva: 21, requiresVet: false, requiresConsent: false, active: true, notes: "Baño con champú medicado pautado, tiempo de contacto 10 min y secado templado." },
     { id: "srv23", code: "PEL-02", name: "Peluquería completa canina (baño + corte)", type: "Peluquería y bienestar", duration: 90, pvp: 45.0, shelterPvp: null, iva: 21, requiresVet: false, requiresConsent: false, active: true, notes: "Baño hidratante, cepillado, corte a tijera/máquina, limpieza de oídos y corte de uñas." },
   ],
+  supplierTypes: [
+    { id: "supt-med", name: "Medicamentos / Distribuidor" },
+    { id: "supt-ali", name: "Alimentación y tienda" },
+    { id: "supt-mat", name: "Material clínico y fungibles" },
+    { id: "supt-lab", name: "Laboratorio externo" },
+    { id: "supt-ser", name: "Servicios y mensajería" },
+    { id: "supt-gas", name: "Gastos generales y suministros" },
+  ],
   suppliers: [
     {
       id: "sup1",
@@ -2145,7 +2153,7 @@ export const CANONICAL_SEED = {
       legalName: "Distrivet S.A.",
       cif: "A08123457",
       foreignId: false,
-      type: "Medicamentos / Distribuidor",
+      types: ["Medicamentos / Distribuidor", "Material clínico y fungibles"],
       contactName: "Marcos Delgado",
       phone: "935 860 120",
       phone2: "610 482 119",
@@ -2160,7 +2168,6 @@ export const CANONICAL_SEED = {
       paymentMethod: "Recibo domiciliado (SEPA)",
       paymentTerms: "30 días fecha factura",
       iban: "ES12 2100 0418 4502 0005 1332",
-      defaultIva: 10,
       applyIrpf: false,
       irpfRate: 0,
       minOrder: 120.0,
@@ -2174,7 +2181,7 @@ export const CANONICAL_SEED = {
       legalName: "Centauro Distribución Veterinaria S.L.",
       cif: "B61482014",
       foreignId: false,
-      type: "Medicamentos / Distribuidor",
+      types: ["Medicamentos / Distribuidor", "Alimentación y tienda"],
       contactName: "Nuria Campos",
       phone: "937 121 440",
       phone2: "628 390 511",
@@ -2189,7 +2196,6 @@ export const CANONICAL_SEED = {
       paymentMethod: "Recibo domiciliado (SEPA)",
       paymentTerms: "30 días fecha factura",
       iban: "ES48 0049 1500 0512 3456 7892",
-      defaultIva: 10,
       applyIrpf: false,
       irpfRate: 0,
       minOrder: 90.0,
@@ -2203,7 +2209,7 @@ export const CANONICAL_SEED = {
       legalName: "Royal Canin Ibérica S.A.",
       cif: "A28391043",
       foreignId: false,
-      type: "Alimentación y tienda",
+      types: ["Alimentación y tienda"],
       contactName: "Beatriz Soler",
       phone: "913 758 200",
       phone2: "649 201 883",
@@ -2218,7 +2224,6 @@ export const CANONICAL_SEED = {
       paymentMethod: "Transferencia bancaria",
       paymentTerms: "30 días fecha factura",
       iban: "ES77 0182 2370 4102 0154 8810",
-      defaultIva: 10,
       applyIrpf: false,
       irpfRate: 0,
       minOrder: 150.0,
@@ -2232,7 +2237,7 @@ export const CANONICAL_SEED = {
       legalName: "B. Braun VetCare S.A.",
       cif: "A08092744",
       foreignId: false,
-      type: "Material clínico y fungibles",
+      types: ["Material clínico y fungibles", "Medicamentos / Distribuidor"],
       contactName: "Óscar Peña",
       phone: "935 866 200",
       phone2: "",
@@ -2247,7 +2252,6 @@ export const CANONICAL_SEED = {
       paymentMethod: "Recibo domiciliado (SEPA)",
       paymentTerms: "30 días fecha factura",
       iban: "ES61 0081 0052 0900 0144 9201",
-      defaultIva: 21,
       applyIrpf: false,
       irpfRate: 0,
       minOrder: 100.0,
@@ -2261,7 +2265,7 @@ export const CANONICAL_SEED = {
       legalName: "IDEXX Laboratorios S.L.",
       cif: "B62849104",
       foreignId: false,
-      type: "Laboratorio externo",
+      types: ["Laboratorio externo"],
       contactName: "Raquel Lozano",
       phone: "934 142 608",
       phone2: "600 912 440",
@@ -2276,7 +2280,6 @@ export const CANONICAL_SEED = {
       paymentMethod: "Recibo domiciliado (SEPA)",
       paymentTerms: "Fin de mes",
       iban: "ES90 2100 3012 9102 0019 4820",
-      defaultIva: 21,
       applyIrpf: false,
       irpfRate: 0,
       minOrder: 0,
@@ -2290,7 +2293,7 @@ export const CANONICAL_SEED = {
       legalName: "Envialia Transporte Sanitario S.L.",
       cif: "B84910256",
       foreignId: false,
-      type: "Servicios y mensajería",
+      types: ["Servicios y mensajería"],
       contactName: "David Herrera",
       phone: "914 820 315",
       phone2: "",
@@ -2305,7 +2308,6 @@ export const CANONICAL_SEED = {
       paymentMethod: "Contado / Efectivo",
       paymentTerms: "Al contado",
       iban: "",
-      defaultIva: 21,
       applyIrpf: false,
       irpfRate: 0,
       minOrder: 0,
@@ -2319,7 +2321,7 @@ export const CANONICAL_SEED = {
       legalName: "Iberdrola Clientes S.A.U.",
       cif: "A95075578",
       foreignId: false,
-      type: "Gastos generales y suministros",
+      types: ["Gastos generales y suministros"],
       contactName: "Atención Empresas",
       phone: "900 225 235",
       phone2: "",
@@ -2334,7 +2336,6 @@ export const CANONICAL_SEED = {
       paymentMethod: "Recibo domiciliado (SEPA)",
       paymentTerms: "Al contado",
       iban: "",
-      defaultIva: 21,
       applyIrpf: false,
       irpfRate: 0,
       minOrder: 0,
@@ -2348,7 +2349,7 @@ export const CANONICAL_SEED = {
       legalName: "VetGest Asesores Tributarios S.L.",
       cif: "B28741924",
       foreignId: false,
-      type: "Gastos generales y suministros",
+      types: ["Gastos generales y suministros"],
       contactName: "Lucía Méndez (Fiscalista)",
       phone: "915 440 820",
       phone2: "",
@@ -2363,7 +2364,6 @@ export const CANONICAL_SEED = {
       paymentMethod: "Transferencia bancaria",
       paymentTerms: "Fin de mes",
       iban: "ES33 0075 0103 0106 0041 9920",
-      defaultIva: 21,
       applyIrpf: true,
       irpfRate: 15,
       minOrder: 0,
@@ -3362,8 +3362,27 @@ export function renderCoreRuntimeJs() {
                 parsed.services = clone(SEED_DATA.services);
                 dirty = true;
               }
+              if (!Array.isArray(parsed.supplierTypes) || !parsed.supplierTypes.length) {
+                parsed.supplierTypes = clone(SEED_DATA.supplierTypes);
+                dirty = true;
+              }
               if (!Array.isArray(parsed.suppliers)) {
                 parsed.suppliers = clone(SEED_DATA.suppliers);
+                dirty = true;
+              }
+              if (!parsed._supplierMultiTypesV1Migrated) {
+                const seedSupMap = new Map(SEED_DATA.suppliers.map(ss => [ss.id, ss]));
+                (parsed.suppliers || []).forEach(s => {
+                  const base = seedSupMap.get(s.id);
+                  if (!Array.isArray(s.types) || !s.types.length) {
+                    if (base && Array.isArray(base.types)) s.types = [...base.types];
+                    else if (s.type) s.types = [s.type];
+                    else s.types = [parsed.supplierTypes[0]?.name || 'Medicamentos / Distribuidor'];
+                  }
+                  delete s.type;
+                  delete s.defaultIva;
+                });
+                parsed._supplierMultiTypesV1Migrated = true;
                 dirty = true;
               }
               if (!parsed._supplierLinksV1Migrated) {
@@ -3589,18 +3608,22 @@ export function renderCoreRuntimeJs() {
         return (state.services || []).find(s => s.id === id) || null;
       }
 
-      const SUPPLIER_TYPES = [
-        'Medicamentos / Distribuidor',
-        'Alimentación y tienda',
-        'Material clínico y fungibles',
-        'Laboratorio externo',
-        'Servicios y mensajería',
-        'Gastos generales y suministros',
-      ];
+      function getSupplierTypesCatalog() {
+        return Array.isArray(state.supplierTypes) && state.supplierTypes.length
+          ? state.supplierTypes
+          : SEED_DATA.supplierTypes;
+      }
+
+      function getSupplierTags(s) {
+        if (!s) return [];
+        if (Array.isArray(s.types) && s.types.length) return s.types.filter(Boolean);
+        if (s.type) return [s.type];
+        return [];
+      }
 
       function getActiveSuppliers(typeFilter) {
         const all = Array.isArray(state.suppliers) ? state.suppliers : [];
-        return all.filter(s => s.active !== false && (!typeFilter || s.type === typeFilter));
+        return all.filter(s => s.active !== false && (!typeFilter || getSupplierTags(s).includes(typeFilter)));
       }
 
       function getSupplierById(id) {

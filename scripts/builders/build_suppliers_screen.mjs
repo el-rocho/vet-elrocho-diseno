@@ -19,7 +19,7 @@ function writeScreen(relPath, html) {
 }
 
 // ============================================================================
-// 17. ALMACÉN · PROVEEDORES (380px detail panel · xl:grid compact · 3-tab modal · feeds Meds, Products & Expenses)
+// 17. ALMACÉN · PROVEEDORES (380px detail panel · xl:grid compact · multi-etiquetas · gestión de tipos)
 // ============================================================================
 const proveedoresHtml = `${renderHead("Proveedores")}
   <body class="bg-light-surface text-light-on-surface font-body antialiased">
@@ -34,7 +34,7 @@ ${renderHeader()}
                 <div class="space-y-0.5">
                   <div class="flex items-center gap-gutter-sm flex-wrap">
                     <h1 class="font-headline text-headline-lg text-light-on-surface">Proveedores</h1>
-                    <span id="sup-summary-count" class="px-2 py-0.5 rounded-sm bg-light-surface-container text-light-on-surface-variant text-label-md font-mono">0 activos</span>
+                    <span id="sup-summary-count" class="px-2 py-0.5 rounded-sm bg-light-surface-container text-light-on-surface-variant text-label-md font-mono">0 tipos · 0 activos</span>
                   </div>
                   <p class="text-body-sm text-light-outline">Distribuidores, laboratorios y acreedores de la clínica. Alimenta Medicamentos, Productos y la facturación de gastos.</p>
                 </div>
@@ -45,6 +45,10 @@ ${renderHeader()}
                     <option value="all">Todos</option>
                     <option value="inactive">Inactivos</option>
                   </select>
+                  <button type="button" id="new-supplier-type-btn" class="h-9 px-gutter-lg rounded bg-light-primary text-light-on-primary text-label-lg hover:bg-light-primary-container inline-flex items-center gap-1.5">
+                    <span class="material-symbols-outlined text-[18px]">add</span>
+                    <span>Nuevo tipo</span>
+                  </button>
                   <button type="button" id="new-supplier-btn" class="h-9 px-gutter-lg rounded bg-light-primary text-light-on-primary text-label-lg hover:bg-light-primary-container inline-flex items-center gap-1.5">
                     <span class="material-symbols-outlined text-[18px]">add</span>
                     <span>Nuevo proveedor</span>
@@ -56,9 +60,9 @@ ${renderHeader()}
                 <!-- Filtros por tipo de proveedor -->
                 <div id="sup-type-chips" class="flex flex-wrap items-center gap-1.5 px-gutter-md py-gutter-sm border-b border-light-outline-variant bg-light-surface-container-low/40"></div>
 
-                <div class="hidden xl:grid xl:grid-cols-[minmax(0,1.45fr)_150px_138px_124px_76px] gap-gutter-sm px-gutter-md py-gutter-sm bg-light-surface-container-low border-b border-light-outline-variant text-label-sm uppercase tracking-wide text-light-outline">
+                <div class="hidden xl:grid xl:grid-cols-[minmax(0,1.35fr)_172px_134px_124px_74px] gap-gutter-sm px-gutter-md py-gutter-sm bg-light-surface-container-low border-b border-light-outline-variant text-label-sm uppercase tracking-wide text-light-outline">
                   <span>Proveedor / CIF</span>
-                  <span>Tipo</span>
+                  <span>Categorías</span>
                   <span>Contacto</span>
                   <span>Pago / Fiscal</span>
                   <span class="text-right">Estado</span>
@@ -68,8 +72,18 @@ ${renderHeader()}
               </div>
             </section>
 
-            <!-- Panel derecho (380px): Ficha del proveedor, referencias vinculadas y condiciones -->
-            <aside id="supplier-detail-panel" class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-lg space-y-gutter-md"></aside>
+            <!-- Panel derecho (380px): Ficha del proveedor + gestión de tipos de proveedor -->
+            <aside class="space-y-gutter-lg">
+              <div id="supplier-detail-panel" class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-lg space-y-gutter-md"></div>
+
+              <div class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-lg space-y-gutter-md">
+                <div class="flex items-center justify-between gap-2">
+                  <h2 class="font-headline text-title-md text-light-on-surface">Tipos de proveedor</h2>
+                  <span id="sup-types-count-badge" class="text-label-sm font-mono text-light-outline">0 tipos</span>
+                </div>
+                <div id="supplier-types-manage-list" class="divide-y divide-light-outline-variant border border-light-outline-variant rounded overflow-hidden"></div>
+              </div>
+            </aside>
           </div>
         </main>
       </div>
@@ -112,18 +126,22 @@ ${renderHeader()}
                   <label for="sp-legal-name" class="block text-label-md text-light-on-surface mb-1">Razón social</label>
                   <input id="sp-legal-name" type="text" placeholder="Ej. Distrivet S.A." class="w-full h-9 px-gutter-md rounded bg-light-surface-container-low border border-light-outline-variant text-body-sm text-light-on-surface" />
                 </div>
-                <div>
+                <div class="sm:col-span-2">
                   <label for="sp-cif" class="block text-label-md text-light-on-surface mb-1">CIF / NIF / NIE / VAT <span class="text-status-urgent-fg">*</span></label>
-                  <input id="sp-cif" type="text" required placeholder="Ej. A08123457" class="w-full h-9 px-gutter-md rounded bg-light-surface-container-low border border-light-outline-variant font-mono text-body-sm text-light-on-surface uppercase" />
+                  <input id="sp-cif" type="text" required placeholder="Ej. A08123457" class="w-full sm:w-1/2 h-9 px-gutter-md rounded bg-light-surface-container-low border border-light-outline-variant font-mono text-body-sm text-light-on-surface uppercase" />
                   <p id="sp-cif-error" hidden class="text-label-sm text-status-urgent-fg mt-1"></p>
-                  <label for="sp-foreign-id" class="mt-1.5 inline-flex items-start gap-1.5 cursor-pointer">
+                  <label for="sp-foreign-id" class="mt-1.5 flex items-start gap-1.5 cursor-pointer">
                     <input id="sp-foreign-id" type="checkbox" class="mt-0.5 rounded border-light-outline-variant text-light-primary focus:ring-light-primary/30" />
                     <span class="text-[11px] leading-[15px] font-normal text-light-outline">Identificación extranjera / VAT intracomunitario (desactivar validación)</span>
                   </label>
                 </div>
-                <div>
-                  <label for="sp-type" class="block text-label-md text-light-on-surface mb-1">Tipo de proveedor <span class="text-status-urgent-fg">*</span></label>
-                  <select id="sp-type" required class="w-full h-9 px-gutter-md rounded bg-light-surface-container-low border border-light-outline-variant text-body-sm text-light-on-surface"></select>
+                <div class="sm:col-span-2">
+                  <div class="flex items-center justify-between gap-2 mb-1.5">
+                    <span class="text-label-md text-light-on-surface">Categorías / Tipos de proveedor <span class="text-status-urgent-fg">*</span></span>
+                    <span class="text-[11px] font-normal text-light-outline">Puedes marcar una o varias etiquetas</span>
+                  </div>
+                  <div id="sp-types-picker" class="flex flex-wrap gap-1.5 p-gutter-sm rounded border border-light-outline-variant bg-light-surface-container-low/50"></div>
+                  <p id="sp-types-error" hidden class="text-label-sm text-status-urgent-fg mt-1">Selecciona al menos una categoría para el proveedor.</p>
                 </div>
                 <div>
                   <label for="sp-contact" class="block text-label-md text-light-on-surface mb-1">Persona de contacto / Comercial</label>
@@ -208,19 +226,10 @@ ${renderHeader()}
                   <input id="sp-iban" type="text" placeholder="ES00 0000 0000 0000 0000 0000" class="w-full h-9 px-gutter-md rounded bg-light-surface-container-low border border-light-outline-variant font-mono text-body-sm text-light-on-surface uppercase" />
                 </div>
                 <div>
-                  <label for="sp-default-iva" class="block text-label-md text-light-on-surface mb-1">IVA habitual en facturas de gasto</label>
-                  <select id="sp-default-iva" class="w-full h-9 px-gutter-md rounded bg-light-surface-container-low border border-light-outline-variant text-body-sm text-light-on-surface">
-                    <option value="21">21 % · General</option>
-                    <option value="10">10 % · Reducido (medicamentos / dietas)</option>
-                    <option value="4">4 % · Superreducido</option>
-                    <option value="0">0 % · Exento / Intracomunitario</option>
-                  </select>
-                </div>
-                <div>
                   <label for="sp-min-order" class="block text-label-md text-light-on-surface mb-1">Pedido mínimo sin portes (€)</label>
                   <input id="sp-min-order" type="number" step="0.01" min="0" placeholder="0.00" class="w-full h-9 px-gutter-md rounded bg-light-surface-container-low border border-light-outline-variant font-mono text-body-sm text-light-on-surface" />
                 </div>
-                <div class="sm:col-span-2">
+                <div>
                   <label for="sp-delivery" class="block text-label-md text-light-on-surface mb-1">Plazo de entrega / frecuencia</label>
                   <input id="sp-delivery" type="text" placeholder="Ej. 24 h (corte 17:30), cuota mensual..." class="w-full h-9 px-gutter-md rounded bg-light-surface-container-low border border-light-outline-variant text-body-sm text-light-on-surface" />
                 </div>
@@ -265,6 +274,28 @@ ${renderHeader()}
       </div>
     </div>
 
+    <!-- Modal: Nuevo / Editar tipo de proveedor -->
+    <div id="supplier-type-modal" hidden class="modal-surface fixed inset-0 z-50 bg-light-on-surface/35 flex items-center justify-center p-gutter-lg">
+      <div role="dialog" aria-modal="true" aria-labelledby="supplier-type-modal-title" class="w-full max-w-md bg-light-surface-container-lowest border border-light-outline-variant rounded-md overflow-hidden">
+        <div class="px-gutter-xl py-gutter-md border-b border-light-outline-variant flex items-center justify-between">
+          <h2 id="supplier-type-modal-title" class="font-headline text-headline-md text-light-on-surface">Nuevo tipo de proveedor</h2>
+          <button type="button" id="close-supplier-type-modal-btn" aria-label="Cerrar" class="w-8 h-8 rounded border border-light-outline-variant flex items-center justify-center hover:bg-light-surface-container-low"><span class="material-symbols-outlined text-[18px]">close</span></button>
+        </div>
+        <form id="supplier-type-form" class="p-gutter-xl space-y-gutter-md">
+          <input type="hidden" id="suptm-id" />
+          <div>
+            <label for="suptm-name" class="block text-label-md text-light-on-surface mb-1">Nombre del tipo / categoría <span class="text-status-urgent-fg">*</span></label>
+            <input id="suptm-name" type="text" required placeholder="Ej. Equipamiento y aparataje, Residuos biosanitarios..." class="w-full h-9 px-gutter-md rounded bg-light-surface-container-low border border-light-outline-variant text-body-sm text-light-on-surface focus:bg-light-surface-container-lowest focus:border-light-primary" />
+          </div>
+          <p id="suptm-error" hidden class="text-label-sm text-status-urgent-fg"></p>
+          <div class="flex justify-end gap-gutter-sm pt-gutter-sm border-t border-light-outline-variant">
+            <button type="button" id="cancel-supplier-type-modal-btn" class="h-9 px-gutter-lg rounded border border-light-outline-variant text-label-lg">Cancelar</button>
+            <button type="submit" class="h-9 px-gutter-lg rounded bg-light-primary text-light-on-primary text-label-lg hover:bg-light-primary-container">Guardar tipo</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
     <script>
 ${renderCoreRuntimeJs()}
       initShell();
@@ -300,6 +331,19 @@ ${renderCoreRuntimeJs()}
         }
       }
 
+      function shortPaymentMethod(m) {
+        if (!m) return '—';
+        if (m.includes('SEPA')) return 'SEPA';
+        if (m.includes('Transferencia')) return 'Transferencia';
+        if (m.includes('Tarjeta')) return 'Tarjeta';
+        if (m.includes('Efectivo')) return 'Efectivo';
+        return m;
+      }
+
+      function countSuppliersForType(typeName) {
+        return (state.suppliers || []).filter(s => getSupplierTags(s).includes(typeName)).length;
+      }
+
       function getSupplierLinks(supId) {
         const meds = (state.medications || []).filter(m => m.supplierId === supId);
         const prods = (state.products || []).filter(p => p.supplierId === supId);
@@ -311,10 +355,11 @@ ${renderCoreRuntimeJs()}
       function renderTypeChips() {
         const stFilter = document.getElementById('sup-status-filter').value;
         const base = (state.suppliers || []).filter(s => stFilter === 'all' ? true : (stFilter === 'active' ? s.active !== false : s.active === false));
-        const chips = [{ key: 'all', label: 'Todos' }, ...SUPPLIER_TYPES.map(t => ({ key: t, label: supplierTypeShort(t), full: t }))];
+        const catalog = getSupplierTypesCatalog();
+        const chips = [{ key: 'all', label: 'Todos' }, ...catalog.map(t => ({ key: t.name, label: supplierTypeShort(t.name), full: t.name }))];
         const bar = document.getElementById('sup-type-chips');
         bar.innerHTML = chips.map(ch => {
-          const cnt = ch.key === 'all' ? base.length : base.filter(s => s.type === ch.key).length;
+          const cnt = ch.key === 'all' ? base.length : base.filter(s => getSupplierTags(s).includes(ch.key)).length;
           const on = activeTypeFilter === ch.key;
           return \`<button type="button" data-suptype="\${escHtml(ch.key)}" title="\${escHtml(ch.full || ch.label)}" class="sup-type-btn h-7 px-2.5 rounded-sm border text-label-sm inline-flex items-center gap-1 transition-colors \${on ? 'border-light-primary bg-light-secondary-container text-light-on-secondary-container' : 'border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface-variant hover:border-light-primary/50'}">
             <span>\${escHtml(ch.label)}</span>
@@ -336,18 +381,20 @@ ${renderCoreRuntimeJs()}
         return (state.suppliers || []).filter(s => {
           if (stFilter === 'active' && s.active === false) return false;
           if (stFilter === 'inactive' && s.active !== false) return false;
-          if (activeTypeFilter !== 'all' && s.type !== activeTypeFilter) return false;
+          const tags = getSupplierTags(s);
+          if (activeTypeFilter !== 'all' && !tags.includes(activeTypeFilter)) return false;
           if (!q) return true;
-          return [s.name, s.legalName, s.cif, s.type, s.contactName, s.phone, s.email, s.city]
+          return [s.name, s.legalName, s.cif, tags.join(' '), s.contactName, s.phone, s.email, s.city]
             .some(v => String(v || '').toLowerCase().includes(q));
         });
       }
 
       function renderSupplierList() {
         const all = state.suppliers || [];
+        const typesCount = getSupplierTypesCatalog().length;
         const actCount = all.filter(s => s.active !== false).length;
         const inactCount = all.length - actCount;
-        document.getElementById('sup-summary-count').textContent = actCount + (actCount === 1 ? ' activo' : ' activos') + (inactCount ? ' · ' + inactCount + (inactCount === 1 ? ' inactivo' : ' inactivos') : '');
+        document.getElementById('sup-summary-count').textContent = typesCount + (typesCount === 1 ? ' tipo' : ' tipos') + ' · ' + actCount + (actCount === 1 ? ' activo' : ' activos') + (inactCount ? ' · ' + inactCount + (inactCount === 1 ? ' inactivo' : ' inactivos') : '');
 
         const filtered = getFilteredSuppliers();
         const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
@@ -366,7 +413,10 @@ ${renderCoreRuntimeJs()}
             const sel = s.id === selectedSupId;
             const isActive = s.active !== false;
             const links = getSupplierLinks(s.id);
-            return \`<button type="button" data-sup-id="\${escHtml(s.id)}" class="sup-row-btn w-full text-left grid grid-cols-1 xl:grid-cols-[minmax(0,1.45fr)_150px_138px_124px_76px] gap-gutter-sm px-gutter-md py-gutter-sm items-center transition-colors \${sel ? 'bg-light-secondary-container/35' : 'hover:bg-light-surface-container-low/60'} \${isActive ? '' : 'opacity-65'}">
+            const tags = getSupplierTags(s);
+            const visibleTags = tags.slice(0, 2);
+            const extraCount = tags.length - visibleTags.length;
+            return \`<button type="button" data-sup-id="\${escHtml(s.id)}" class="sup-row-btn w-full text-left grid grid-cols-1 xl:grid-cols-[minmax(0,1.35fr)_172px_134px_124px_74px] gap-gutter-sm px-gutter-md py-gutter-sm items-center transition-colors \${sel ? 'bg-light-secondary-container/35' : 'hover:bg-light-surface-container-low/60'} \${isActive ? '' : 'opacity-65'}">
               <div class="min-w-0">
                 <div class="flex items-center gap-1.5 min-w-0">
                   <p class="text-body-md font-medium text-light-on-surface truncate">\${escHtml(s.name)}</p>
@@ -374,8 +424,9 @@ ${renderCoreRuntimeJs()}
                 </div>
                 <p class="text-label-sm font-mono text-light-outline truncate">\${escHtml(s.cif || '—')}\${s.legalName ? ' · ' + escHtml(s.legalName) : ''}</p>
               </div>
-              <div class="min-w-0">
-                <span class="inline-flex px-2 py-0.5 rounded-sm text-[11px] font-medium truncate max-w-full \${supplierTypeBadgeClass(s.type)}">\${escHtml(supplierTypeShort(s.type))}</span>
+              <div class="flex flex-wrap items-center gap-1 min-w-0">
+                \${visibleTags.map(t => \`<span title="\${escHtml(t)}" class="inline-flex px-1.5 py-0.5 rounded-sm text-[11px] font-medium truncate max-w-full \${supplierTypeBadgeClass(t)}">\${escHtml(supplierTypeShort(t))}</span>\`).join('')}
+                \${extraCount > 0 ? \`<span title="\${escHtml(tags.slice(2).join(', '))}" class="inline-flex px-1.5 py-0.5 rounded-sm text-[10px] font-mono bg-light-surface-container text-light-outline">+\${extraCount}</span>\` : ''}
               </div>
               <div class="min-w-0">
                 <p class="text-body-sm text-light-on-surface truncate">\${escHtml(s.contactName || '—')}</p>
@@ -383,7 +434,7 @@ ${renderCoreRuntimeJs()}
               </div>
               <div class="min-w-0">
                 <p class="text-label-md text-light-on-surface-variant truncate">\${escHtml(s.paymentTerms || 'Al contado')}</p>
-                <p class="text-[11px] font-mono text-light-outline truncate">IVA \${Number(s.defaultIva ?? 21)}%\${s.applyIrpf ? ' · IRPF ' + Number(s.irpfRate || 15) + '%' : ''}</p>
+                <p class="text-[11px] font-mono text-light-outline truncate">\${escHtml(shortPaymentMethod(s.paymentMethod))}\${s.applyIrpf ? ' · IRPF ' + Number(s.irpfRate || 15) + '%' : ''}</p>
               </div>
               <div class="xl:text-right">
                 <span class="inline-flex px-2 py-0.5 rounded-sm text-[11px] font-semibold \${isActive ? 'bg-status-confirmed-bg text-status-confirmed-fg' : 'bg-light-surface-container-high text-light-outline'}">\${isActive ? 'Activo' : 'Inactivo'}</span>
@@ -423,6 +474,7 @@ ${renderCoreRuntimeJs()}
         }
         const isActive = sup.active !== false;
         const links = getSupplierLinks(sup.id);
+        const tags = getSupplierTags(sup);
         const fullAddr = formatClientAddress(sup);
         const sampleRefs = [
           ...links.meds.slice(0, 2).map(m => ({ label: m.name, kind: 'Medicamento', href: '../medicamentos/Medicamentos.html', low: (Number(m.stock) || 0) <= (Number(m.minStock) || 0) })),
@@ -431,8 +483,8 @@ ${renderCoreRuntimeJs()}
 
         panel.innerHTML = \`
           <div class="space-y-1">
-            <div class="flex flex-wrap items-center gap-1.5">
-              <span class="px-2 py-0.5 rounded-sm text-[11px] font-medium \${supplierTypeBadgeClass(sup.type)}">\${escHtml(sup.type)}</span>
+            <div class="flex flex-wrap items-center gap-1">
+              \${tags.map(t => \`<span class="px-2 py-0.5 rounded-sm text-[11px] font-medium \${supplierTypeBadgeClass(t)}">\${escHtml(t)}</span>\`).join('')}
               <span class="px-2 py-0.5 rounded-sm text-[11px] font-semibold \${isActive ? 'bg-status-confirmed-bg text-status-confirmed-fg' : 'bg-light-surface-container-high text-light-outline'}">\${isActive ? 'Activo' : 'Inactivo'}</span>
               \${sup.applyIrpf ? '<span class="px-2 py-0.5 rounded-sm text-[11px] font-medium bg-status-waiting-bg text-status-waiting-fg">IRPF ' + Number(sup.irpfRate || 15) + '%</span>' : ''}
             </div>
@@ -467,7 +519,7 @@ ${renderCoreRuntimeJs()}
             <p class="text-label-sm uppercase tracking-wide text-light-outline">Condiciones y facturación de gastos</p>
             <p class="flex justify-between gap-2"><span class="text-light-outline">Pago:</span><span class="text-light-on-surface">\${escHtml(sup.paymentMethod || '—')}</span></p>
             <p class="flex justify-between gap-2"><span class="text-light-outline">Vencimiento:</span><span class="text-light-on-surface">\${escHtml(sup.paymentTerms || 'Al contado')}</span></p>
-            <p class="flex justify-between gap-2"><span class="text-light-outline">IVA habitual:</span><span class="font-mono text-light-on-surface">\${Number(sup.defaultIva ?? 21)}%</span></p>
+            \${sup.applyIrpf ? '<p class="flex justify-between gap-2"><span class="text-light-outline">Retención IRPF:</span><span class="font-mono text-status-waiting-fg font-semibold">' + Number(sup.irpfRate || 15) + '%</span></p>' : ''}
             \${sup.minOrder > 0 ? '<p class="flex justify-between gap-2"><span class="text-light-outline">Pedido mínimo:</span><span class="font-mono text-light-on-surface">' + fmtEuro(sup.minOrder) + '</span></p>' : ''}
             \${sup.deliveryDays ? '<p class="flex justify-between gap-2"><span class="text-light-outline">Entrega / Freq.:</span><span class="text-light-on-surface">' + escHtml(sup.deliveryDays) + '</span></p>' : ''}
             \${sup.iban ? '<p class="text-[11px] font-mono text-light-outline pt-0.5 truncate" title="' + escHtml(sup.iban) + '">IBAN: ' + escHtml(sup.iban) + '</p>' : ''}
@@ -524,9 +576,51 @@ ${renderCoreRuntimeJs()}
         });
       }
 
+      function renderSupplierTypesManageList() {
+        const catalog = getSupplierTypesCatalog();
+        document.getElementById('sup-types-count-badge').textContent = catalog.length + (catalog.length === 1 ? ' tipo' : ' tipos');
+        const el = document.getElementById('supplier-types-manage-list');
+        el.innerHTML = catalog.map(t => {
+          const cnt = countSuppliersForType(t.name);
+          return \`<div class="px-gutter-md py-2 flex items-center justify-between gap-2 text-body-sm bg-light-surface-container-lowest">
+            <div class="min-w-0">
+              <p class="font-medium text-light-on-surface truncate">\${escHtml(t.name)}</p>
+              <p class="text-label-sm text-light-outline">\${cnt} \${cnt === 1 ? 'proveedor' : 'proveedores'}</p>
+            </div>
+            <div class="flex items-center gap-1 shrink-0">
+              <button type="button" data-edit-supt="\${escHtml(t.id)}" aria-label="Editar tipo de proveedor" title="Editar tipo" class="supt-edit-btn w-7 h-7 rounded border border-light-outline-variant hover:bg-light-surface-container-low flex items-center justify-center text-light-on-surface-variant">
+                <span class="material-symbols-outlined text-[15px]">edit</span>
+              </button>
+              <button type="button" data-del-supt="\${escHtml(t.id)}" \${cnt > 0 ? 'disabled title="Tiene proveedores asociados"' : 'title="Eliminar tipo"'} aria-label="Eliminar tipo de proveedor" class="supt-del-btn w-7 h-7 rounded border border-light-outline-variant hover:bg-status-cancelled-bg text-status-cancelled-fg disabled:opacity-35 disabled:cursor-not-allowed flex items-center justify-center">
+                <span class="material-symbols-outlined text-[15px]">delete</span>
+              </button>
+            </div>
+          </div>\`;
+        }).join('');
+
+        el.querySelectorAll('.supt-edit-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const t = getSupplierTypesCatalog().find(x => x.id === btn.dataset.editSupt);
+            if (t) openSupplierTypeModal(t);
+          });
+        });
+        el.querySelectorAll('.supt-del-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const t = getSupplierTypesCatalog().find(x => x.id === btn.dataset.delSupt);
+            if (!t || countSuppliersForType(t.name) > 0) return;
+            state.supplierTypes = getSupplierTypesCatalog().filter(x => x.id !== t.id);
+            if (activeTypeFilter === t.name) activeTypeFilter = 'all';
+            saveState(state);
+            renderAll();
+            if (window.showGlobalToast) window.showGlobalToast('Tipo de proveedor eliminado: ' + t.name + '.');
+          });
+        });
+      }
+
       // Modal 3 pestañas: Nuevo / Editar proveedor
       const supModal = document.getElementById('supplier-modal');
-      const spTypeSel = document.getElementById('sp-type');
+      const spTypesPicker = document.getElementById('sp-types-picker');
+      const spTypesErr = document.getElementById('sp-types-error');
       const spCifInp = document.getElementById('sp-cif');
       const spCifErr = document.getElementById('sp-cif-error');
       const spForeignCb = document.getElementById('sp-foreign-id');
@@ -534,7 +628,34 @@ ${renderCoreRuntimeJs()}
       const spIrpfWrap = document.getElementById('sp-irpf-rate-wrap');
       const spFeedback = document.getElementById('sp-form-feedback');
 
-      spTypeSel.innerHTML = SUPPLIER_TYPES.map(t => \`<option value="\${escHtml(t)}">\${escHtml(t)}</option>\`).join('');
+      function renderTypesPicker(selectedList) {
+        const selectedSet = new Set(selectedList || []);
+        const catalog = getSupplierTypesCatalog();
+        const names = catalog.map(t => t.name);
+        selectedSet.forEach(n => { if (n && !names.includes(n)) names.push(n); });
+        spTypesPicker.innerHTML = names.map((name, idx) => {
+          const checked = selectedSet.has(name);
+          const id = 'sp-tag-' + idx;
+          return \`<label for="\${id}" class="sp-tag-label inline-flex items-center gap-1.5 px-2.5 py-1 rounded-sm border text-label-md cursor-pointer transition-colors \${checked ? 'border-light-primary bg-light-secondary-container text-light-on-secondary-container' : 'border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface-variant hover:border-light-primary/50'}">
+            <input id="\${id}" type="checkbox" value="\${escHtml(name)}" \${checked ? 'checked' : ''} class="sp-tag-cb rounded border-light-outline-variant text-light-primary focus:ring-light-primary/30" />
+            <span>\${escHtml(name)}</span>
+          </label>\`;
+        }).join('');
+        spTypesPicker.querySelectorAll('.sp-tag-cb').forEach(cb => {
+          cb.addEventListener('change', () => {
+            const lbl = cb.closest('.sp-tag-label');
+            if (lbl) {
+              lbl.className = 'sp-tag-label inline-flex items-center gap-1.5 px-2.5 py-1 rounded-sm border text-label-md cursor-pointer transition-colors '
+                + (cb.checked ? 'border-light-primary bg-light-secondary-container text-light-on-secondary-container' : 'border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface-variant hover:border-light-primary/50');
+            }
+            if (getSelectedPickerTypes().length > 0) spTypesErr.hidden = true;
+          });
+        });
+      }
+
+      function getSelectedPickerTypes() {
+        return [...spTypesPicker.querySelectorAll('.sp-tag-cb:checked')].map(cb => cb.value);
+      }
 
       const SP_TABS = ['general', 'address', 'billing'];
       function setSupplierModalTab(tabKey) {
@@ -589,6 +710,7 @@ ${renderCoreRuntimeJs()}
         const s = existing || null;
         spFeedback.textContent = '';
         spCifErr.hidden = true;
+        spTypesErr.hidden = true;
         document.getElementById('supplier-form').querySelectorAll('[aria-invalid="true"]').forEach(el => el.setAttribute('aria-invalid', 'false'));
         document.getElementById('supplier-modal-title').textContent = s ? ('Editar proveedor · ' + s.name) : 'Nuevo proveedor';
         document.getElementById('sp-id').value = s ? s.id : '';
@@ -596,7 +718,11 @@ ${renderCoreRuntimeJs()}
         document.getElementById('sp-legal-name').value = s ? (s.legalName || '') : '';
         spCifInp.value = s ? (s.cif || '') : '';
         spForeignCb.checked = s ? !!s.foreignId : false;
-        spTypeSel.value = s ? (s.type || SUPPLIER_TYPES[0]) : (activeTypeFilter !== 'all' ? activeTypeFilter : SUPPLIER_TYPES[0]);
+        const catalog = getSupplierTypesCatalog();
+        const initTags = s
+          ? getSupplierTags(s)
+          : (activeTypeFilter !== 'all' ? [activeTypeFilter] : [catalog[0]?.name || 'Medicamentos / Distribuidor']);
+        renderTypesPicker(initTags);
         document.getElementById('sp-contact').value = s ? (s.contactName || '') : '';
         document.getElementById('sp-phone').value = s ? (s.phone || '') : '';
         document.getElementById('sp-phone2').value = s ? (s.phone2 || '') : '';
@@ -612,7 +738,6 @@ ${renderCoreRuntimeJs()}
         document.getElementById('sp-pay-method').value = s ? (s.paymentMethod || 'Recibo domiciliado (SEPA)') : 'Recibo domiciliado (SEPA)';
         document.getElementById('sp-pay-terms').value = s ? (s.paymentTerms || '30 días fecha factura') : '30 días fecha factura';
         document.getElementById('sp-iban').value = s ? (s.iban || '') : '';
-        document.getElementById('sp-default-iva').value = s ? String(s.defaultIva ?? 21) : '21';
         document.getElementById('sp-min-order').value = (s && s.minOrder > 0) ? Number(s.minOrder).toFixed(2) : '';
         document.getElementById('sp-delivery').value = s ? (s.deliveryDays || '') : '';
         spApplyIrpfCb.checked = s ? !!s.applyIrpf : false;
@@ -648,6 +773,14 @@ ${renderCoreRuntimeJs()}
           spCifInp.focus();
           return;
         }
+        const selectedTypes = getSelectedPickerTypes();
+        if (!selectedTypes.length) {
+          setSupplierModalTab('general');
+          spTypesErr.hidden = false;
+          spFeedback.textContent = 'Selecciona al menos una categoría para el proveedor.';
+          return;
+        }
+        spTypesErr.hidden = true;
 
         const id = document.getElementById('sp-id').value;
         const cifClean = spCifInp.value.trim().toUpperCase();
@@ -656,7 +789,7 @@ ${renderCoreRuntimeJs()}
           legalName: document.getElementById('sp-legal-name').value.trim(),
           cif: cifClean,
           foreignId: spForeignCb.checked,
-          type: spTypeSel.value,
+          types: selectedTypes,
           contactName: document.getElementById('sp-contact').value.trim(),
           phone: document.getElementById('sp-phone').value.trim(),
           phone2: document.getElementById('sp-phone2').value.trim(),
@@ -672,7 +805,6 @@ ${renderCoreRuntimeJs()}
           paymentMethod: document.getElementById('sp-pay-method').value,
           paymentTerms: document.getElementById('sp-pay-terms').value,
           iban: document.getElementById('sp-iban').value.trim().toUpperCase(),
-          defaultIva: Number(document.getElementById('sp-default-iva').value) || 0,
           minOrder: Math.max(0, parseFloat(document.getElementById('sp-min-order').value) || 0),
           deliveryDays: document.getElementById('sp-delivery').value.trim(),
           applyIrpf: spApplyIrpfCb.checked,
@@ -683,7 +815,12 @@ ${renderCoreRuntimeJs()}
         state.suppliers = state.suppliers || [];
         if (id) {
           const ex = state.suppliers.find(x => x.id === id);
-          if (ex) { Object.assign(ex, payload); selectedSupId = ex.id; }
+          if (ex) {
+            delete ex.type;
+            delete ex.defaultIva;
+            Object.assign(ex, payload);
+            selectedSupId = ex.id;
+          }
         } else {
           const created = { id: 'sup-' + Date.now(), ...payload };
           state.suppliers.unshift(created);
@@ -696,6 +833,68 @@ ${renderCoreRuntimeJs()}
         if (window.showGlobalToast) window.showGlobalToast(id ? ('Proveedor «' + name + '» actualizado.') : ('Proveedor «' + name + '» añadido.'));
       });
 
+      // Modal Nuevo / Editar tipo de proveedor
+      const stModal = document.getElementById('supplier-type-modal');
+      const suptmNameInp = document.getElementById('suptm-name');
+      const suptmErr = document.getElementById('suptm-error');
+
+      function openSupplierTypeModal(existingType) {
+        const t = existingType || null;
+        suptmErr.hidden = true;
+        suptmErr.textContent = '';
+        document.getElementById('supplier-type-modal-title').textContent = t ? ('Editar tipo · ' + t.name) : 'Nuevo tipo de proveedor';
+        document.getElementById('suptm-id').value = t ? t.id : '';
+        suptmNameInp.value = t ? t.name : '';
+        stModal.hidden = false;
+        setTimeout(() => suptmNameInp.focus(), 20);
+      }
+
+      const closeStModal = () => { stModal.hidden = true; };
+      document.getElementById('new-supplier-type-btn').addEventListener('click', () => openSupplierTypeModal(null));
+      document.getElementById('close-supplier-type-modal-btn').addEventListener('click', closeStModal);
+      document.getElementById('cancel-supplier-type-modal-btn').addEventListener('click', closeStModal);
+
+      document.getElementById('supplier-type-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        suptmErr.hidden = true;
+        const id = document.getElementById('suptm-id').value;
+        const name = suptmNameInp.value.trim();
+        if (!name) {
+          suptmErr.textContent = 'Indica un nombre para el tipo de proveedor.';
+          suptmErr.hidden = false;
+          return;
+        }
+        state.supplierTypes = getSupplierTypesCatalog();
+        const dup = state.supplierTypes.some(x => x.id !== id && x.name.trim().toLowerCase() === name.toLowerCase());
+        if (dup) {
+          suptmErr.textContent = 'Ya existe un tipo de proveedor con ese nombre.';
+          suptmErr.hidden = false;
+          return;
+        }
+        if (id) {
+          const ex = state.supplierTypes.find(x => x.id === id);
+          if (ex) {
+            const oldName = ex.name;
+            ex.name = name;
+            (state.suppliers || []).forEach(s => {
+              const tags = getSupplierTags(s);
+              if (tags.includes(oldName)) {
+                s.types = [...new Set(tags.map(tg => tg === oldName ? name : tg))];
+              }
+            });
+            if (activeTypeFilter === oldName) activeTypeFilter = name;
+          }
+        } else {
+          state.supplierTypes.push({ id: 'supt-' + Date.now(), name });
+          activeTypeFilter = name;
+          currentPage = 1;
+        }
+        saveState(state);
+        closeStModal();
+        renderAll();
+        if (window.showGlobalToast) window.showGlobalToast(id ? ('Tipo de proveedor actualizado: ' + name + '.') : ('Tipo de proveedor añadido: ' + name + '.'));
+      });
+
       document.getElementById('sup-search-input').addEventListener('input', () => { currentPage = 1; renderSupplierList(); });
       document.getElementById('sup-status-filter').addEventListener('change', () => { currentPage = 1; renderAll(); });
 
@@ -703,6 +902,7 @@ ${renderCoreRuntimeJs()}
         renderTypeChips();
         renderSupplierList();
         renderDetailPanel();
+        renderSupplierTypesManageList();
       }
 
       renderAll();
