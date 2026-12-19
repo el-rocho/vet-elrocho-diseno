@@ -954,10 +954,13 @@ ${renderCoreRuntimeJs()}
           const sel = p.id === selectedPetId;
           const temp = p.temperament && p.temperament !== '-' ? p.temperament : '';
           const habShort = p.habitat ? p.habitat.split('·')[0].trim() : 'Sin especificar';
+          const hospInfo = getActiveHospitalStayForPet(p.id);
+          const hospTitle = hospInfo ? ('Hospitalizado' + (hospInfo.cage ? ' · ' + hospInfo.cage.code : '') + ' (' + hospInfo.stay.status + ')') : '';
           return \`<button type="button" data-pid="\${p.id}" class="pet-row w-full text-left grid grid-cols-1 xl:grid-cols-[minmax(0,1.15fr)_90px_138px_minmax(0,0.95fr)_88px_132px] gap-gutter-sm px-gutter-md py-gutter-sm items-center transition-colors \${sel ? 'bg-light-secondary-container/45' : 'hover:bg-light-surface-container-low/70'}">
             <div class="min-w-0">
-              <div class="flex items-center gap-1.5">
-                <p class="text-title-md text-light-on-surface truncate">\${escHtml(p.name)}</p>
+              <div class="flex items-center flex-wrap gap-1">
+                <p class="text-title-md text-light-on-surface truncate max-w-full">\${escHtml(p.name)}</p>
+                \${hospInfo ? '<span title="' + escHtml(hospTitle) + '" class="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-sm text-[10px] font-semibold shrink-0 ' + hospitalStayPillClass(hospInfo.stay.status) + '"><span class="material-symbols-outlined text-[11px]" aria-hidden="true">local_hospital</span><span>Hosp.</span></span>' : ''}
                 \${p.isPpp ? '<span class="px-1.5 py-0.5 rounded-sm bg-light-error-container text-light-on-error-container text-[10px] font-semibold shrink-0">PPP</span>' : ''}
                 \${p.isWorkingDog ? '<span class="px-1.5 py-0.5 rounded-sm bg-light-secondary-container text-light-on-secondary-container text-[10px] font-semibold shrink-0">Trabajo</span>' : ''}
               </div>

@@ -3,7 +3,7 @@
     "id": "16590354596508879268",
     "title": "Gestión Clínica Veterinaria"
   },
-  "syncedAt": "2026-12-19T19:20:51.950Z",
+  "syncedAt": "2026-12-19T19:57:53.120Z",
   "screens": [
     {
       "index": 1,
@@ -55,9 +55,9 @@
       "title": "Mascotas — VetElRocho",
       "id": "node_394107370991146812",
       "file": "screens/mascotas/Mascotas.html",
-      "etag": "\"265c72030417cc910a09e6dad3fe86fe151142a4dcec8ac8847a8aa741851a1a\"",
-      "updateTime": "2026-12-19T19:20:25.339063Z",
-      "sizeBytes": 231365
+      "etag": "\"31c8cddc77dca7905a2ccfd660c1acc5235bbdd96474fab079ef3439705f9fa7\"",
+      "updateTime": "2026-12-19T19:57:47.808754Z",
+      "sizeBytes": 231947
     },
     {
       "index": 7,
