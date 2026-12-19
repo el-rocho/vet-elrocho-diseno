@@ -21,7 +21,7 @@ function writeScreen(relPath, html) {
 // ============================================================================
 // 12. CONFIGURACIÓN · RAZAS Y ESPECIES (380px detail panel · xl:grid compact)
 // ============================================================================
-const configRazasHtml = `${renderHead("Configuración · Razas")}
+const configRazasHtml = `${renderHead("Configuración · Especies y Razas")}
   <body class="bg-light-surface text-light-on-surface font-body antialiased">
     <div class="min-h-screen flex">
 ${renderSidebar("razas")}
@@ -33,15 +33,15 @@ ${renderHeader()}
               <div class="flex flex-wrap items-center justify-between gap-gutter-md">
                 <div class="space-y-0.5">
                   <div class="flex items-center gap-gutter-sm flex-wrap">
-                    <h1 class="font-headline text-headline-lg text-light-on-surface">Configuración · Razas</h1>
+                    <h1 class="font-headline text-headline-lg text-light-on-surface">Configuración · Especies y Razas</h1>
                     <span id="breeds-summary-count" class="px-2 py-0.5 rounded-sm bg-light-surface-container text-light-on-surface-variant text-label-md font-mono">0 especies · 0 razas</span>
                   </div>
                   <p class="text-body-sm text-light-outline">Las especies y razas definidas aquí alimentan automáticamente los desplegables de la ficha de mascotas.</p>
                 </div>
                 <div class="flex flex-wrap items-center gap-gutter-sm">
                   <input id="breed-search-input" type="search" placeholder="Buscar raza o especie..." class="h-9 w-56 px-gutter-md rounded bg-light-surface-container-lowest border border-light-outline-variant text-body-sm focus:border-light-primary focus:ring-2 focus:ring-light-primary/20" />
-                  <button type="button" id="new-species-btn" class="h-9 px-gutter-md rounded border border-light-outline-variant bg-light-surface-container-lowest text-label-lg text-light-on-surface hover:bg-light-surface-container-low inline-flex items-center gap-1.5">
-                    <span class="material-symbols-outlined text-[18px]">category</span>
+                  <button type="button" id="new-species-btn" class="h-9 px-gutter-lg rounded bg-light-primary text-light-on-primary text-label-lg hover:bg-light-primary-container inline-flex items-center gap-1.5">
+                    <span class="material-symbols-outlined text-[18px]">add</span>
                     <span>Nueva especie</span>
                   </button>
                   <button type="button" id="new-breed-btn" class="h-9 px-gutter-lg rounded bg-light-primary text-light-on-primary text-label-lg hover:bg-light-primary-container inline-flex items-center gap-1.5">

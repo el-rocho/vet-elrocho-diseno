@@ -3,7 +3,7 @@
     "id": "16590354596508879268",
     "title": "Gestión Clínica Veterinaria"
   },
-  "syncedAt": "2026-12-19T18:26:12.167Z",
+  "syncedAt": "2026-12-19T18:38:27.398Z",
   "screens": [
     {
       "index": 1,
@@ -19,9 +19,9 @@
       "title": "Clientes — VetElRocho",
       "id": "node_4933572550528546891",
       "file": "screens/clientes/Clientes.html",
-      "etag": "\"06e28df8a518dbf26d4c1fd3aefd75a7beaff9d2c67471592dcdcbd9fb06a62f\"",
-      "updateTime": "2026-12-19T18:25:39.251518Z",
-      "sizeBytes": 271243
+      "etag": "\"be0c4ce37d6b7641a3db7a2e9ba2cf8a7cb32a330ff654ffcecafed84e290e10\"",
+      "updateTime": "2026-12-19T18:37:55.801463Z",
+      "sizeBytes": 271252
     },
     {
       "index": 3,
@@ -55,9 +55,9 @@
       "title": "Mascotas — VetElRocho",
       "id": "node_394107370991146812",
       "file": "screens/mascotas/Mascotas.html",
-      "etag": "\"c4b3efa306b10bd7486bc48f5707bd7153deecad5a00999419e31ace265a87c1\"",
-      "updateTime": "2026-12-19T18:25:49.741805Z",
-      "sizeBytes": 221533
+      "etag": "\"2b671883b1af01056998fe4668c20197a34b0b948a20bdce7b5d7a64e359e415\"",
+      "updateTime": "2026-12-19T18:38:04.773238Z",
+      "sizeBytes": 221542
     },
     {
       "index": 7,
@@ -91,27 +91,27 @@
       "title": "Historial Clínico — VetElRocho",
       "id": "node_13569194266756355039",
       "file": "screens/historial-clinico/HistorialClinico.html",
-      "etag": "\"e51ccc7c8d65bc503c53a8d63b485ba3b6cbaf6f2e65f1e98fdbbffecbd9327a\"",
-      "updateTime": "2026-12-19T18:26:00.745344Z",
-      "sizeBytes": 234186
+      "etag": "\"182789ae5cd389f9c627cb9d4f9498fafe865f752a749ba4dfaf097acbb63c1a\"",
+      "updateTime": "2026-12-19T18:38:15.057428Z",
+      "sizeBytes": 234195
     },
     {
       "index": 11,
       "title": "Operaciones en lote — VetElRocho",
       "id": "node_16101962197908585524",
       "file": "screens/operacion-lote/OperacionLote.html",
-      "etag": "\"bbf52113a8a039e13f2a88fea2ac39b19ea31c72a82e4ec5267228851a66eee2\"",
-      "updateTime": "2026-12-19T18:26:03.938560Z",
-      "sizeBytes": 291742
+      "etag": "\"803245b9d6d33325f0a4a9d9f4eb81150744c71be247292b468c596ced9db1dc\"",
+      "updateTime": "2026-12-19T18:38:18.471537Z",
+      "sizeBytes": 291751
     },
     {
       "index": 12,
       "title": "Configuración · Razas — VetElRocho",
       "id": "node_10465373533722100844",
       "file": "screens/configuracion-razas/ConfiguracionRazas.html",
-      "etag": "\"15f2ae8aab646879cc3098fcdc09d6862b596394cd3c01602d3224b3bf7ebc33\"",
-      "updateTime": "2026-12-19T18:26:06.385998Z",
-      "sizeBytes": 212600
+      "etag": "\"37c4b5af5ff4e7a07c8eafc4f795155e0ae0186f78f163c6dba48c4d3b0eeaf7\"",
+      "updateTime": "2026-12-19T18:38:21.536263Z",
+      "sizeBytes": 212560
     }
   ],
   "designSystem": [
