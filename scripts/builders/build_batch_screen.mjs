@@ -137,6 +137,12 @@ ${renderHeader()}
                     </div>
                   </div>
 
+                  <!-- Campos condicionales: Servicio del catálogo -->
+                  <div id="bt-srv-fields" hidden class="pt-1">
+                    <label for="bt-srv-select" class="block text-label-sm text-light-outline mb-1">Servicio del catálogo configurado</label>
+                    <select id="bt-srv-select" class="w-full h-9 px-2 rounded bg-light-surface-container-lowest border border-light-outline-variant text-body-sm"></select>
+                  </div>
+
                   <!-- Campos condicionales: Producto de catálogo (Venta / Producto) -->
                   <div id="bt-prod-fields" hidden class="pt-1">
                     <label for="bt-prod-select" class="block text-label-sm text-light-outline mb-1">Producto del catálogo (se descontará 1 ud. por mascota)</label>
@@ -345,21 +351,23 @@ ${renderCoreRuntimeJs()}
 
       const medSel = document.getElementById('bt-med-select');
       const prodSel = document.getElementById('bt-prod-select');
+      const srvSel = document.getElementById('bt-srv-select');
 
       function populateCatalogSelects() {
         medSel.innerHTML = state.medications.map(m => \`<option value="\${m.id}" data-lot="\${escHtml(m.batch)}" data-pvp="\${m.pvp}" data-iva="\${m.iva}">\${escHtml(m.name)} (Stock: \${m.stock} · Lote \${escHtml(m.batch)})</option>\`).join('');
         prodSel.innerHTML = state.products.map(p => \`<option value="\${p.id}" data-name="\${escHtml(p.name)}" data-pvp="\${p.pvp}" data-iva="\${p.iva}">\${escHtml(p.name)} · \${fmtEuro(p.pvp)} (Stock: \${p.stock})</option>\`).join('');
+        srvSel.innerHTML = getActiveServices().map(s => \`<option value="\${s.id}" data-name="\${escHtml(s.name)}" data-pvp="\${s.pvp}" data-shelter-pvp="\${s.shelterPvp != null ? s.shelterPvp : ''}" data-iva="\${s.iva ?? 21}">[\${escHtml(s.type)}] \${escHtml(s.name)} · \${fmtEuro(s.pvp)}\${s.shelterPvp != null ? ' (Conv. ' + fmtEuro(s.shelterPvp) + ')' : ''}</option>\`).join('');
       }
       populateCatalogSelects();
 
       const TASK_PRESETS = {
-        'Vacunación': { label: 'Vacunación trivalente / polivalente', pvp: 28.0, iva: 21, medId: 'med10', showMed: true, showProd: false },
-        'Desparasitación': { label: 'Desparasitación interna / externa', pvp: 18.9, iva: 10, medId: 'med10', showMed: true, showProd: false },
-        'Implantación de microchip': { label: 'Implantación microchip + alta RIAC', pvp: 38.0, iva: 21, medId: null, showMed: false, showProd: false },
-        'Generación de pasaporte': { label: 'Emisión de pasaporte europeo', pvp: 22.0, iva: 21, medId: null, showMed: false, showProd: false },
-        'Test rápido / Analítica': { label: 'Test rápido FeLV / FIV', pvp: 24.0, iva: 21, medId: null, showMed: false, showProd: false },
-        'Servicio clínico general': { label: 'Revisión clínica en lote', pvp: 22.0, iva: 21, medId: null, showMed: false, showProd: false },
-        'Venta / Producto': { label: '', pvp: 0, iva: 21, medId: null, showMed: false, showProd: true },
+        'Vacunación': { label: 'Vacunación trivalente / polivalente', pvp: 28.0, iva: 21, medId: 'med10', showMed: true, showProd: false, showSrv: false },
+        'Desparasitación': { label: 'Desparasitación interna / externa', pvp: 18.9, iva: 10, medId: 'med10', showMed: true, showProd: false, showSrv: false },
+        'Implantación de microchip': { label: 'Implantación microchip + alta RIAC', pvp: 38.0, iva: 21, medId: null, showMed: false, showProd: false, showSrv: false },
+        'Generación de pasaporte': { label: 'Emisión de pasaporte europeo', pvp: 22.0, iva: 21, medId: null, showMed: false, showProd: false, showSrv: false },
+        'Test rápido / Analítica': { label: 'Test rápido FeLV / FIV', pvp: 24.0, iva: 21, medId: null, showMed: false, showProd: false, showSrv: false },
+        'Servicio clínico general': { label: 'Consulta clínica general', pvp: 38.0, iva: 21, medId: null, showMed: false, showProd: false, showSrv: true },
+        'Venta / Producto': { label: '', pvp: 0, iva: 21, medId: null, showMed: false, showProd: true, showSrv: false },
       };
 
       function taskBadgeClass(type) {
@@ -369,10 +377,26 @@ ${renderCoreRuntimeJs()}
         return 'bg-light-surface-container text-light-on-surface-variant';
       }
 
+      function applySelectedServiceToTaskForm() {
+        const opt = srvSel.selectedOptions[0];
+        if (!opt) return;
+        const curCli = getClientById(document.getElementById('b-client')?.value);
+        const isShelter = curCli && curCli.type === 'Refugio / Protectora';
+        const price = (isShelter && opt.dataset.shelterPvp !== '') ? Number(opt.dataset.shelterPvp) : Number(opt.dataset.pvp || 0);
+        document.getElementById('bt-label').value = opt.dataset.name || 'Servicio en lote';
+        document.getElementById('bt-pvp').value = price.toFixed(2);
+        document.getElementById('bt-iva').value = String(opt.dataset.iva || 21);
+      }
+
       function applyTaskFormPreset(type) {
         const p = TASK_PRESETS[type] || TASK_PRESETS['Vacunación'];
         document.getElementById('bt-med-fields').hidden = !p.showMed;
         document.getElementById('bt-prod-fields').hidden = !p.showProd;
+        document.getElementById('bt-srv-fields').hidden = !p.showSrv;
+        if (p.showSrv) {
+          applySelectedServiceToTaskForm();
+          return;
+        }
         if (p.showProd) {
           const opt = prodSel.selectedOptions[0];
           if (opt) {
@@ -396,6 +420,10 @@ ${renderCoreRuntimeJs()}
       medSel.addEventListener('change', () => {
         const opt = medSel.selectedOptions[0];
         if (opt && opt.dataset.lot) document.getElementById('bt-common-lot').value = opt.dataset.lot;
+      });
+      srvSel.addEventListener('change', () => {
+        if (document.getElementById('bt-type').value !== 'Servicio clínico general') return;
+        applySelectedServiceToTaskForm();
       });
       prodSel.addEventListener('change', () => {
         if (document.getElementById('bt-type').value !== 'Venta / Producto') return;

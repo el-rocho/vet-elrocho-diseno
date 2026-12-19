@@ -1061,8 +1061,9 @@ ${renderCoreRuntimeJs()}
         admPetId.value = '';
         admPetSearch.value = '';
         admPetResults.hidden = true;
+        const hospSrv = getActiveServices('Hospitalización')[0];
         document.getElementById('adm-status').value = 'Ingresado';
-        document.getElementById('adm-rate').value = '58.00';
+        document.getElementById('adm-rate').value = hospSrv ? Number(hospSrv.pvp || 58).toFixed(2) : '58.00';
         document.getElementById('adm-reason').value = '';
         document.getElementById('adm-fluid').value = '';
         document.getElementById('adm-diet').value = '';

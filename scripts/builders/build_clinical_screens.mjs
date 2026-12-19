@@ -1664,22 +1664,31 @@ ${renderCoreRuntimeJs()}
 
       document.getElementById('rx-meds-list').innerHTML = state.medications.map(m => \`<option value="\${escHtml(m.name)}"></option>\`).join('');
 
-      const SERVICES_CATALOG = [
-        { name: 'Consulta clínica general', price: 38.0, iva: 21 },
-        { name: 'Radiografía digital (2 proyecciones)', price: 65.0, iva: 21 },
-        { name: 'Panel bioquímico básico + Hemograma', price: 54.0, iva: 21 },
-        { name: 'Ecografía abdominal completa', price: 68.0, iva: 21 },
-        { name: 'Cura y vendaje de extremidad', price: 24.0, iva: 21 },
-      ];
-
       function populateConceptPreset() {
         const kind = document.getElementById('c-kind').value;
         const sel = document.getElementById('c-preset');
+        const ownerCli = getClientById(visit.clientId);
+        const isShelter = ownerCli && ownerCli.type === 'Refugio / Protectora';
         let list = [];
-        if (kind === 'Servicio') list = SERVICES_CATALOG.map((x, i) => ({ val: 'srv-' + i, name: x.name, price: x.price, iva: x.iva, refId: null }));
-        else if (kind === 'Medicamento') list = state.medications.map(m => ({ val: m.id, name: m.name + ' (aplicación clínica)', price: m.pvp, iva: m.iva || 10, refId: m.id }));
-        else list = state.products.map(p => ({ val: p.id, name: p.name, price: p.pvp, iva: p.iva, refId: p.id }));
-        sel.innerHTML = list.map(x => \`<option value="\${x.val}" data-name="\${escHtml(x.name)}" data-price="\${x.price}" data-iva="\${x.iva}" data-ref="\${x.refId || ''}">\${escHtml(x.name)} (\${fmtEuro(x.price)} · \${x.iva}%)</option>\`).join('');
+        if (kind === 'Servicio') {
+          list = getActiveServices().map(s => {
+            const useShelter = isShelter && s.shelterPvp != null;
+            const price = useShelter ? Number(s.shelterPvp) : Number(s.pvp || 0);
+            return {
+              val: s.id,
+              name: s.name,
+              label: '[' + s.type + '] ' + s.name + (useShelter ? ' · convenio' : ''),
+              price,
+              iva: Number(s.iva ?? 21),
+              refId: s.id,
+            };
+          });
+        } else if (kind === 'Medicamento') {
+          list = state.medications.map(m => ({ val: m.id, name: m.name + ' (aplicación clínica)', label: m.name + ' (aplicación clínica)', price: m.pvp, iva: m.iva || 10, refId: m.id }));
+        } else {
+          list = state.products.map(p => ({ val: p.id, name: p.name, label: p.name, price: p.pvp, iva: p.iva, refId: p.id }));
+        }
+        sel.innerHTML = list.map(x => \`<option value="\${x.val}" data-name="\${escHtml(x.name)}" data-price="\${x.price}" data-iva="\${x.iva}" data-ref="\${x.refId || ''}">\${escHtml(x.label)} (\${fmtEuro(x.price)} · \${x.iva}%)</option>\`).join('');
         if (list[0]) document.getElementById('c-price').value = list[0].price.toFixed(2);
       }
 

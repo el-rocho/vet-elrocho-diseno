@@ -22,6 +22,7 @@ const screens = [
   { file: "screens/hospitalizacion/Hospitalizacion.html", expectedActive: "Hospitalización", expectedRail: "380px" },
   { file: "screens/caja/Caja.html", expectedActive: "Caja", expectedRail: "380px" },
   { file: "screens/equipo-personal/EquipoPersonal.html", expectedActive: "Personal", expectedRail: "380px" },
+  { file: "screens/servicios/Servicios.html", expectedActive: "Servicios", expectedRail: "380px" },
 ];
 
 let errors = 0;
@@ -85,6 +86,7 @@ for (const s of screens) {
     "../productos/Productos.html",
     "../operacion-lote/OperacionLote.html",
     "../equipo-personal/EquipoPersonal.html",
+    "../servicios/Servicios.html",
     "../configuracion-razas/ConfiguracionRazas.html",
   ];
   for (const h of expectedHrefs) {

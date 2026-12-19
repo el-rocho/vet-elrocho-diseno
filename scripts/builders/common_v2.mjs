@@ -2095,6 +2095,39 @@ export const CANONICAL_SEED = {
       note: "Pequeña diferencia de 0,50 € en monedas de cambio.",
     },
   ],
+  services: [
+    // 1. Consultas
+    { id: "srv1", code: "CON-01", name: "Consulta clínica general", type: "Consultas", duration: 30, pvp: 38.0, shelterPvp: 24.0, iva: 21, requiresVet: true, requiresConsent: false, active: true, notes: "Exploración física completa, anamnesis, valoración clínica y pauta terapéutica." },
+    { id: "srv2", code: "CON-02", name: "Revisión de seguimiento", type: "Consultas", duration: 20, pvp: 22.0, shelterPvp: 15.0, iva: 21, requiresVet: true, requiresConsent: false, active: true, notes: "Control de evolución dentro de los 15 días posteriores a consulta o cirugía." },
+    { id: "srv3", code: "CON-03", name: "Consulta de especialidad (dermatología / cardio / oftalmo)", type: "Consultas", duration: 45, pvp: 58.0, shelterPvp: 42.0, iva: 21, requiresVet: true, requiresConsent: false, active: true, notes: "Consulta monográfica con estudio dirigido y plan diagnóstico especializado." },
+    { id: "srv4", code: "CON-04", name: "Consulta de urgencia", type: "Consultas", duration: 30, pvp: 65.0, shelterPvp: 45.0, iva: 21, requiresVet: true, requiresConsent: false, active: true, notes: "Atención preferente sin cita previa y estabilización inicial del paciente." },
+    // 2. Medicina preventiva
+    { id: "srv5", code: "PRE-01", name: "Vacunación polivalente canina / trivalente felina", type: "Medicina preventiva", duration: 20, pvp: 42.0, shelterPvp: 26.0, iva: 21, requiresVet: true, requiresConsent: false, active: true, notes: "Incluye exploración previa vacunal, dosis biológica y registro en cartilla/pasaporte." },
+    { id: "srv6", code: "PRE-02", name: "Vacunación antirrábica oficial", type: "Medicina preventiva", duration: 15, pvp: 28.0, shelterPvp: 18.0, iva: 21, requiresVet: true, requiresConsent: false, active: true, notes: "Aplicación de vacuna antirrábica, sellado oficial y comunicación al registro autonómico." },
+    { id: "srv7", code: "PRE-03", name: "Implantación de microchip + alta RIAC", type: "Medicina preventiva", duration: 15, pvp: 38.0, shelterPvp: 25.0, iva: 21, requiresVet: true, requiresConsent: false, active: true, notes: "Transpondedor ISO homologado, lectura de verificación y alta en base de datos oficial." },
+    { id: "srv8", code: "PRE-04", name: "Emisión de pasaporte europeo", type: "Medicina preventiva", duration: 15, pvp: 22.0, shelterPvp: 16.0, iva: 21, requiresVet: true, requiresConsent: false, active: true, notes: "Expedición y cumplimentación del pasaporte UE para desplazamientos de animales de compañía." },
+    { id: "srv9", code: "PRE-05", name: "Certificado oficial de salud / viaje", type: "Medicina preventiva", duration: 20, pvp: 35.0, shelterPvp: null, iva: 21, requiresVet: true, requiresConsent: false, active: true, notes: "Exploración clínica y emisión de certificado veterinario oficial (no incluye tasas)." },
+    // 3. Diagnóstico por imagen
+    { id: "srv10", code: "IMG-01", name: "Radiografía digital (2 proyecciones)", type: "Diagnóstico por imagen", duration: 30, pvp: 65.0, shelterPvp: 45.0, iva: 21, requiresVet: true, requiresConsent: false, active: true, notes: "Estudio radiográfico digital directo en dos proyecciones ortogonales con informe." },
+    { id: "srv11", code: "IMG-02", name: "Ecografía abdominal completa", type: "Diagnóstico por imagen", duration: 40, pvp: 68.0, shelterPvp: 48.0, iva: 21, requiresVet: true, requiresConsent: false, active: true, notes: "Valoración ecográfica completa de órganos abdominales e informe escrito con imágenes." },
+    // 4. Laboratorio y análisis
+    { id: "srv12", code: "LAB-01", name: "Panel bioquímico básico + Hemograma", type: "Laboratorio y análisis", duration: 20, pvp: 54.0, shelterPvp: 38.0, iva: 21, requiresVet: false, requiresConsent: false, active: true, notes: "Extracción sanguínea y procesamiento en laboratorio interno con resultado en consulta." },
+    { id: "srv13", code: "LAB-02", name: "Test rápido serológico (Leishmania / FeLV-FIV)", type: "Laboratorio y análisis", duration: 15, pvp: 28.0, shelterPvp: 19.0, iva: 21, requiresVet: false, requiresConsent: false, active: true, notes: "Inmunocromatografía rápida en clínica con lectura en 10 minutos." },
+    { id: "srv14", code: "LAB-03", name: "Urianálisis completo + sedimento", type: "Laboratorio y análisis", duration: 20, pvp: 32.0, shelterPvp: 22.0, iva: 21, requiresVet: false, requiresConsent: false, active: true, notes: "Tira reactiva, densidad urinaria por refractometría y microscopía de sedimento." },
+    // 5. Cirugía y anestesia
+    { id: "srv15", code: "CIR-01", name: "Esterilización felina (orquiectomía / OVH)", type: "Cirugía y anestesia", duration: 60, pvp: 145.0, shelterPvp: 85.0, iva: 21, requiresVet: true, requiresConsent: true, active: true, notes: "Incluye anestesia inhalatoria, monitorización, analgesia perioperatoria y revisión de puntos." },
+    { id: "srv16", code: "CIR-02", name: "Esterilización canina (< 20 kg)", type: "Cirugía y anestesia", duration: 90, pvp: 230.0, shelterPvp: 140.0, iva: 21, requiresVet: true, requiresConsent: true, active: true, notes: "Quirófano, anestesia inhalatoria con monitorización multiparamétrica y hospitalización de día." },
+    { id: "srv17", code: "CIR-03", name: "Limpieza bucal con ultrasonidos y pulido", type: "Cirugía y anestesia", duration: 60, pvp: 135.0, shelterPvp: 95.0, iva: 21, requiresVet: true, requiresConsent: true, active: true, notes: "Anestesia general inhalatoria, profilaxis dental ultrasónica y pulido dental (extracciones aparte)." },
+    // 6. Curas y procedimientos
+    { id: "srv18", code: "CUR-01", name: "Cura y vendaje de extremidad", type: "Curas y procedimientos", duration: 20, pvp: 24.0, shelterPvp: 16.0, iva: 21, requiresVet: false, requiresConsent: false, active: true, notes: "Lavado antiséptico, material de cura estéril y vendaje cohesivo protector." },
+    { id: "srv19", code: "CUR-02", name: "Corte de uñas y vaciado de glándulas anales", type: "Curas y procedimientos", duration: 15, pvp: 16.0, shelterPvp: 10.0, iva: 21, requiresVet: false, requiresConsent: false, active: true, notes: "Realizable por ATV en sala de curas sin necesidad de consulta veterinaria." },
+    // 7. Hospitalización
+    { id: "srv20", code: "HOS-01", name: "Estancia hospitalaria estándar (24 h)", type: "Hospitalización", duration: 0, pvp: 58.0, shelterPvp: 38.0, iva: 21, requiresVet: true, requiresConsent: true, active: true, notes: "Alojamiento en jaula/box climatizado, monitorización de constantes, paseos y alimentación básica." },
+    { id: "srv21", code: "HOS-02", name: "Hospitalización UCI / vigilancia intensiva (24 h)", type: "Hospitalización", duration: 0, pvp: 95.0, shelterPvp: 68.0, iva: 21, requiresVet: true, requiresConsent: true, active: true, notes: "Box con oxigenoterapia/calor controlado, bomba de infusión continua y control horario." },
+    // 8. Peluquería y bienestar
+    { id: "srv22", code: "PEL-01", name: "Baño terapéutico dermatológico + secado", type: "Peluquería y bienestar", duration: 45, pvp: 34.0, shelterPvp: null, iva: 21, requiresVet: false, requiresConsent: false, active: true, notes: "Baño con champú medicado pautado, tiempo de contacto 10 min y secado templado." },
+    { id: "srv23", code: "PEL-02", name: "Peluquería completa canina (baño + corte)", type: "Peluquería y bienestar", duration: 90, pvp: 45.0, shelterPvp: null, iva: 21, requiresVet: false, requiresConsent: false, active: true, notes: "Baño hidratante, cepillado, corte a tijera/máquina, limpieza de oídos y corte de uñas." },
+  ],
 };
 
 export function renderHead(pageTitle) {
@@ -2172,7 +2205,7 @@ ${indent}</a>`;
   const isEquipoOpen = activeKey === "personal";
   const isAlmacenOpen = activeKey === "medicamentos" || activeKey === "productos";
   const isConfigOpen = activeKey === "razas";
-  const isMoreOpen = activeKey === "lote" || isEquipoOpen || isAlmacenOpen || isConfigOpen;
+  const isMoreOpen = activeKey === "lote" || activeKey === "servicios" || isEquipoOpen || isAlmacenOpen || isConfigOpen;
 
   const renderSubmenuAccordion = ({ idPrefix, label, icon, items: subItems, open = false, muted = false }) => {
     const subHtml = subItems.map((item) => renderNavEntry(item, "                    ")).join("\n");
@@ -2220,7 +2253,7 @@ ${subHtml}
 
   const moreNavHtml = [
     renderSubmenuAccordion({ idPrefix: "equipo-options", label: "Equipo", icon: "badge", items: equipoItems, open: isEquipoOpen, muted: false }),
-    renderNavEntry({ key: "servicios", label: "Servicios", icon: "medical_services", disabled: true }, "                "),
+    renderNavEntry({ key: "servicios", label: "Servicios", icon: "medical_services", href: "../servicios/Servicios.html" }, "                "),
     renderNavEntry({ key: "lote", label: "Tareas en lote", icon: "layers", href: "../operacion-lote/OperacionLote.html" }, "                "),
     renderSubmenuAccordion({ idPrefix: "almacen-options", label: "Almacén", icon: "warehouse", items: almacenItems, open: isAlmacenOpen, muted: false }),
     renderNavEntry({ key: "informes", label: "Informes", icon: "bar_chart", disabled: true }, "                "),
@@ -3077,6 +3110,10 @@ export function renderCoreRuntimeJs() {
                 parsed._cashOtherCheckV1Migrated = true;
                 dirty = true;
               }
+              if (!Array.isArray(parsed.services)) {
+                parsed.services = clone(SEED_DATA.services);
+                dirty = true;
+              }
               if (dirty) saveState(parsed);
               return parsed;
             }
@@ -3260,6 +3297,26 @@ export function renderCoreRuntimeJs() {
 
       function getStaffByName(name) {
         return (state.staff || []).find(s => s.name === name) || null;
+      }
+
+      const SERVICE_TYPES = [
+        { key: 'Consultas', prefix: 'CON' },
+        { key: 'Medicina preventiva', prefix: 'PRE' },
+        { key: 'Diagnóstico por imagen', prefix: 'IMG' },
+        { key: 'Laboratorio y análisis', prefix: 'LAB' },
+        { key: 'Cirugía y anestesia', prefix: 'CIR' },
+        { key: 'Curas y procedimientos', prefix: 'CUR' },
+        { key: 'Hospitalización', prefix: 'HOS' },
+        { key: 'Peluquería y bienestar', prefix: 'PEL' },
+      ];
+
+      function getActiveServices(typeFilter) {
+        const all = Array.isArray(state.services) ? state.services : [];
+        return all.filter(s => s.active !== false && (!typeFilter || s.type === typeFilter));
+      }
+
+      function getServiceById(id) {
+        return (state.services || []).find(s => s.id === id) || null;
       }
 
       function buildStaffOptionsHtml(list, selectedValue, opts) {
