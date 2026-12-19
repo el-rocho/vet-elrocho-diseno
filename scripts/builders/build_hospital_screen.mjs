@@ -141,17 +141,18 @@ ${renderHeader()}
             <div class="grid grid-cols-1 sm:grid-cols-12 gap-gutter-sm items-end">
               <div class="sm:col-span-2">
                 <label for="ac-code" class="block text-label-sm text-light-outline mb-1">Código *</label>
-                <input id="ac-code" type="text" required placeholder="P-05" class="w-full h-9 px-2.5 rounded bg-light-surface-container-lowest border border-light-outline-variant font-mono text-body-sm uppercase" />
+                <input id="ac-code" type="text" required placeholder="J-07" class="w-full h-9 px-2.5 rounded bg-light-surface-container-lowest border border-light-outline-variant font-mono text-body-sm uppercase" />
               </div>
               <div class="sm:col-span-4">
                 <label for="ac-name" class="block text-label-sm text-light-outline mb-1">Nombre *</label>
-                <input id="ac-name" type="text" required placeholder="Jaula Perros 5" class="w-full h-9 px-2.5 rounded bg-light-surface-container-lowest border border-light-outline-variant text-body-sm" />
+                <input id="ac-name" type="text" required placeholder="Jaula Mixta 7" class="w-full h-9 px-2.5 rounded bg-light-surface-container-lowest border border-light-outline-variant text-body-sm" />
               </div>
               <div class="sm:col-span-3">
-                <label for="ac-area" class="block text-label-sm text-light-outline mb-1">Zona</label>
+                <label for="ac-area" class="block text-label-sm text-light-outline mb-1">Zona / Uso</label>
                 <select id="ac-area" class="w-full h-9 px-2 rounded bg-light-surface-container-lowest border border-light-outline-variant text-body-sm">
-                  <option value="Perros">Perros</option>
-                  <option value="Gatos">Gatos</option>
+                  <option value="Mixta (Perros / Gatos)" selected>Mixta (Perros / Gatos)</option>
+                  <option value="Perros">Solo Perros</option>
+                  <option value="Gatos">Solo Gatos</option>
                   <option value="UCI / Cuidados Intensivos">UCI / Cuidados Intensivos</option>
                   <option value="Aislamiento / Infecciosos">Aislamiento / Infecciosos</option>
                   <option value="Exóticos">Exóticos</option>
@@ -270,16 +271,22 @@ ${renderCoreRuntimeJs()}
       initPreviewModal();
 
       const CAGE_AREAS = [
-        { name: 'Perros', prefix: 'P', defaultSize: 'Mediana' },
-        { name: 'Gatos', prefix: 'G', defaultSize: 'Pequeña' },
-        { name: 'UCI / Cuidados Intensivos', prefix: 'UCI', defaultSize: 'Mediana' },
-        { name: 'Aislamiento / Infecciosos', prefix: 'AIS', defaultSize: 'Grande' },
-        { name: 'Exóticos', prefix: 'EXO', defaultSize: 'Pequeña' },
+        { name: 'Mixta (Perros / Gatos)', shortLabel: 'Mixta (Perros/Gatos)', prefix: 'J', defaultSize: 'Mediana' },
+        { name: 'Perros', shortLabel: 'Solo Perros', prefix: 'P', defaultSize: 'Grande' },
+        { name: 'Gatos', shortLabel: 'Solo Gatos', prefix: 'G', defaultSize: 'Pequeña' },
+        { name: 'UCI / Cuidados Intensivos', shortLabel: 'UCI', prefix: 'UCI', defaultSize: 'Mediana' },
+        { name: 'Aislamiento / Infecciosos', shortLabel: 'Aislamiento', prefix: 'AIS', defaultSize: 'Grande' },
+        { name: 'Exóticos', shortLabel: 'Exóticos', prefix: 'EXO', defaultSize: 'Pequeña' },
       ];
+
+      function areaShortLabel(areaName) {
+        const found = CAGE_AREAS.find(a => a.name === areaName);
+        return found ? found.shortLabel : (areaName || '').split('/')[0].trim();
+      }
 
       let activeTab = 'cages';
       let areaFilter = 'all';
-      let selectedCageId = state.hospitalCages[7]?.id || state.hospitalCages[0]?.id || '';
+      let selectedCageId = (state.hospitalCages.find(c => c.id === 'cage-uci1') || state.hospitalCages[0])?.id || '';
       let selectedStayId = '';
 
       function getActiveStayForCage(cageId) {
@@ -362,7 +369,7 @@ ${renderCoreRuntimeJs()}
           const cnt = a === 'all' ? cages.length : cages.filter(c => c.area === a).length;
           if (a !== 'all' && cnt === 0) return '';
           const on = areaFilter === a;
-          const label = a === 'all' ? 'Todas las zonas' : a.split('/')[0].trim();
+          const label = a === 'all' ? 'Todas las zonas' : areaShortLabel(a);
           return \`<button type="button" data-area="\${escHtml(a)}" class="area-chip h-8 px-gutter-md rounded-sm border text-label-md transition-colors \${on ? 'border-light-primary bg-light-secondary-container text-light-on-secondary-container' : 'border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface-variant hover:bg-light-surface-container-low'}">\${escHtml(label)} <span class="font-mono text-label-sm opacity-75">(\${cnt})</span></button>\`;
         }).join('');
         wrap.querySelectorAll('.area-chip').forEach(btn => {
@@ -400,7 +407,7 @@ ${renderCoreRuntimeJs()}
               <div class="flex items-start justify-between gap-2">
                 <div class="flex items-center gap-1.5 min-w-0">
                   <span class="px-1.5 py-0.5 rounded-sm bg-light-surface-container font-mono text-label-md text-light-on-surface whitespace-nowrap shrink-0">\${escHtml(c.code)}</span>
-                  <span class="text-label-sm text-light-outline truncate">\${escHtml(c.area.split('/')[0].trim())} · \${escHtml(c.size)}</span>
+                  <span class="text-label-sm text-light-outline truncate">\${escHtml(areaShortLabel(c.area))} · \${escHtml(c.size)}</span>
                 </div>
                 <span class="px-2 py-0.5 rounded-sm text-[11px] font-semibold shrink-0 \${stayBadgeCls(stay.status)}">\${escHtml(stay.status)}</span>
               </div>
@@ -421,7 +428,7 @@ ${renderCoreRuntimeJs()}
               <div class="flex items-start justify-between gap-2">
                 <div class="flex items-center gap-1.5 min-w-0">
                   <span class="px-1.5 py-0.5 rounded-sm bg-light-surface-container font-mono text-label-md text-light-on-surface whitespace-nowrap shrink-0">\${escHtml(c.code)}</span>
-                  <span class="text-label-sm text-light-outline truncate">\${escHtml(c.area.split('/')[0].trim())}</span>
+                  <span class="text-label-sm text-light-outline truncate">\${escHtml(areaShortLabel(c.area))}</span>
                 </div>
                 <span class="px-2 py-0.5 rounded-sm text-[11px] font-semibold shrink-0 \${cageBadgeCls(c.status)}">\${escHtml(c.status)}</span>
               </div>
@@ -558,7 +565,7 @@ ${renderCoreRuntimeJs()}
               <div>
                 <label for="det-stay-cage" class="block text-label-sm text-light-outline mb-1">Jaula asignada</label>
                 <select id="det-stay-cage" class="w-full h-8 px-2 rounded bg-light-surface-container-low border border-light-outline-variant text-label-md font-mono">
-                  \${availCages.map(ac => \`<option value="\${ac.id}" \${ac.id === stay.cageId ? 'selected' : ''}>\${escHtml(ac.code)} · \${escHtml(ac.area.split('/')[0].trim())}</option>\`).join('')}
+                  \${availCages.map(ac => \`<option value="\${ac.id}" \${ac.id === stay.cageId ? 'selected' : ''}>\${escHtml(ac.code)} · \${escHtml(areaShortLabel(ac.area))}</option>\`).join('')}
                 </select>
               </div>
             </div>\` : ''}
@@ -838,7 +845,7 @@ ${renderCoreRuntimeJs()}
           const freeCount = zoneCages.length - occCount;
           return \`<div class="p-gutter-sm rounded border border-light-outline-variant bg-light-surface-container-lowest flex items-center justify-between gap-2">
             <div class="min-w-0">
-              <p class="text-label-lg text-light-on-surface truncate">\${escHtml(a.name.split('/')[0].trim())}</p>
+              <p class="text-label-lg text-light-on-surface truncate">\${escHtml(a.shortLabel)}</p>
               <p class="text-label-sm text-light-outline">\${occCount} ocup. · \${freeCount} libres</p>
             </div>
             <div class="flex items-center gap-1 shrink-0">
@@ -858,7 +865,7 @@ ${renderCoreRuntimeJs()}
             state.hospitalCages.push({
               id: 'cage-' + Date.now() + '-' + Math.floor(Math.random() * 1000),
               code,
-              name: 'Jaula ' + areaObj.name.split('/')[0].trim() + ' ' + Number(num),
+              name: (areaObj.prefix === 'J' ? 'Jaula Mixta ' : 'Jaula ' + areaObj.shortLabel + ' ') + Number(num),
               area: areaObj.name,
               size: areaObj.defaultSize,
               status: 'Disponible',
@@ -892,7 +899,9 @@ ${renderCoreRuntimeJs()}
             <div class="min-w-0">
               <input type="text" data-edit-name="\${c.id}" value="\${escHtml(c.name)}" aria-label="Nombre jaula \${escHtml(c.code)}" class="cfg-name-inp w-full h-7 px-2 rounded bg-light-surface-container-low border border-light-outline-variant text-body-sm" />
             </div>
-            <span class="text-label-sm text-light-on-surface-variant truncate">\${escHtml(c.area.split('/')[0].trim())}</span>
+            <select data-edit-area="\${c.id}" aria-label="Zona jaula \${escHtml(c.code)}" class="cfg-area-sel h-7 px-1.5 rounded bg-light-surface-container-low border border-light-outline-variant text-label-sm">
+              \${CAGE_AREAS.map(a => '<option value="' + escHtml(a.name) + '" ' + (c.area === a.name ? 'selected' : '') + '>' + escHtml(a.shortLabel) + '</option>').join('')}
+            </select>
             <select data-edit-size="\${c.id}" aria-label="Tamaño jaula \${escHtml(c.code)}" class="cfg-size-sel h-7 px-1.5 rounded bg-light-surface-container-low border border-light-outline-variant text-label-sm">
               \${['Pequeña','Mediana','Grande','Box suelo'].map(sz => '<option value="' + sz + '" ' + (c.size === sz ? 'selected' : '') + '>' + sz + '</option>').join('')}
             </select>
@@ -912,6 +921,12 @@ ${renderCoreRuntimeJs()}
           inp.addEventListener('change', () => {
             const c = state.hospitalCages.find(x => x.id === inp.dataset.editName);
             if (c && inp.value.trim()) { c.name = inp.value.trim(); saveState(state); renderAll(); }
+          });
+        });
+        listEl.querySelectorAll('.cfg-area-sel').forEach(sel => {
+          sel.addEventListener('change', () => {
+            const c = state.hospitalCages.find(x => x.id === sel.dataset.editArea);
+            if (c) { c.area = sel.value; saveState(state); renderCageConfigModal(); renderAll(); }
           });
         });
         listEl.querySelectorAll('.cfg-size-sel').forEach(sel => {
@@ -1020,7 +1035,7 @@ ${renderCoreRuntimeJs()}
         const avail = (state.hospitalCages || []).filter(c => c.status === 'Disponible');
         const cageSel = document.getElementById('adm-cage');
         cageSel.innerHTML = avail.length
-          ? avail.map(c => \`<option value="\${c.id}" \${c.id === preselectedCageId ? 'selected' : ''}>\${escHtml(c.code)} · \${escHtml(c.name)} (\${escHtml(c.area.split('/')[0].trim())})</option>\`).join('')
+          ? avail.map(c => \`<option value="\${c.id}" \${c.id === preselectedCageId ? 'selected' : ''}>\${escHtml(c.code)} · \${escHtml(c.name)} (\${escHtml(areaShortLabel(c.area))})</option>\`).join('')
           : '<option value="">Sin jaulas disponibles (ajusta jaulas)</option>';
 
         const vetSel = document.getElementById('adm-vet');

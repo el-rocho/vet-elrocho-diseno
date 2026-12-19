@@ -1836,13 +1836,12 @@ export const CANONICAL_SEED = {
   ],
   nextHospitalSeq: 45,
   hospitalCages: [
-    { id: "cage-p1", code: "P-01", name: "Jaula Perros 1", area: "Perros", size: "Mediana", status: "Disponible", notes: "Acero inoxidable · Bandeja extraíble." },
-    { id: "cage-p2", code: "P-02", name: "Jaula Perros 2", area: "Perros", size: "Mediana", status: "Disponible", notes: "Acero inoxidable · Toma eléctrica para bomba." },
-    { id: "cage-p3", code: "P-03", name: "Jaula Perros 3", area: "Perros", size: "Grande", status: "Ocupada", notes: "Acceso doble puerta · Soporte de gotero." },
-    { id: "cage-p4", code: "P-04", name: "Box Suelo Perros 4", area: "Perros", size: "Box suelo", status: "Limpieza / Desinfección", notes: "Box amplio para razas grandes o postquirúrgicos." },
-    { id: "cage-g1", code: "G-01", name: "Jaula Gatos 1", area: "Gatos", size: "Pequeña", status: "Ocupada", notes: "Zona felina silenciosa · Difusor feromonas." },
-    { id: "cage-g2", code: "G-02", name: "Jaula Gatos 2", area: "Gatos", size: "Pequeña", status: "Disponible", notes: "Zona felina silenciosa · Balda de refugio." },
-    { id: "cage-g3", code: "G-03", name: "Jaula Gatos 3", area: "Gatos", size: "Mediana", status: "Disponible", notes: "Zona felina · Separador arenero." },
+    { id: "cage-j1", code: "J-01", name: "Jaula Mixta 1", area: "Mixta (Perros / Gatos)", size: "Mediana", status: "Disponible", notes: "Acero inoxidable · Uso indistinto perro/gato." },
+    { id: "cage-j2", code: "J-02", name: "Jaula Mixta 2", area: "Mixta (Perros / Gatos)", size: "Mediana", status: "Disponible", notes: "Acero inoxidable · Toma eléctrica para bomba." },
+    { id: "cage-j3", code: "J-03", name: "Jaula Mixta 3", area: "Mixta (Perros / Gatos)", size: "Grande", status: "Ocupada", notes: "Acceso doble puerta · Soporte de gotero." },
+    { id: "cage-j4", code: "J-04", name: "Jaula Mixta 4", area: "Mixta (Perros / Gatos)", size: "Pequeña", status: "Ocupada", notes: "Nivel superior tranquilo · Bandeja extraíble." },
+    { id: "cage-j5", code: "J-05", name: "Jaula Mixta 5", area: "Mixta (Perros / Gatos)", size: "Mediana", status: "Disponible", notes: "Acero inoxidable · Separador móvil." },
+    { id: "cage-j6", code: "J-06", name: "Box Suelo 6", area: "Mixta (Perros / Gatos)", size: "Box suelo", status: "Limpieza / Desinfección", notes: "Box amplio para perros grandes o postquirúrgicos." },
     { id: "cage-uci1", code: "UCI-01", name: "Box UCI / Oxígeno 1", area: "UCI / Cuidados Intensivos", size: "Mediana", status: "Ocupada", notes: "Toma de oxígeno, monitor multiparamétrico y manta térmica." },
     { id: "cage-ais1", code: "AIS-01", name: "Aislamiento Infecciosos 1", area: "Aislamiento / Infecciosos", size: "Grande", status: "Disponible", notes: "Ventilación independiente y protocolo de barrera." },
     { id: "cage-exo1", code: "EXO-01", name: "Incubadora Exóticos 1", area: "Exóticos", size: "Pequeña", status: "Disponible", notes: "Control térmico y de humedad para pequeños mamíferos y aves." },
@@ -1875,7 +1874,7 @@ export const CANONICAL_SEED = {
     },
     {
       id: "H-2026-0043",
-      cageId: "cage-g1",
+      cageId: "cage-j4",
       petId: "pet4",
       clientId: "cli3",
       vet: "Dra. Elena Pastor",
@@ -1898,7 +1897,7 @@ export const CANONICAL_SEED = {
     },
     {
       id: "H-2026-0042",
-      cageId: "cage-p3",
+      cageId: "cage-j3",
       petId: "pet7",
       clientId: "cli-shelter",
       vet: "Dra. Marta Gómez",
@@ -1921,7 +1920,7 @@ export const CANONICAL_SEED = {
     },
     {
       id: "H-2026-0039",
-      cageId: "cage-p1",
+      cageId: "cage-j1",
       petId: "pet1",
       clientId: "cli1",
       vet: "Dra. Marta Gómez",
@@ -2823,6 +2822,32 @@ export function renderCoreRuntimeJs() {
               if (!Array.isArray(parsed.hospitalStays)) {
                 parsed.hospitalStays = clone(SEED_DATA.hospitalStays);
                 parsed.nextHospitalSeq = SEED_DATA.nextHospitalSeq;
+                dirty = true;
+              }
+              if (!parsed._hospitalMixedCagesMigrated) {
+                const legacyMap = {
+                  'cage-p1': { id: 'cage-j1', code: 'J-01', name: 'Jaula Mixta 1', area: 'Mixta (Perros / Gatos)' },
+                  'cage-p2': { id: 'cage-j2', code: 'J-02', name: 'Jaula Mixta 2', area: 'Mixta (Perros / Gatos)' },
+                  'cage-p3': { id: 'cage-j3', code: 'J-03', name: 'Jaula Mixta 3', area: 'Mixta (Perros / Gatos)' },
+                  'cage-p4': { id: 'cage-j6', code: 'J-06', name: 'Box Suelo 6', area: 'Mixta (Perros / Gatos)' },
+                  'cage-g1': { id: 'cage-j4', code: 'J-04', name: 'Jaula Mixta 4', area: 'Mixta (Perros / Gatos)' },
+                  'cage-g2': { id: 'cage-j5', code: 'J-05', name: 'Jaula Mixta 5', area: 'Mixta (Perros / Gatos)' },
+                };
+                if ((parsed.hospitalCages || []).some(c => legacyMap[c.id])) {
+                  const idRemap = {};
+                  parsed.hospitalCages = parsed.hospitalCages
+                    .filter(c => c.id !== 'cage-g3')
+                    .map(c => {
+                      const m = legacyMap[c.id];
+                      if (!m) return c;
+                      idRemap[c.id] = m.id;
+                      return { ...c, ...m };
+                    });
+                  (parsed.hospitalStays || []).forEach(s => {
+                    if (idRemap[s.cageId]) s.cageId = idRemap[s.cageId];
+                  });
+                }
+                parsed._hospitalMixedCagesMigrated = true;
                 dirty = true;
               }
               if (dirty) saveState(parsed);
