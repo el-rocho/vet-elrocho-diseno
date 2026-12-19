@@ -341,7 +341,7 @@ ${renderCoreRuntimeJs()}
       let taskSeq = 1;
 
       const vetSel = document.getElementById('b-vet');
-      vetSel.innerHTML = state.staff.map(s => \`<option value="\${escHtml(s.name)}">\${escHtml(s.name)}</option>\`).join('');
+      vetSel.innerHTML = buildStaffOptionsHtml(getClinicalStaff(), getActiveUserStaff().name, { valueField: 'name', showRole: true });
 
       const medSel = document.getElementById('bt-med-select');
       const prodSel = document.getElementById('bt-prod-select');
@@ -1034,7 +1034,7 @@ ${renderCoreRuntimeJs()}
         batchClientId = d.clientId;
         batchPayerId = d.payerClientId;
         document.getElementById('b-date').value = d.date || '2026-12-17';
-        vetSel.value = d.vet || state.staff[0].name;
+        vetSel.value = d.vet || (getClinicalStaff()[0]?.name || getActiveUserStaff().name);
         document.getElementById('b-common-note').value = d.commonNote || '';
         batchTasks = Array.isArray(d.tasks) ? clone(d.tasks) : [];
         batchRows = clone(d.rows || []);

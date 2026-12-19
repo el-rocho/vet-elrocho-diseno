@@ -299,15 +299,19 @@ ${renderCoreRuntimeJs()}
       let dragId = null;
       let openRescheduleTaskId = null;
 
-      // Populate staff filters
+      // Populate staff filters from configured Equipo -> Personal
       const profSel = document.getElementById('filter-professional');
       const taskStaffSel = document.getElementById('task-staff-filter');
-      state.staff.forEach(s => {
+      const activeUser = getActiveUserStaff();
+      const mineOpt = taskStaffSel.querySelector('option[value="mine"]');
+      if (mineOpt) mineOpt.textContent = 'Mis tareas (' + activeUser.name + ')';
+      getClinicalStaff().forEach(s => {
         const opt = document.createElement('option');
         opt.value = s.name;
         opt.textContent = s.name;
         profSel.appendChild(opt);
-
+      });
+      getActiveStaff().forEach(s => {
         const topt = document.createElement('option');
         topt.value = s.id;
         topt.textContent = s.name;
@@ -548,7 +552,8 @@ ${renderCoreRuntimeJs()}
           }));
         }
 
-        const matchStaff = (t) => staffVal === 'all' || (staffVal === 'mine' ? t.staffId === 'vet1' : t.staffId === staffVal);
+        const activeStaffId = getActiveUserStaff().id;
+        const matchStaff = (t) => staffVal === 'all' || (staffVal === 'mine' ? t.staffId === activeStaffId : t.staffId === staffVal);
         const matchStatus = (t) => {
           if (statusVal === 'pending') return t.status !== 'Completada';
           if (statusVal === 'urgent') return t.status !== 'Completada' && t.priority === 'Urgente';
@@ -1032,7 +1037,7 @@ ${renderCoreRuntimeJs()}
 
       function populateStaticSelects() {
         clientSel.innerHTML = '<option value="">Seleccionar cliente...</option>' + state.clients.map(c => \`<option value="\${c.id}">\${escHtml(c.name)} · \${escHtml(c.phone)}</option>\`).join('');
-        vetSel.innerHTML = state.staff.map(s => \`<option value="\${s.name}">\${escHtml(s.name)} (\${escHtml(s.role)})</option>\`).join('');
+        vetSel.innerHTML = buildStaffOptionsHtml(getClinicalStaff(), currentApt ? currentApt.vet : getActiveUserStaff().name, { valueField: 'name', showRole: true });
         renderTypeSelect();
       }
 
@@ -1558,7 +1563,7 @@ ${renderCoreRuntimeJs()}
           date: '17 dic 2026',
           time: apt ? apt.time : '12:00',
           type: apt ? apt.type : state.appointmentTypes[0],
-          vet: apt ? apt.vet : 'Dra. Marta Gómez',
+          vet: apt ? apt.vet : getActiveUserStaff().name,
           status: 'En consulta',
           weight: String(chosenPet.weight).replace('.', ','),
           temp: '38,5',
@@ -1643,7 +1648,7 @@ ${renderCoreRuntimeJs()}
       }
 
       const vetSel = document.getElementById('visit-vet-select');
-      vetSel.innerHTML = state.staff.map(s => \`<option value="\${s.name}">\${escHtml(s.name)}</option>\`).join('');
+      vetSel.innerHTML = buildStaffOptionsHtml(getClinicalStaff(), visit.vet, { valueField: 'name' });
       vetSel.value = visit.vet;
 
       const vTypeSel = document.getElementById('v-type');
@@ -1807,7 +1812,7 @@ ${renderCoreRuntimeJs()}
                 petId: visit.petId,
                 clientId: visit.clientId,
                 vet: visit.vet,
-                vetCol: 'Col. 28/4109',
+                vetCol: (getStaffByName(visit.vet)?.collegiateNumber) || 'Sin nº colegiado',
                 visitId: visit.id,
                 dosage: rx.dose + ' ' + rx.freq + ' durante ' + rx.days + ' (' + rx.route + ')',
                 notes: rx.notes || '',
@@ -2543,7 +2548,7 @@ ${renderCoreRuntimeJs()}
         e.preventDefault();
         let latestV = state.visits.find(v => v.petId === pet.id);
         if (!latestV) {
-          latestV = { id: 'V-2026-' + (414 + state.visits.length), petId: pet.id, clientId: pet.clientId, date: '17 dic 2026', time: '12:00', type: state.appointmentTypes[0], vet: 'Dra. Marta Gómez', reason: 'Prescripción directa', prescriptions: [], tests: [], concepts: [], billingStatus: 'Cobrada', total: 0 };
+          latestV = { id: 'V-2026-' + (414 + state.visits.length), petId: pet.id, clientId: pet.clientId, date: '17 dic 2026', time: '12:00', type: state.appointmentTypes[0], vet: getActiveUserStaff().name, reason: 'Prescripción directa', prescriptions: [], tests: [], concepts: [], billingStatus: 'Cobrada', total: 0 };
           state.visits.unshift(latestV);
         }
         if (!latestV.prescriptions) latestV.prescriptions = [];

@@ -10,18 +10,109 @@ export const CANONICAL_SEED = {
     phone: "910 482 310",
     email: "recepcion@vetelrocho.es",
     activeUser: {
+      staffId: "vet1",
       initials: "MG",
       name: "Dra. Marta Gómez",
-      role: "Veterinaria · Consulta 1",
+      role: "Traumatología / General · Consulta 1",
     },
   },
   staff: [
-    { id: "vet1", name: "Dra. Marta Gómez", role: "Traumatología / General", room: "Consulta 1" },
-    { id: "vet2", name: "Dr. Alejandro Vidal", role: "Cirugía", room: "Quirófano" },
-    { id: "vet3", name: "Dra. Elena Pastor", role: "Medicina Interna", room: "Consulta 2" },
-    { id: "vet4", name: "Laura Navarro (ATV)", role: "Auxiliar Veterinaria", room: "Sala de Curas" },
-    { id: "rec1", name: "Carmen Ruiz", role: "Recepción y Administración", room: "Recepción" },
-    { id: "aux1", name: "Sergio Martín", role: "Auxiliar Clínico", room: "Hospitalización" },
+    {
+      id: "vet1",
+      name: "Dra. Marta Gómez",
+      category: "Veterinario",
+      role: "Traumatología / General",
+      collegiateNumber: "Col. 28/4109",
+      dni: "45109283K",
+      phone: "619 204 810",
+      email: "marta.gomez@vetelrocho.es",
+      room: "Consulta 1",
+      hireDate: "2020-03-01",
+      contractType: "Jornada completa",
+      agendaEnabled: true,
+      active: true,
+      notes: "Dirección clínica y responsable de traumatología y medicina general.",
+    },
+    {
+      id: "vet2",
+      name: "Dr. Alejandro Vidal",
+      category: "Veterinario",
+      role: "Cirugía",
+      collegiateNumber: "Col. 28/3821",
+      dni: "50381920P",
+      phone: "622 819 304",
+      email: "alejandro.vidal@vetelrocho.es",
+      room: "Quirófano",
+      hireDate: "2021-01-15",
+      contractType: "Jornada completa",
+      agendaEnabled: true,
+      active: true,
+      notes: "Cirugía de tejidos blandos, odontología y anestesia inhalatoria.",
+    },
+    {
+      id: "vet3",
+      name: "Dra. Elena Pastor",
+      category: "Veterinario",
+      role: "Medicina Interna",
+      collegiateNumber: "Col. 28/4512",
+      dni: "48920174M",
+      phone: "635 901 442",
+      email: "elena.pastor@vetelrocho.es",
+      room: "Consulta 2",
+      hireDate: "2022-06-01",
+      contractType: "Jornada completa",
+      agendaEnabled: true,
+      active: true,
+      notes: "Ecografía abdominal, medicina felina y patología interna.",
+    },
+    {
+      id: "vet4",
+      name: "Laura Navarro (ATV)",
+      category: "ATV / Auxiliar",
+      role: "Auxiliar Veterinaria",
+      collegiateNumber: "",
+      dni: "51829304R",
+      phone: "644 128 730",
+      email: "laura.navarro@vetelrocho.es",
+      room: "Sala de Curas",
+      hireDate: "2022-09-12",
+      contractType: "Jornada completa",
+      agendaEnabled: true,
+      active: true,
+      notes: "Curas postoperatorias, extracciones, apoyo en quirófano y laboratorio interno.",
+    },
+    {
+      id: "rec1",
+      name: "Carmen Ruiz",
+      category: "Recepción / Administración",
+      role: "Recepción y Administración",
+      collegiateNumber: "",
+      dni: "47201938S",
+      phone: "618 450 921",
+      email: "carmen.ruiz@vetelrocho.es",
+      room: "Recepción",
+      hireDate: "2020-05-04",
+      contractType: "Jornada completa",
+      agendaEnabled: false,
+      active: true,
+      notes: "Atención al cliente, citas, facturación, caja y coordinación con protectoras.",
+    },
+    {
+      id: "aux1",
+      name: "Sergio Martín",
+      category: "ATV / Auxiliar",
+      role: "Auxiliar Clínico",
+      collegiateNumber: "",
+      dni: "53019284T",
+      phone: "659 310 228",
+      email: "sergio.martin@vetelrocho.es",
+      room: "Hospitalización",
+      hireDate: "2024-02-01",
+      contractType: "Jornada completa",
+      agendaEnabled: true,
+      active: true,
+      notes: "Seguimiento de hospitalización, constantes, fluidoterapia y reposición de stock.",
+    },
   ],
   tasks: [
     {
@@ -1980,6 +2071,7 @@ export const CANONICAL_SEED = {
       leftForNextDay: 150.0,
       withdrawn: 184.5,
       cardChecked: true,
+      otherChecked: true,
       note: "Caja cuadrada sin incidencias. Sobre guardado en caja fuerte.",
     },
     {
@@ -1999,6 +2091,7 @@ export const CANONICAL_SEED = {
       leftForNextDay: 150.0,
       withdrawn: 115.0,
       cardChecked: true,
+      otherChecked: false,
       note: "Pequeña diferencia de 0,50 € en monedas de cambio.",
     },
   ],
@@ -2076,9 +2169,10 @@ ${indent}</a>`;
 
   const navHtml = items.map((item) => renderNavEntry(item, "            ")).join("\n");
 
+  const isEquipoOpen = activeKey === "personal";
   const isAlmacenOpen = activeKey === "medicamentos" || activeKey === "productos";
   const isConfigOpen = activeKey === "razas";
-  const isMoreOpen = activeKey === "lote" || isAlmacenOpen || isConfigOpen;
+  const isMoreOpen = activeKey === "lote" || isEquipoOpen || isAlmacenOpen || isConfigOpen;
 
   const renderSubmenuAccordion = ({ idPrefix, label, icon, items: subItems, open = false, muted = false }) => {
     const subHtml = subItems.map((item) => renderNavEntry(item, "                    ")).join("\n");
@@ -2100,7 +2194,7 @@ ${subHtml}
   };
 
   const equipoItems = [
-    { key: "personal", label: "Personal", icon: "person", disabled: true },
+    { key: "personal", label: "Personal", icon: "person", href: "../equipo-personal/EquipoPersonal.html" },
     { key: "horario", label: "Horario", icon: "schedule", disabled: true },
     { key: "vacaciones", label: "Vacaciones", icon: "beach_access", disabled: true },
     { key: "ausencias", label: "Ausencias", icon: "event_busy", disabled: true },
@@ -2125,7 +2219,7 @@ ${subHtml}
   ];
 
   const moreNavHtml = [
-    renderSubmenuAccordion({ idPrefix: "equipo-options", label: "Equipo", icon: "badge", items: equipoItems, open: false, muted: true }),
+    renderSubmenuAccordion({ idPrefix: "equipo-options", label: "Equipo", icon: "badge", items: equipoItems, open: isEquipoOpen, muted: false }),
     renderNavEntry({ key: "servicios", label: "Servicios", icon: "medical_services", disabled: true }, "                "),
     renderNavEntry({ key: "lote", label: "Tareas en lote", icon: "layers", href: "../operacion-lote/OperacionLote.html" }, "                "),
     renderSubmenuAccordion({ idPrefix: "almacen-options", label: "Almacén", icon: "warehouse", items: almacenItems, open: isAlmacenOpen, muted: false }),
@@ -2318,10 +2412,10 @@ export function renderHeader() {
             </div>
             <div class="h-6 w-px bg-light-outline-variant"></div>
             <div class="flex items-center gap-gutter-sm">
-              <div class="w-8 h-8 rounded-full bg-light-secondary-container text-light-on-secondary-container flex items-center justify-center text-label-md font-semibold">MG</div>
+              <div id="header-user-initials" class="w-8 h-8 rounded-full bg-light-secondary-container text-light-on-secondary-container flex items-center justify-center text-label-md font-semibold">MG</div>
               <div class="leading-tight">
-                <p class="text-label-lg text-light-on-surface">Dra. Marta Gómez</p>
-                <p class="text-label-sm text-light-outline">Clínica veterinaria El Rocho</p>
+                <p id="header-user-name" class="text-label-lg text-light-on-surface">Dra. Marta Gómez</p>
+                <p id="header-clinic-name" class="text-label-sm text-light-outline">Clínica veterinaria El Rocho</p>
               </div>
             </div>
           </div>
@@ -2800,8 +2894,31 @@ export function renderCoreRuntimeJs() {
                 parsed._tasksSeeded = true;
                 dirty = true;
               }
-              if (Array.isArray(parsed.staff)) {
-                SEED_DATA.staff.forEach(st => { if (!parsed.staff.some(x => x.id === st.id)) { parsed.staff.push(clone(st)); dirty = true; } });
+              if (!parsed._staffProfileV1Migrated) {
+                if (!Array.isArray(parsed.staff)) parsed.staff = clone(SEED_DATA.staff);
+                const seedStaffMap = new Map(SEED_DATA.staff.map(s => [s.id, s]));
+                SEED_DATA.staff.forEach(st => { if (!parsed.staff.some(x => x.id === st.id)) { parsed.staff.push(clone(st)); } });
+                parsed.staff.forEach(st => {
+                  const base = seedStaffMap.get(st.id);
+                  if (st.category === undefined) {
+                    st.category = base ? base.category : (/recep|admin/i.test(st.role || '') ? 'Recepción / Administración' : (/aux|atv/i.test((st.role || '') + ' ' + (st.name || '')) ? 'ATV / Auxiliar' : 'Veterinario'));
+                  }
+                  if (st.collegiateNumber === undefined) st.collegiateNumber = base ? (base.collegiateNumber || '') : '';
+                  if (st.dni === undefined) st.dni = base ? (base.dni || '') : '';
+                  if (st.phone === undefined) st.phone = base ? (base.phone || '') : '';
+                  if (st.email === undefined) st.email = base ? (base.email || '') : '';
+                  if (st.hireDate === undefined) st.hireDate = base ? (base.hireDate || '') : '';
+                  if (st.contractType === undefined) st.contractType = base ? (base.contractType || 'Jornada completa') : 'Jornada completa';
+                  if (st.agendaEnabled === undefined) st.agendaEnabled = base ? !!base.agendaEnabled : (st.category !== 'Recepción / Administración');
+                  if (st.active === undefined) st.active = true;
+                  if (st.notes === undefined) st.notes = base ? (base.notes || '') : '';
+                });
+                if (parsed.clinic && parsed.clinic.activeUser && !parsed.clinic.activeUser.staffId) {
+                  const found = parsed.staff.find(s => s.name === parsed.clinic.activeUser.name) || parsed.staff[0];
+                  if (found) parsed.clinic.activeUser.staffId = found.id;
+                }
+                parsed._staffProfileV1Migrated = true;
+                dirty = true;
               }
               if (!parsed._medClassMigrated) {
                 (parsed.medications || []).forEach(m => {
@@ -2951,6 +3068,15 @@ export function renderCoreRuntimeJs() {
                 parsed.cashClosings = clone(SEED_DATA.cashClosings);
                 dirty = true;
               }
+              if (!parsed._cashOtherCheckV1Migrated) {
+                (parsed.cashClosings || []).forEach(c => {
+                  if (c.otherChecked === undefined) {
+                    c.otherChecked = c.id === 'CIERRE-2026-1215' ? false : true;
+                  }
+                });
+                parsed._cashOtherCheckV1Migrated = true;
+                dirty = true;
+              }
               if (dirty) saveState(parsed);
               return parsed;
             }
@@ -3087,6 +3213,95 @@ export function renderCoreRuntimeJs() {
         return state.pets.find(p => p.id === id) || null;
       }
 
+      function getStaffInitials(name) {
+        const cleaned = String(name || '')
+          .replace(/^(Dra?\\.|Dña\\.|D\\.)\\s+/i, '')
+          .replace(/\\([^)]*\\)/g, '')
+          .trim();
+        const parts = cleaned.split(/\\s+/).filter(Boolean);
+        if (!parts.length) return 'VR';
+        if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+        return (parts[0][0] + parts[1][0]).toUpperCase();
+      }
+
+      function getActiveStaff() {
+        const all = Array.isArray(state.staff) ? state.staff : [];
+        const act = all.filter(s => s.active !== false);
+        return act.length ? act : all;
+      }
+
+      function getClinicalStaff() {
+        const act = getActiveStaff();
+        const clin = act.filter(s => s.agendaEnabled !== false);
+        return clin.length ? clin : act;
+      }
+
+      function getVeterinarianStaff() {
+        const act = getActiveStaff();
+        const vets = act.filter(s => s.category === 'Veterinario');
+        return vets.length ? vets : getClinicalStaff();
+      }
+
+      function getActiveUserStaff() {
+        const all = Array.isArray(state.staff) ? state.staff : [];
+        const au = state.clinic && state.clinic.activeUser ? state.clinic.activeUser : null;
+        if (au && au.staffId) {
+          const byId = all.find(s => s.id === au.staffId);
+          if (byId) return byId;
+        }
+        if (au && au.name) {
+          const byName = all.find(s => s.name === au.name);
+          if (byName) return byName;
+        }
+        const firstActive = getActiveStaff()[0] || all[0];
+        if (firstActive) return firstActive;
+        return { id: 'vet1', name: (au && au.name) || 'Dra. Marta Gómez', category: 'Veterinario', role: 'Veterinaria', collegiateNumber: '', room: 'Consulta 1', active: true };
+      }
+
+      function getStaffByName(name) {
+        return (state.staff || []).find(s => s.name === name) || null;
+      }
+
+      function buildStaffOptionsHtml(list, selectedValue, opts) {
+        const cfg = opts || {};
+        const valField = cfg.valueField || 'name';
+        const showRole = Boolean(cfg.showRole);
+        const preserveMissing = cfg.preserveMissing !== false;
+        const rows = Array.isArray(list) ? list : [];
+        const html = rows.map(s => {
+          const v = String(s[valField] ?? '');
+          const label = showRole && s.role ? (s.name + ' · ' + s.role) : s.name;
+          const sel = selectedValue && v === String(selectedValue) ? ' selected' : '';
+          return \`<option value="\${escHtml(v)}"\${sel}>\${escHtml(label)}</option>\`;
+        });
+        if (preserveMissing && selectedValue && !rows.some(s => String(s[valField] ?? '') === String(selectedValue))) {
+          const hist = (state.staff || []).find(s => String(s[valField] ?? '') === String(selectedValue));
+          const label = hist ? (hist.name + (hist.active === false ? ' (baja)' : '')) : String(selectedValue);
+          html.unshift(\`<option value="\${escHtml(String(selectedValue))}" selected>\${escHtml(label)}</option>\`);
+        }
+        return html.join('');
+      }
+
+      function syncHeaderActiveUser() {
+        const u = getActiveUserStaff();
+        const initials = getStaffInitials(u.name);
+        if (state.clinic) {
+          state.clinic.activeUser = {
+            staffId: u.id,
+            initials,
+            name: u.name,
+            role: [u.role, u.room].filter(Boolean).join(' · '),
+          };
+        }
+        const elInit = document.getElementById('header-user-initials');
+        const elName = document.getElementById('header-user-name');
+        const elClinic = document.getElementById('header-clinic-name');
+        if (elInit) elInit.textContent = initials;
+        if (elName) elName.textContent = u.name;
+        if (elClinic && state.clinic && state.clinic.name) elClinic.textContent = state.clinic.name;
+      }
+      window.syncHeaderActiveUser = syncHeaderActiveUser;
+
       function calcInvoiceBreakdown(items) {
         let total = 0, base10 = 0, iva10 = 0, base21 = 0, iva21 = 0;
         (items || []).forEach(it => {
@@ -3174,6 +3389,7 @@ export function renderCoreRuntimeJs() {
       let selectedSearchContext = null;
 
       function initShell() {
+        syncHeaderActiveUser();
         const sidebar = document.getElementById('app-sidebar');
         const toggleBtn = document.getElementById('toggle-sidebar-btn');
         const toggleIcon = document.getElementById('toggle-sidebar-icon');
@@ -3509,8 +3725,9 @@ export function renderCoreRuntimeJs() {
           if (ntDeleteBtn) ntDeleteBtn.hidden = !t;
           if (ntReopenBtn) ntReopenBtn.hidden = !(t && t.status === 'Completada');
           if (ntStaffSel) {
-            ntStaffSel.innerHTML = (state.staff || []).map(st => \`<option value="\${escHtml(st.id)}">\${escHtml(st.name)} · \${escHtml(st.role)}</option>\`).join('');
-            if (t && t.staffId) ntStaffSel.value = t.staffId;
+            const defStaffId = t && t.staffId ? t.staffId : getActiveUserStaff().id;
+            ntStaffSel.innerHTML = buildStaffOptionsHtml(getActiveStaff(), defStaffId, { valueField: 'id', showRole: true });
+            if (defStaffId) ntStaffSel.value = defStaffId;
           }
           if (ntTitle) ntTitle.value = t ? (t.title || '') : '';
           if (ntDetails) ntDetails.value = t ? (t.details || '') : '';
@@ -3929,7 +4146,7 @@ export function renderCoreRuntimeJs() {
           if (totalApplied > 0 && state.cashSession && state.cashSession.isOpen) {
             const payerObj = getClientById(checkoutCtx.payerClientId);
             const nowT = new Date().toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' });
-            const byUser = (state.clinic && state.clinic.activeUser && state.clinic.activeUser.name) || 'Dra. Marta Gómez';
+            const byUser = getActiveUserStaff().name;
             const docRefs = appliedRows.map(r => r.id).join(', ');
             if (checkoutCtx.method === 'Mixto') {
               const cashPart = Math.max(0, parseFloat(document.getElementById('co-mix-cash').value) || 0);
@@ -4361,7 +4578,7 @@ export function renderCoreRuntimeJs() {
                 clientId: selectedClientId,
                 date: '17 dic 2026',
                 time: nowTime,
-                vet: (state.clinic && state.clinic.activeUser && state.clinic.activeUser.name) || 'Dra. Marta Gómez',
+                vet: getActiveUserStaff().name,
                 type: 'Gestión administrativa',
                 reason: 'Transferencia de propietario',
                 status: 'Finalizada',

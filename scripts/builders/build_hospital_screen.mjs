@@ -706,7 +706,7 @@ ${renderCoreRuntimeJs()}
               if (!t) return;
               t.done = !t.done;
               t.doneAt = t.done ? new Date().toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' }) : '';
-              t.doneBy = t.done ? ((state.clinic?.activeUser?.name) || 'Dra. Marta Gómez') : '';
+              t.doneBy = t.done ? getActiveUserStaff().name : '';
               saveState(state);
               renderAll();
             });
@@ -728,7 +728,7 @@ ${renderCoreRuntimeJs()}
               rr: document.getElementById('v-rr').value.trim(),
               weight: wStr,
               note: document.getElementById('v-note').value.trim(),
-              by: (state.clinic?.activeUser?.name) || 'Dra. Marta Gómez',
+              by: getActiveUserStaff().name,
             });
             if (wStr && pet) {
               const wn = parseFloat(wStr.replace(',', '.'));
@@ -1056,7 +1056,7 @@ ${renderCoreRuntimeJs()}
           : '<option value="">Sin jaulas disponibles (ajusta jaulas)</option>';
 
         const vetSel = document.getElementById('adm-vet');
-        vetSel.innerHTML = (state.staff || []).filter(s => s.id.startsWith('vet')).map(v => \`<option value="\${escHtml(v.name)}">\${escHtml(v.name)}</option>\`).join('');
+        vetSel.innerHTML = buildStaffOptionsHtml(getVeterinarianStaff(), getActiveUserStaff().name, { valueField: 'name', showRole: true });
 
         admPetId.value = '';
         admPetSearch.value = '';

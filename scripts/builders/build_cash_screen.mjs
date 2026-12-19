@@ -194,6 +194,7 @@ ${renderCoreRuntimeJs()}
       let countedCashInputVal = '';
       let leaveFloatInputVal = '';
       let cardCheckedVal = false;
+      let otherCheckedVal = false;
       let closeStaffNameVal = '';
       let closeNoteVal = '';
       let showBillHelper = false;
@@ -359,6 +360,16 @@ ${renderCoreRuntimeJs()}
                 <p class="flex justify-between"><span>Retirado (sobre/banco):</span><strong class="font-mono">\${fmtEuro(closingObj.withdrawn)}</strong></p>
               </div>
             </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-sm text-body-sm">
+              <div class="p-gutter-sm rounded border border-light-outline-variant bg-light-surface-container-low/50 flex items-center justify-between gap-2">
+                <span class="text-light-outline">Comprobación datáfono:</span>
+                <span class="px-2 py-0.5 rounded-sm text-label-sm \${closingObj.cardChecked ? 'bg-status-confirmed-bg text-status-confirmed-fg' : 'bg-light-surface-container text-light-outline'}">\${closingObj.cardChecked ? 'Verificado' : 'No marcado'}</span>
+              </div>
+              <div class="p-gutter-sm rounded border border-light-outline-variant bg-light-surface-container-low/50 flex items-center justify-between gap-2">
+                <span class="text-light-outline">Bizum / Transferencia:</span>
+                <span class="px-2 py-0.5 rounded-sm text-label-sm \${closingObj.otherChecked ? 'bg-status-confirmed-bg text-status-confirmed-fg' : ((Number(closingObj.otherTotal) || 0) > 0 ? 'bg-status-waiting-bg text-status-waiting-fg' : 'bg-light-surface-container text-light-outline')}">\${closingObj.otherChecked ? 'Verificado' : 'Sin verificar'}</span>
+              </div>
+            </div>
             \${closingObj.note ? '<div class="p-gutter-md rounded bg-light-surface-container-low text-body-sm"><strong>Observaciones:</strong> ' + escHtml(closingObj.note) + '</div>' : ''}
           \`,
         });
@@ -376,8 +387,12 @@ ${renderCoreRuntimeJs()}
               <p class="font-mono text-label-md text-light-on-surface">\${escHtml(c.date)}</p>
               <p class="text-label-sm font-mono text-light-outline">\${escHtml(c.closedAt || '')}</p>
             </div>
-            <div class="min-w-0">
-              <p class="text-light-on-surface font-medium truncate">\${escHtml(c.closedBy)}</p>
+            <div class="min-w-0 space-y-0.5">
+              <div class="flex flex-wrap items-center gap-1.5">
+                <p class="text-light-on-surface font-medium truncate">\${escHtml(c.closedBy)}</p>
+                <span class="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-sm text-[11px] font-medium \${c.cardChecked ? 'bg-status-confirmed-bg text-status-confirmed-fg' : 'bg-light-surface-container text-light-outline'}" title="Comprobación de cierre de datáfono">Datáfono \${c.cardChecked ? '✓' : '· pendiente'}</span>
+                <span class="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-sm text-[11px] font-medium \${c.otherChecked ? 'bg-status-confirmed-bg text-status-confirmed-fg' : ((Number(c.otherTotal) || 0) > 0 ? 'bg-status-waiting-bg text-status-waiting-fg' : 'bg-light-surface-container text-light-outline')}" title="Verificación de cobros por Bizum o transferencia">Bizum / Transf. \${c.otherChecked ? '✓' : '· sin verificar'}</span>
+              </div>
               <p class="text-label-sm text-light-outline truncate">\${escHtml(c.note || 'Sin incidencias')}</p>
             </div>
             <span class="font-mono text-title-md xl:text-right text-light-on-surface">\${fmtEuro(c.totalCollected)}</span>
@@ -434,16 +449,11 @@ ${renderCoreRuntimeJs()}
 
         if (countedCashInputVal === '') countedCashInputVal = t.expectedDrawer.toFixed(2);
         if (leaveFloatInputVal === '') leaveFloatInputVal = (sess.nextDayFloat ?? 150).toFixed(2);
-        const staffList = Array.isArray(state.staff) && state.staff.length
-          ? state.staff
-          : [{ id: 'vet1', name: (state.clinic?.activeUser?.name) || 'Dra. Marta Gómez', role: 'Equipo clínico' }];
+        const staffList = getActiveStaff();
         if (!closeStaffNameVal) {
-          closeStaffNameVal = (state.clinic?.activeUser?.name) || staffList[0].name;
+          closeStaffNameVal = getActiveUserStaff().name;
         }
-        const staffOptsHtml = staffList.map(st => {
-          const sel = st.name === closeStaffNameVal ? ' selected' : '';
-          return \`<option value="\${escHtml(st.name)}"\${sel}>\${escHtml(st.name)}\${st.role ? ' · ' + escHtml(st.role) : ''}</option>\`;
-        }).join('');
+        const staffOptsHtml = buildStaffOptionsHtml(staffList, closeStaffNameVal, { valueField: 'name', showRole: true });
 
         const counted = Math.max(0, parseFloat(countedCashInputVal) || 0);
         const diff = Number((counted - t.expectedDrawer).toFixed(2));
@@ -502,12 +512,16 @@ ${renderCoreRuntimeJs()}
             </div>
           </div>
 
-          <!-- Paso 2: Comprobar datáfono -->
+          <!-- Paso 2: Comprobar datáfono y Bizum / transferencia -->
           <div class="space-y-gutter-xs border-t border-light-outline-variant pt-gutter-md">
-            <p class="text-label-lg text-light-on-surface">2. Comprueba el cierre del datáfono</p>
+            <p class="text-label-lg text-light-on-surface">2. Comprueba tarjeta y Bizum / transf.</p>
             <label for="close-card-check" class="flex items-start gap-2 p-gutter-sm rounded border border-light-outline-variant bg-light-surface-container-low/50 cursor-pointer">
               <input id="close-card-check" type="checkbox" \${cardCheckedVal ? 'checked' : ''} class="mt-0.5 rounded border-light-outline-variant text-light-primary focus:ring-light-primary/30" />
               <span class="text-body-sm text-light-on-surface">Total tarjeta coincide con <strong class="font-mono">\${fmtEuro(t.cardTotal)}</strong></span>
+            </label>
+            <label for="close-other-check" class="flex items-start gap-2 p-gutter-sm rounded border border-light-outline-variant bg-light-surface-container-low/50 cursor-pointer">
+              <input id="close-other-check" type="checkbox" \${otherCheckedVal ? 'checked' : ''} class="mt-0.5 rounded border-light-outline-variant text-light-primary focus:ring-light-primary/30" />
+              <span class="text-body-sm text-light-on-surface">Importe Bizum / transferencia verificado (<strong class="font-mono">\${fmtEuro(t.otherTotal)}</strong>)</span>
             </label>
           </div>
 
@@ -583,13 +597,14 @@ ${renderCoreRuntimeJs()}
         document.getElementById('close-counted-cash').addEventListener('input', syncCloseMathInPlace);
         document.getElementById('close-leave-float').addEventListener('input', syncCloseMathInPlace);
         document.getElementById('close-card-check').addEventListener('change', (e) => { cardCheckedVal = e.target.checked; });
+        document.getElementById('close-other-check').addEventListener('change', (e) => { otherCheckedVal = e.target.checked; });
         document.getElementById('close-staff-select').addEventListener('change', (e) => { closeStaffNameVal = e.target.value; });
         document.getElementById('close-note').addEventListener('input', (e) => { closeNoteVal = e.target.value; });
 
         function buildDraftClosingObj() {
           const cVal = Math.max(0, parseFloat(document.getElementById('close-counted-cash').value) || 0);
           const lVal = Math.max(0, parseFloat(document.getElementById('close-leave-float').value) || 0);
-          const selectedStaff = document.getElementById('close-staff-select')?.value || closeStaffNameVal || (state.clinic?.activeUser?.name) || 'Dra. Marta Gómez';
+          const selectedStaff = document.getElementById('close-staff-select')?.value || closeStaffNameVal || getActiveUserStaff().name;
           const nowT = new Date().toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' });
           return {
             id: 'CIERRE-' + Date.now(),
@@ -608,6 +623,7 @@ ${renderCoreRuntimeJs()}
             leftForNextDay: Number(lVal.toFixed(2)),
             withdrawn: Math.max(0, Number((cVal - lVal).toFixed(2))),
             cardChecked: cardCheckedVal,
+            otherChecked: otherCheckedVal,
             note: closeNoteVal.trim(),
           };
         }
@@ -627,6 +643,7 @@ ${renderCoreRuntimeJs()}
           closeStaffNameVal = '';
           closeNoteVal = '';
           cardCheckedVal = false;
+          otherCheckedVal = false;
           showBillHelper = false;
           renderAll();
           if (window.showGlobalToast) window.showGlobalToast('Caja cerrada y guardada en el histórico.');
@@ -690,7 +707,7 @@ ${renderCoreRuntimeJs()}
           clientName: 'Movimiento manual de caja',
           docRef: '',
           amount: kind === 'cash_out' ? -Number(amt.toFixed(2)) : Number(amt.toFixed(2)),
-          by: (state.clinic?.activeUser?.name) || 'Dra. Marta Gómez',
+          by: getActiveUserStaff().name,
         });
         saveState(state);
         countedCashInputVal = '';
@@ -714,7 +731,7 @@ ${renderCoreRuntimeJs()}
         e.preventDefault();
         const initFloat = Math.max(0, parseFloat(document.getElementById('ocm-float').value) || 0);
         const nowT = new Date().toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' });
-        const byUser = (state.clinic?.activeUser?.name) || 'Dra. Marta Gómez';
+        const byUser = getActiveUserStaff().name;
         state.cashSession = {
           id: 'CAJA-' + Date.now(),
           date: '18 dic 2026',
