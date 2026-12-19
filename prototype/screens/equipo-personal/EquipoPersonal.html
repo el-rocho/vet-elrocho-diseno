@@ -445,6 +445,7 @@
               <div>
                 <label for="sm-room" class="block text-label-md text-light-on-surface mb-1">Sala / Puesto habitual</label>
                 <select id="sm-room" class="w-full h-9 px-gutter-md rounded bg-light-surface-container-low border border-light-outline-variant text-body-sm text-light-on-surface">
+                  <option value="">—</option>
                   <option value="Consulta 1">Consulta 1</option>
                   <option value="Consulta 2">Consulta 2</option>
                   <option value="Quirófano">Quirófano</option>
@@ -452,7 +453,6 @@
                   <option value="Hospitalización">Hospitalización</option>
                   <option value="Recepción">Recepción</option>
                   <option value="Peluquería">Peluquería</option>
-                  <option value="Sin asignar">Sin asignar</option>
                 </select>
               </div>
               <div>
@@ -466,14 +466,6 @@
               <div>
                 <label for="sm-email" class="block text-label-md text-light-on-surface mb-1">Correo electrónico</label>
                 <input id="sm-email" type="email" placeholder="nombre@vetelrocho.es" class="w-full h-9 px-gutter-md rounded bg-light-surface-container-low border border-light-outline-variant text-body-sm text-light-on-surface" />
-              </div>
-              <div>
-                <label for="sm-contract" class="block text-label-md text-light-on-surface mb-1">Jornada / Contrato</label>
-                <select id="sm-contract" class="w-full h-9 px-gutter-md rounded bg-light-surface-container-low border border-light-outline-variant text-body-sm text-light-on-surface">
-                  <option value="Jornada completa">Jornada completa</option>
-                  <option value="Media jornada">Media jornada</option>
-                  <option value="Guardias / Colaborador">Guardias / Colaborador</option>
-                </select>
               </div>
               <div>
                 <label for="sm-hire-date" class="block text-label-md text-light-on-surface mb-1">Fecha de incorporación</label>
@@ -2446,7 +2438,7 @@
               <p class="text-label-sm text-light-on-surface-variant truncate">${escHtml(s.role || '—')}</p>
             </div>
             <div class="min-w-0">
-              <p class="text-body-sm text-light-on-surface truncate">${escHtml(s.room || 'Sin asignar')}</p>
+              <p class="text-body-sm text-light-on-surface truncate">${escHtml((s.room && s.room !== 'Sin asignar') ? s.room : '—')}</p>
               <p class="text-label-sm font-mono text-light-outline truncate">${escHtml(s.collegiateNumber || '—')}</p>
             </div>
             <div>
@@ -2510,11 +2502,10 @@
 
           <div class="space-y-1.5 text-body-sm">
             <p class="flex justify-between gap-2"><span class="text-light-outline">Nº Colegiado:</span><span class="font-mono text-light-on-surface">${escHtml(st.collegiateNumber || '—')}</span></p>
-            <p class="flex justify-between gap-2"><span class="text-light-outline">Sala habitual:</span><span class="text-light-on-surface">${escHtml(st.room || 'Sin asignar')}</span></p>
+            <p class="flex justify-between gap-2"><span class="text-light-outline">Sala habitual:</span><span class="text-light-on-surface">${escHtml((st.room && st.room !== 'Sin asignar') ? st.room : '—')}</span></p>
             <p class="flex justify-between gap-2"><span class="text-light-outline">Teléfono:</span><span class="font-mono text-light-on-surface">${escHtml(st.phone || '—')}</span></p>
             <p class="flex justify-between gap-2"><span class="text-light-outline">Correo:</span><span class="text-light-on-surface truncate">${escHtml(st.email || '—')}</span></p>
             <p class="flex justify-between gap-2"><span class="text-light-outline">DNI / NIE:</span><span class="font-mono text-light-on-surface">${escHtml(st.dni || '—')}</span></p>
-            <p class="flex justify-between gap-2"><span class="text-light-outline">Jornada:</span><span class="text-light-on-surface">${escHtml(st.contractType || 'Jornada completa')}</span></p>
             <p class="flex justify-between gap-2"><span class="text-light-outline">Incorporación:</span><span class="font-mono text-light-on-surface">${escHtml(hireFmt)}</span></p>
             <p class="flex justify-between gap-2"><span class="text-light-outline">Agenda clínica:</span><span class="text-light-on-surface">${st.agendaEnabled !== false ? 'Sí (Citas, Consultas, Lotes)' : 'No (Tareas y Caja)'}</span></p>
           </div>
@@ -2623,11 +2614,10 @@
         smCategory.value = st ? (st.category || 'Veterinario') : 'Veterinario';
         document.getElementById('sm-role').value = st ? (st.role || '') : '';
         document.getElementById('sm-col').value = st ? (st.collegiateNumber || '') : '';
-        document.getElementById('sm-room').value = st ? (st.room || 'Consulta 1') : 'Consulta 1';
+        document.getElementById('sm-room').value = (st && st.room && st.room !== 'Sin asignar') ? st.room : '';
         document.getElementById('sm-dni').value = st ? (st.dni || '') : '';
         document.getElementById('sm-phone').value = st ? (st.phone || '') : '';
         document.getElementById('sm-email').value = st ? (st.email || '') : '';
-        document.getElementById('sm-contract').value = st ? (st.contractType || 'Jornada completa') : 'Jornada completa';
         document.getElementById('sm-hire-date').value = st ? (st.hireDate || '') : '2026-12-17';
         smAgenda.checked = st ? (st.agendaEnabled !== false) : true;
         document.getElementById('sm-active').checked = st ? (st.active !== false) : true;
@@ -2668,7 +2658,6 @@
           dni: document.getElementById('sm-dni').value.trim().toUpperCase(),
           phone: document.getElementById('sm-phone').value.trim(),
           email: document.getElementById('sm-email').value.trim(),
-          contractType: document.getElementById('sm-contract').value,
           hireDate: document.getElementById('sm-hire-date').value,
           agendaEnabled: smAgenda.checked,
           active: document.getElementById('sm-active').checked,

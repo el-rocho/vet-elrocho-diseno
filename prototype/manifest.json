@@ -3,7 +3,7 @@
     "id": "16590354596508879268",
     "title": "Gestión Clínica Veterinaria"
   },
-  "syncedAt": "2026-12-19T20:52:28.152Z",
+  "syncedAt": "2026-12-19T20:56:48.356Z",
   "screens": [
     {
       "index": 1,
@@ -136,9 +136,9 @@
       "title": "Equipo · Personal — VetElRocho",
       "id": "node_3079381678561822194",
       "file": "screens/equipo-personal/EquipoPersonal.html",
-      "etag": "\"49fb5fa3fe328575345ed2f44c0218039d6ab26ac0a5655b10bc7fd00c44b783\"",
-      "updateTime": "2026-12-19T20:52:21.795888Z",
-      "sizeBytes": 252263
+      "etag": "\"38ed5f1b045770f1335181c759ff9f60c2f6bfd11c889c18a9581834b68b6e78\"",
+      "updateTime": "2026-12-19T20:56:41.536172Z",
+      "sizeBytes": 251322
     },
     {
       "index": 16,
