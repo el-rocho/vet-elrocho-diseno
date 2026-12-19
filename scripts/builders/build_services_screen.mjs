@@ -45,6 +45,10 @@ ${renderHeader()}
                     <option value="all">Todos</option>
                     <option value="inactive">Inactivos</option>
                   </select>
+                  <button type="button" id="new-service-type-btn" class="h-9 px-gutter-lg rounded bg-light-primary text-light-on-primary text-label-lg hover:bg-light-primary-container inline-flex items-center gap-1.5">
+                    <span class="material-symbols-outlined text-[18px]">add</span>
+                    <span>Nuevo tipo</span>
+                  </button>
                   <button type="button" id="new-service-btn" class="h-9 px-gutter-lg rounded bg-light-primary text-light-on-primary text-label-lg hover:bg-light-primary-container inline-flex items-center gap-1.5">
                     <span class="material-symbols-outlined text-[18px]">add</span>
                     <span>Nuevo servicio</span>
@@ -69,8 +73,18 @@ ${renderHeader()}
               </div>
             </section>
 
-            <!-- Panel derecho (380px): Detalle económico, operativo y acciones -->
-            <aside id="service-detail-panel" class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-lg space-y-gutter-md"></aside>
+            <!-- Panel derecho (380px): Detalle del servicio + gestión de tipos de servicio -->
+            <aside class="space-y-gutter-lg">
+              <div id="service-detail-panel" class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-lg space-y-gutter-md"></div>
+
+              <div class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-lg space-y-gutter-md">
+                <div class="flex items-center justify-between gap-2">
+                  <h2 class="font-headline text-title-md text-light-on-surface">Tipos de servicio</h2>
+                  <span id="srv-types-count-badge" class="text-label-sm font-mono text-light-outline">0 tipos</span>
+                </div>
+                <div id="service-types-manage-list" class="divide-y divide-light-outline-variant border border-light-outline-variant rounded overflow-hidden"></div>
+              </div>
+            </aside>
           </div>
         </main>
       </div>
@@ -163,6 +177,33 @@ ${renderHeader()}
       </div>
     </div>
 
+    <!-- Modal: Nuevo / Editar tipo de servicio -->
+    <div id="service-type-modal" hidden class="modal-surface fixed inset-0 z-50 bg-light-on-surface/35 flex items-center justify-center p-gutter-lg">
+      <div role="dialog" aria-modal="true" aria-labelledby="service-type-modal-title" class="w-full max-w-md bg-light-surface-container-lowest border border-light-outline-variant rounded-md overflow-hidden">
+        <div class="px-gutter-xl py-gutter-md border-b border-light-outline-variant flex items-center justify-between">
+          <h2 id="service-type-modal-title" class="font-headline text-headline-md text-light-on-surface">Nuevo tipo de servicio</h2>
+          <button type="button" id="close-service-type-modal-btn" aria-label="Cerrar" class="w-8 h-8 rounded border border-light-outline-variant flex items-center justify-center hover:bg-light-surface-container-low"><span class="material-symbols-outlined text-[18px]">close</span></button>
+        </div>
+        <form id="service-type-form" class="p-gutter-xl space-y-gutter-md">
+          <input type="hidden" id="stm-id" />
+          <div>
+            <label for="stm-name" class="block text-label-md text-light-on-surface mb-1">Nombre del tipo de servicio <span class="text-status-urgent-fg">*</span></label>
+            <input id="stm-name" type="text" required placeholder="Ej. Fisioterapia y rehabilitación, Etología..." class="w-full h-9 px-gutter-md rounded bg-light-surface-container-low border border-light-outline-variant text-body-sm text-light-on-surface focus:bg-light-surface-container-lowest focus:border-light-primary" />
+          </div>
+          <div>
+            <label for="stm-prefix" class="block text-label-md text-light-on-surface mb-1">Prefijo de código <span class="text-status-urgent-fg">*</span></label>
+            <input id="stm-prefix" type="text" required maxlength="5" placeholder="Ej. FIS, ETO, DOM..." class="w-full h-9 px-gutter-md rounded bg-light-surface-container-low border border-light-outline-variant font-mono text-body-sm text-light-on-surface uppercase" />
+            <p class="text-[11px] leading-[15px] font-normal text-light-outline mt-1">Se utiliza para autogenerar el código al crear servicios nuevos de este tipo (ej. FIS-01).</p>
+          </div>
+          <p id="stm-error" hidden class="text-label-sm text-status-urgent-fg"></p>
+          <div class="flex justify-end gap-gutter-sm pt-gutter-sm border-t border-light-outline-variant">
+            <button type="button" id="cancel-service-type-modal-btn" class="h-9 px-gutter-lg rounded border border-light-outline-variant text-label-lg">Cancelar</button>
+            <button type="submit" class="h-9 px-gutter-lg rounded bg-light-primary text-light-on-primary text-label-lg hover:bg-light-primary-container">Guardar tipo</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
     <script>
 ${renderCoreRuntimeJs()}
       initShell();
@@ -206,15 +247,19 @@ ${renderCoreRuntimeJs()}
         return '—';
       }
 
-      function nextCodeForType(type) {
-        const found = SERVICE_TYPES.find(t => t.key === type);
-        const prefix = found ? found.prefix : 'SRV';
+      function nextCodeForType(typeName) {
+        const found = getServiceTypesCatalog().find(t => t.name === typeName);
+        const prefix = (found && found.prefix ? found.prefix : 'SRV').toUpperCase();
         const nums = (state.services || [])
           .map(s => String(s.code || '').match(new RegExp('^' + prefix + '-(\\\\d+)$', 'i')))
           .filter(Boolean)
           .map(m => Number(m[1]));
         const next = (nums.length ? Math.max(...nums) : 0) + 1;
         return prefix + '-' + String(next).padStart(2, '0');
+      }
+
+      function countServicesForType(typeName) {
+        return (state.services || []).filter(s => s.type === typeName).length;
       }
 
       function getFilteredServices() {
@@ -232,7 +277,8 @@ ${renderCoreRuntimeJs()}
       function renderTypeChips() {
         const stFilter = document.getElementById('srv-status-filter').value;
         const base = (state.services || []).filter(s => stFilter === 'all' ? true : (stFilter === 'active' ? s.active !== false : s.active === false));
-        const chips = [{ key: 'all', label: 'Todos' }, ...SERVICE_TYPES.map(t => ({ key: t.key, label: serviceTypeShortLabel(t.key), full: t.key }))];
+        const catalog = getServiceTypesCatalog();
+        const chips = [{ key: 'all', label: 'Todos' }, ...catalog.map(t => ({ key: t.name, label: serviceTypeShortLabel(t.name), full: t.name }))];
         const bar = document.getElementById('srv-type-chips');
         bar.innerHTML = chips.map(ch => {
           const count = ch.key === 'all' ? base.length : base.filter(s => s.type === ch.key).length;
@@ -253,9 +299,10 @@ ${renderCoreRuntimeJs()}
 
       function renderServiceList() {
         const all = state.services || [];
+        const typesCount = getServiceTypesCatalog().length;
         const actCount = all.filter(s => s.active !== false).length;
         const inactCount = all.length - actCount;
-        document.getElementById('srv-summary-count').textContent = actCount + (actCount === 1 ? ' activo' : ' activos') + (inactCount ? ' · ' + inactCount + (inactCount === 1 ? ' inactivo' : ' inactivos') : '');
+        document.getElementById('srv-summary-count').textContent = typesCount + (typesCount === 1 ? ' tipo' : ' tipos') + ' · ' + actCount + (actCount === 1 ? ' activo' : ' activos') + (inactCount ? ' · ' + inactCount + (inactCount === 1 ? ' inactivo' : ' inactivos') : '');
 
         const filtered = getFilteredServices();
         const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
@@ -408,6 +455,50 @@ ${renderCoreRuntimeJs()}
         });
       }
 
+      function renderServiceTypesManageList() {
+        const catalog = getServiceTypesCatalog();
+        document.getElementById('srv-types-count-badge').textContent = catalog.length + (catalog.length === 1 ? ' tipo' : ' tipos');
+        const el = document.getElementById('service-types-manage-list');
+        el.innerHTML = catalog.map(t => {
+          const cnt = countServicesForType(t.name);
+          return \`<div class="px-gutter-md py-2 flex items-center justify-between gap-2 text-body-sm bg-light-surface-container-lowest">
+            <div class="min-w-0">
+              <div class="flex items-center gap-1.5 min-w-0">
+                <p class="font-medium text-light-on-surface truncate">\${escHtml(t.name)}</p>
+                <span class="px-1.5 py-0.5 rounded-sm bg-light-surface-container text-light-outline font-mono text-[10px] shrink-0">\${escHtml(t.prefix || 'SRV')}</span>
+              </div>
+              <p class="text-label-sm text-light-outline">\${cnt} \${cnt === 1 ? 'servicio' : 'servicios'}</p>
+            </div>
+            <div class="flex items-center gap-1 shrink-0">
+              <button type="button" data-edit-st="\${escHtml(t.id)}" aria-label="Editar tipo de servicio" title="Editar tipo" class="st-edit-btn w-7 h-7 rounded border border-light-outline-variant hover:bg-light-surface-container-low flex items-center justify-center text-light-on-surface-variant">
+                <span class="material-symbols-outlined text-[15px]">edit</span>
+              </button>
+              <button type="button" data-del-st="\${escHtml(t.id)}" \${cnt > 0 ? 'disabled title="Tiene servicios asociados"' : 'title="Eliminar tipo"'} aria-label="Eliminar tipo de servicio" class="st-del-btn w-7 h-7 rounded border border-light-outline-variant hover:bg-status-cancelled-bg text-status-cancelled-fg disabled:opacity-35 disabled:cursor-not-allowed flex items-center justify-center">
+                <span class="material-symbols-outlined text-[15px]">delete</span>
+              </button>
+            </div>
+          </div>\`;
+        }).join('');
+
+        el.querySelectorAll('.st-edit-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const t = getServiceTypesCatalog().find(x => x.id === btn.dataset.editSt);
+            if (t) openServiceTypeModal(t);
+          });
+        });
+        el.querySelectorAll('.st-del-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const t = getServiceTypesCatalog().find(x => x.id === btn.dataset.delSt);
+            if (!t || countServicesForType(t.name) > 0) return;
+            state.serviceTypes = getServiceTypesCatalog().filter(x => x.id !== t.id);
+            if (activeTypeFilter === t.name) activeTypeFilter = 'all';
+            saveState(state);
+            renderAll();
+            if (window.showGlobalToast) window.showGlobalToast('Tipo de servicio eliminado: ' + t.name + '.');
+          });
+        });
+      }
+
       // Modal Nuevo / Editar servicio
       const srvModal = document.getElementById('service-modal');
       const svTypeSel = document.getElementById('sv-type');
@@ -418,7 +509,13 @@ ${renderCoreRuntimeJs()}
       const svError = document.getElementById('sv-error');
       let isNewService = true;
 
-      svTypeSel.innerHTML = SERVICE_TYPES.map(t => \`<option value="\${escHtml(t.key)}">\${escHtml(t.key)}</option>\`).join('');
+      function populateServiceTypeSelect(selectedName) {
+        const catalog = getServiceTypesCatalog();
+        const names = catalog.map(t => t.name);
+        if (selectedName && !names.includes(selectedName)) names.push(selectedName);
+        svTypeSel.innerHTML = names.map(n => \`<option value="\${escHtml(n)}">\${escHtml(n)}</option>\`).join('');
+        svTypeSel.value = selectedName && names.includes(selectedName) ? selectedName : (names[0] || 'Consultas');
+      }
 
       function syncBasePreview() {
         const pvp = Math.max(0, parseFloat(svPvpInp.value) || 0);
@@ -442,13 +539,14 @@ ${renderCoreRuntimeJs()}
         isNewService = !srv || Boolean(asDuplicate);
         svError.hidden = true;
         svError.textContent = '';
-        const defaultType = srv ? srv.type : (activeTypeFilter !== 'all' ? activeTypeFilter : 'Consultas');
+        const catalog = getServiceTypesCatalog();
+        const defaultType = srv ? srv.type : (activeTypeFilter !== 'all' ? activeTypeFilter : (catalog[0]?.name || 'Consultas'));
         document.getElementById('service-modal-title').textContent = asDuplicate
           ? 'Duplicar servicio'
           : (srv ? ('Editar servicio · ' + srv.code) : 'Nuevo servicio');
         document.getElementById('sv-id').value = (srv && !asDuplicate) ? srv.id : '';
-        svTypeSel.value = defaultType;
-        svCodeInp.value = (srv && !asDuplicate) ? srv.code : nextCodeForType(defaultType);
+        populateServiceTypeSelect(defaultType);
+        svCodeInp.value = (srv && !asDuplicate) ? srv.code : nextCodeForType(svTypeSel.value);
         document.getElementById('sv-name').value = srv ? (asDuplicate ? (srv.name + ' (variante)') : srv.name) : '';
         svPvpInp.value = srv ? Number(srv.pvp || 0).toFixed(2) : '';
         svIvaSel.value = srv ? String(srv.iva ?? 21) : '21';
@@ -523,6 +621,84 @@ ${renderCoreRuntimeJs()}
         if (window.showGlobalToast) window.showGlobalToast(id ? ('Servicio «' + name + '» actualizado.') : ('Servicio «' + name + '» añadido al catálogo.'));
       });
 
+      // Modal Nuevo / Editar tipo de servicio
+      const stModal = document.getElementById('service-type-modal');
+      const stmNameInp = document.getElementById('stm-name');
+      const stmPrefixInp = document.getElementById('stm-prefix');
+      const stmError = document.getElementById('stm-error');
+      let stmPrefixTouched = false;
+
+      function suggestPrefixFromName(name) {
+        const letters = String(name || '')
+          .normalize('NFD').replace(/[\\u0300-\\u036f]/g, '')
+          .replace(/[^a-zA-Z]/g, '')
+          .toUpperCase();
+        return (letters.slice(0, 3) || 'SRV');
+      }
+
+      stmPrefixInp.addEventListener('input', () => { stmPrefixTouched = true; });
+      stmNameInp.addEventListener('input', () => {
+        if (!document.getElementById('stm-id').value && !stmPrefixTouched) {
+          stmPrefixInp.value = suggestPrefixFromName(stmNameInp.value);
+        }
+      });
+
+      function openServiceTypeModal(existingType) {
+        const t = existingType || null;
+        stmPrefixTouched = Boolean(t);
+        stmError.hidden = true;
+        stmError.textContent = '';
+        document.getElementById('service-type-modal-title').textContent = t ? ('Editar tipo · ' + t.name) : 'Nuevo tipo de servicio';
+        document.getElementById('stm-id').value = t ? t.id : '';
+        stmNameInp.value = t ? t.name : '';
+        stmPrefixInp.value = t ? (t.prefix || 'SRV') : '';
+        stModal.hidden = false;
+        setTimeout(() => stmNameInp.focus(), 20);
+      }
+
+      const closeStModal = () => { stModal.hidden = true; };
+      document.getElementById('new-service-type-btn').addEventListener('click', () => openServiceTypeModal(null));
+      document.getElementById('close-service-type-modal-btn').addEventListener('click', closeStModal);
+      document.getElementById('cancel-service-type-modal-btn').addEventListener('click', closeStModal);
+
+      document.getElementById('service-type-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        stmError.hidden = true;
+        const id = document.getElementById('stm-id').value;
+        const name = stmNameInp.value.trim();
+        const prefix = stmPrefixInp.value.trim().toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 5);
+        if (!name || !prefix) {
+          stmError.textContent = 'Indica un nombre y un prefijo de código válido.';
+          stmError.hidden = false;
+          return;
+        }
+        state.serviceTypes = getServiceTypesCatalog();
+        const dup = state.serviceTypes.some(x => x.id !== id && x.name.trim().toLowerCase() === name.toLowerCase());
+        if (dup) {
+          stmError.textContent = 'Ya existe un tipo de servicio con ese nombre.';
+          stmError.hidden = false;
+          return;
+        }
+        if (id) {
+          const ex = state.serviceTypes.find(x => x.id === id);
+          if (ex) {
+            const oldName = ex.name;
+            ex.name = name;
+            ex.prefix = prefix;
+            (state.services || []).forEach(s => { if (s.type === oldName) s.type = name; });
+            if (activeTypeFilter === oldName) activeTypeFilter = name;
+          }
+        } else {
+          state.serviceTypes.push({ id: 'st-' + Date.now(), name, prefix });
+          activeTypeFilter = name;
+          currentPage = 1;
+        }
+        saveState(state);
+        closeStModal();
+        renderAll();
+        if (window.showGlobalToast) window.showGlobalToast(id ? ('Tipo de servicio actualizado: ' + name + '.') : ('Tipo de servicio añadido: ' + name + '.'));
+      });
+
       document.getElementById('srv-search-input').addEventListener('input', () => { currentPage = 1; renderServiceList(); });
       document.getElementById('srv-status-filter').addEventListener('change', () => { currentPage = 1; renderAll(); });
 
@@ -530,6 +706,7 @@ ${renderCoreRuntimeJs()}
         renderTypeChips();
         renderServiceList();
         renderDetailPanel();
+        renderServiceTypesManageList();
       }
 
       renderAll();

@@ -2095,6 +2095,16 @@ export const CANONICAL_SEED = {
       note: "Pequeña diferencia de 0,50 € en monedas de cambio.",
     },
   ],
+  serviceTypes: [
+    { id: "st-con", name: "Consultas", prefix: "CON" },
+    { id: "st-pre", name: "Medicina preventiva", prefix: "PRE" },
+    { id: "st-img", name: "Diagnóstico por imagen", prefix: "IMG" },
+    { id: "st-lab", name: "Laboratorio y análisis", prefix: "LAB" },
+    { id: "st-cir", name: "Cirugía y anestesia", prefix: "CIR" },
+    { id: "st-cur", name: "Curas y procedimientos", prefix: "CUR" },
+    { id: "st-hos", name: "Hospitalización", prefix: "HOS" },
+    { id: "st-pel", name: "Peluquería y bienestar", prefix: "PEL" },
+  ],
   services: [
     // 1. Consultas
     { id: "srv1", code: "CON-01", name: "Consulta clínica general", type: "Consultas", duration: 30, pvp: 38.0, shelterPvp: 24.0, iva: 21, requiresVet: true, requiresConsent: false, active: true, notes: "Exploración física completa, anamnesis, valoración clínica y pauta terapéutica." },
@@ -3110,6 +3120,10 @@ export function renderCoreRuntimeJs() {
                 parsed._cashOtherCheckV1Migrated = true;
                 dirty = true;
               }
+              if (!Array.isArray(parsed.serviceTypes) || !parsed.serviceTypes.length) {
+                parsed.serviceTypes = clone(SEED_DATA.serviceTypes);
+                dirty = true;
+              }
               if (!Array.isArray(parsed.services)) {
                 parsed.services = clone(SEED_DATA.services);
                 dirty = true;
@@ -3299,16 +3313,11 @@ export function renderCoreRuntimeJs() {
         return (state.staff || []).find(s => s.name === name) || null;
       }
 
-      const SERVICE_TYPES = [
-        { key: 'Consultas', prefix: 'CON' },
-        { key: 'Medicina preventiva', prefix: 'PRE' },
-        { key: 'Diagnóstico por imagen', prefix: 'IMG' },
-        { key: 'Laboratorio y análisis', prefix: 'LAB' },
-        { key: 'Cirugía y anestesia', prefix: 'CIR' },
-        { key: 'Curas y procedimientos', prefix: 'CUR' },
-        { key: 'Hospitalización', prefix: 'HOS' },
-        { key: 'Peluquería y bienestar', prefix: 'PEL' },
-      ];
+      function getServiceTypesCatalog() {
+        return Array.isArray(state.serviceTypes) && state.serviceTypes.length
+          ? state.serviceTypes
+          : SEED_DATA.serviceTypes;
+      }
 
       function getActiveServices(typeFilter) {
         const all = Array.isArray(state.services) ? state.services : [];
