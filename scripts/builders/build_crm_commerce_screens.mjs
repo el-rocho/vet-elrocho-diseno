@@ -451,9 +451,7 @@ ${renderCoreRuntimeJs()}
               </div>
               <select id="detail-pet-species" aria-label="Filtrar mascotas por especie" class="h-8 px-1.5 rounded bg-light-surface-container-low border border-light-outline-variant text-label-sm text-light-on-surface">
                 <option value="all" \${detailPetSpecies === 'all' ? 'selected' : ''}>Todas</option>
-                <option value="Perro" \${detailPetSpecies === 'Perro' ? 'selected' : ''}>Perros</option>
-                <option value="Gato" \${detailPetSpecies === 'Gato' ? 'selected' : ''}>Gatos</option>
-                <option value="Exótico" \${detailPetSpecies === 'Exótico' ? 'selected' : ''}>Exóticos</option>
+                \${[...new Set(pets.map(p => p.species))].sort((a, b) => a.localeCompare(b, 'es')).map(sp => '<option value="' + escHtml(sp) + '" ' + (detailPetSpecies === sp ? 'selected' : '') + '>' + escHtml(sp) + '</option>').join('')}
               </select>
             </div>\` : ''}
             <div id="detail-pets-cards" class="space-y-gutter-xs"></div>
@@ -497,7 +495,7 @@ ${renderCoreRuntimeJs()}
           cardsEl.innerHTML = slice.length ? slice.map(p => \`<div class="p-gutter-sm rounded border border-light-outline-variant flex items-center justify-between gap-2">
             <div class="min-w-0">
               <p class="text-label-lg text-light-on-surface truncate">\${escHtml(p.name)} <span class="text-body-sm font-normal text-light-outline">· \${escHtml(p.species)}</span></p>
-              <p class="text-label-sm font-mono text-light-outline truncate">\${escHtml(p.chip)} · \${p.weight} kg</p>
+              <p class="text-label-sm font-mono text-light-outline truncate">\${escHtml(p.chip)} · \${escHtml(p.breed)}</p>
             </div>
             <a href="../historial-clinico/HistorialClinico.html?petId=\${p.id}&from=clientes" class="h-7 px-2 rounded border border-light-outline-variant text-label-sm text-light-primary hover:bg-light-surface-container-low inline-flex items-center shrink-0">Historial clínico</a>
           </div>\`).join('') : '<p class="text-body-sm text-light-outline py-1">Sin mascotas coincidentes.</p>';
@@ -812,12 +810,27 @@ ${renderHeader()}
                   <span id="pets-count" class="px-2 py-0.5 rounded-sm bg-light-surface-container text-light-on-surface-variant text-label-md font-mono">0 mascotas</span>
                 </div>
                 <div class="flex flex-wrap items-center gap-gutter-sm">
-                  <input id="pet-search-input" type="search" placeholder="Mascota, microchip o propietario..." class="h-9 w-64 px-gutter-md rounded bg-light-surface-container-lowest border border-light-outline-variant text-body-sm" />
-                  <select id="pet-status-filter" class="h-9 px-gutter-md rounded bg-light-surface-container-lowest border border-light-outline-variant text-body-sm">
-                    <option value="all">Todos los estados</option>
-                    <option value="Activo">Activo</option>
-                    <option value="En tratamiento">En tratamiento</option>
-                    <option value="Baja">Baja</option>
+                  <input id="pet-search-input" type="search" placeholder="Mascota, chip, pasaporte o propietario..." class="h-9 w-64 px-gutter-md rounded bg-light-surface-container-lowest border border-light-outline-variant text-body-sm" />
+                  <select id="pet-habitat-filter" aria-label="Filtrar mascotas por hábitat o clasificación" class="h-9 px-gutter-md rounded bg-light-surface-container-lowest border border-light-outline-variant text-body-sm">
+                    <option value="all">Todos los perfiles</option>
+                    <optgroup label="Clasificación y manejo">
+                      <option value="ppp">PPP (RD 287/2002)</option>
+                      <option value="working">Actividad prof. / asistencia</option>
+                      <option value="temp:Reactivo">Carácter: Reactivo</option>
+                      <option value="temp:Miedoso">Carácter: Miedoso</option>
+                      <option value="temp:Nervioso">Carácter: Nervioso</option>
+                      <option value="temp:Tranquilo">Carácter: Tranquilo</option>
+                    </optgroup>
+                    <optgroup label="Hábitat / Actividad">
+                      <option value="hab:Interior / Piso · Actividad baja">Interior / Piso · Actividad baja</option>
+                      <option value="hab:Interior / Piso · Actividad moderada">Interior / Piso · Actividad moderada</option>
+                      <option value="hab:Interior con paseos frecuentes · Actividad alta">Interior con paseos frecuentes · Actividad alta</option>
+                      <option value="hab:Vivienda con jardín / Exterior controlado">Vivienda con jardín / Exterior controlado</option>
+                      <option value="hab:Exterior / Rural · Actividad alta">Exterior / Rural · Actividad alta</option>
+                      <option value="hab:Interior estricto (Indoor · sin salida)">Interior estricto (Indoor · sin salida)</option>
+                      <option value="hab:Interior / Exterior (acceso libre)">Interior / Exterior (acceso libre)</option>
+                      <option value="hab:Colectividad / Refugio / Residencia">Colectividad / Refugio / Residencia</option>
+                    </optgroup>
                   </select>
                   <button type="button" id="new-pet-btn" class="h-9 px-gutter-lg rounded bg-light-primary text-light-on-primary text-label-lg hover:bg-light-primary-container inline-flex items-center gap-1.5">
                     <span class="material-symbols-outlined text-[18px]">add</span>
@@ -827,14 +840,9 @@ ${renderHeader()}
               </div>
 
               <div class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md overflow-hidden">
-                <div class="flex flex-wrap gap-gutter-md px-gutter-lg pt-gutter-sm border-b border-light-outline-variant bg-light-surface-container-low/40">
-                  <button type="button" data-sp="all" class="pet-tab-btn pb-gutter-sm border-b-2 border-light-primary text-light-primary text-label-lg">Todas</button>
-                  <button type="button" data-sp="Perro" class="pet-tab-btn pb-gutter-sm border-b-2 border-transparent text-light-on-surface-variant text-label-lg">Perros</button>
-                  <button type="button" data-sp="Gato" class="pet-tab-btn pb-gutter-sm border-b-2 border-transparent text-light-on-surface-variant text-label-lg">Gatos</button>
-                  <button type="button" data-sp="Exótico" class="pet-tab-btn pb-gutter-sm border-b-2 border-transparent text-light-on-surface-variant text-label-lg">Exóticos</button>
-                </div>
-                <div class="hidden xl:grid xl:grid-cols-[minmax(0,1.1fr)_96px_140px_minmax(0,1fr)_96px_110px] gap-gutter-sm px-gutter-md py-gutter-sm bg-light-surface-container-low border-b border-light-outline-variant text-label-sm uppercase tracking-wide text-light-outline">
-                  <span>Mascota</span><span>Especie</span><span>Microchip</span><span>Propietario</span><span>Últ. visita</span><span class="text-right">Estado</span>
+                <div id="pet-species-tabs" class="flex flex-wrap gap-gutter-md px-gutter-lg pt-gutter-sm border-b border-light-outline-variant bg-light-surface-container-low/40"></div>
+                <div class="hidden xl:grid xl:grid-cols-[minmax(0,1.15fr)_90px_138px_minmax(0,0.95fr)_88px_132px] gap-gutter-sm px-gutter-md py-gutter-sm bg-light-surface-container-low border-b border-light-outline-variant text-label-sm uppercase tracking-wide text-light-outline">
+                  <span>Mascota</span><span>Especie</span><span>Microchip</span><span>Propietario</span><span>Últ. visita</span><span class="text-right">Carácter / Hábitat</span>
                 </div>
                 <div id="pets-list" class="divide-y divide-light-outline-variant"></div>
                 <div id="pets-pagination" class="px-gutter-md py-gutter-sm border-t border-light-outline-variant bg-light-surface-container-low/50 flex items-center justify-between text-label-md text-light-outline"></div>
@@ -859,15 +867,46 @@ ${renderCoreRuntimeJs()}
       let speciesTab = 'all';
       let selectedPetId = urlParams.get('petId') || state.pets[0].id;
 
+      function renderSpeciesTabs() {
+        const tabsEl = document.getElementById('pet-species-tabs');
+        const catalogNames = getSpeciesCatalog().map(s => s.name);
+        const presentNames = [...new Set(state.pets.map(p => p.species))];
+        const allSp = [...new Set([...catalogNames, ...presentNames])];
+        const visibleSp = allSp.filter(sp => presentNames.includes(sp) || ['Perro', 'Gato', 'Conejo', 'Ave', 'Roedor', 'Hurón', 'Reptil', 'Exótico'].includes(sp));
+        const items = [{ key: 'all', label: 'Todas' }, ...visibleSp.map(sp => ({ key: sp, label: sp }))];
+        tabsEl.innerHTML = items.map(it => {
+          const on = speciesTab === it.key;
+          return \`<button type="button" data-sp="\${escHtml(it.key)}" class="pet-tab-btn pb-gutter-sm border-b-2 text-label-lg whitespace-nowrap \${on ? 'border-light-primary text-light-primary' : 'border-transparent text-light-on-surface-variant hover:text-light-on-surface'}">\${escHtml(it.label)}</button>\`;
+        }).join('');
+        tabsEl.querySelectorAll('.pet-tab-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            speciesTab = btn.dataset.sp;
+            currentPage = 1;
+            renderSpeciesTabs();
+            renderPets();
+          });
+        });
+      }
+
       function getFilteredPets() {
         const q = document.getElementById('pet-search-input').value.trim().toLowerCase();
-        const st = document.getElementById('pet-status-filter').value;
+        const hf = document.getElementById('pet-habitat-filter').value;
         return state.pets.filter(p => {
           const owner = getClientById(p.clientId);
           if (speciesTab !== 'all' && p.species !== speciesTab) return false;
-          if (st !== 'all' && p.status !== st) return false;
+          if (hf === 'ppp' && !p.isPpp) return false;
+          if (hf === 'working' && !p.isWorkingDog) return false;
+          if (hf.startsWith('temp:') && (p.temperament || '-') !== hf.slice(5)) return false;
+          if (hf.startsWith('hab:') && (p.habitat || '') !== hf.slice(4)) return false;
           if (!q) return true;
-          return p.name.toLowerCase().includes(q) || p.breed.toLowerCase().includes(q) || p.chip.toLowerCase().includes(q) || owner.name.toLowerCase().includes(q);
+          return p.name.toLowerCase().includes(q)
+            || (p.breed || '').toLowerCase().includes(q)
+            || (p.chip || '').toLowerCase().includes(q)
+            || (p.passport || '').toLowerCase().includes(q)
+            || (p.coatColor || '').toLowerCase().includes(q)
+            || (p.insurer || '').toLowerCase().includes(q)
+            || (p.policyNumber || '').toLowerCase().includes(q)
+            || owner.name.toLowerCase().includes(q);
         });
       }
 
@@ -883,16 +922,24 @@ ${renderCoreRuntimeJs()}
         list.innerHTML = pageRows.length ? pageRows.map(p => {
           const owner = getClientById(p.clientId);
           const sel = p.id === selectedPetId;
-          return \`<button type="button" data-pid="\${p.id}" class="pet-row w-full text-left grid grid-cols-1 xl:grid-cols-[minmax(0,1.1fr)_96px_140px_minmax(0,1fr)_96px_110px] gap-gutter-sm px-gutter-md py-gutter-sm items-center transition-colors \${sel ? 'bg-light-secondary-container/45' : 'hover:bg-light-surface-container-low/70'}">
+          const temp = p.temperament && p.temperament !== '-' ? p.temperament : '';
+          const habShort = p.habitat ? p.habitat.split('·')[0].trim() : 'Sin especificar';
+          return \`<button type="button" data-pid="\${p.id}" class="pet-row w-full text-left grid grid-cols-1 xl:grid-cols-[minmax(0,1.15fr)_90px_138px_minmax(0,0.95fr)_88px_132px] gap-gutter-sm px-gutter-md py-gutter-sm items-center transition-colors \${sel ? 'bg-light-secondary-container/45' : 'hover:bg-light-surface-container-low/70'}">
             <div class="min-w-0">
-              <p class="text-title-md text-light-on-surface truncate">\${escHtml(p.name)}</p>
+              <div class="flex items-center gap-1.5">
+                <p class="text-title-md text-light-on-surface truncate">\${escHtml(p.name)}</p>
+                \${p.isPpp ? '<span class="px-1.5 py-0.5 rounded-sm bg-light-error-container text-light-on-error-container text-[10px] font-semibold shrink-0">PPP</span>' : ''}
+                \${p.isWorkingDog ? '<span class="px-1.5 py-0.5 rounded-sm bg-light-secondary-container text-light-on-secondary-container text-[10px] font-semibold shrink-0">Trabajo</span>' : ''}
+              </div>
               <p class="text-label-sm text-light-outline truncate">\${escHtml(p.breed)} · \${escHtml(p.age)}</p>
             </div>
             <div><span class="px-2 py-0.5 rounded-sm text-label-sm bg-status-scheduled-bg text-status-scheduled-fg">\${escHtml(p.species)}</span></div>
             <span class="font-mono text-label-md text-light-on-surface-variant truncate">\${escHtml(p.chip)}</span>
             <p class="text-body-sm text-light-on-surface truncate">\${escHtml(owner.name)}</p>
             <span class="font-mono text-label-sm text-light-outline">\${escHtml(p.lastVisit)}</span>
-            <div class="xl:text-right"><span class="inline-flex px-2 py-0.5 rounded-sm text-label-sm \${badgeClassFor(p.status)}">\${escHtml(p.status)}</span></div>
+            <div class="xl:text-right min-w-0">
+              \${temp ? '<span class="inline-flex px-2 py-0.5 rounded-sm text-label-sm ' + temperamentBadgeClass(temp) + '">' + escHtml(temp) + '</span>' : '<span class="text-label-sm text-light-outline truncate block">' + escHtml(habShort) + '</span>'}
+            </div>
           </button>\`;
         }).join('') : '<div class="p-gutter-xl text-center text-body-sm text-light-outline">Sin mascotas para este filtro.</div>';
 
@@ -920,17 +967,20 @@ ${renderCoreRuntimeJs()}
         const p = getPetById(selectedPetId) || state.pets[0];
         if (!p) return;
         const owner = getClientById(p.clientId);
+        const temp = p.temperament && p.temperament !== '-' ? p.temperament : '';
         const panel = document.getElementById('pet-detail-panel');
         panel.innerHTML = \`
           <div class="flex items-start justify-between gap-2">
-            <div>
-              <div class="flex items-center gap-2">
-                <h2 class="font-headline text-headline-md text-light-on-surface">\${escHtml(p.name)}</h2>
-                <span class="px-2 py-0.5 rounded-sm text-label-sm \${badgeClassFor(p.status)}">\${escHtml(p.status)}</span>
+            <div class="min-w-0">
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <h2 class="font-headline text-headline-md text-light-on-surface truncate">\${escHtml(p.name)}</h2>
+                \${temp ? '<span class="px-2 py-0.5 rounded-sm text-label-sm ' + temperamentBadgeClass(temp) + '">' + escHtml(temp) + '</span>' : ''}
+                \${p.isPpp ? '<span class="px-1.5 py-0.5 rounded-sm bg-light-error-container text-light-on-error-container text-label-sm">PPP</span>' : ''}
+                \${p.isWorkingDog ? '<span class="px-1.5 py-0.5 rounded-sm bg-light-secondary-container text-light-on-secondary-container text-label-sm">Actividad prof.</span>' : ''}
               </div>
               <p class="text-body-sm text-light-outline mt-0.5">\${escHtml(p.species)} · \${escHtml(p.breed)} · \${escHtml(p.sex)}\${p.neutered ? ' est.' : ''}</p>
             </div>
-            <button type="button" id="edit-pet-btn" aria-label="Editar datos de la mascota" class="h-8 px-gutter-md rounded border border-light-outline-variant text-label-md text-light-on-surface hover:bg-light-surface-container-low inline-flex items-center gap-1">
+            <button type="button" id="edit-pet-btn" aria-label="Editar datos de la mascota" class="h-8 px-gutter-md rounded border border-light-outline-variant text-label-md text-light-on-surface hover:bg-light-surface-container-low inline-flex items-center gap-1 shrink-0">
               <span class="material-symbols-outlined text-[16px]">pets</span><span>Mascota</span>
             </button>
           </div>
@@ -942,8 +992,17 @@ ${renderCoreRuntimeJs()}
 
           <div class="grid grid-cols-2 gap-gutter-sm text-body-sm border-t border-light-outline-variant pt-gutter-md">
             <div class="p-gutter-sm rounded bg-light-surface-container-low"><p class="text-label-sm text-light-outline">Edad / Nacimiento</p><p class="font-medium">\${escHtml(p.age)}</p><p class="text-label-sm text-light-outline">\${escHtml(p.dob)}</p></div>
-            <div class="p-gutter-sm rounded bg-light-surface-container-low"><p class="text-label-sm text-light-outline">Peso actual</p><p class="font-mono text-title-md">\${String(p.weight).replace('.', ',')} kg</p></div>
-            <div class="col-span-2 p-gutter-sm rounded bg-light-surface-container-low"><p class="text-label-sm text-light-outline">Microchip</p><p class="font-mono text-mono-md">\${escHtml(p.chip)}</p></div>
+            <div class="p-gutter-sm rounded bg-light-surface-container-low"><p class="text-label-sm text-light-outline">Color de la capa</p><p class="font-medium text-light-on-surface">\${escHtml(p.coatColor || '—')}</p></div>
+            <div class="p-gutter-sm rounded bg-light-surface-container-low"><p class="text-label-sm text-light-outline">Microchip / Anilla</p><p class="font-mono text-label-md truncate">\${escHtml(p.chip)}</p></div>
+            <div class="p-gutter-sm rounded bg-light-surface-container-low"><p class="text-label-sm text-light-outline">Pasaporte</p><p class="font-mono text-label-md truncate">\${escHtml(p.passport || '—')}</p></div>
+          </div>
+
+          <div class="space-y-1 text-body-sm">
+            <p><span class="text-light-outline">Hábitat / Actividad:</span> <span class="text-light-on-surface">\${escHtml(p.habitat || 'Sin especificar')}</span></p>
+            \${p.diet ? '<p><span class="text-light-outline">Dieta actual:</span> <span class="text-light-on-surface">' + escHtml(p.diet) + '</span></p>' : ''}
+            \${(p.insurer || p.policyNumber) ? '<p><span class="text-light-outline">Seguro:</span> <span class="text-light-on-surface">' + escHtml(p.insurer || 'Aseguradora sin indicar') + (p.policyNumber ? ' · <span class="font-mono">' + escHtml(p.policyNumber) + '</span>' : '') + '</span></p>' : ''}
+            \${p.isWorkingDog ? '<p class="text-label-sm text-light-primary">Perro de actividad profesional, específica o asistencia (Ley 7/2023)</p>' : ''}
+            \${p.isPpp ? '<p class="text-label-sm text-status-cancelled-fg">Perro potencialmente peligroso (PPP · RD 287/2002)</p>' : ''}
           </div>
 
           <div class="p-gutter-md rounded border border-light-outline-variant space-y-1">
@@ -957,7 +1016,7 @@ ${renderCoreRuntimeJs()}
             <p class="text-light-on-surface">\${escHtml(p.vaccineStatus)}</p>
           </div>
 
-          \${p.alerts ? \`<div class="p-gutter-md rounded bg-light-error-container text-light-on-error-container text-body-sm flex items-start gap-2"><span class="material-symbols-outlined text-[18px] shrink-0">warning</span><p>\${escHtml(p.alerts)}</p></div>\` : ''}
+          \${p.alerts ? \`<div class="p-gutter-md rounded bg-light-error-container text-light-on-error-container text-body-sm space-y-0.5"><p class="text-label-sm font-semibold flex items-center gap-1"><span class="material-symbols-outlined text-[15px]">warning</span><span>Patologías crónicas, medicación, alertas y alergias</span></p><p>\${escHtml(p.alerts)}</p></div>\` : ''}
           \${p.behaviorNote ? \`<div class="p-gutter-sm rounded bg-light-surface-container-low border border-light-outline-variant text-body-sm space-y-0.5"><p class="text-label-sm text-light-outline">Notas</p><p class="text-light-on-surface-variant">\${escHtml(p.behaviorNote)}</p></div>\` : ''}
 
           <div class="pt-gutter-sm border-t border-light-outline-variant flex gap-gutter-xs">
@@ -967,29 +1026,17 @@ ${renderCoreRuntimeJs()}
           </div>
         \`;
         document.getElementById('edit-pet-btn')?.addEventListener('click', () => {
-          openUnifiedPetModal({ petId: p.id, onSaved: () => renderPets() });
+          openUnifiedPetModal({ petId: p.id, onSaved: () => { renderSpeciesTabs(); renderPets(); } });
         });
       }
 
-      document.querySelectorAll('.pet-tab-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
-          speciesTab = btn.dataset.sp; currentPage = 1;
-          document.querySelectorAll('.pet-tab-btn').forEach(b => {
-            const on = b === btn;
-            b.className = on
-              ? 'pet-tab-btn pb-gutter-sm border-b-2 border-light-primary text-light-primary text-label-lg'
-              : 'pet-tab-btn pb-gutter-sm border-b-2 border-transparent text-light-on-surface-variant text-label-lg';
-          });
-          renderPets();
-        });
-      });
-
       document.getElementById('new-pet-btn').addEventListener('click', () => {
-        openUnifiedPetModal({ onSaved: (saved) => { selectedPetId = saved.id; currentPage = 1; renderPets(); } });
+        openUnifiedPetModal({ onSaved: (saved) => { selectedPetId = saved.id; currentPage = 1; renderSpeciesTabs(); renderPets(); } });
       });
       document.getElementById('pet-search-input').addEventListener('input', () => { currentPage = 1; renderPets(); });
-      document.getElementById('pet-status-filter').addEventListener('change', () => { currentPage = 1; renderPets(); });
+      document.getElementById('pet-habitat-filter').addEventListener('change', () => { currentPage = 1; renderPets(); });
 
+      renderSpeciesTabs();
       renderPets();
     </script>
   </body>

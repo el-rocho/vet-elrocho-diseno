@@ -2145,7 +2145,9 @@ ${renderHeader()}
                 <div class="min-w-0">
                   <div class="flex flex-wrap items-center gap-gutter-sm">
                     <h1 id="hc-title" class="font-headline text-headline-lg text-light-on-surface">Historial clínico · Kira</h1>
-                    <span id="hc-status-badge" class="px-2 py-0.5 rounded-sm text-label-sm bg-status-consulting-bg text-status-consulting-fg">En tratamiento</span>
+                    <span id="hc-temp-badge" hidden class="px-2 py-0.5 rounded-sm text-label-sm"></span>
+                    <span id="hc-ppp-badge" hidden class="px-2 py-0.5 rounded-sm text-label-sm bg-light-error-container text-light-on-error-container">PPP</span>
+                    <span id="hc-work-badge" hidden class="px-2 py-0.5 rounded-sm text-label-sm bg-light-secondary-container text-light-on-secondary-container">Actividad prof.</span>
                     <span id="hc-alert-pill" hidden class="px-2 py-0.5 rounded-sm text-label-sm bg-light-error-container text-light-on-error-container inline-flex items-center gap-1">
                       <span class="material-symbols-outlined text-[14px]">warning</span>
                       <span id="hc-alert-pill-text"></span>
@@ -2223,7 +2225,7 @@ ${renderHeader()}
               <div class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-lg space-y-gutter-sm">
                 <h2 class="font-headline text-title-md text-light-on-surface flex items-center gap-1.5">
                   <span class="material-symbols-outlined text-[18px] text-status-cancelled-fg">warning</span>
-                  <span>Alertas y alergias</span>
+                  <span>Patologías, medicación y alertas</span>
                 </h2>
                 <div id="hc-alerts-card" class="space-y-gutter-xs text-body-sm"></div>
               </div>
@@ -2309,9 +2311,14 @@ ${renderCoreRuntimeJs()}
         const owner = getClientById(pet.clientId);
 
         document.getElementById('hc-title').textContent = 'Historial clínico · ' + pet.name;
-        const stBadge = document.getElementById('hc-status-badge');
-        stBadge.textContent = pet.status;
-        stBadge.className = 'px-2 py-0.5 rounded-sm text-label-sm ' + badgeClassFor(pet.status);
+        const tempBadge = document.getElementById('hc-temp-badge');
+        if (pet.temperament && pet.temperament !== '-') {
+          tempBadge.textContent = pet.temperament;
+          tempBadge.className = 'px-2 py-0.5 rounded-sm text-label-sm ' + temperamentBadgeClass(pet.temperament);
+          tempBadge.hidden = false;
+        } else tempBadge.hidden = true;
+        document.getElementById('hc-ppp-badge').hidden = !pet.isPpp;
+        document.getElementById('hc-work-badge').hidden = !pet.isWorkingDog;
 
         const alertPill = document.getElementById('hc-alert-pill');
         if (pet.alerts) {
@@ -2319,8 +2326,15 @@ ${renderCoreRuntimeJs()}
           alertPill.hidden = false;
         } else alertPill.hidden = true;
 
-        document.getElementById('hc-meta').textContent = pet.species + ' · ' + pet.breed + ' · ' + pet.sex + (pet.neutered ? ' est.' : '') + ' · ' + pet.dob + ' (' + pet.age + ') · ' + String(pet.weight).replace('.', ',') + ' kg';
-        document.getElementById('hc-chip').textContent = 'Microchip: ' + pet.chip;
+        const metaParts = [
+          pet.species,
+          pet.breed,
+          pet.sex + (pet.neutered ? ' est.' : ''),
+          pet.coatColor || '',
+          pet.dob + ' (' + pet.age + ')',
+        ].filter(Boolean);
+        document.getElementById('hc-meta').textContent = metaParts.join(' · ');
+        document.getElementById('hc-chip').textContent = 'Microchip: ' + pet.chip + (pet.passport ? ' · Pasaporte: ' + pet.passport : '') + (pet.habitat ? ' · ' + pet.habitat : '');
 
         document.getElementById('hc-owner-card').href = '../clientes/Clientes.html?clientId=' + owner.id;
         document.getElementById('hc-owner-name').textContent = owner.name;
@@ -2330,14 +2344,15 @@ ${renderCoreRuntimeJs()}
         document.getElementById('hc-new-visit-label').textContent = 'Nueva Consulta / Visita (' + pet.name + ')';
         document.getElementById('hc-new-cita-btn').href = '../cita/Cita.html?mode=new&petId=' + pet.id + '&clientId=' + owner.id;
 
-        // Alerts card
+        // Alerts, diet & notes card
         const alertsEl = document.getElementById('hc-alerts-card');
-        if (pet.alerts || pet.behaviorNote) {
+        if (pet.alerts || pet.diet || pet.behaviorNote) {
           alertsEl.innerHTML =
             (pet.alerts ? '<div class="p-gutter-sm rounded bg-light-error-container text-light-on-error-container">' + escHtml(pet.alerts) + '</div>' : '') +
+            (pet.diet ? '<div class="p-gutter-sm rounded bg-light-surface-container-low border border-light-outline-variant text-light-on-surface"><span class="text-label-sm text-light-outline block">Dieta actual</span>' + escHtml(pet.diet) + '</div>' : '') +
             (pet.behaviorNote ? '<div class="p-gutter-sm rounded bg-status-waiting-bg text-status-waiting-fg">' + escHtml(pet.behaviorNote) + '</div>' : '');
         } else {
-          alertsEl.innerHTML = '<p class="text-light-outline">Sin alertas ni alergias registradas.</p>';
+          alertsEl.innerHTML = '<p class="text-light-outline">Sin patologías, medicación ni alertas registradas.</p>';
         }
 
         // Latest vitals (synced with pet weight & latest visit)

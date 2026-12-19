@@ -1070,6 +1070,9 @@ ${renderCoreRuntimeJs()}
           if (hasChipTask && r.newChip && r.newChip.trim()) {
             pet.chip = r.newChip.trim();
           }
+          if (hasPassportTask && r.passportNo && r.passportNo.trim()) {
+            pet.passport = r.passportNo.trim().toUpperCase();
+          }
 
           const petConcepts = [];
           const petDetails = [];
@@ -1233,6 +1236,10 @@ ${renderCoreRuntimeJs()}
       });
 
       // Initialize screen with 1 starter task + 3 sample pets of the selected client
+      const pickerSpEl = document.getElementById('picker-species');
+      if (pickerSpEl) {
+        pickerSpEl.innerHTML = '<option value="all">Todas las especies</option>' + getSpeciesCatalog().map(s => '<option value="' + escHtml(s.name) + '">' + escHtml(s.name) + '</option>').join('');
+      }
       syncClientAndPayerInputs();
       applyTaskFormPreset('Vacunación');
       addTaskToBatch({

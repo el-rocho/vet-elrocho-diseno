@@ -414,6 +414,159 @@ export const CANONICAL_SEED = {
       notes: "Recogida habitual de alimentación clínica en mostrador.",
     },
   ],
+  speciesCatalog: [
+    {
+      id: "sp-perro",
+      name: "Perro",
+      breeds: [
+        { id: "br-p-akita", name: "Akita Inu", isPppAnnex1: true },
+        { id: "br-p-amstaff", name: "American Staffordshire Terrier", isPppAnnex1: true },
+        { id: "br-p-beagle", name: "Beagle", isPppAnnex1: false },
+        { id: "br-p-bichon-frise", name: "Bichón Frisé", isPppAnnex1: false },
+        { id: "br-p-bichon-maltes", name: "Bichón Maltés", isPppAnnex1: false },
+        { id: "br-p-bodeguero", name: "Bodeguero Andaluz", isPppAnnex1: false },
+        { id: "br-p-border", name: "Border Collie", isPppAnnex1: false },
+        { id: "br-p-boxer", name: "Boxer", isPppAnnex1: false },
+        { id: "br-p-braco", name: "Braco Alemán", isPppAnnex1: false },
+        { id: "br-p-breton", name: "Bretón (Épagneul Bretón)", isPppAnnex1: false },
+        { id: "br-p-bulldog-fr", name: "Bulldog Francés", isPppAnnex1: false },
+        { id: "br-p-bulldog-en", name: "Bulldog Inglés", isPppAnnex1: false },
+        { id: "br-p-caniche", name: "Caniche", isPppAnnex1: false },
+        { id: "br-p-carlino", name: "Carlino (Pug)", isPppAnnex1: false },
+        { id: "br-p-cavalier", name: "Cavalier King Charles Spaniel", isPppAnnex1: false },
+        { id: "br-p-chihuahua", name: "Chihuahua", isPppAnnex1: false },
+        { id: "br-p-cocker", name: "Cocker Spaniel Inglés", isPppAnnex1: false },
+        { id: "br-p-dalmata", name: "Dálmata", isPppAnnex1: false },
+        { id: "br-p-doberman", name: "Doberman", isPppAnnex1: false },
+        { id: "br-p-dogo-arg", name: "Dogo Argentino", isPppAnnex1: true },
+        { id: "br-p-fila", name: "Fila Brasileiro", isPppAnnex1: true },
+        { id: "br-p-galgo", name: "Galgo Español", isPppAnnex1: false },
+        { id: "br-p-golden", name: "Golden Retriever", isPppAnnex1: false },
+        { id: "br-p-husky", name: "Husky Siberiano", isPppAnnex1: false },
+        { id: "br-p-jack-russell", name: "Jack Russell Terrier", isPppAnnex1: false },
+        { id: "br-p-labrador", name: "Labrador Retriever", isPppAnnex1: false },
+        { id: "br-p-mastin", name: "Mastín Español", isPppAnnex1: false },
+        { id: "br-p-mestizo", name: "Mestizo", isPppAnnex1: false },
+        { id: "br-p-pastor-aleman", name: "Pastor Alemán", isPppAnnex1: false },
+        { id: "br-p-malinois", name: "Pastor Belga Malinois", isPppAnnex1: false },
+        { id: "br-p-agua", name: "Perro de Agua Español", isPppAnnex1: false },
+        { id: "br-p-pitbull", name: "Pit Bull Terrier", isPppAnnex1: true },
+        { id: "br-p-podenco", name: "Podenco", isPppAnnex1: false },
+        { id: "br-p-pomerania", name: "Pomerania", isPppAnnex1: false },
+        { id: "br-p-rottweiler", name: "Rottweiler", isPppAnnex1: true },
+        { id: "br-p-schnauzer", name: "Schnauzer", isPppAnnex1: false },
+        { id: "br-p-setter", name: "Setter Irlandés", isPppAnnex1: false },
+        { id: "br-p-shiba", name: "Shiba Inu", isPppAnnex1: false },
+        { id: "br-p-shih-tzu", name: "Shih Tzu", isPppAnnex1: false },
+        { id: "br-p-staffy", name: "Staffordshire Bull Terrier", isPppAnnex1: true },
+        { id: "br-p-teckel", name: "Teckel (Dachshund)", isPppAnnex1: false },
+        { id: "br-p-tosa", name: "Tosa Inu", isPppAnnex1: true },
+        { id: "br-p-westy", name: "West Highland White Terrier", isPppAnnex1: false },
+        { id: "br-p-yorkshire", name: "Yorkshire Terrier", isPppAnnex1: false },
+      ],
+    },
+    {
+      id: "sp-gato",
+      name: "Gato",
+      breeds: [
+        { id: "br-g-abisinio", name: "Abisinio", isPppAnnex1: false },
+        { id: "br-g-angora", name: "Angora Turco", isPppAnnex1: false },
+        { id: "br-g-azul-ruso", name: "Azul Ruso", isPppAnnex1: false },
+        { id: "br-g-bengali", name: "Bengalí", isPppAnnex1: false },
+        { id: "br-g-birmano", name: "Birmano", isPppAnnex1: false },
+        { id: "br-g-bombay", name: "Bombay", isPppAnnex1: false },
+        { id: "br-g-bosque", name: "Bosque de Noruega", isPppAnnex1: false },
+        { id: "br-g-british", name: "British Shorthair", isPppAnnex1: false },
+        { id: "br-g-comun", name: "Común Europeo", isPppAnnex1: false },
+        { id: "br-g-exotico", name: "Exótico de Pelo Corto", isPppAnnex1: false },
+        { id: "br-g-maine", name: "Maine Coon", isPppAnnex1: false },
+        { id: "br-g-mestizo", name: "Mestizo", isPppAnnex1: false },
+        { id: "br-g-oriental", name: "Oriental", isPppAnnex1: false },
+        { id: "br-g-persa", name: "Persa", isPppAnnex1: false },
+        { id: "br-g-ragdoll", name: "Ragdoll", isPppAnnex1: false },
+        { id: "br-g-scottish", name: "Scottish Fold", isPppAnnex1: false },
+        { id: "br-g-siames", name: "Siamés", isPppAnnex1: false },
+        { id: "br-g-sphynx", name: "Sphynx", isPppAnnex1: false },
+      ],
+    },
+    {
+      id: "sp-conejo",
+      name: "Conejo",
+      breeds: [
+        { id: "br-c-angora", name: "Angora", isPppAnnex1: false },
+        { id: "br-c-belier", name: "Belier (Lop)", isPppAnnex1: false },
+        { id: "br-c-leon", name: "Cabeza de León", isPppAnnex1: false },
+        { id: "br-c-comun", name: "Común / Mestizo", isPppAnnex1: false },
+        { id: "br-c-enano", name: "Enano / Toy", isPppAnnex1: false },
+        { id: "br-c-gigante", name: "Gigante de Flandes", isPppAnnex1: false },
+        { id: "br-c-holandes", name: "Holandés", isPppAnnex1: false },
+        { id: "br-c-rex", name: "Rex", isPppAnnex1: false },
+      ],
+    },
+    {
+      id: "sp-ave",
+      name: "Ave",
+      breeds: [
+        { id: "br-a-agapornis", name: "Agapornis", isPppAnnex1: false },
+        { id: "br-a-cacatua", name: "Cacatúa", isPppAnnex1: false },
+        { id: "br-a-canario", name: "Canario", isPppAnnex1: false },
+        { id: "br-a-cotorra", name: "Cotorra", isPppAnnex1: false },
+        { id: "br-a-diamante", name: "Diamante Mandarín", isPppAnnex1: false },
+        { id: "br-a-guacamayo", name: "Guacamayo", isPppAnnex1: false },
+        { id: "br-a-amazonas", name: "Loro Amazonas", isPppAnnex1: false },
+        { id: "br-a-ninfa", name: "Ninfa (Carolina)", isPppAnnex1: false },
+        { id: "br-a-periquito", name: "Periquito", isPppAnnex1: false },
+        { id: "br-a-yaco", name: "Yaco (Loro Gris)", isPppAnnex1: false },
+      ],
+    },
+    {
+      id: "sp-roedor",
+      name: "Roedor",
+      breeds: [
+        { id: "br-r-chinchilla", name: "Chinchilla", isPppAnnex1: false },
+        { id: "br-r-cobaya", name: "Cobaya", isPppAnnex1: false },
+        { id: "br-r-degu", name: "Degú", isPppAnnex1: false },
+        { id: "br-r-roborowski", name: "Hámster Roborowski", isPppAnnex1: false },
+        { id: "br-r-ruso", name: "Hámster Ruso", isPppAnnex1: false },
+        { id: "br-r-sirio", name: "Hámster Sirio", isPppAnnex1: false },
+        { id: "br-r-jerbo", name: "Jerbo", isPppAnnex1: false },
+        { id: "br-r-rata", name: "Rata doméstica", isPppAnnex1: false },
+      ],
+    },
+    {
+      id: "sp-huron",
+      name: "Hurón",
+      breeds: [
+        { id: "br-h-albino", name: "Albino", isPppAnnex1: false },
+        { id: "br-h-canela", name: "Canela", isPppAnnex1: false },
+        { id: "br-h-champan", name: "Champán", isPppAnnex1: false },
+        { id: "br-h-sable", name: "Sable / Común", isPppAnnex1: false },
+      ],
+    },
+    {
+      id: "sp-reptil",
+      name: "Reptil",
+      breeds: [
+        { id: "br-rep-camaleon", name: "Camaleón del Yemen", isPppAnnex1: false },
+        { id: "br-rep-pogona", name: "Dragón Barbudo (Pogona)", isPppAnnex1: false },
+        { id: "br-rep-gecko", name: "Gecko Leopardo", isPppAnnex1: false },
+        { id: "br-rep-iguana", name: "Iguana Verde", isPppAnnex1: false },
+        { id: "br-rep-serpiente", name: "Serpiente del Maíz", isPppAnnex1: false },
+        { id: "br-rep-agua", name: "Tortuga de agua (Trachemys)", isPppAnnex1: false },
+        { id: "br-rep-tierra", name: "Tortuga de tierra (Testudo)", isPppAnnex1: false },
+      ],
+    },
+    {
+      id: "sp-exotico",
+      name: "Exótico",
+      breeds: [
+        { id: "br-e-erizo", name: "Erizo africano", isPppAnnex1: false },
+        { id: "br-e-minipig", name: "Minipig (Cerdo vietnamita)", isPppAnnex1: false },
+        { id: "br-e-petauro", name: "Petauro del azúcar", isPppAnnex1: false },
+        { id: "br-e-otro", name: "Otro exótico", isPppAnnex1: false },
+      ],
+    },
+  ],
   pets: [
     {
       id: "pet1",
@@ -426,6 +579,15 @@ export const CANONICAL_SEED = {
       age: "5 años",
       weight: 18.4,
       chip: "941000024819204",
+      passport: "ES2800419283",
+      coatColor: "Negro y blanco (pelo semilargo)",
+      habitat: "Interior con paseos frecuentes · Actividad alta",
+      temperament: "Nervioso",
+      diet: "Pienso gastrointestinal digestivo (2 tomas/día)",
+      isPpp: false,
+      isWorkingDog: false,
+      insurer: "Mapfre Mascotas",
+      policyNumber: "MPF-2026-88412",
       clientId: "cli1",
       lastVisit: "17 dic 2026",
       status: "En tratamiento",
@@ -444,6 +606,15 @@ export const CANONICAL_SEED = {
       age: "7 años",
       weight: 4.8,
       chip: "941000023109442",
+      passport: "",
+      coatColor: "Atigrado naranja y blanco",
+      habitat: "Interior estricto (Indoor · sin salida)",
+      temperament: "Tranquilo",
+      diet: "Pienso esterilizado adulto + comida húmeda nocturna",
+      isPpp: false,
+      isWorkingDog: false,
+      insurer: "",
+      policyNumber: "",
       clientId: "cli9",
       lastVisit: "16 dic 2026",
       status: "Activo",
@@ -462,12 +633,21 @@ export const CANONICAL_SEED = {
       age: "5 años",
       weight: 34.2,
       chip: "941000024819203",
+      passport: "ES2800391044",
+      coatColor: "Negro y fuego",
+      habitat: "Vivienda con jardín / Exterior controlado",
+      temperament: "Tranquilo",
+      diet: "Pienso alta energía razas grandes + condroprotector",
+      isPpp: false,
+      isWorkingDog: true,
+      insurer: "Santalucía Mascotas",
+      policyNumber: "STL-901244",
       clientId: "cli2",
       lastVisit: "17 dic 2026",
       status: "Activo",
       vaccineStatus: "Al día (Polivalente dic 2026)",
-      alerts: "Perro de trabajo · Control articular anual.",
-      behaviorNote: "",
+      alerts: "Control articular anual (displasia cadera preventiva).",
+      behaviorNote: "Perro de rescate y detección; acostumbrado a manejo clínico.",
     },
     {
       id: "pet4",
@@ -480,6 +660,15 @@ export const CANONICAL_SEED = {
       age: "11 años",
       weight: 4.1,
       chip: "941000019384712",
+      passport: "",
+      coatColor: "Carey",
+      habitat: "Interior estricto (Indoor · sin salida)",
+      temperament: "Miedoso",
+      diet: "Royal Canin Renal Feline (húmeda + seca)",
+      isPpp: false,
+      isWorkingDog: false,
+      insurer: "Barkibu",
+      policyNumber: "BKB-448210",
       clientId: "cli3",
       lastVisit: "17 dic 2026",
       status: "En tratamiento",
@@ -498,6 +687,15 @@ export const CANONICAL_SEED = {
       age: "2 años",
       weight: 13.4,
       chip: "941000028101001",
+      passport: "ES2800712001",
+      coatColor: "Canela liso con pecho blanco",
+      habitat: "Colectividad / Refugio / Residencia",
+      temperament: "Miedoso",
+      diet: "Pienso mantenimiento adulto protectora",
+      isPpp: false,
+      isWorkingDog: false,
+      insurer: "",
+      policyNumber: "",
       clientId: "cli-shelter",
       lastVisit: "15 dic 2026",
       status: "Activo",
@@ -516,6 +714,15 @@ export const CANONICAL_SEED = {
       age: "8 meses",
       weight: 2.9,
       chip: "941000028101002",
+      passport: "",
+      coatColor: "Gris humo",
+      habitat: "Colectividad / Refugio / Residencia",
+      temperament: "Tranquilo",
+      diet: "Pienso gatito crecimiento",
+      isPpp: false,
+      isWorkingDog: false,
+      insurer: "",
+      policyNumber: "",
       clientId: "cli-shelter",
       lastVisit: "15 dic 2026",
       status: "Activo",
@@ -534,12 +741,21 @@ export const CANONICAL_SEED = {
       age: "6 años",
       weight: 24.0,
       chip: "941000028101003",
+      passport: "ES2800712003",
+      coatColor: "Marrón atigrado",
+      habitat: "Colectividad / Refugio / Residencia",
+      temperament: "Reactivo",
+      diet: "Pienso adulto razas medianas",
+      isPpp: false,
+      isWorkingDog: false,
+      insurer: "",
+      policyNumber: "",
       clientId: "cli-shelter",
       lastVisit: "11 dic 2026",
       status: "En tratamiento",
       vaccineStatus: "Al día",
       alerts: "Pendiente revisión post-esterilización.",
-      behaviorNote: "",
+      behaviorNote: "Reactivo con otros machos en sala de espera.",
     },
     {
       id: "pet8",
@@ -552,6 +768,15 @@ export const CANONICAL_SEED = {
       age: "4 años",
       weight: 7.8,
       chip: "941000025512398",
+      passport: "ES2800511092",
+      coatColor: "Tabby marrón clásico",
+      habitat: "Interior estricto (Indoor · sin salida)",
+      temperament: "Tranquilo",
+      diet: "Pienso Maine Coon adulto + control cardiológico",
+      isPpp: false,
+      isWorkingDog: false,
+      insurer: "Adeslas Mascotas",
+      policyNumber: "ADE-772190",
       clientId: "cli5",
       lastVisit: "17 dic 2026",
       status: "En tratamiento",
@@ -570,6 +795,15 @@ export const CANONICAL_SEED = {
       age: "6 años",
       weight: 12.8,
       chip: "941000020114893",
+      passport: "",
+      coatColor: "Tricolor (negro, blanco y fuego)",
+      habitat: "Interior / Piso · Actividad moderada",
+      temperament: "Tranquilo",
+      diet: "Pienso light control de peso",
+      isPpp: false,
+      isWorkingDog: false,
+      insurer: "",
+      policyNumber: "",
       clientId: "cli4",
       lastVisit: "14 dic 2026",
       status: "Activo",
@@ -588,6 +822,15 @@ export const CANONICAL_SEED = {
       age: "8 años",
       weight: 3.6,
       chip: "941000020192837",
+      passport: "",
+      coatColor: "Seal point crema y marrón oscuro",
+      habitat: "Interior estricto (Indoor · sin salida)",
+      temperament: "Nervioso",
+      diet: "Pienso dental felino",
+      isPpp: false,
+      isWorkingDog: false,
+      insurer: "",
+      policyNumber: "",
       clientId: "cli6",
       lastVisit: "17 dic 2026",
       status: "Activo",
@@ -606,6 +849,15 @@ export const CANONICAL_SEED = {
       age: "6 años",
       weight: 5.4,
       chip: "941000021938475",
+      passport: "",
+      coatColor: "Blanco puro",
+      habitat: "Interior / Piso · Actividad baja",
+      temperament: "Tranquilo",
+      diet: "Pienso razas mini hipoalergénico",
+      isPpp: false,
+      isWorkingDog: false,
+      insurer: "",
+      policyNumber: "",
       clientId: "cli7",
       lastVisit: "17 dic 2026",
       status: "Activo",
@@ -624,6 +876,15 @@ export const CANONICAL_SEED = {
       age: "7 años",
       weight: 8.4,
       chip: "941000022233445",
+      passport: "ES2800604421",
+      coatColor: "Sal y pimienta",
+      habitat: "Interior / Piso · Actividad moderada",
+      temperament: "Tranquilo",
+      diet: "Pienso adulto razas pequeñas",
+      isPpp: false,
+      isWorkingDog: false,
+      insurer: "Kalibo",
+      policyNumber: "KLB-31098",
       clientId: "cli8",
       lastVisit: "14 dic 2026",
       status: "Activo",
@@ -634,14 +895,23 @@ export const CANONICAL_SEED = {
     {
       id: "pet13",
       name: "Copito",
-      species: "Exótico",
-      breed: "Conejo Belier",
+      species: "Conejo",
+      breed: "Belier (Lop)",
       sex: "Macho",
       neutered: true,
       dob: "19 jul 2024",
       age: "2 años",
       weight: 1.9,
       chip: "941000029004512",
+      passport: "",
+      coatColor: "Blanco con orejas grises",
+      habitat: "Interior estricto (Indoor · sin salida)",
+      temperament: "Tranquilo",
+      diet: "Heno timothy ad libitum + verduras frescas + pellets",
+      isPpp: false,
+      isWorkingDog: false,
+      insurer: "",
+      policyNumber: "",
       clientId: "cli6",
       lastVisit: "04 dic 2026",
       status: "Activo",
@@ -660,6 +930,15 @@ export const CANONICAL_SEED = {
       age: "15 años",
       weight: 3.9,
       chip: "941000011204982",
+      passport: "",
+      coatColor: "Crema pelo largo",
+      habitat: "Interior estricto (Indoor · sin salida)",
+      temperament: "Tranquilo",
+      diet: "Dieta senior húmeda",
+      isPpp: false,
+      isWorkingDog: false,
+      insurer: "",
+      policyNumber: "",
       clientId: "cli7",
       lastVisit: "03 oct 2026",
       status: "Baja",
@@ -1628,7 +1907,8 @@ ${indent}</a>`;
   const navHtml = items.map((item) => renderNavEntry(item, "            ")).join("\n");
 
   const isAlmacenOpen = activeKey === "medicamentos" || activeKey === "productos";
-  const isMoreOpen = activeKey === "lote" || isAlmacenOpen;
+  const isConfigOpen = activeKey === "razas";
+  const isMoreOpen = activeKey === "lote" || isAlmacenOpen || isConfigOpen;
 
   const renderSubmenuAccordion = ({ idPrefix, label, icon, items: subItems, open = false, muted = false }) => {
     const subHtml = subItems.map((item) => renderNavEntry(item, "                    ")).join("\n");
@@ -1671,7 +1951,7 @@ ${subHtml}
     { key: "salas", label: "Salas", icon: "meeting_room", disabled: true },
     { key: "usuarios", label: "Usuarios", icon: "manage_accounts", disabled: true },
     { key: "avisos", label: "Avisos", icon: "notifications_active", disabled: true },
-    { key: "razas", label: "Razas", icon: "cruelty_free", disabled: true },
+    { key: "razas", label: "Razas", icon: "cruelty_free", href: "../configuracion-razas/ConfiguracionRazas.html" },
   ];
 
   const moreNavHtml = [
@@ -1680,7 +1960,7 @@ ${subHtml}
     renderNavEntry({ key: "lote", label: "Tareas en lote", icon: "layers", href: "../operacion-lote/OperacionLote.html" }, "                "),
     renderSubmenuAccordion({ idPrefix: "almacen-options", label: "Almacén", icon: "warehouse", items: almacenItems, open: isAlmacenOpen, muted: false }),
     renderNavEntry({ key: "informes", label: "Informes", icon: "bar_chart", disabled: true }, "                "),
-    renderSubmenuAccordion({ idPrefix: "config-options", label: "Configuración", icon: "tune", items: configItems, open: false, muted: true }),
+    renderSubmenuAccordion({ idPrefix: "config-options", label: "Configuración", icon: "tune", items: configItems, open: isConfigOpen, muted: false }),
   ].join("\n");
 
   return `      <aside id="app-sidebar" class="w-56 shrink-0 h-screen sticky top-0 bg-light-surface-container-lowest border-r border-light-outline-variant flex flex-col justify-between transition-colors duration-state-change relative">
@@ -2033,111 +2313,216 @@ export function renderPreviewModalHtml() {
 }
 
 export function renderPetModalHtml() {
-  return `    <!-- Modal unificado: Nueva / Editar mascota -->
+  return `    <!-- Modal unificado: Nueva / Editar mascota (organizado por pestañas) -->
     <div id="pet-modal" hidden class="modal-surface fixed inset-0 z-50 bg-light-on-surface/35 flex items-center justify-center p-gutter-lg">
-      <div role="dialog" aria-modal="true" aria-labelledby="pet-modal-title" class="w-full max-w-xl bg-light-surface-container-lowest border border-light-outline-variant rounded-md overflow-hidden">
-        <div class="px-gutter-xl py-gutter-md border-b border-light-outline-variant flex items-center justify-between">
-          <h2 id="pet-modal-title" class="font-headline text-headline-md text-light-on-surface">Nueva mascota</h2>
-          <button type="button" id="close-pet-modal-btn" aria-label="Cerrar" class="w-8 h-8 rounded border border-light-outline-variant text-light-on-surface-variant hover:bg-light-surface-container-low flex items-center justify-center">
+      <div role="dialog" aria-modal="true" aria-labelledby="pet-modal-title" class="w-full max-w-2xl max-h-[90vh] flex flex-col bg-light-surface-container-lowest border border-light-outline-variant rounded-md overflow-hidden">
+        <div class="px-gutter-xl py-gutter-md border-b border-light-outline-variant flex items-center justify-between shrink-0">
+          <h2 id="pet-modal-title" class="font-headline text-headline-md text-light-on-surface truncate">Nueva mascota</h2>
+          <button type="button" id="close-pet-modal-btn" aria-label="Cerrar ficha de mascota" class="w-8 h-8 rounded border border-light-outline-variant text-light-on-surface-variant hover:bg-light-surface-container-low flex items-center justify-center shrink-0">
             <span class="material-symbols-outlined text-[18px]">close</span>
           </button>
         </div>
-        <form id="pet-form" class="p-gutter-xl space-y-gutter-md">
+
+        <!-- Pestañas de la ficha de mascota -->
+        <div role="tablist" aria-label="Secciones de la ficha de la mascota" class="px-gutter-xl border-b border-light-outline-variant bg-light-surface-container-low/50 flex items-center gap-gutter-lg overflow-x-auto shrink-0">
+          <button type="button" role="tab" id="pm-tab-btn-general" data-pm-tab="general" aria-selected="true" aria-controls="pm-panel-general" class="pm-tab-btn py-2.5 border-b-2 border-light-primary text-label-lg text-light-primary inline-flex items-center gap-1.5 whitespace-nowrap">
+            <span class="material-symbols-outlined text-[17px]">pets</span>
+            <span>Datos e identificación</span>
+          </button>
+          <button type="button" role="tab" id="pm-tab-btn-clinical" data-pm-tab="clinical" aria-selected="false" aria-controls="pm-panel-clinical" tabindex="-1" class="pm-tab-btn py-2.5 border-b-2 border-transparent text-label-lg text-light-on-surface-variant hover:text-light-on-surface inline-flex items-center gap-1.5 whitespace-nowrap">
+            <span class="material-symbols-outlined text-[17px]">clinical_notes</span>
+            <span>Clínica y manejo</span>
+          </button>
+          <button type="button" role="tab" id="pm-tab-btn-legal" data-pm-tab="legal" aria-selected="false" aria-controls="pm-panel-legal" tabindex="-1" class="pm-tab-btn py-2.5 border-b-2 border-transparent text-label-lg text-light-on-surface-variant hover:text-light-on-surface inline-flex items-center gap-1.5 whitespace-nowrap">
+            <span class="material-symbols-outlined text-[17px]">verified_user</span>
+            <span>Clasificación y seguro</span>
+          </button>
+        </div>
+
+        <form id="pet-form" novalidate aria-labelledby="pet-modal-title" class="flex-1 min-h-0 flex flex-col">
           <input type="hidden" id="pm-id" />
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
-            <div>
-              <label for="pm-name" class="block text-label-md text-light-on-surface mb-1">Nombre de la mascota *</label>
-              <input id="pm-name" type="text" required placeholder="Ej. Kira" class="w-full h-9 px-gutter-md rounded bg-light-surface-container-low border border-light-outline-variant text-body-sm text-light-on-surface focus:bg-light-surface-container-lowest focus:border-light-primary focus:ring-2 focus:ring-light-primary/20" />
-            </div>
-            <div>
-              <label for="pm-species" class="block text-label-md text-light-on-surface mb-1">Especie *</label>
-              <select id="pm-species" class="w-full h-9 px-gutter-md rounded bg-light-surface-container-low border border-light-outline-variant text-body-sm text-light-on-surface focus:bg-light-surface-container-lowest focus:border-light-primary">
-                <option value="Perro">Perro</option>
-                <option value="Gato">Gato</option>
-                <option value="Exótico">Exótico</option>
-              </select>
-            </div>
-            <div>
-              <label for="pm-breed" class="block text-label-md text-light-on-surface mb-1">Raza</label>
-              <input id="pm-breed" type="text" placeholder="Ej. Border Collie" class="w-full h-9 px-gutter-md rounded bg-light-surface-container-low border border-light-outline-variant text-body-sm text-light-on-surface focus:bg-light-surface-container-lowest focus:border-light-primary" />
-            </div>
-            <div class="grid grid-cols-2 gap-gutter-sm">
-              <div>
-                <label for="pm-sex" class="block text-label-md text-light-on-surface mb-1">Sexo</label>
-                <select id="pm-sex" class="w-full h-9 px-gutter-sm rounded bg-light-surface-container-low border border-light-outline-variant text-body-sm text-light-on-surface">
-                  <option value="Hembra">Hembra</option>
-                  <option value="Macho">Macho</option>
-                </select>
-              </div>
-              <div>
-                <label for="pm-neutered" class="block text-label-md text-light-on-surface mb-1">Esterilizada</label>
-                <select id="pm-neutered" class="w-full h-9 px-gutter-sm rounded bg-light-surface-container-low border border-light-outline-variant text-body-sm text-light-on-surface">
-                  <option value="true">Sí</option>
-                  <option value="false">No</option>
-                </select>
-              </div>
-            </div>
-            <div>
-              <label for="pm-dob" class="block text-label-md text-light-on-surface mb-1">Fecha nacimiento / Edad</label>
-              <input id="pm-dob" type="text" placeholder="Ej. 14 mar 2021 (5 años)" class="w-full h-9 px-gutter-md rounded bg-light-surface-container-low border border-light-outline-variant text-body-sm text-light-on-surface" />
-            </div>
-            <div>
-              <label for="pm-weight" class="block text-label-md text-light-on-surface mb-1">Peso (kg)</label>
-              <input id="pm-weight" type="number" step="0.1" min="0" placeholder="18.4" class="w-full h-9 px-gutter-md rounded bg-light-surface-container-low border border-light-outline-variant text-mono-md font-mono text-light-on-surface" />
-            </div>
-            <div>
-              <label for="pm-chip" class="block text-label-md text-light-on-surface mb-1">Microchip / Anilla</label>
-              <input id="pm-chip" type="text" placeholder="941000024819204" class="w-full h-9 px-gutter-md rounded bg-light-surface-container-low border border-light-outline-variant text-mono-md font-mono text-light-on-surface" />
-            </div>
-            <div>
-              <label for="pm-status" class="block text-label-md text-light-on-surface mb-1">Estado clínico</label>
-              <select id="pm-status" class="w-full h-9 px-gutter-md rounded bg-light-surface-container-low border border-light-outline-variant text-body-sm text-light-on-surface">
-                <option value="Activo">Activo</option>
-                <option value="En tratamiento">En tratamiento</option>
-                <option value="Baja">Baja</option>
-              </select>
-            </div>
-            <div class="sm:col-span-2 relative">
-              <div class="flex items-center justify-between gap-2 mb-1">
-                <label for="pm-client-search" class="text-label-md text-light-on-surface">Propietario / Entidad *</label>
-                <div class="flex items-center gap-2">
-                  <button type="button" id="pm-change-owner-btn" hidden class="text-label-sm text-light-primary hover:underline inline-flex items-center gap-1">
-                    <span class="material-symbols-outlined text-[15px]">swap_horiz</span>
-                    <span>Cambiar propietario</span>
-                  </button>
-                  <button type="button" id="pm-undo-owner-btn" hidden class="text-label-sm text-light-on-surface-variant hover:text-light-on-surface hover:underline">Deshacer cambio</button>
+
+          <div class="p-gutter-xl overflow-y-auto flex-1 space-y-gutter-md">
+            <!-- Pestaña 1: Datos e identificación -->
+            <div id="pm-panel-general" role="tabpanel" aria-labelledby="pm-tab-btn-general" class="space-y-gutter-md">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
+                <div>
+                  <label for="pm-name" class="block text-label-md text-light-on-surface mb-1">Nombre de la mascota <span aria-hidden="true" class="text-status-urgent-fg">*</span></label>
+                  <input id="pm-name" name="name" type="text" required placeholder="Ej. Kira" class="w-full h-9 px-gutter-md rounded bg-light-surface-container-low border border-light-outline-variant text-body-sm text-light-on-surface focus:bg-light-surface-container-lowest focus:border-light-primary focus:ring-2 focus:ring-light-primary/20" />
+                </div>
+                <div>
+                  <label for="pm-dob" class="block text-label-md text-light-on-surface mb-1">Fecha nacimiento / Edad</label>
+                  <input id="pm-dob" name="dob" type="text" placeholder="Ej. 14 mar 2021 (5 años)" class="w-full h-9 px-gutter-md rounded bg-light-surface-container-low border border-light-outline-variant text-body-sm text-light-on-surface" />
+                </div>
+                <div>
+                  <label for="pm-species" class="block text-label-md text-light-on-surface mb-1">Especie <span aria-hidden="true" class="text-status-urgent-fg">*</span></label>
+                  <select id="pm-species" name="species" required class="w-full h-9 px-gutter-md rounded bg-light-surface-container-low border border-light-outline-variant text-body-sm text-light-on-surface focus:bg-light-surface-container-lowest focus:border-light-primary"></select>
+                </div>
+                <div>
+                  <div class="flex items-center justify-between gap-2 mb-1">
+                    <label for="pm-breed" class="text-label-md text-light-on-surface">Raza</label>
+                    <a href="../configuracion-razas/ConfiguracionRazas.html" class="text-label-sm text-light-primary hover:underline inline-flex items-center gap-0.5">
+                      <span>Configurar razas</span>
+                      <span class="material-symbols-outlined text-[13px]">open_in_new</span>
+                    </a>
+                  </div>
+                  <select id="pm-breed" name="breed" class="w-full h-9 px-gutter-md rounded bg-light-surface-container-low border border-light-outline-variant text-body-sm text-light-on-surface focus:bg-light-surface-container-lowest focus:border-light-primary"></select>
+                </div>
+                <div class="grid grid-cols-2 gap-gutter-sm">
+                  <div>
+                    <label for="pm-sex" class="block text-label-md text-light-on-surface mb-1">Sexo</label>
+                    <select id="pm-sex" name="sex" class="w-full h-9 px-gutter-sm rounded bg-light-surface-container-low border border-light-outline-variant text-body-sm text-light-on-surface">
+                      <option value="Hembra">Hembra</option>
+                      <option value="Macho">Macho</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label for="pm-neutered" class="block text-label-md text-light-on-surface mb-1">Esterilizado/a</label>
+                    <select id="pm-neutered" name="neutered" class="w-full h-9 px-gutter-sm rounded bg-light-surface-container-low border border-light-outline-variant text-body-sm text-light-on-surface">
+                      <option value="true">Sí</option>
+                      <option value="false">No</option>
+                    </select>
+                  </div>
+                </div>
+                <div>
+                  <label for="pm-coat-color" class="block text-label-md text-light-on-surface mb-1">Color de la capa</label>
+                  <input id="pm-coat-color" name="coatColor" type="text" placeholder="Ej. Negro y blanco, atigrado, canela..." class="w-full h-9 px-gutter-md rounded bg-light-surface-container-low border border-light-outline-variant text-body-sm text-light-on-surface focus:bg-light-surface-container-lowest focus:border-light-primary" />
+                </div>
+                <div>
+                  <label for="pm-chip" class="block text-label-md text-light-on-surface mb-1">Microchip / Anilla</label>
+                  <input id="pm-chip" name="chip" type="text" autocorrect="off" spellcheck="false" placeholder="941000024819204" class="w-full h-9 px-gutter-md rounded bg-light-surface-container-low border border-light-outline-variant text-mono-md font-mono text-light-on-surface" />
+                </div>
+                <div>
+                  <label for="pm-passport" class="block text-label-md text-light-on-surface mb-1">Número de pasaporte</label>
+                  <input id="pm-passport" name="passport" type="text" autocorrect="off" autocapitalize="characters" spellcheck="false" placeholder="Ej. ES2800419283" class="w-full h-9 px-gutter-md rounded bg-light-surface-container-low border border-light-outline-variant text-mono-md font-mono text-light-on-surface uppercase" />
+                </div>
+                <div class="sm:col-span-2 relative">
+                  <div class="flex items-center justify-between gap-2 mb-1">
+                    <label for="pm-client-search" class="text-label-md text-light-on-surface">Propietario / Entidad <span aria-hidden="true" class="text-status-urgent-fg">*</span></label>
+                    <div class="flex items-center gap-2">
+                      <button type="button" id="pm-change-owner-btn" hidden class="text-label-sm text-light-primary hover:underline inline-flex items-center gap-1">
+                        <span class="material-symbols-outlined text-[15px]">swap_horiz</span>
+                        <span>Cambiar propietario</span>
+                      </button>
+                      <button type="button" id="pm-undo-owner-btn" hidden class="text-label-sm text-light-on-surface-variant hover:text-light-on-surface hover:underline">Deshacer cambio</button>
+                    </div>
+                  </div>
+                  <input type="hidden" id="pm-client-id" />
+                  <div id="pm-owner-readonly" hidden class="h-9 px-gutter-md rounded bg-light-surface-container border border-light-outline-variant text-body-sm text-light-on-surface flex items-center justify-between gap-2">
+                    <span class="inline-flex items-center gap-1.5 min-w-0">
+                      <span class="material-symbols-outlined text-[16px] text-light-outline shrink-0">group</span>
+                      <span id="pm-owner-readonly-name" class="truncate font-medium"></span>
+                    </span>
+                    <span id="pm-owner-readonly-meta" class="text-label-sm font-mono text-light-outline shrink-0"></span>
+                  </div>
+                  <div id="pm-owner-picker" class="relative">
+                    <span class="material-symbols-outlined text-[16px] text-light-outline absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none">search</span>
+                    <input id="pm-client-search" type="search" autocomplete="off" placeholder="Buscar propietario por nombre, apellidos o DNI/CIF..." class="w-full h-9 pl-8 pr-gutter-md rounded bg-light-surface-container-low border border-light-outline-variant text-body-sm text-light-on-surface focus:bg-light-surface-container-lowest focus:border-light-primary" />
+                    <div id="pm-client-results" hidden class="absolute left-0 right-0 mt-1 max-h-44 overflow-y-auto bg-light-surface-container-lowest border border-light-outline-variant rounded shadow-sm z-30 divide-y divide-light-outline-variant"></div>
+                  </div>
                 </div>
               </div>
-              <input type="hidden" id="pm-client-id" />
-              <div id="pm-owner-readonly" hidden class="h-9 px-gutter-md rounded bg-light-surface-container border border-light-outline-variant text-body-sm text-light-on-surface flex items-center justify-between gap-2">
-                <span class="inline-flex items-center gap-1.5 min-w-0">
-                  <span class="material-symbols-outlined text-[16px] text-light-outline shrink-0">group</span>
-                  <span id="pm-owner-readonly-name" class="truncate font-medium"></span>
-                </span>
-                <span id="pm-owner-readonly-meta" class="text-label-sm font-mono text-light-outline shrink-0"></span>
-              </div>
-              <div id="pm-owner-picker" class="relative">
-                <span class="material-symbols-outlined text-[16px] text-light-outline absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none">search</span>
-                <input id="pm-client-search" type="search" autocomplete="off" placeholder="Buscar propietario por nombre, apellidos o DNI/CIF..." class="w-full h-9 pl-8 pr-gutter-md rounded bg-light-surface-container-low border border-light-outline-variant text-body-sm text-light-on-surface focus:bg-light-surface-container-lowest focus:border-light-primary" />
-                <div id="pm-client-results" hidden class="absolute left-0 right-0 mt-1 max-h-44 overflow-y-auto bg-light-surface-container-lowest border border-light-outline-variant rounded shadow-sm z-30 divide-y divide-light-outline-variant"></div>
+            </div>
+
+            <!-- Pestaña 2: Clínica y manejo -->
+            <div id="pm-panel-clinical" role="tabpanel" aria-labelledby="pm-tab-btn-clinical" hidden class="space-y-gutter-md">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
+                <div>
+                  <label for="pm-habitat" class="block text-label-md text-light-on-surface mb-1">Hábitat / Actividad</label>
+                  <select id="pm-habitat" name="habitat" class="w-full h-9 px-gutter-md rounded bg-light-surface-container-low border border-light-outline-variant text-body-sm text-light-on-surface focus:bg-light-surface-container-lowest focus:border-light-primary">
+                    <option value="">Sin especificar</option>
+                    <option value="Interior / Piso · Actividad baja">Interior / Piso · Actividad baja</option>
+                    <option value="Interior / Piso · Actividad moderada">Interior / Piso · Actividad moderada</option>
+                    <option value="Interior con paseos frecuentes · Actividad alta">Interior con paseos frecuentes · Actividad alta</option>
+                    <option value="Vivienda con jardín / Exterior controlado">Vivienda con jardín / Exterior controlado</option>
+                    <option value="Exterior / Rural · Actividad alta">Exterior / Rural · Actividad alta</option>
+                    <option value="Interior estricto (Indoor · sin salida)">Interior estricto (Indoor · sin salida)</option>
+                    <option value="Interior / Exterior (acceso libre)">Interior / Exterior (acceso libre)</option>
+                    <option value="Colectividad / Refugio / Residencia">Colectividad / Refugio / Residencia</option>
+                  </select>
+                </div>
+                <div>
+                  <label for="pm-temperament" class="block text-label-md text-light-on-surface mb-1">Carácter en consulta</label>
+                  <select id="pm-temperament" name="temperament" class="w-full h-9 px-gutter-md rounded bg-light-surface-container-low border border-light-outline-variant text-body-sm text-light-on-surface focus:bg-light-surface-container-lowest focus:border-light-primary">
+                    <option value="-">-</option>
+                    <option value="Tranquilo">Tranquilo</option>
+                    <option value="Nervioso">Nervioso</option>
+                    <option value="Miedoso">Miedoso</option>
+                    <option value="Reactivo">Reactivo</option>
+                  </select>
+                </div>
+                <div class="sm:col-span-2">
+                  <label for="pm-diet" class="block text-label-md text-light-on-surface mb-1">Dieta actual</label>
+                  <input id="pm-diet" name="diet" type="text" placeholder="Ej. Pienso hipoalergénico hidrolizado 2 tomas/día, dieta renal..." class="w-full h-9 px-gutter-md rounded bg-light-surface-container-low border border-light-outline-variant text-body-sm text-light-on-surface focus:bg-light-surface-container-lowest focus:border-light-primary" />
+                </div>
+                <div class="sm:col-span-2">
+                  <label for="pm-alerts" class="block text-label-md text-light-on-surface mb-1">Patologías crónicas, medicación, alertas clínicas y alergias</label>
+                  <textarea id="pm-alerts" name="alerts" rows="3" placeholder="Ej. Enfermedad renal crónica, medicación habitual, precaución AINEs, alergias alimentarias..." class="w-full p-gutter-sm rounded bg-light-surface-container-low border border-light-outline-variant text-body-sm text-light-on-surface focus:bg-light-surface-container-lowest focus:border-light-primary"></textarea>
+                </div>
+                <div class="sm:col-span-2">
+                  <label for="pm-notes" class="block text-label-md text-light-on-surface mb-1">Notas</label>
+                  <textarea id="pm-notes" name="notes" rows="2" placeholder="Observaciones generales, manejo, adopción o transferencia..." class="w-full p-gutter-sm rounded bg-light-surface-container-low border border-light-outline-variant text-body-sm text-light-on-surface focus:bg-light-surface-container-lowest focus:border-light-primary"></textarea>
+                </div>
               </div>
             </div>
-            <div class="sm:col-span-2">
-              <label for="pm-alerts" class="block text-label-md text-light-on-surface mb-1">Alertas clínicas y alergias</label>
-              <textarea id="pm-alerts" rows="2" placeholder="Ej. Precaución AINEs, alergias alimentarias..." class="w-full p-gutter-sm rounded bg-light-surface-container-low border border-light-outline-variant text-body-sm text-light-on-surface focus:bg-light-surface-container-lowest focus:border-light-primary"></textarea>
-            </div>
-            <div class="sm:col-span-2">
-              <label for="pm-notes" class="block text-label-md text-light-on-surface mb-1">Notas</label>
-              <textarea id="pm-notes" rows="2" placeholder="Observaciones generales, manejo, adopción o transferencia..." class="w-full p-gutter-sm rounded bg-light-surface-container-low border border-light-outline-variant text-body-sm text-light-on-surface focus:bg-light-surface-container-lowest focus:border-light-primary"></textarea>
+
+            <!-- Pestaña 3: Clasificación normativa y seguro -->
+            <div id="pm-panel-legal" role="tabpanel" aria-labelledby="pm-tab-btn-legal" hidden class="space-y-gutter-lg">
+              <fieldset id="pm-canine-legal-fieldset" class="space-y-gutter-sm">
+                <div class="flex items-center justify-between gap-2">
+                  <legend class="text-label-sm uppercase tracking-wide text-light-outline">Clasificación normativa (especie canina)</legend>
+                  <span id="pm-canine-only-note" hidden class="text-label-sm text-light-outline">Solo aplicable a perros</span>
+                </div>
+                <div id="pm-ppp-annex-hint" hidden class="p-gutter-sm rounded bg-status-waiting-bg/70 border border-status-waiting-fg/20 text-label-md text-status-waiting-fg flex items-center gap-1.5">
+                  <span class="material-symbols-outlined text-[16px] shrink-0">info</span>
+                  <span>La raza seleccionada figura en el Anexo I del RD 287/2002 (PPP).</span>
+                </div>
+                <label for="pm-ppp" class="flex items-start gap-2.5 p-gutter-md rounded border border-light-outline-variant bg-light-surface-container-low/60 hover:bg-light-surface-container-low cursor-pointer">
+                  <input id="pm-ppp" name="isPpp" type="checkbox" class="mt-0.5 rounded border-light-outline-variant text-light-primary focus:ring-light-primary/30" />
+                  <span class="space-y-0.5">
+                    <span class="block text-body-sm font-medium text-light-on-surface">Perro potencialmente peligroso (PPP · RD 287/2002)</span>
+                    <span class="block text-label-sm text-light-outline">Animal de la especie canina incluido en el Anexo I o que reúne las características tipológicas del Anexo II del RD 287/2002.</span>
+                  </span>
+                </label>
+                <label for="pm-working-dog" class="flex items-start gap-2.5 p-gutter-md rounded border border-light-outline-variant bg-light-surface-container-low/60 hover:bg-light-surface-container-low cursor-pointer">
+                  <input id="pm-working-dog" name="isWorkingDog" type="checkbox" class="mt-0.5 rounded border-light-outline-variant text-light-primary focus:ring-light-primary/30" />
+                  <span class="space-y-0.5">
+                    <span class="block text-body-sm font-medium text-light-on-surface">Perro de actividad profesional, específica o asistencia (Ley 7/2023)</span>
+                    <span class="block text-label-sm text-light-outline">Art. 3.3.e) y D.A. 1ª: rescate, fuerzas de seguridad, intervención asistida, pastor/guarda de ganado, caza, deportivo o perro de asistencia.</span>
+                  </span>
+                </label>
+              </fieldset>
+
+              <fieldset class="border-t border-light-outline-variant pt-gutter-md space-y-gutter-sm">
+                <div class="flex items-center justify-between gap-2">
+                  <legend class="text-label-sm uppercase tracking-wide text-light-outline">Seguro de la mascota</legend>
+                  <button type="button" id="pm-copy-owner-ins-btn" hidden class="text-label-sm text-light-primary hover:underline inline-flex items-center gap-1">
+                    <span class="material-symbols-outlined text-[14px]">content_copy</span>
+                    <span>Copiar seguro del propietario</span>
+                  </button>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
+                  <div>
+                    <label for="pm-insurer" class="block text-label-md text-light-on-surface mb-1">Aseguradora</label>
+                    <input id="pm-insurer" name="insurer" type="text" placeholder="Ej. Mapfre Mascotas, Barkibu, Adeslas..." class="w-full h-9 px-gutter-md rounded bg-light-surface-container-low border border-light-outline-variant text-body-sm text-light-on-surface" />
+                  </div>
+                  <div>
+                    <label for="pm-policy-number" class="block text-label-md text-light-on-surface mb-1">Número de póliza</label>
+                    <input id="pm-policy-number" name="policyNumber" type="text" autocorrect="off" spellcheck="false" placeholder="Ej. MPF-2026-88412" class="w-full h-9 px-gutter-md rounded bg-light-surface-container-low border border-light-outline-variant font-mono text-body-sm text-light-on-surface" />
+                  </div>
+                </div>
+              </fieldset>
             </div>
           </div>
-          <div class="flex flex-wrap items-center justify-between gap-gutter-sm pt-gutter-sm border-t border-light-outline-variant">
+
+          <div class="px-gutter-xl py-gutter-md border-t border-light-outline-variant bg-light-surface-container-low/40 flex flex-wrap items-center justify-between gap-gutter-sm shrink-0">
             <div id="pm-transfer-warning" hidden class="flex items-start gap-1.5 text-label-md text-status-cancelled-fg min-w-0 flex-1">
               <span class="material-symbols-outlined text-[18px] shrink-0 mt-0.5">warning</span>
               <span id="pm-transfer-warning-text" class="leading-snug"></span>
             </div>
+            <span id="pm-form-feedback" class="text-label-sm text-status-urgent-fg truncate"></span>
             <div class="flex items-center gap-gutter-sm ml-auto shrink-0">
-              <button type="button" id="cancel-pet-modal-btn" class="h-9 px-gutter-lg rounded border border-light-outline-variant text-label-lg text-light-on-surface-variant hover:bg-light-surface-container-low">Cancelar</button>
+              <button type="button" id="cancel-pet-modal-btn" class="h-9 px-gutter-lg rounded border border-light-outline-variant bg-light-surface-container-lowest text-label-lg text-light-on-surface-variant hover:bg-light-surface-container-low">Cancelar</button>
               <button type="submit" id="save-pet-modal-btn" class="h-9 px-gutter-lg rounded bg-light-primary text-light-on-primary text-label-lg hover:bg-light-primary-container">Guardar mascota</button>
             </div>
           </div>
@@ -2159,8 +2544,10 @@ export function renderCoreRuntimeJs() {
         if (existingShelter.length >= 105) return false;
         const dogNames = ['Toby','Roco','Bowie','Sombra','Trufa','Pipo','Nero','Gala','Maya','Zeus','Lola','Bruno','Tango','Odin','Sasha','Pancho','Mora','Fito','Leo','Duna','Baloo','Pecas','Bimba','Thor','Lucas','Nala','Koko','Bolo','Tula','Samba','Jara','Miel','Ringo','Chispa','Bongo','Kira','Draco','Cora','Toby','Barto','Lía','Mambo','Trasto','Sira','Yako','Nena','Chico','Bala','Pipa','Zarpas'];
         const catNames = ['Nube','Menta','Pixel','Chloé','Misu','Simba','Oreo','Mochi','Bola','Cleo','Felix','Gina','Tigre','Sami','Lulú','Puma','Nieve','Kika','Toto','Mimi','Miau','Zoe','Boni','Pipo','Rosi','Tita','Nori','Cuca','Loki','Pipa'];
-        const dogBreeds = ['Podenco','Mestizo','Galgo','Mastín','Bretón','Pastor mestizo','Podenco andaluz','Cruce Labrador','Cruce Bodeguero','Mestizo mediano'];
-        const catBreeds = ['Común Europeo','Siamés mestizo','Carey','Romano','Bicolor','Tuxedo'];
+        const dogBreeds = ['Podenco','Mestizo','Galgo Español','Mastín Español','Bretón (Épagneul Bretón)','Pastor Alemán','Bodeguero Andaluz','Labrador Retriever','Beagle','Perro de Agua Español'];
+        const catBreeds = ['Común Europeo','Siamés','Mestizo','British Shorthair','Azul Ruso','Persa'];
+        const coats = ['Canela y blanco','Negro y fuego','Atigrado marrón','Blanco y negro','Gris humo','Tricolor','Marrón claro'];
+        const temps = ['Tranquilo','Tranquilo','Nervioso','Miedoso','Tranquilo','Reactivo'];
         const existingIds = new Set(st.pets.map(p => p.id));
         const needed = 105 - existingShelter.length;
         for (let i = 1; i <= needed; i++) {
@@ -2186,6 +2573,15 @@ export function renderCoreRuntimeJs() {
             age: ageY + (ageY === 1 ? ' año' : ' años'),
             weight,
             chip,
+            passport: seq % 4 === 0 ? 'ES2800712' + String(seq).padStart(3, '0') : '',
+            coatColor: coats[seq % coats.length],
+            habitat: 'Colectividad / Refugio / Residencia',
+            temperament: temps[seq % temps.length],
+            diet: isDog ? 'Pienso mantenimiento adulto protectora' : 'Pienso mantenimiento felino protectora',
+            isPpp: false,
+            isWorkingDog: false,
+            insurer: '',
+            policyNumber: '',
             clientId: 'cli-shelter',
             lastVisit: (seq % 15 + 1) + ' dic 2026',
             status,
@@ -2280,6 +2676,28 @@ export function renderCoreRuntimeJs() {
                 parsed._clientProfileV2Migrated = true;
                 dirty = true;
               }
+              if (!Array.isArray(parsed.speciesCatalog) || !parsed.speciesCatalog.length) {
+                parsed.speciesCatalog = clone(SEED_DATA.speciesCatalog);
+                dirty = true;
+              }
+              if (!parsed._petProfileV2Migrated) {
+                const seedPetMap = new Map(SEED_DATA.pets.map(sp => [sp.id, sp]));
+                (parsed.pets || []).forEach(p => {
+                  const sp = seedPetMap.get(p.id);
+                  if (p.id === 'pet13' && p.species === 'Exótico') { p.species = 'Conejo'; p.breed = 'Belier (Lop)'; }
+                  if (p.habitat === undefined) p.habitat = sp ? (sp.habitat || '') : (p.clientId === 'cli-shelter' ? 'Colectividad / Refugio / Residencia' : '');
+                  if (p.coatColor === undefined) p.coatColor = sp ? (sp.coatColor || '') : '';
+                  if (p.temperament === undefined) p.temperament = sp ? (sp.temperament || '-') : '-';
+                  if (p.passport === undefined) p.passport = sp ? (sp.passport || '') : '';
+                  if (p.diet === undefined) p.diet = sp ? (sp.diet || '') : '';
+                  if (p.isPpp === undefined) p.isPpp = sp ? !!sp.isPpp : false;
+                  if (p.isWorkingDog === undefined) p.isWorkingDog = sp ? !!sp.isWorkingDog : false;
+                  if (p.insurer === undefined) p.insurer = sp ? (sp.insurer || '') : '';
+                  if (p.policyNumber === undefined) p.policyNumber = sp ? (sp.policyNumber || '') : '';
+                });
+                parsed._petProfileV2Migrated = true;
+                dirty = true;
+              }
               if (dirty) saveState(parsed);
               return parsed;
             }
@@ -2310,6 +2728,37 @@ export function renderCoreRuntimeJs() {
       function getClientById(id) {
         if (id === 'walkin') return { id: 'walkin', name: 'Cliente de paso', type: 'Mostrador', dni: '—', phone: '—', phone2: '', email: '—', address: '—' };
         return state.clients.find(c => c.id === id) || state.clients[0];
+      }
+
+      const PET_HABITAT_OPTIONS = [
+        'Interior / Piso · Actividad baja',
+        'Interior / Piso · Actividad moderada',
+        'Interior con paseos frecuentes · Actividad alta',
+        'Vivienda con jardín / Exterior controlado',
+        'Exterior / Rural · Actividad alta',
+        'Interior estricto (Indoor · sin salida)',
+        'Interior / Exterior (acceso libre)',
+        'Colectividad / Refugio / Residencia',
+      ];
+
+      function getSpeciesCatalog() {
+        return Array.isArray(state.speciesCatalog) && state.speciesCatalog.length
+          ? state.speciesCatalog
+          : SEED_DATA.speciesCatalog;
+      }
+
+      function getBreedsForSpecies(speciesName) {
+        const sp = getSpeciesCatalog().find(s => s.name === speciesName);
+        return sp && Array.isArray(sp.breeds)
+          ? [...sp.breeds].sort((a, b) => a.name.localeCompare(b.name, 'es'))
+          : [];
+      }
+
+      function temperamentBadgeClass(t) {
+        if (t === 'Tranquilo') return 'bg-status-confirmed-bg text-status-confirmed-fg';
+        if (t === 'Nervioso' || t === 'Miedoso') return 'bg-status-waiting-bg text-status-waiting-fg';
+        if (t === 'Reactivo') return 'bg-light-error-container text-light-on-error-container';
+        return 'bg-light-surface-container text-light-on-surface-variant';
       }
 
       function formatClientAddress(c) {
@@ -3245,7 +3694,7 @@ export function renderCoreRuntimeJs() {
         modal.hidden = false;
       }
 
-      // --- Unified Pet Modal Helper (with protected Owner Transfer + Notes) ---
+      // --- Unified Pet Modal Helper (3 tabs · Config Species/Breeds · Owner Transfer · Legal & Insurance) ---
       function openUnifiedPetModal({ petId, defaultClientId, onSaved }) {
         const modal = document.getElementById('pet-modal');
         if (!modal) return;
@@ -3253,6 +3702,100 @@ export function renderCoreRuntimeJs() {
         const originalClientId = pet ? pet.clientId : (defaultClientId || state.clients[0].id);
         let selectedClientId = originalClientId;
         let ownerUnlocked = !pet;
+
+        const PM_TAB_KEYS = ['general', 'clinical', 'legal'];
+        let activePetTab = 'general';
+
+        function setPetModalTab(tabKey) {
+          activePetTab = PM_TAB_KEYS.includes(tabKey) ? tabKey : 'general';
+          PM_TAB_KEYS.forEach(k => {
+            const btn = document.getElementById('pm-tab-btn-' + k);
+            const panel = document.getElementById('pm-panel-' + k);
+            const isActive = k === activePetTab;
+            if (btn) {
+              btn.setAttribute('aria-selected', isActive ? 'true' : 'false');
+              btn.tabIndex = isActive ? 0 : -1;
+              btn.className = 'pm-tab-btn py-2.5 border-b-2 text-label-lg inline-flex items-center gap-1.5 whitespace-nowrap '
+                + (isActive ? 'border-light-primary text-light-primary' : 'border-transparent text-light-on-surface-variant hover:text-light-on-surface');
+            }
+            if (panel) panel.hidden = !isActive;
+          });
+        }
+
+        modal.querySelectorAll('.pm-tab-btn').forEach(btn => {
+          btn.onclick = () => setPetModalTab(btn.dataset.pmTab);
+          btn.onkeydown = (e) => {
+            const idx = PM_TAB_KEYS.indexOf(btn.dataset.pmTab);
+            if (e.key === 'ArrowRight') {
+              e.preventDefault();
+              const next = PM_TAB_KEYS[(idx + 1) % PM_TAB_KEYS.length];
+              setPetModalTab(next);
+              document.getElementById('pm-tab-btn-' + next)?.focus();
+            } else if (e.key === 'ArrowLeft') {
+              e.preventDefault();
+              const prev = PM_TAB_KEYS[(idx - 1 + PM_TAB_KEYS.length) % PM_TAB_KEYS.length];
+              setPetModalTab(prev);
+              document.getElementById('pm-tab-btn-' + prev)?.focus();
+            }
+          };
+        });
+
+        const speciesSel = document.getElementById('pm-species');
+        const breedSel = document.getElementById('pm-breed');
+        const pppCb = document.getElementById('pm-ppp');
+        const workCb = document.getElementById('pm-working-dog');
+        const canineNote = document.getElementById('pm-canine-only-note');
+        const pppHint = document.getElementById('pm-ppp-annex-hint');
+        const copyInsBtn = document.getElementById('pm-copy-owner-ins-btn');
+        const formFeedback = document.getElementById('pm-form-feedback');
+
+        function populateSpeciesSelect(selectedSp) {
+          const catalog = getSpeciesCatalog();
+          const names = catalog.map(s => s.name);
+          if (selectedSp && !names.includes(selectedSp)) names.push(selectedSp);
+          speciesSel.innerHTML = names.map(n => \`<option value="\${escHtml(n)}">\${escHtml(n)}</option>\`).join('');
+          speciesSel.value = selectedSp && names.includes(selectedSp) ? selectedSp : (names[0] || 'Perro');
+        }
+
+        function syncCanineLegalState() {
+          const isDog = speciesSel.value === 'Perro';
+          pppCb.disabled = !isDog;
+          workCb.disabled = !isDog;
+          canineNote.hidden = isDog;
+          const fs = document.getElementById('pm-canine-legal-fieldset');
+          if (fs) fs.classList.toggle('opacity-55', !isDog);
+          if (!isDog) {
+            pppHint.hidden = true;
+          } else {
+            const br = getBreedsForSpecies('Perro').find(b => b.name === breedSel.value);
+            pppHint.hidden = !(br && br.isPppAnnex1);
+          }
+        }
+
+        function populateBreedSelect(speciesName, selectedBreed) {
+          const breeds = getBreedsForSpecies(speciesName);
+          const names = breeds.map(b => b.name);
+          const opts = ['<option value="">Sin especificar</option>'];
+          if (selectedBreed && !names.includes(selectedBreed)) {
+            opts.push(\`<option value="\${escHtml(selectedBreed)}">\${escHtml(selectedBreed)} (previa)</option>\`);
+          }
+          breeds.forEach(b => {
+            opts.push(\`<option value="\${escHtml(b.name)}">\${escHtml(b.name)}\${b.isPppAnnex1 ? ' · PPP Anexo I' : ''}</option>\`);
+          });
+          breedSel.innerHTML = opts.join('');
+          breedSel.value = selectedBreed || '';
+          syncCanineLegalState();
+        }
+
+        speciesSel.onchange = () => {
+          populateBreedSelect(speciesSel.value, '');
+          if (speciesSel.value !== 'Perro') {
+            pppCb.checked = false;
+            workCb.checked = false;
+          }
+          syncCanineLegalState();
+        };
+        breedSel.onchange = () => syncCanineLegalState();
 
         const clientIdInput = document.getElementById('pm-client-id');
         const ownerReadonly = document.getElementById('pm-owner-readonly');
@@ -3279,6 +3822,7 @@ export function renderCoreRuntimeJs() {
           if (ownerUnlocked) {
             clientSearch.value = curCli.name + (curCli.dni && curCli.dni !== '—' ? ' (' + curCli.dni + ')' : '');
           }
+          copyInsBtn.hidden = !(curCli && (curCli.insurer || curCli.policyNumber));
           const changed = Boolean(pet && selectedClientId !== originalClientId);
           transferWarn.hidden = !changed;
           if (changed) {
@@ -3289,6 +3833,13 @@ export function renderCoreRuntimeJs() {
             savePetBtn.textContent = 'Guardar mascota';
           }
         }
+
+        copyInsBtn.onclick = () => {
+          const curCli = getClientById(selectedClientId);
+          if (!curCli) return;
+          document.getElementById('pm-insurer').value = curCli.insurer || '';
+          document.getElementById('pm-policy-number').value = curCli.policyNumber || '';
+        };
 
         function renderOwnerResults(rawQ) {
           const q = (rawQ || '').trim().toLowerCase();
@@ -3339,44 +3890,92 @@ export function renderCoreRuntimeJs() {
           }
         };
 
+        formFeedback.textContent = '';
+        document.getElementById('pet-form').querySelectorAll('[aria-invalid="true"]').forEach(el => el.setAttribute('aria-invalid', 'false'));
+
         document.getElementById('pet-modal-title').textContent = pet ? 'Editar mascota · ' + pet.name : 'Nueva mascota';
         document.getElementById('pm-id').value = pet ? pet.id : '';
         document.getElementById('pm-name').value = pet ? pet.name : '';
-        document.getElementById('pm-species').value = pet ? pet.species : 'Perro';
-        document.getElementById('pm-breed').value = pet ? pet.breed : '';
+        const initSp = pet ? pet.species : 'Perro';
+        populateSpeciesSelect(initSp);
+        populateBreedSelect(speciesSel.value, pet ? (pet.breed || '') : '');
         document.getElementById('pm-sex').value = pet ? pet.sex : 'Hembra';
         document.getElementById('pm-neutered').value = pet ? String(Boolean(pet.neutered)) : 'true';
         document.getElementById('pm-dob').value = pet ? (pet.dob + (pet.age ? ' (' + pet.age + ')' : '')) : '';
-        document.getElementById('pm-weight').value = pet ? pet.weight : '';
-        document.getElementById('pm-chip').value = pet ? pet.chip : '';
-        document.getElementById('pm-status').value = pet ? pet.status : 'Activo';
+        document.getElementById('pm-coat-color').value = pet ? (pet.coatColor || '') : '';
+        document.getElementById('pm-chip').value = pet ? (pet.chip || '') : '';
+        document.getElementById('pm-passport').value = pet ? (pet.passport || '') : '';
+        document.getElementById('pm-habitat').value = pet ? (pet.habitat || '') : '';
+        document.getElementById('pm-temperament').value = pet ? (pet.temperament || '-') : '-';
+        document.getElementById('pm-diet').value = pet ? (pet.diet || '') : '';
         document.getElementById('pm-alerts').value = pet ? (pet.alerts || '') : '';
         document.getElementById('pm-notes').value = pet ? (pet.behaviorNote || '') : '';
+        pppCb.checked = pet ? !!pet.isPpp : false;
+        workCb.checked = pet ? !!pet.isWorkingDog : false;
+        document.getElementById('pm-insurer').value = pet ? (pet.insurer || '') : '';
+        document.getElementById('pm-policy-number').value = pet ? (pet.policyNumber || '') : '';
+        syncCanineLegalState();
+
         clientResults.hidden = true;
         syncOwnerUi();
+        setPetModalTab('general');
 
         const closeFn = () => { clientResults.hidden = true; modal.hidden = true; };
         document.getElementById('close-pet-modal-btn').onclick = closeFn;
         document.getElementById('cancel-pet-modal-btn').onclick = closeFn;
 
+        document.getElementById('pet-form').oninput = (e) => {
+          const el = e.target;
+          if (el && el.getAttribute('aria-invalid') === 'true' && el.checkValidity()) {
+            el.setAttribute('aria-invalid', 'false');
+            formFeedback.textContent = '';
+          }
+        };
+
         document.getElementById('pet-form').onsubmit = (e) => {
           e.preventDefault();
+          const form = e.currentTarget;
+          formFeedback.textContent = '';
+          const fields = [...form.querySelectorAll('input, select, textarea')];
+          let firstInvalid = null;
+          for (const field of fields) {
+            if (field.type === 'hidden' || field.disabled) continue;
+            const ok = field.checkValidity();
+            field.setAttribute('aria-invalid', ok ? 'false' : 'true');
+            if (!ok && !firstInvalid) firstInvalid = field;
+          }
+          if (firstInvalid) {
+            const panel = firstInvalid.closest('[role="tabpanel"]');
+            if (panel) setPetModalTab(panel.id.replace('pm-panel-', ''));
+            formFeedback.textContent = firstInvalid.validationMessage || 'Completa los campos obligatorios.';
+            firstInvalid.focus();
+            return;
+          }
+
           const rawDob = document.getElementById('pm-dob').value.trim();
-          const dobMatch = rawDob.match(/^([^(]+)(?:\(([^)]+)\))?$/);
+          const dobMatch = rawDob.match(/^([^(]+)(?:\\(([^)]+)\\))?$/);
           const dob = dobMatch ? dobMatch[1].trim() : rawDob || '—';
           const age = dobMatch && dobMatch[2] ? dobMatch[2].trim() : (pet?.age || '—');
           const ownerChanged = Boolean(pet && selectedClientId !== originalClientId);
+          const isDog = speciesSel.value === 'Perro';
           const payload = {
             name: document.getElementById('pm-name').value.trim(),
-            species: document.getElementById('pm-species').value,
-            breed: document.getElementById('pm-breed').value.trim() || 'Mestizo',
+            species: speciesSel.value,
+            breed: breedSel.value || 'Mestizo',
             sex: document.getElementById('pm-sex').value,
             neutered: document.getElementById('pm-neutered').value === 'true',
             dob,
             age,
-            weight: parseFloat(document.getElementById('pm-weight').value) || 0,
+            coatColor: document.getElementById('pm-coat-color').value.trim(),
             chip: document.getElementById('pm-chip').value.trim() || 'Pendiente',
-            status: document.getElementById('pm-status').value,
+            passport: document.getElementById('pm-passport').value.trim().toUpperCase(),
+            habitat: document.getElementById('pm-habitat').value,
+            temperament: document.getElementById('pm-temperament').value || '-',
+            diet: document.getElementById('pm-diet').value.trim(),
+            isPpp: isDog ? pppCb.checked : false,
+            isWorkingDog: isDog ? workCb.checked : false,
+            insurer: document.getElementById('pm-insurer').value.trim(),
+            policyNumber: document.getElementById('pm-policy-number').value.trim(),
             clientId: selectedClientId,
             alerts: document.getElementById('pm-alerts').value.trim(),
             behaviorNote: document.getElementById('pm-notes').value.trim(),
@@ -3388,7 +3987,6 @@ export function renderCoreRuntimeJs() {
             if (ownerChanged) {
               const prevCli = getClientById(originalClientId);
               const nextCli = getClientById(selectedClientId);
-              // Actualizar citas futuras/pendientes de la mascota al nuevo propietario (facturas pasadas intactas)
               let updatedApts = 0;
               (state.appointments || []).forEach(a => {
                 if (a.petId === pet.id && a.status !== 'Finalizada' && a.status !== 'Cancelada') {
@@ -3396,7 +3994,6 @@ export function renderCoreRuntimeJs() {
                   updatedApts++;
                 }
               });
-              // Trazabilidad automática en el historial clínico
               state.visits = state.visits || [];
               const nowTime = new Date().toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' });
               const transferSummary = 'Cambio de titularidad: ' + prevCli.name + ' → ' + nextCli.name + (payload.behaviorNote ? ' · Notas: ' + payload.behaviorNote : '');
@@ -3428,6 +4025,8 @@ export function renderCoreRuntimeJs() {
           } else {
             savedPet = {
               id: 'pet-' + Date.now(),
+              weight: 0,
+              status: 'Activo',
               ...payload,
               lastVisit: '17 dic 2026',
               vaccineStatus: 'Sin registro',
