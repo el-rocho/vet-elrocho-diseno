@@ -3,7 +3,7 @@
     "id": "16590354596508879268",
     "title": "Gestión Clínica Veterinaria"
   },
-  "syncedAt": "2026-12-19T18:38:27.398Z",
+  "syncedAt": "2026-12-19T18:40:59.942Z",
   "screens": [
     {
       "index": 1,
@@ -19,9 +19,9 @@
       "title": "Clientes — VetElRocho",
       "id": "node_4933572550528546891",
       "file": "screens/clientes/Clientes.html",
-      "etag": "\"be0c4ce37d6b7641a3db7a2e9ba2cf8a7cb32a330ff654ffcecafed84e290e10\"",
-      "updateTime": "2026-12-19T18:37:55.801463Z",
-      "sizeBytes": 271252
+      "etag": "\"ca3c5d2f19981fadfa59c55172eb9158f2ff6ee424fd005cf50a6662bc225b8c\"",
+      "updateTime": "2026-12-19T18:40:54.168878Z",
+      "sizeBytes": 271277
     },
     {
       "index": 3,

@@ -119,6 +119,10 @@ ${renderHeader()}
                   <input id="cm-name" name="name" type="text" required autocomplete="name" placeholder="Ej. Carlos Mendoza / Protectora..." class="w-full h-9 px-gutter-md rounded bg-light-surface-container-low border border-light-outline-variant text-body-sm" />
                 </div>
                 <div>
+                  <label for="cm-dni" class="block text-label-md mb-1">DNI / NIF / NIE / CIF <span aria-hidden="true" class="text-status-urgent-fg">*</span></label>
+                  <input id="cm-dni" name="dni" type="text" required autocorrect="off" autocapitalize="characters" spellcheck="false" placeholder="51903421B" aria-invalid="false" class="w-full h-9 px-gutter-md rounded bg-light-surface-container-low border border-light-outline-variant font-mono text-body-sm uppercase" />
+                </div>
+                <div>
                   <label for="cm-type" class="block text-label-md mb-1">Tipo</label>
                   <select id="cm-type" name="type" class="w-full h-9 px-gutter-md rounded bg-light-surface-container-low border border-light-outline-variant text-body-sm">
                     <option value="Particular">Particular</option>
@@ -126,10 +130,6 @@ ${renderHeader()}
                     <option value="Núcleo zoológico">Núcleo zoológico</option>
                     <option value="Refugio / Protectora">Refugio / Protectora</option>
                   </select>
-                </div>
-                <div>
-                  <label for="cm-dni" class="block text-label-md mb-1">DNI / NIF / NIE / CIF <span aria-hidden="true" class="text-status-urgent-fg">*</span></label>
-                  <input id="cm-dni" name="dni" type="text" required autocorrect="off" autocapitalize="characters" spellcheck="false" placeholder="51903421B" aria-invalid="false" class="w-full h-9 px-gutter-md rounded bg-light-surface-container-low border border-light-outline-variant font-mono text-body-sm uppercase" />
                 </div>
                 <div class="sm:col-span-2 -mt-1 space-y-1.5">
                   <div class="flex items-start gap-2">
@@ -152,7 +152,7 @@ ${renderHeader()}
                       <span>Facturación recapitulativa mensual</span>
                     </label>
                   </div>
-                  <p id="cm-fiscal-auto-note" hidden class="text-label-sm text-light-outline">Activadas automáticamente al no ser Particular; puedes desactivarlas manualmente si es necesario.</p>
+                  <p id="cm-fiscal-auto-note" hidden class="text-[11px] leading-[15px] font-normal text-light-outline">Activadas automáticamente al no ser Particular; puedes desactivarlas manualmente si es necesario.</p>
                 </div>
                 <div>
                   <label for="cm-dob" class="block text-label-md mb-1">Fecha de nacimiento</label>
