@@ -19,6 +19,7 @@ const screens = [
   { file: "screens/productos/Productos.html", expectedActive: "Productos", expectedRail: "380px" },
   { file: "screens/operacion-lote/OperacionLote.html", expectedActive: "Tareas en lote", expectedRail: "340px" },
   { file: "screens/configuracion-razas/ConfiguracionRazas.html", expectedActive: "Razas", expectedRail: "380px" },
+  { file: "screens/hospitalizacion/Hospitalizacion.html", expectedActive: "Hospitalización", expectedRail: "380px" },
 ];
 
 let errors = 0;
@@ -74,6 +75,7 @@ for (const s of screens) {
     "../agenda-principal/AgendaPrincipal.html",
     "../clientes/Clientes.html",
     "../mascotas/Mascotas.html",
+    "../hospitalizacion/Hospitalizacion.html",
     "../ventas/Ventas.html",
     "../facturacion/Facturacion.html",
     "../medicamentos/Medicamentos.html",

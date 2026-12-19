@@ -23,12 +23,14 @@ const activeMap = {
   "Productos.html": { active: "Productos", rail: "380px" },
   "OperacionLote.html": { active: "Tareas en lote", rail: "340px" },
   "ConfiguracionRazas.html": { active: "Razas", rail: "380px" },
+  "Hospitalizacion.html": { active: "Hospitalización", rail: "380px" },
 };
 
 const expectedSidebarHrefs = [
   "../agenda-principal/AgendaPrincipal.html",
   "../clientes/Clientes.html",
   "../mascotas/Mascotas.html",
+  "../hospitalizacion/Hospitalizacion.html",
   "../ventas/Ventas.html",
   "../facturacion/Facturacion.html",
   "../medicamentos/Medicamentos.html",

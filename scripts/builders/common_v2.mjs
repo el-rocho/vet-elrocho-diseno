@@ -1834,6 +1834,113 @@ export const CANONICAL_SEED = {
       ],
     },
   ],
+  nextHospitalSeq: 45,
+  hospitalCages: [
+    { id: "cage-p1", code: "P-01", name: "Jaula Perros 1", area: "Perros", size: "Mediana", status: "Disponible", notes: "Acero inoxidable · Bandeja extraíble." },
+    { id: "cage-p2", code: "P-02", name: "Jaula Perros 2", area: "Perros", size: "Mediana", status: "Disponible", notes: "Acero inoxidable · Toma eléctrica para bomba." },
+    { id: "cage-p3", code: "P-03", name: "Jaula Perros 3", area: "Perros", size: "Grande", status: "Ocupada", notes: "Acceso doble puerta · Soporte de gotero." },
+    { id: "cage-p4", code: "P-04", name: "Box Suelo Perros 4", area: "Perros", size: "Box suelo", status: "Limpieza / Desinfección", notes: "Box amplio para razas grandes o postquirúrgicos." },
+    { id: "cage-g1", code: "G-01", name: "Jaula Gatos 1", area: "Gatos", size: "Pequeña", status: "Ocupada", notes: "Zona felina silenciosa · Difusor feromonas." },
+    { id: "cage-g2", code: "G-02", name: "Jaula Gatos 2", area: "Gatos", size: "Pequeña", status: "Disponible", notes: "Zona felina silenciosa · Balda de refugio." },
+    { id: "cage-g3", code: "G-03", name: "Jaula Gatos 3", area: "Gatos", size: "Mediana", status: "Disponible", notes: "Zona felina · Separador arenero." },
+    { id: "cage-uci1", code: "UCI-01", name: "Box UCI / Oxígeno 1", area: "UCI / Cuidados Intensivos", size: "Mediana", status: "Ocupada", notes: "Toma de oxígeno, monitor multiparamétrico y manta térmica." },
+    { id: "cage-ais1", code: "AIS-01", name: "Aislamiento Infecciosos 1", area: "Aislamiento / Infecciosos", size: "Grande", status: "Disponible", notes: "Ventilación independiente y protocolo de barrera." },
+    { id: "cage-exo1", code: "EXO-01", name: "Incubadora Exóticos 1", area: "Exóticos", size: "Pequeña", status: "Disponible", notes: "Control térmico y de humedad para pequeños mamíferos y aves." },
+  ],
+  hospitalStays: [
+    {
+      id: "H-2026-0044",
+      cageId: "cage-uci1",
+      petId: "pet8",
+      clientId: "cli5",
+      vet: "Dr. Alejandro Vidal",
+      admittedAt: "17 dic 2026 · 08:40",
+      expectedDischarge: "18 dic 2026",
+      dischargedAt: "",
+      status: "Crítico",
+      reason: "Monitorización cardiorrespiratoria (soplo sistólico grado II) y oxigenoterapia",
+      fluidRate: "Suero glucosado 5% a 10 ml/h · Bomba de infusión",
+      dietPlan: "Ayuno controlado; valorar dieta húmeda tras estabilización respiratoria",
+      estimatedDailyRate: 95.0,
+      treatments: [
+        { id: "tr-1", time: "09:00", label: "Furosemida IV", dose: "2 mg/kg", route: "IV", done: true, doneBy: "Dra. Marta Gómez", doneAt: "09:05" },
+        { id: "tr-2", time: "13:00", label: "Control saturación O₂ y FR", dose: "Monitorización", route: "Control", done: true, doneBy: "Laura Navarro (ATV)", doneAt: "13:02" },
+        { id: "tr-3", time: "17:00", label: "Furosemida IV", dose: "2 mg/kg", route: "IV", done: false, doneBy: "", doneAt: "" },
+        { id: "tr-4", time: "21:00", label: "Pimobendán oral", dose: "1,25 mg", route: "VO", done: false, doneBy: "", doneAt: "" },
+      ],
+      vitalsLog: [
+        { time: "13:00", temp: "38,1", hr: "168", rr: "34", weight: "7,8", note: "Mejoría respiratoria en cámara de O₂ al 40%.", by: "Laura Navarro (ATV)" },
+        { time: "09:00", temp: "37,9", hr: "184", rr: "42", weight: "7,8", note: "Ingreso con taquipnea leve; se coloca oxígeno.", by: "Dr. Alejandro Vidal" },
+      ],
+    },
+    {
+      id: "H-2026-0043",
+      cageId: "cage-g1",
+      petId: "pet4",
+      clientId: "cli3",
+      vet: "Dra. Elena Pastor",
+      admittedAt: "16 dic 2026 · 17:15",
+      expectedDischarge: "18 dic 2026",
+      dischargedAt: "",
+      status: "Observación",
+      reason: "Descompensación renal (IRIS II) · Fluidoterapia IV y control de diuresis",
+      fluidRate: "Ringer Lactato 14 ml/h · Catéter cefálica derecha",
+      dietPlan: "Royal Canin Renal húmeda templada (pequeñas porciones c/6 h)",
+      estimatedDailyRate: 68.0,
+      treatments: [
+        { id: "tr-5", time: "08:30", label: "Maropitant SC", dose: "1 mg/kg", route: "SC", done: true, doneBy: "Dra. Elena Pastor", doneAt: "08:35" },
+        { id: "tr-6", time: "12:00", label: "Control diuresis y pesaje", dose: "Control", route: "Control", done: true, doneBy: "Sergio Martín", doneAt: "12:10" },
+        { id: "tr-7", time: "18:00", label: "Bioquímica control creatinina", dose: "Analítica", route: "Lab", done: false, doneBy: "", doneAt: "" },
+      ],
+      vitalsLog: [
+        { time: "12:00", temp: "38,4", hr: "152", rr: "26", weight: "4,1", note: "Toleró 35 g de dieta renal sin náuseas. Diuresis normal.", by: "Sergio Martín" },
+      ],
+    },
+    {
+      id: "H-2026-0042",
+      cageId: "cage-p3",
+      petId: "pet7",
+      clientId: "cli-shelter",
+      vet: "Dra. Marta Gómez",
+      admittedAt: "16 dic 2026 · 11:00",
+      expectedDischarge: "17 dic 2026",
+      dischargedAt: "",
+      status: "Alta pendiente",
+      reason: "Vigilancia post-esterilización y cobertura antibiótica 24 h",
+      fluidRate: "Sin fluidoterapia (vía retirada tras tolerancia oral)",
+      dietPlan: "Dieta blanda digestiva · 2 tomas completas",
+      estimatedDailyRate: 54.0,
+      treatments: [
+        { id: "tr-8", time: "09:00", label: "Amoxicilina + Clavulánico", dose: "12,5 mg/kg", route: "VO", done: true, doneBy: "Laura Navarro (ATV)", doneAt: "09:10" },
+        { id: "tr-9", time: "09:00", label: "Meloxicam oral", dose: "0,1 mg/kg", route: "VO", done: true, doneBy: "Laura Navarro (ATV)", doneAt: "09:12" },
+        { id: "tr-10", time: "16:30", label: "Revisión herida quirúrgica previa al alta", dose: "Cura", route: "Control", done: false, doneBy: "", doneAt: "" },
+      ],
+      vitalsLog: [
+        { time: "10:00", temp: "38,5", hr: "88", rr: "20", weight: "24,0", note: "Herida limpia y seca. Paseo tranquilo en patio, buen apetito.", by: "Dra. Marta Gómez" },
+      ],
+    },
+    {
+      id: "H-2026-0039",
+      cageId: "cage-p1",
+      petId: "pet1",
+      clientId: "cli1",
+      vet: "Dra. Marta Gómez",
+      admittedAt: "12 dic 2026 · 10:15",
+      expectedDischarge: "13 dic 2026",
+      dischargedAt: "13 dic 2026 · 18:00",
+      status: "Alta médica",
+      reason: "Gastroenteritis aguda con deshidratación moderada · Fluidoterapia 24 h",
+      fluidRate: "Ringer Lactato 40 ml/h (retirada al alta)",
+      dietPlan: "Dieta gastrointestinal digestiva 5 días",
+      estimatedDailyRate: 58.0,
+      treatments: [
+        { id: "tr-11", time: "11:00", label: "Maropitant IV + Omeprazol", dose: "Según protocolo", route: "IV", done: true, doneBy: "Dra. Marta Gómez", doneAt: "11:05" },
+      ],
+      vitalsLog: [
+        { time: "17:30", temp: "38,4", hr: "92", rr: "22", weight: "18,4", note: "Alta médica con tolerancia digestiva completa.", by: "Dra. Marta Gómez" },
+      ],
+    },
+  ],
 };
 
 export function renderHead(pageTitle) {
@@ -1882,7 +1989,7 @@ export function renderSidebar(activeKey) {
     { key: "agenda", label: "Agenda", icon: "calendar_month", href: "../agenda-principal/AgendaPrincipal.html" },
     { key: "clientes", label: "Clientes", icon: "group", href: "../clientes/Clientes.html" },
     { key: "mascotas", label: "Mascotas", icon: "pets", href: "../mascotas/Mascotas.html" },
-    { key: "hospitalizacion", label: "Hospitalización", icon: "local_hospital", disabled: true },
+    { key: "hospitalizacion", label: "Hospitalización", icon: "local_hospital", href: "../hospitalizacion/Hospitalizacion.html" },
     { key: "ventas", label: "Ventas", icon: "point_of_sale", href: "../ventas/Ventas.html" },
     { key: "facturacion", label: "Facturación", icon: "receipt_long", href: "../facturacion/Facturacion.html" },
     { key: "caja", label: "Caja", icon: "account_balance_wallet", disabled: true },
@@ -2707,6 +2814,15 @@ export function renderCoreRuntimeJs() {
                   if (c.monthlyRecapBilling === undefined) c.monthlyRecapBilling = !!isEntity;
                 });
                 parsed._clientFiscalFlagsV1Migrated = true;
+                dirty = true;
+              }
+              if (!Array.isArray(parsed.hospitalCages) || !parsed.hospitalCages.length) {
+                parsed.hospitalCages = clone(SEED_DATA.hospitalCages);
+                dirty = true;
+              }
+              if (!Array.isArray(parsed.hospitalStays)) {
+                parsed.hospitalStays = clone(SEED_DATA.hospitalStays);
+                parsed.nextHospitalSeq = SEED_DATA.nextHospitalSeq;
                 dirty = true;
               }
               if (dirty) saveState(parsed);
