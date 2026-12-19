@@ -3,7 +3,7 @@
     "id": "16590354596508879268",
     "title": "Gestión Clínica Veterinaria"
   },
-  "syncedAt": "2026-12-19T19:03:28.040Z",
+  "syncedAt": "2026-12-19T19:12:59.031Z",
   "screens": [
     {
       "index": 1,
@@ -118,9 +118,9 @@
       "title": "Hospitalización — VetElRocho",
       "id": "node_11658406509480700564",
       "file": "screens/hospitalizacion/Hospitalizacion.html",
-      "etag": "\"ca4ef5bf399168a9d1697704765c1b227cb2bf18abd11b72c207254cbb7d2474\"",
-      "updateTime": "2026-12-19T19:03:22.127362Z",
-      "sizeBytes": 299270
+      "etag": "\"713efa407a3685082e040571fb6c2d3ba92a91e4adae5d05c0761045bbd476d5\"",
+      "updateTime": "2026-12-19T19:12:52.753051Z",
+      "sizeBytes": 299250
     }
   ],
   "designSystem": [

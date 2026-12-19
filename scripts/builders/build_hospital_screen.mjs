@@ -132,7 +132,6 @@ ${renderHeader()}
               <span id="cfg-total-cages" class="px-2 py-0.5 rounded-sm bg-light-surface-container font-mono text-label-sm text-light-on-surface-variant">0 jaulas</span>
             </div>
             <div id="cfg-zone-counters" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-gutter-sm"></div>
-            <p class="text-[11px] leading-[15px] font-normal text-light-outline">El botón «−» retira únicamente jaulas libres; las jaulas ocupadas por un paciente están protegidas.</p>
           </div>
 
           <!-- Bloque 2: Añadir jaula personalizada -->
@@ -178,6 +177,7 @@ ${renderHeader()}
                 </button>
               </div>
             </div>
+            <p class="text-[11px] leading-[15px] font-normal text-light-outline">Box suelo: Jaula a nivel de suelo, ideal para perros grandes o con movilidad reducida.</p>
             <p id="ac-error" hidden class="text-label-sm text-status-urgent-fg"></p>
           </form>
 
