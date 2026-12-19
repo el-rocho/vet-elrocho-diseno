@@ -42,11 +42,18 @@ ${renderHeader()}
                   <input id="client-filter-input" type="search" placeholder="Nombre, DNI, teléfono o mascota..." class="h-9 w-64 px-gutter-md rounded bg-light-surface-container-lowest border border-light-outline-variant text-body-sm focus:border-light-primary focus:ring-2 focus:ring-light-primary/20" />
                   <select id="client-status-filter" class="h-9 px-gutter-md rounded bg-light-surface-container-lowest border border-light-outline-variant text-body-sm">
                     <option value="all">Todos</option>
-                    <option value="Protectora">Protectoras / Entidades</option>
-                    <option value="debt">Con deuda pendiente</option>
-                    <option value="Plan activo">Plan activo</option>
-                    <option value="Cita próxima">Cita próxima</option>
-                    <option value="Activo">Activo</option>
+                    <optgroup label="Tipo de cliente">
+                      <option value="Particular">Particular</option>
+                      <option value="Empresa">Empresa</option>
+                      <option value="Núcleo zoológico">Núcleo zoológico</option>
+                      <option value="Refugio / Protectora">Refugio / Protectora</option>
+                    </optgroup>
+                    <optgroup label="Saldo y estado">
+                      <option value="debt">Con deuda pendiente</option>
+                      <option value="Plan activo">Plan activo</option>
+                      <option value="Cita próxima">Cita próxima</option>
+                      <option value="Activo">Activo</option>
+                    </optgroup>
                   </select>
                   <button type="button" id="new-client-btn" class="h-9 px-gutter-lg rounded bg-light-primary text-light-on-primary text-label-lg hover:bg-light-primary-container inline-flex items-center gap-1.5">
                     <span class="material-symbols-outlined text-[18px]">person_add</span>
@@ -75,51 +82,188 @@ ${renderHeader()}
       </div>
     </div>
 
-    <!-- Modal: Nuevo / Editar cliente -->
+    <!-- Modal: Nuevo / Editar cliente (organizado por pestañas) -->
     <div id="client-modal" hidden class="modal-surface fixed inset-0 z-50 bg-light-on-surface/35 flex items-center justify-center p-gutter-lg">
-      <div role="dialog" aria-modal="true" aria-labelledby="client-modal-title" class="w-full max-w-lg bg-light-surface-container-lowest border border-light-outline-variant rounded-md overflow-hidden">
-        <div class="px-gutter-xl py-gutter-md border-b border-light-outline-variant flex items-center justify-between">
-          <h2 id="client-modal-title" class="font-headline text-headline-md text-light-on-surface">Nuevo cliente</h2>
-          <button type="button" id="close-client-modal-btn" class="w-8 h-8 rounded border border-light-outline-variant flex items-center justify-center"><span class="material-symbols-outlined text-[18px]">close</span></button>
+      <div role="dialog" aria-modal="true" aria-labelledby="client-modal-title" class="w-full max-w-2xl max-h-[90vh] flex flex-col bg-light-surface-container-lowest border border-light-outline-variant rounded-md overflow-hidden">
+        <div class="px-gutter-xl py-gutter-md border-b border-light-outline-variant flex items-center justify-between shrink-0">
+          <h2 id="client-modal-title" class="font-headline text-headline-md text-light-on-surface truncate">Nuevo cliente</h2>
+          <button type="button" id="close-client-modal-btn" aria-label="Cerrar ficha de cliente" class="w-8 h-8 rounded border border-light-outline-variant flex items-center justify-center hover:bg-light-surface-container-low shrink-0"><span class="material-symbols-outlined text-[18px]">close</span></button>
         </div>
-        <form id="client-form" class="p-gutter-xl space-y-gutter-md">
-          <input type="hidden" id="cm-id" />
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
-            <div class="sm:col-span-2">
-              <label for="cm-name" class="block text-label-md mb-1">Nombre completo / Entidad *</label>
-              <input id="cm-name" type="text" required placeholder="Ej. Carlos Mendoza / Protectora..." class="w-full h-9 px-gutter-md rounded bg-light-surface-container-low border border-light-outline-variant text-body-sm" />
+
+        <!-- Pestañas de la ficha -->
+        <div role="tablist" aria-label="Secciones de la ficha del cliente" class="px-gutter-xl border-b border-light-outline-variant bg-light-surface-container-low/50 flex items-center gap-gutter-lg overflow-x-auto shrink-0">
+          <button type="button" role="tab" id="cm-tab-btn-general" data-cm-tab="general" aria-selected="true" aria-controls="cm-panel-general" class="cm-tab-btn py-2.5 border-b-2 border-light-primary text-label-lg text-light-primary inline-flex items-center gap-1.5 whitespace-nowrap">
+            <span class="material-symbols-outlined text-[17px]">person</span>
+            <span>Datos y contacto</span>
+          </button>
+          <button type="button" role="tab" id="cm-tab-btn-address" data-cm-tab="address" aria-selected="false" aria-controls="cm-panel-address" tabindex="-1" class="cm-tab-btn py-2.5 border-b-2 border-transparent text-label-lg text-light-on-surface-variant hover:text-light-on-surface inline-flex items-center gap-1.5 whitespace-nowrap">
+            <span class="material-symbols-outlined text-[17px]">location_on</span>
+            <span>Dirección y notas</span>
+          </button>
+          <button type="button" role="tab" id="cm-tab-btn-extra" data-cm-tab="extra" aria-selected="false" aria-controls="cm-panel-extra" tabindex="-1" class="cm-tab-btn py-2.5 border-b-2 border-transparent text-label-lg text-light-on-surface-variant hover:text-light-on-surface inline-flex items-center gap-1.5 whitespace-nowrap">
+            <span class="material-symbols-outlined text-[17px]">verified_user</span>
+            <span>Seguro, origen y RGPD</span>
+          </button>
+        </div>
+
+        <form id="client-form" novalidate aria-labelledby="client-modal-title" class="flex-1 min-h-0 flex flex-col">
+          <input type="hidden" id="cm-id" name="id" />
+          <div id="cm-live-status" aria-live="polite" class="visually-hidden"></div>
+
+          <div class="p-gutter-xl overflow-y-auto flex-1 space-y-gutter-md">
+            <!-- Pestaña 1: Datos y contacto -->
+            <div id="cm-panel-general" role="tabpanel" aria-labelledby="cm-tab-btn-general" class="space-y-gutter-md">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
+                <div class="sm:col-span-2">
+                  <label for="cm-name" class="block text-label-md mb-1">Nombre completo / Entidad <span aria-hidden="true" class="text-status-urgent-fg">*</span></label>
+                  <input id="cm-name" name="name" type="text" required autocomplete="name" placeholder="Ej. Carlos Mendoza / Protectora..." class="w-full h-9 px-gutter-md rounded bg-light-surface-container-low border border-light-outline-variant text-body-sm" />
+                </div>
+                <div>
+                  <label for="cm-type" class="block text-label-md mb-1">Tipo</label>
+                  <select id="cm-type" name="type" class="w-full h-9 px-gutter-md rounded bg-light-surface-container-low border border-light-outline-variant text-body-sm">
+                    <option value="Particular">Particular</option>
+                    <option value="Empresa">Empresa</option>
+                    <option value="Núcleo zoológico">Núcleo zoológico</option>
+                    <option value="Refugio / Protectora">Refugio / Protectora</option>
+                  </select>
+                </div>
+                <div>
+                  <label for="cm-dni" class="block text-label-md mb-1">DNI / NIF / NIE / CIF <span aria-hidden="true" class="text-status-urgent-fg">*</span></label>
+                  <input id="cm-dni" name="dni" type="text" required autocorrect="off" autocapitalize="characters" spellcheck="false" placeholder="51903421B" aria-invalid="false" class="w-full h-9 px-gutter-md rounded bg-light-surface-container-low border border-light-outline-variant font-mono text-body-sm uppercase" />
+                </div>
+                <div class="sm:col-span-2 -mt-1 space-y-1.5">
+                  <div class="flex items-start gap-2">
+                    <input id="cm-foreign-id" name="foreignId" type="checkbox" class="mt-0.5 rounded border-light-outline-variant text-light-primary focus:ring-light-primary/30" />
+                    <label for="cm-foreign-id" class="text-body-sm text-light-on-surface-variant cursor-pointer select-none">Identificación extranjera (desactivar validación de DNI / NIF / NIE / CIF)</label>
+                  </div>
+                  <p id="cm-dni-error" hidden class="text-label-sm text-status-urgent-fg flex items-start gap-1">
+                    <span class="material-symbols-outlined text-[15px] shrink-0 mt-0.5" aria-hidden="true">error</span>
+                    <span id="cm-dni-error-text"></span>
+                  </p>
+                </div>
+                <div>
+                  <label for="cm-dob" class="block text-label-md mb-1">Fecha de nacimiento</label>
+                  <input id="cm-dob" name="dob" type="date" autocomplete="bday" class="w-full h-9 px-gutter-md rounded bg-light-surface-container-low border border-light-outline-variant text-body-sm font-mono" />
+                </div>
+                <div>
+                  <label for="cm-sex" class="block text-label-md mb-1">Sexo</label>
+                  <select id="cm-sex" name="sex" class="w-full h-9 px-gutter-md rounded bg-light-surface-container-low border border-light-outline-variant text-body-sm">
+                    <option value="Sin especificar">Sin especificar</option>
+                    <option value="Hombre">Hombre</option>
+                    <option value="Mujer">Mujer</option>
+                    <option value="Otro">Otro</option>
+                  </select>
+                </div>
+                <div>
+                  <label for="cm-phone" class="block text-label-md mb-1">Teléfono <span aria-hidden="true" class="text-status-urgent-fg">*</span></label>
+                  <input id="cm-phone" name="phone" type="tel" required autocomplete="tel" placeholder="600 123 456" class="w-full h-9 px-gutter-md rounded bg-light-surface-container-low border border-light-outline-variant font-mono text-body-sm" />
+                </div>
+                <div>
+                  <label for="cm-phone2" class="block text-label-md mb-1">Otro teléfono</label>
+                  <input id="cm-phone2" name="phone2" type="tel" autocomplete="tel-national" placeholder="Fijo o contacto alternativo" class="w-full h-9 px-gutter-md rounded bg-light-surface-container-low border border-light-outline-variant font-mono text-body-sm" />
+                </div>
+                <div class="sm:col-span-2">
+                  <label for="cm-email" class="block text-label-md mb-1">Correo electrónico</label>
+                  <input id="cm-email" name="email" type="email" autocomplete="email" autocorrect="off" autocapitalize="none" spellcheck="false" placeholder="correo@ejemplo.es" class="w-full h-9 px-gutter-md rounded bg-light-surface-container-low border border-light-outline-variant text-body-sm" />
+                </div>
+              </div>
             </div>
-            <div>
-              <label for="cm-type" class="block text-label-md mb-1">Tipo</label>
-              <select id="cm-type" class="w-full h-9 px-gutter-md rounded bg-light-surface-container-low border border-light-outline-variant text-body-sm">
-                <option value="Particular">Particular</option>
-                <option value="Protectora">Protectora</option>
-              </select>
+
+            <!-- Pestaña 2: Dirección y notas -->
+            <div id="cm-panel-address" role="tabpanel" aria-labelledby="cm-tab-btn-address" hidden class="space-y-gutter-md">
+              <div class="grid grid-cols-1 sm:grid-cols-6 gap-gutter-md">
+                <div class="sm:col-span-6">
+                  <label for="cm-address" class="block text-label-md mb-1">Dirección</label>
+                  <input id="cm-address" name="address" type="text" autocomplete="street-address" placeholder="Calle, número, piso / puerta" class="w-full h-9 px-gutter-md rounded bg-light-surface-container-low border border-light-outline-variant text-body-sm" />
+                </div>
+                <div class="sm:col-span-2">
+                  <label for="cm-postal-code" class="block text-label-md mb-1">Código postal</label>
+                  <input id="cm-postal-code" name="postalCode" type="text" inputmode="numeric" maxlength="12" autocomplete="postal-code" placeholder="28009" class="w-full h-9 px-gutter-md rounded bg-light-surface-container-low border border-light-outline-variant font-mono text-body-sm" />
+                </div>
+                <div class="sm:col-span-4">
+                  <label for="cm-city" class="block text-label-md mb-1">Localidad</label>
+                  <input id="cm-city" name="city" type="text" autocomplete="address-level2" placeholder="Madrid" class="w-full h-9 px-gutter-md rounded bg-light-surface-container-low border border-light-outline-variant text-body-sm" />
+                </div>
+                <div class="sm:col-span-3">
+                  <label for="cm-province" class="block text-label-md mb-1">Provincia</label>
+                  <input id="cm-province" name="province" type="text" autocomplete="address-level1" placeholder="Madrid" class="w-full h-9 px-gutter-md rounded bg-light-surface-container-low border border-light-outline-variant text-body-sm" />
+                </div>
+                <div class="sm:col-span-3">
+                  <label for="cm-country" class="block text-label-md mb-1">País</label>
+                  <input id="cm-country" name="country" type="text" list="cm-country-list" autocomplete="country-name" placeholder="España" class="w-full h-9 px-gutter-md rounded bg-light-surface-container-low border border-light-outline-variant text-body-sm" />
+                  <datalist id="cm-country-list">
+                    <option value="España"></option>
+                    <option value="Portugal"></option>
+                    <option value="Francia"></option>
+                    <option value="Andorra"></option>
+                    <option value="Reino Unido"></option>
+                    <option value="Alemania"></option>
+                    <option value="Italia"></option>
+                    <option value="Países Bajos"></option>
+                    <option value="Bélgica"></option>
+                    <option value="Estados Unidos"></option>
+                  </datalist>
+                </div>
+                <div class="sm:col-span-6">
+                  <label for="cm-notes" class="block text-label-md mb-1">Notas de recepción</label>
+                  <textarea id="cm-notes" name="notes" rows="3" placeholder="Preferencias de contacto, personas autorizadas, avisos administrativos..." class="w-full p-gutter-sm rounded bg-light-surface-container-low border border-light-outline-variant text-body-sm"></textarea>
+                </div>
+              </div>
             </div>
-            <div>
-              <label for="cm-dni" class="block text-label-md mb-1">DNI / CIF *</label>
-              <input id="cm-dni" type="text" required placeholder="51903421M" class="w-full h-9 px-gutter-md rounded bg-light-surface-container-low border border-light-outline-variant font-mono text-body-sm" />
-            </div>
-            <div>
-              <label for="cm-phone" class="block text-label-md mb-1">Teléfono *</label>
-              <input id="cm-phone" type="text" required placeholder="600 123 456" class="w-full h-9 px-gutter-md rounded bg-light-surface-container-low border border-light-outline-variant font-mono text-body-sm" />
-            </div>
-            <div>
-              <label for="cm-email" class="block text-label-md mb-1">Correo electrónico</label>
-              <input id="cm-email" type="email" placeholder="correo@ejemplo.es" class="w-full h-9 px-gutter-md rounded bg-light-surface-container-low border border-light-outline-variant text-body-sm" />
-            </div>
-            <div class="sm:col-span-2">
-              <label for="cm-address" class="block text-label-md mb-1">Dirección</label>
-              <input id="cm-address" type="text" placeholder="Calle, número, ciudad" class="w-full h-9 px-gutter-md rounded bg-light-surface-container-low border border-light-outline-variant text-body-sm" />
-            </div>
-            <div class="sm:col-span-2">
-              <label for="cm-notes" class="block text-label-md mb-1">Notas de recepción</label>
-              <textarea id="cm-notes" rows="2" class="w-full p-gutter-sm rounded bg-light-surface-container-low border border-light-outline-variant text-body-sm"></textarea>
+
+            <!-- Pestaña 3: Seguro, origen y RGPD -->
+            <div id="cm-panel-extra" role="tabpanel" aria-labelledby="cm-tab-btn-extra" hidden class="space-y-gutter-lg">
+              <fieldset class="space-y-gutter-sm">
+                <legend class="text-label-sm uppercase tracking-wide text-light-outline mb-1">Seguro veterinario</legend>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
+                  <div>
+                    <label for="cm-insurer" class="block text-label-md mb-1">Aseguradora</label>
+                    <input id="cm-insurer" name="insurer" type="text" placeholder="Ej. Mapfre Mascotas, Barkibu, Adeslas..." class="w-full h-9 px-gutter-md rounded bg-light-surface-container-low border border-light-outline-variant text-body-sm" />
+                  </div>
+                  <div>
+                    <label for="cm-policy-number" class="block text-label-md mb-1">Número de póliza</label>
+                    <input id="cm-policy-number" name="policyNumber" type="text" autocorrect="off" spellcheck="false" placeholder="Ej. MPF-2026-88412" class="w-full h-9 px-gutter-md rounded bg-light-surface-container-low border border-light-outline-variant font-mono text-body-sm" />
+                  </div>
+                </div>
+              </fieldset>
+
+              <div class="border-t border-light-outline-variant pt-gutter-md">
+                <label for="cm-referral-source" class="block text-label-md mb-1">¿Cómo nos ha conocido?</label>
+                <select id="cm-referral-source" name="referralSource" class="w-full h-9 px-gutter-md rounded bg-light-surface-container-low border border-light-outline-variant text-body-sm">
+                  <option value="">Sin especificar</option>
+                  <option value="Instagram">Instagram</option>
+                  <option value="Facebook">Facebook</option>
+                  <option value="TikTok">TikTok</option>
+                  <option value="Google">Google</option>
+                  <option value="Anuncio en internet">Anuncio en internet</option>
+                  <option value="Recomendación de un cliente o amigo">Recomendación de un cliente o amigo</option>
+                  <option value="Derivado de otro veterinario">Derivado de otro veterinario</option>
+                  <option value="Página web de la clínica">Página web de la clínica</option>
+                  <option value="Clínica (cartel)">Clínica (cartel)</option>
+                  <option value="Otro">Otro</option>
+                </select>
+              </div>
+
+              <fieldset class="border-t border-light-outline-variant pt-gutter-md space-y-gutter-sm">
+                <legend class="text-label-sm uppercase tracking-wide text-light-outline mb-1">Protección de datos y comunicaciones</legend>
+                <label for="cm-rgpd" class="flex items-start gap-2.5 p-gutter-md rounded border border-light-outline-variant bg-light-surface-container-low/60 hover:bg-light-surface-container-low cursor-pointer">
+                  <input id="cm-rgpd" name="rgpdInformed" type="checkbox" class="mt-0.5 rounded border-light-outline-variant text-light-primary focus:ring-light-primary/30" />
+                  <span class="text-body-sm text-light-on-surface">Ha sido informado del tratamiento RGPD de sus datos</span>
+                </label>
+                <label for="cm-reminders" class="flex items-start gap-2.5 p-gutter-md rounded border border-light-outline-variant bg-light-surface-container-low/60 hover:bg-light-surface-container-low cursor-pointer">
+                  <input id="cm-reminders" name="acceptsReminders" type="checkbox" class="mt-0.5 rounded border-light-outline-variant text-light-primary focus:ring-light-primary/30" />
+                  <span class="text-body-sm text-light-on-surface">Acepta recibir recordatorios de cita</span>
+                </label>
+              </fieldset>
             </div>
           </div>
-          <div class="flex justify-end gap-gutter-sm pt-gutter-sm border-t border-light-outline-variant">
-            <button type="button" id="cancel-client-modal-btn" class="h-9 px-gutter-lg rounded border border-light-outline-variant text-label-lg">Cancelar</button>
-            <button type="submit" class="h-9 px-gutter-lg rounded bg-light-primary text-light-on-primary text-label-lg">Guardar cliente</button>
+
+          <div class="px-gutter-xl py-gutter-md border-t border-light-outline-variant bg-light-surface-container-low/40 flex items-center justify-between gap-gutter-sm shrink-0">
+            <span id="cm-form-feedback" class="text-label-sm text-status-urgent-fg truncate"></span>
+            <div class="flex items-center gap-gutter-sm shrink-0">
+              <button type="button" id="cancel-client-modal-btn" class="h-9 px-gutter-lg rounded border border-light-outline-variant bg-light-surface-container-lowest text-label-lg hover:bg-light-surface-container-low">Cancelar</button>
+              <button type="submit" class="h-9 px-gutter-lg rounded bg-light-primary text-light-on-primary text-label-lg hover:bg-light-primary-container">Guardar cliente</button>
+            </div>
           </div>
         </form>
       </div>
@@ -142,17 +286,40 @@ ${renderCoreRuntimeJs()}
       let detailPetSpecies = 'all';
       let detailPetPage = 1;
 
+      const CLIENT_TYPES = ['Particular', 'Empresa', 'Núcleo zoológico', 'Refugio / Protectora'];
+
+      function clientTypeBadgeHtml(type, compact) {
+        if (!type || type === 'Particular') return '';
+        const cls = compact
+          ? 'px-1.5 py-0.5 rounded-sm bg-light-secondary-container text-light-on-secondary-container text-[10px] font-semibold shrink-0'
+          : 'px-1.5 py-0.5 rounded-sm bg-light-secondary-container text-light-on-secondary-container text-label-sm shrink-0';
+        return '<span class="' + cls + '">' + escHtml(type) + '</span>';
+      }
+
+      function formatDobDisplay(iso) {
+        if (!iso || !/^\\d{4}-\\d{2}-\\d{2}$/.test(iso)) return '';
+        const [y, m, d] = iso.split('-');
+        return d + '/' + m + '/' + y;
+      }
+
       function getFilteredClients() {
         const q = document.getElementById('client-filter-input').value.trim().toLowerCase();
         const st = document.getElementById('client-status-filter').value;
         return state.clients.filter(c => {
           const pets = state.pets.filter(p => p.clientId === c.id);
           const debt = getClientPendingDebt(c.id);
-          if (st === 'Protectora' && c.type !== 'Protectora') return false;
+          if (CLIENT_TYPES.includes(st) && c.type !== st) return false;
           if (st === 'debt' && debt <= 0) return false;
           if (['Plan activo', 'Cita próxima', 'Activo'].includes(st) && c.status !== st) return false;
           if (!q) return true;
-          return c.name.toLowerCase().includes(q) || c.phone.toLowerCase().includes(q) || c.dni.toLowerCase().includes(q) || pets.some(p => p.name.toLowerCase().includes(q) || (p.chip || '').toLowerCase().includes(q));
+          return c.name.toLowerCase().includes(q)
+            || (c.phone || '').toLowerCase().includes(q)
+            || (c.phone2 || '').toLowerCase().includes(q)
+            || (c.dni || '').toLowerCase().includes(q)
+            || (c.city || '').toLowerCase().includes(q)
+            || (c.insurer || '').toLowerCase().includes(q)
+            || (c.policyNumber || '').toLowerCase().includes(q)
+            || pets.some(p => p.name.toLowerCase().includes(q) || (p.chip || '').toLowerCase().includes(q));
         });
       }
 
@@ -174,9 +341,9 @@ ${renderCoreRuntimeJs()}
             <div class="min-w-0">
               <div class="flex items-center gap-1.5">
                 <p class="text-title-md text-light-on-surface truncate">\${escHtml(c.name)}</p>
-                \${c.type === 'Protectora' ? '<span class="px-1.5 py-0.5 rounded-sm bg-light-secondary-container text-light-on-secondary-container text-[10px] font-semibold shrink-0">Protectora</span>' : ''}
+                \${clientTypeBadgeHtml(c.type, true)}
               </div>
-              <p class="text-label-sm font-mono text-light-outline truncate">\${escHtml(c.dni)}</p>
+              <p class="text-label-sm font-mono text-light-outline truncate">\${escHtml(c.dni)}\${c.foreignId ? ' · Ext.' : ''}</p>
             </div>
             <span class="font-mono text-body-sm text-light-on-surface">\${escHtml(c.phone)}</span>
             <p class="text-body-sm text-light-on-surface-variant truncate">\${pets.length === 0 ? 'Sin mascotas' : (pets.length <= 3 ? pets.map(p => p.name).join(', ') : escHtml(pets.slice(0, 2).map(p => p.name).join(', ')) + ' <span class="px-1.5 py-0.5 rounded-sm bg-light-surface-container text-light-on-surface-variant font-mono text-[11px]">+' + (pets.length - 2) + ' más</span>')}</p>
@@ -218,26 +385,43 @@ ${renderCoreRuntimeJs()}
         const apts = state.appointments.filter(a => a.clientId === c.id).slice(0, 4);
         const debt = getClientPendingDebt(c.id);
 
+        const fullAddr = formatClientAddress(c);
+        const dobTxt = formatDobDisplay(c.dob);
+        const demoParts = [dobTxt ? 'Nac.: ' + dobTxt : '', (c.sex && c.sex !== 'Sin especificar') ? c.sex : ''].filter(Boolean);
+
         const panel = document.getElementById('client-detail-panel');
         panel.innerHTML = \`
           <div class="flex items-start justify-between gap-2">
             <div class="min-w-0">
               <div class="flex items-center gap-1.5 flex-wrap">
                 <h2 class="font-headline text-headline-md text-light-on-surface truncate">\${escHtml(c.name)}</h2>
-                \${c.type === 'Protectora' ? '<span class="px-1.5 py-0.5 rounded-sm bg-light-secondary-container text-light-on-secondary-container text-label-sm">Protectora</span>' : ''}
+                \${clientTypeBadgeHtml(c.type, false)}
               </div>
-              <p class="text-label-md font-mono text-light-outline mt-0.5">\${escHtml(c.dni)} · \${escHtml(c.plan)}</p>
+              <p class="text-label-md font-mono text-light-outline mt-0.5">\${escHtml(c.dni)}\${c.foreignId ? ' · ID extranjera' : ''} · \${escHtml(c.plan)}</p>
             </div>
             <button type="button" id="edit-client-btn" aria-label="Editar datos del cliente" class="h-8 px-gutter-md rounded border border-light-outline-variant text-label-md text-light-on-surface hover:bg-light-surface-container-low inline-flex items-center gap-1 shrink-0">
               <span class="material-symbols-outlined text-[16px]">group</span><span>Cliente</span>
             </button>
           </div>
 
-          <!-- Datos de contacto -->
+          <!-- Datos de contacto y ficha -->
           <div class="space-y-1 text-body-sm border-t border-light-outline-variant pt-gutter-md">
-            <p><span class="text-light-outline">Teléfono:</span> <strong class="font-mono">\${escHtml(c.phone)}</strong></p>
+            <p><span class="text-light-outline">Teléfono:</span> <strong class="font-mono">\${escHtml(c.phone)}</strong>\${c.phone2 ? ' <span class="text-light-outline">· Alt.:</span> <span class="font-mono">' + escHtml(c.phone2) + '</span>' : ''}</p>
             <p><span class="text-light-outline">Email:</span> \${escHtml(c.email || '—')}</p>
-            <p><span class="text-light-outline">Dirección:</span> \${escHtml(c.address || '—')}</p>
+            <p><span class="text-light-outline">Dirección:</span> \${escHtml(fullAddr || '—')}</p>
+            \${demoParts.length ? '<p><span class="text-light-outline">Datos personales:</span> ' + escHtml(demoParts.join(' · ')) + '</p>' : ''}
+            \${(c.insurer || c.policyNumber) ? '<p><span class="text-light-outline">Seguro:</span> ' + escHtml(c.insurer || 'Aseguradora sin indicar') + (c.policyNumber ? ' · <span class="font-mono">' + escHtml(c.policyNumber) + '</span>' : '') + '</p>' : ''}
+            \${c.referralSource ? '<p><span class="text-light-outline">Origen:</span> ' + escHtml(c.referralSource) + '</p>' : ''}
+            <div class="flex flex-wrap items-center gap-1.5 pt-1.5">
+              <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-sm text-[11px] font-medium \${c.rgpdInformed ? 'bg-status-confirmed-bg text-status-confirmed-fg' : 'bg-light-surface-container text-light-outline'}">
+                <span class="material-symbols-outlined text-[13px]">\${c.rgpdInformed ? 'verified_user' : 'gpp_maybe'}</span>
+                <span>\${c.rgpdInformed ? 'RGPD informado' : 'RGPD pendiente'}</span>
+              </span>
+              <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-sm text-[11px] font-medium \${c.acceptsReminders ? 'bg-status-confirmed-bg text-status-confirmed-fg' : 'bg-light-surface-container text-light-outline'}">
+                <span class="material-symbols-outlined text-[13px]">\${c.acceptsReminders ? 'notifications_active' : 'notifications_off'}</span>
+                <span>\${c.acceptsReminders ? 'Recordatorios cita' : 'Sin recordatorios'}</span>
+              </span>
+            </div>
           </div>
 
           <!-- Bloque Saldo / Deuda pendiente -->
@@ -363,16 +547,166 @@ ${renderCoreRuntimeJs()}
         });
       }
 
+      const CM_TAB_KEYS = ['general', 'address', 'extra'];
+      let activeClientModalTab = 'general';
+      let cmDniTouched = false;
+
+      function setClientModalTab(tabKey) {
+        activeClientModalTab = CM_TAB_KEYS.includes(tabKey) ? tabKey : 'general';
+        CM_TAB_KEYS.forEach(k => {
+          const btn = document.getElementById('cm-tab-btn-' + k);
+          const panel = document.getElementById('cm-panel-' + k);
+          const isActive = k === activeClientModalTab;
+          if (btn) {
+            btn.setAttribute('aria-selected', isActive ? 'true' : 'false');
+            btn.tabIndex = isActive ? 0 : -1;
+            btn.className = 'cm-tab-btn py-2.5 border-b-2 text-label-lg inline-flex items-center gap-1.5 whitespace-nowrap '
+              + (isActive ? 'border-light-primary text-light-primary' : 'border-transparent text-light-on-surface-variant hover:text-light-on-surface');
+          }
+          if (panel) panel.hidden = !isActive;
+        });
+      }
+
+      document.querySelectorAll('.cm-tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => setClientModalTab(btn.dataset.cmTab));
+        btn.addEventListener('keydown', (e) => {
+          const idx = CM_TAB_KEYS.indexOf(btn.dataset.cmTab);
+          if (e.key === 'ArrowRight') {
+            e.preventDefault();
+            const next = CM_TAB_KEYS[(idx + 1) % CM_TAB_KEYS.length];
+            setClientModalTab(next);
+            document.getElementById('cm-tab-btn-' + next)?.focus();
+          } else if (e.key === 'ArrowLeft') {
+            e.preventDefault();
+            const prev = CM_TAB_KEYS[(idx - 1 + CM_TAB_KEYS.length) % CM_TAB_KEYS.length];
+            setClientModalTab(prev);
+            document.getElementById('cm-tab-btn-' + prev)?.focus();
+          }
+        });
+      });
+
+      function clearClientDniError() {
+        const dniInput = document.getElementById('cm-dni');
+        const errWrap = document.getElementById('cm-dni-error');
+        const errText = document.getElementById('cm-dni-error-text');
+        dniInput.setCustomValidity('');
+        dniInput.setAttribute('aria-invalid', 'false');
+        dniInput.removeAttribute('aria-describedby');
+        errWrap.hidden = true;
+        errText.textContent = '';
+      }
+
+      function validateClientDniField(forceShow) {
+        const dniInput = document.getElementById('cm-dni');
+        const foreignCb = document.getElementById('cm-foreign-id');
+        const errWrap = document.getElementById('cm-dni-error');
+        const errText = document.getElementById('cm-dni-error-text');
+        const live = document.getElementById('cm-live-status');
+        const val = dniInput.value.trim();
+
+        if (!val) {
+          if (forceShow) {
+            const msg = 'Introduce la identificación fiscal del cliente.';
+            dniInput.setCustomValidity(msg);
+            dniInput.setAttribute('aria-invalid', 'true');
+            dniInput.setAttribute('aria-describedby', 'cm-dni-error');
+            errText.textContent = msg;
+            errWrap.hidden = false;
+            live.textContent = msg;
+          } else {
+            clearClientDniError();
+          }
+          return false;
+        }
+
+        if (foreignCb.checked) {
+          clearClientDniError();
+          return true;
+        }
+
+        const res = validateSpanishTaxId(val);
+        if (res.valid) {
+          clearClientDniError();
+          return true;
+        }
+
+        if (forceShow || cmDniTouched) {
+          dniInput.setCustomValidity(res.message);
+          dniInput.setAttribute('aria-invalid', 'true');
+          dniInput.setAttribute('aria-describedby', 'cm-dni-error');
+          errText.textContent = res.message;
+          errWrap.hidden = false;
+          live.textContent = res.message;
+        }
+        return false;
+      }
+
+      document.getElementById('client-form').addEventListener('input', (e) => {
+        const el = e.target;
+        if (!el || el.id === 'cm-dni' || el.getAttribute('aria-invalid') !== 'true') return;
+        if (el.checkValidity()) {
+          el.setAttribute('aria-invalid', 'false');
+          document.getElementById('cm-form-feedback').textContent = '';
+        }
+      });
+
+      document.getElementById('cm-dni').addEventListener('blur', () => {
+        if (document.getElementById('cm-dni').value.trim()) cmDniTouched = true;
+        validateClientDniField(false);
+      });
+      document.getElementById('cm-dni').addEventListener('input', () => {
+        const dniInput = document.getElementById('cm-dni');
+        if (dniInput.getAttribute('aria-invalid') === 'true') {
+          const val = dniInput.value.trim();
+          if (document.getElementById('cm-foreign-id').checked || (val && validateSpanishTaxId(val).valid)) {
+            clearClientDniError();
+            document.getElementById('cm-form-feedback').textContent = '';
+          }
+        }
+      });
+      document.getElementById('cm-foreign-id').addEventListener('change', (e) => {
+        const dniInput = document.getElementById('cm-dni');
+        dniInput.placeholder = e.target.checked ? 'Pasaporte o ID fiscal extranjero' : '51903421B';
+        if (e.target.checked) {
+          clearClientDniError();
+          document.getElementById('cm-form-feedback').textContent = '';
+        } else if (dniInput.value.trim()) {
+          cmDniTouched = true;
+          validateClientDniField(true);
+        }
+      });
+
       function openClientModal(client) {
+        cmDniTouched = false;
+        clearClientDniError();
+        document.getElementById('cm-form-feedback').textContent = '';
+        document.getElementById('client-form').querySelectorAll('[aria-invalid="true"]').forEach(el => el.setAttribute('aria-invalid', 'false'));
+
         document.getElementById('client-modal-title').textContent = client ? 'Editar cliente · ' + client.name : 'Nuevo cliente';
         document.getElementById('cm-id').value = client ? client.id : '';
         document.getElementById('cm-name').value = client ? client.name : '';
-        document.getElementById('cm-type').value = client ? client.type : 'Particular';
-        document.getElementById('cm-dni').value = client ? client.dni : '';
-        document.getElementById('cm-phone').value = client ? client.phone : '';
+        document.getElementById('cm-type').value = client ? (client.type === 'Protectora' ? 'Refugio / Protectora' : (client.type || 'Particular')) : 'Particular';
+        document.getElementById('cm-dni').value = client ? (client.dni || '') : '';
+        document.getElementById('cm-foreign-id').checked = client ? !!client.foreignId : false;
+        document.getElementById('cm-dni').placeholder = (client && client.foreignId) ? 'Pasaporte o ID fiscal extranjero' : '51903421B';
+        document.getElementById('cm-dob').value = client ? (client.dob || '') : '';
+        document.getElementById('cm-sex').value = client ? (client.sex || 'Sin especificar') : 'Sin especificar';
+        document.getElementById('cm-phone').value = client ? (client.phone || '') : '';
+        document.getElementById('cm-phone2').value = client ? (client.phone2 || '') : '';
         document.getElementById('cm-email').value = client ? (client.email || '') : '';
         document.getElementById('cm-address').value = client ? (client.address || '') : '';
+        document.getElementById('cm-postal-code').value = client ? (client.postalCode || '') : '';
+        document.getElementById('cm-city').value = client ? (client.city || '') : '';
+        document.getElementById('cm-province').value = client ? (client.province || '') : '';
+        document.getElementById('cm-country').value = client ? (client.country || 'España') : 'España';
         document.getElementById('cm-notes').value = client ? (client.notes || '') : '';
+        document.getElementById('cm-insurer').value = client ? (client.insurer || '') : '';
+        document.getElementById('cm-policy-number').value = client ? (client.policyNumber || '') : '';
+        document.getElementById('cm-referral-source').value = client ? (client.referralSource || '') : '';
+        document.getElementById('cm-rgpd').checked = client ? !!client.rgpdInformed : false;
+        document.getElementById('cm-reminders').checked = client ? (client.acceptsReminders !== undefined ? !!client.acceptsReminders : true) : true;
+
+        setClientModalTab('general');
         document.getElementById('client-modal').hidden = false;
       }
 
@@ -382,15 +716,58 @@ ${renderCoreRuntimeJs()}
       document.getElementById('cancel-client-modal-btn').addEventListener('click', closeCliModal);
       document.getElementById('client-form').addEventListener('submit', (e) => {
         e.preventDefault();
+        const form = e.currentTarget;
+        const feedback = document.getElementById('cm-form-feedback');
+        feedback.textContent = '';
+
+        const dniOk = validateClientDniField(true);
+        const fields = [...form.querySelectorAll('input, select, textarea')];
+        let firstInvalid = null;
+        for (const field of fields) {
+          if (field.type === 'hidden') continue;
+          const valid = field.checkValidity();
+          field.setAttribute('aria-invalid', valid ? 'false' : 'true');
+          if (!valid && !firstInvalid) firstInvalid = field;
+        }
+        if (!dniOk && !firstInvalid) firstInvalid = document.getElementById('cm-dni');
+
+        if (firstInvalid) {
+          const panel = firstInvalid.closest('[role="tabpanel"]');
+          if (panel) {
+            const tabKey = panel.id.replace('cm-panel-', '');
+            setClientModalTab(tabKey);
+          }
+          feedback.textContent = firstInvalid.validationMessage || 'Revisa los campos obligatorios marcados.';
+          firstInvalid.focus();
+          return;
+        }
+
         const id = document.getElementById('cm-id').value;
+        const foreignId = document.getElementById('cm-foreign-id').checked;
+        const rawDni = document.getElementById('cm-dni').value.trim();
+        const normalizedDni = foreignId ? rawDni : rawDni.toUpperCase().replace(/[\\s\\-./]/g, '');
+
         const payload = {
           name: document.getElementById('cm-name').value.trim(),
           type: document.getElementById('cm-type').value,
-          dni: document.getElementById('cm-dni').value.trim(),
+          dni: normalizedDni,
+          foreignId,
+          dob: document.getElementById('cm-dob').value,
+          sex: document.getElementById('cm-sex').value,
           phone: document.getElementById('cm-phone').value.trim(),
+          phone2: document.getElementById('cm-phone2').value.trim(),
           email: document.getElementById('cm-email').value.trim(),
           address: document.getElementById('cm-address').value.trim(),
+          postalCode: document.getElementById('cm-postal-code').value.trim(),
+          city: document.getElementById('cm-city').value.trim(),
+          province: document.getElementById('cm-province').value.trim(),
+          country: document.getElementById('cm-country').value.trim() || 'España',
           notes: document.getElementById('cm-notes').value.trim(),
+          insurer: document.getElementById('cm-insurer').value.trim(),
+          policyNumber: document.getElementById('cm-policy-number').value.trim(),
+          referralSource: document.getElementById('cm-referral-source').value,
+          rgpdInformed: document.getElementById('cm-rgpd').checked,
+          acceptsReminders: document.getElementById('cm-reminders').checked,
         };
         if (id) {
           const existing = state.clients.find(x => x.id === id);

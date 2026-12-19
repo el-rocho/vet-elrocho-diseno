@@ -1084,7 +1084,7 @@ ${renderCoreRuntimeJs()}
         const batchBtn = document.getElementById('start-batch-btn');
         if (batchBtn) {
           const ownerPetsCount = cId ? state.pets.filter(p => p.clientId === cId).length : 0;
-          batchBtn.hidden = !(ownerPetsCount >= 2 || (owner && owner.type === 'Protectora'));
+          batchBtn.hidden = !(ownerPetsCount >= 2 || (owner && ['Refugio / Protectora', 'Protectora', 'Núcleo zoológico'].includes(owner.type)));
           const bqs = new URLSearchParams({ from: 'cita' });
           if (currentApt) bqs.set('appointmentId', currentApt.id);
           if (cId) bqs.set('clientId', cId);

@@ -147,10 +147,23 @@ export const CANONICAL_SEED = {
       id: "cli1",
       name: "Carlos Mendoza",
       type: "Particular",
-      dni: "51903421M",
+      dni: "51903421B",
+      foreignId: false,
+      dob: "1984-05-18",
+      sex: "Hombre",
       phone: "612 340 891",
+      phone2: "914 203 118",
       email: "cmendoza@correo.es",
-      address: "Av. de América 18, 1º A · Madrid",
+      address: "Av. de América 18, 1º A",
+      postalCode: "28028",
+      city: "Madrid",
+      province: "Madrid",
+      country: "España",
+      insurer: "Mapfre Mascotas",
+      policyNumber: "MPF-2026-88412",
+      referralSource: "Recomendación de un cliente o amigo",
+      rgpdInformed: true,
+      acceptsReminders: true,
       plan: "Plan Preventivo Anual",
       status: "Cita próxima",
       lastVisit: "17 dic 2026",
@@ -160,11 +173,24 @@ export const CANONICAL_SEED = {
     {
       id: "cli-shelter",
       name: "Protectora Huellas del Sur",
-      type: "Protectora",
-      dni: "G84920134",
+      type: "Refugio / Protectora",
+      dni: "G84920131",
+      foreignId: false,
+      dob: "",
+      sex: "Sin especificar",
       phone: "916 420 815",
+      phone2: "644 902 110",
       email: "veterinaria@huellasdelsur.org",
-      address: "Camino de la Vega s/n · Getafe, Madrid",
+      address: "Camino de la Vega s/n",
+      postalCode: "28901",
+      city: "Getafe",
+      province: "Madrid",
+      country: "España",
+      insurer: "",
+      policyNumber: "",
+      referralSource: "Derivado de otro veterinario",
+      rgpdInformed: true,
+      acceptsReminders: true,
       plan: "Convenio Protectora",
       status: "Cita próxima",
       lastVisit: "17 dic 2026",
@@ -175,10 +201,23 @@ export const CANONICAL_SEED = {
       id: "cli2",
       name: "Andrés Salgado",
       type: "Particular",
-      dni: "08451290S",
+      dni: "08451290D",
+      foreignId: false,
+      dob: "1979-11-03",
+      sex: "Hombre",
       phone: "612 340 918",
+      phone2: "",
       email: "andres.salgado@correo.es",
-      address: "C/ Alcalá 214, 5º D · Madrid",
+      address: "C/ Alcalá 214, 5º D",
+      postalCode: "28028",
+      city: "Madrid",
+      province: "Madrid",
+      country: "España",
+      insurer: "Santalucía Mascotas",
+      policyNumber: "STL-901244",
+      referralSource: "Google",
+      rgpdInformed: true,
+      acceptsReminders: true,
       plan: "Plan Preventivo Anual",
       status: "Plan activo",
       lastVisit: "17 dic 2026",
@@ -189,10 +228,23 @@ export const CANONICAL_SEED = {
       id: "cli3",
       name: "Elena Navarro",
       type: "Particular",
-      dni: "39104822N",
+      dni: "39104822S",
+      foreignId: false,
+      dob: "1991-02-24",
+      sex: "Mujer",
       phone: "645 812 034",
+      phone2: "",
       email: "elena.navarro@correo.es",
-      address: "C/ Velázquez 89, 2º Izq · Madrid",
+      address: "C/ Velázquez 89, 2º Izq",
+      postalCode: "28006",
+      city: "Madrid",
+      province: "Madrid",
+      country: "España",
+      insurer: "Barkibu",
+      policyNumber: "BKB-448210",
+      referralSource: "Instagram",
+      rgpdInformed: true,
+      acceptsReminders: true,
       plan: "Plan Senior Felino",
       status: "Plan activo",
       lastVisit: "17 dic 2026",
@@ -203,10 +255,23 @@ export const CANONICAL_SEED = {
       id: "cli4",
       name: "Lucía Fernández",
       type: "Particular",
-      dni: "47291834L",
+      dni: "47291834Q",
+      foreignId: false,
+      dob: "1988-09-12",
+      sex: "Mujer",
       phone: "678 192 445",
+      phone2: "",
       email: "lucia.fernandez@correo.es",
-      address: "C/ Mayor 42, 3º B · Madrid",
+      address: "C/ Mayor 42, 3º B",
+      postalCode: "28013",
+      city: "Madrid",
+      province: "Madrid",
+      country: "España",
+      insurer: "",
+      policyNumber: "",
+      referralSource: "Clínica (cartel)",
+      rgpdInformed: true,
+      acceptsReminders: false,
       plan: "Sin plan",
       status: "Activo",
       lastVisit: "14 dic 2026",
@@ -217,10 +282,23 @@ export const CANONICAL_SEED = {
       id: "cli5",
       name: "Patricia Morales",
       type: "Particular",
-      dni: "50291847P",
+      dni: "50291847R",
+      foreignId: false,
+      dob: "1982-07-30",
+      sex: "Mujer",
       phone: "689 441 720",
+      phone2: "915 760 442",
       email: "pmorales@correo.es",
-      address: "C/ Goya 64, 4º C · Madrid",
+      address: "C/ Goya 64, 4º C",
+      postalCode: "28001",
+      city: "Madrid",
+      province: "Madrid",
+      country: "España",
+      insurer: "Adeslas Mascotas",
+      policyNumber: "ADE-772190",
+      referralSource: "Página web de la clínica",
+      rgpdInformed: true,
+      acceptsReminders: true,
       plan: "Sin plan",
       status: "Activo",
       lastVisit: "17 dic 2026",
@@ -231,10 +309,23 @@ export const CANONICAL_SEED = {
       id: "cli6",
       name: "Sofía Ortega",
       type: "Particular",
-      dni: "44810293R",
+      dni: "44810293Z",
+      foreignId: false,
+      dob: "1994-04-08",
+      sex: "Mujer",
       phone: "633 774 510",
+      phone2: "",
       email: "sofia.ortega@correo.es",
-      address: "Pº de la Castellana 120 · Madrid",
+      address: "Pº de la Castellana 120",
+      postalCode: "28046",
+      city: "Madrid",
+      province: "Madrid",
+      country: "España",
+      insurer: "",
+      policyNumber: "",
+      referralSource: "TikTok",
+      rgpdInformed: false,
+      acceptsReminders: true,
       plan: "Sin plan",
       status: "Activo",
       lastVisit: "17 dic 2026",
@@ -245,10 +336,23 @@ export const CANONICAL_SEED = {
       id: "cli7",
       name: "Roberto Díaz",
       type: "Particular",
-      dni: "11928374D",
+      dni: "11928374E",
+      foreignId: false,
+      dob: "1975-12-19",
+      sex: "Hombre",
       phone: "622 908 112",
+      phone2: "622 908 113",
       email: "roberto.diaz@correo.es",
-      address: "C/ Serrano 32, Bajo B · Madrid",
+      address: "C/ Serrano 32, Bajo B",
+      postalCode: "28001",
+      city: "Madrid",
+      province: "Madrid",
+      country: "España",
+      insurer: "",
+      policyNumber: "",
+      referralSource: "Facebook",
+      rgpdInformed: true,
+      acceptsReminders: true,
       plan: "Sin plan",
       status: "Activo",
       lastVisit: "17 dic 2026",
@@ -259,10 +363,23 @@ export const CANONICAL_SEED = {
       id: "cli8",
       name: "Hugo Ramos",
       type: "Particular",
-      dni: "72819304H",
+      dni: "72819304Q",
+      foreignId: false,
+      dob: "1986-03-15",
+      sex: "Hombre",
       phone: "688 776 655",
+      phone2: "",
       email: "hugo.ramos@correo.es",
-      address: "C/ Narváez 15, 2º D · Madrid",
+      address: "C/ Narváez 15, 2º D",
+      postalCode: "28009",
+      city: "Madrid",
+      province: "Madrid",
+      country: "España",
+      insurer: "Kalibo",
+      policyNumber: "KLB-31098",
+      referralSource: "Anuncio en internet",
+      rgpdInformed: true,
+      acceptsReminders: true,
       plan: "Plan Preventivo Anual",
       status: "Cita próxima",
       lastVisit: "14 dic 2026",
@@ -273,10 +390,23 @@ export const CANONICAL_SEED = {
       id: "cli9",
       name: "Laura Serrano",
       type: "Particular",
-      dni: "49102837W",
+      dni: "49102837E",
+      foreignId: false,
+      dob: "1990-08-21",
+      sex: "Mujer",
       phone: "645 118 209",
+      phone2: "",
       email: "laura.serrano@correo.es",
-      address: "C/ O'Donnell 31, 4º A · Madrid",
+      address: "C/ O'Donnell 31, 4º A",
+      postalCode: "28009",
+      city: "Madrid",
+      province: "Madrid",
+      country: "España",
+      insurer: "",
+      policyNumber: "",
+      referralSource: "Clínica (cartel)",
+      rgpdInformed: true,
+      acceptsReminders: true,
       plan: "Sin plan",
       status: "Activo",
       lastVisit: "16 dic 2026",
@@ -1460,6 +1590,8 @@ export function renderHead(pageTitle) {
       .sidebar-collapsed .nav-submenu-indent { margin-left: 0; padding-left: 0; border-left-width: 0; }
       .modal-surface { transition: opacity 180ms cubic-bezier(0.2, 0, 0, 1); }
       [hidden] { display: none !important; }
+      .visually-hidden { position: absolute !important; clip-path: inset(50%) !important; overflow: hidden !important; width: 1px !important; height: 1px !important; margin: -1px !important; padding: 0 !important; border: 0 !important; white-space: nowrap !important; }
+      :is(input, select, textarea):is(:user-invalid, [aria-invalid="true"]) { border-color: #BA1A1A !important; background-color: #FEF2F2 !important; }
     </style>
   </head>`;
 }
@@ -2110,6 +2242,44 @@ export function renderCoreRuntimeJs() {
                 dirty = true;
               }
               (parsed.sales || []).forEach(s => { if (s.status === 'Enviada a facturación') { s.status = 'Borrador'; dirty = true; } });
+              if (!parsed._clientProfileV2Migrated) {
+                const oldSeedDniMap = {
+                  '51903421M': '51903421B',
+                  'G84920134': 'G84920131',
+                  '08451290S': '08451290D',
+                  '39104822N': '39104822S',
+                  '47291834L': '47291834Q',
+                  '50291847P': '50291847R',
+                  '44810293R': '44810293Z',
+                  '11928374D': '11928374E',
+                  '72819304H': '72819304Q',
+                  '49102837W': '49102837E',
+                };
+                const seedClientMap = new Map(SEED_DATA.clients.map(sc => [sc.id, sc]));
+                (parsed.clients || []).forEach(c => {
+                  if (c.type === 'Protectora') c.type = 'Refugio / Protectora';
+                  if (c.dni && oldSeedDniMap[c.dni]) c.dni = oldSeedDniMap[c.dni];
+                  const sc = seedClientMap.get(c.id);
+                  if (sc && typeof c.address === 'string' && c.address.includes(' · ') && !c.postalCode && !c.city) {
+                    c.address = sc.address;
+                  }
+                  if (c.foreignId === undefined) c.foreignId = sc ? !!sc.foreignId : false;
+                  if (c.dob === undefined) c.dob = sc ? (sc.dob || '') : '';
+                  if (c.sex === undefined) c.sex = sc ? (sc.sex || 'Sin especificar') : 'Sin especificar';
+                  if (c.phone2 === undefined) c.phone2 = sc ? (sc.phone2 || '') : '';
+                  if (c.postalCode === undefined) c.postalCode = sc ? (sc.postalCode || '') : '';
+                  if (c.city === undefined) c.city = sc ? (sc.city || '') : '';
+                  if (c.province === undefined) c.province = sc ? (sc.province || '') : '';
+                  if (c.country === undefined) c.country = sc ? (sc.country || 'España') : 'España';
+                  if (c.insurer === undefined) c.insurer = sc ? (sc.insurer || '') : '';
+                  if (c.policyNumber === undefined) c.policyNumber = sc ? (sc.policyNumber || '') : '';
+                  if (c.referralSource === undefined) c.referralSource = sc ? (sc.referralSource || '') : '';
+                  if (c.rgpdInformed === undefined) c.rgpdInformed = sc ? !!sc.rgpdInformed : false;
+                  if (c.acceptsReminders === undefined) c.acceptsReminders = sc ? !!sc.acceptsReminders : true;
+                });
+                parsed._clientProfileV2Migrated = true;
+                dirty = true;
+              }
               if (dirty) saveState(parsed);
               return parsed;
             }
@@ -2138,8 +2308,56 @@ export function renderCoreRuntimeJs() {
       }
 
       function getClientById(id) {
-        if (id === 'walkin') return { id: 'walkin', name: 'Cliente de paso', type: 'Mostrador', dni: '—', phone: '—', email: '—', address: '—' };
+        if (id === 'walkin') return { id: 'walkin', name: 'Cliente de paso', type: 'Mostrador', dni: '—', phone: '—', phone2: '', email: '—', address: '—' };
         return state.clients.find(c => c.id === id) || state.clients[0];
+      }
+
+      function formatClientAddress(c) {
+        if (!c) return '';
+        const cpCity = [c.postalCode, c.city].filter(Boolean).join(' ');
+        const prov = (c.province && c.province.trim().toLowerCase() !== (c.city || '').trim().toLowerCase()) ? c.province.trim() : '';
+        return [c.address, cpCity, prov, c.country].map(v => (v || '').trim()).filter(Boolean).join(', ');
+      }
+
+      function validateSpanishTaxId(raw) {
+        const cleaned = String(raw || '').toUpperCase().replace(/[\\s\\-./]/g, '');
+        if (!cleaned) return { valid: false, kind: null, normalized: '', message: 'Introduce un DNI, NIF, NIE o CIF.' };
+        const letters = 'TRWAGMYFPDXBNJZSQVHLCKE';
+        if (/^[0-9]{8}[A-Z]$/.test(cleaned)) {
+          const expected = letters[Number(cleaned.slice(0, 8)) % 23];
+          return cleaned[8] === expected
+            ? { valid: true, kind: 'DNI / NIF', normalized: cleaned, message: '' }
+            : { valid: false, kind: 'DNI / NIF', normalized: cleaned, message: 'Letra de control incorrecta para este DNI/NIF (esperada: ' + expected + ').' };
+        }
+        if (/^[XYZ][0-9]{7}[A-Z]$/.test(cleaned)) {
+          const prefixMap = { X: '0', Y: '1', Z: '2' };
+          const num = Number(prefixMap[cleaned[0]] + cleaned.slice(1, 8));
+          const expected = letters[num % 23];
+          return cleaned[8] === expected
+            ? { valid: true, kind: 'NIE', normalized: cleaned, message: '' }
+            : { valid: false, kind: 'NIE', normalized: cleaned, message: 'Letra de control incorrecta para este NIE (esperada: ' + expected + ').' };
+        }
+        if (/^[ABCDEFGHJNPQRSUVW][0-9]{7}[0-9A-J]$/.test(cleaned)) {
+          const first = cleaned[0];
+          const digits = cleaned.slice(1, 8);
+          const ctrl = cleaned[8];
+          let sumEven = 0, sumOdd = 0;
+          for (let i = 0; i < 7; i++) {
+            const d = Number(digits[i]);
+            if (i % 2 === 1) sumEven += d;
+            else { const x = d * 2; sumOdd += Math.floor(x / 10) + (x % 10); }
+          }
+          const unit = (10 - ((sumEven + sumOdd) % 10)) % 10;
+          const expectedDigit = String(unit);
+          const expectedLetter = 'JABCDEFGHI'[unit];
+          const letterOnly = 'NPQRSW'.includes(first);
+          const digitOnly = 'ABEH'.includes(first);
+          const ok = letterOnly ? ctrl === expectedLetter : (digitOnly ? ctrl === expectedDigit : (ctrl === expectedDigit || ctrl === expectedLetter));
+          return ok
+            ? { valid: true, kind: 'CIF', normalized: cleaned, message: '' }
+            : { valid: false, kind: 'CIF', normalized: cleaned, message: 'Dígito o letra de control incorrecto para este CIF.' };
+        }
+        return { valid: false, kind: null, normalized: cleaned, message: 'Formato no válido de DNI/NIF, NIE o CIF. Si es extranjero, marca la casilla inferior.' };
       }
 
       function getPetById(id) {
@@ -2388,7 +2606,7 @@ export function renderCoreRuntimeJs() {
               return p.name.toLowerCase().includes(term) || p.breed.toLowerCase().includes(term) || p.chip.toLowerCase().includes(term) || owner.name.toLowerCase().includes(term) || owner.phone.toLowerCase().includes(term);
             }).slice(0, 5);
             const cliHits = state.clients.filter(c =>
-              c.name.toLowerCase().includes(term) || c.phone.toLowerCase().includes(term) || c.dni.toLowerCase().includes(term)
+              c.name.toLowerCase().includes(term) || c.phone.toLowerCase().includes(term) || (c.phone2 || '').toLowerCase().includes(term) || c.dni.toLowerCase().includes(term)
             ).slice(0, 4);
 
             if (!petHits.length && !cliHits.length) {
