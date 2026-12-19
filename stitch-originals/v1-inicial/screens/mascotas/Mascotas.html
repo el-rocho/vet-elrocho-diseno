@@ -1,0 +1,889 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mascotas — VetCore</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" src="../../tailwind.config.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Source+Code+Pro:wght@600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+    .sidebar-collapsed .nav-label,
+    .sidebar-collapsed .brand-text {
+      display: none;
+    }
+    .sidebar-collapsed .nav-item {
+      justify-content: center;
+      padding-left: 0;
+      padding-right: 0;
+    }
+    .sidebar-collapsed .brand-row {
+      justify-content: center;
+    }
+  </style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+
+  <div class="flex min-h-screen w-full bg-light-surface">
+
+    <!-- MENÚ LATERAL IZQUIERDO (Mismo shell que el resto de módulos) -->
+    <aside id="app-sidebar" aria-label="Menú principal" class="w-56 shrink-0 min-h-screen bg-light-surface-container-lowest border-r border-light-outline-variant flex flex-col justify-between transition-colors duration-state-change">
+      <div>
+        <div class="h-14 px-gutter-lg border-b border-light-outline-variant flex items-center justify-between brand-row">
+          <a href="../agenda-principal/AgendaPrincipal.html" class="flex items-center gap-gutter-sm text-light-on-surface focus-visible:outline focus-visible:outline-2 focus-visible:outline-light-primary rounded-sm">
+            <span class="inline-flex items-center justify-center w-8 h-8 rounded bg-light-primary text-light-on-primary shrink-0" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 5v14M5 12h14"/>
+                <circle cx="12" cy="12" r="9" stroke-opacity="0.35"/>
+              </svg>
+            </span>
+            <span class="brand-text font-headline text-headline-md text-light-on-surface tracking-tight" data-design-text-token="headline-md">VetCore</span>
+          </a>
+        </div>
+
+        <nav class="p-gutter-sm flex flex-col gap-gutter-xs" aria-label="Módulos de la clínica">
+          <a href="../agenda-principal/AgendaPrincipal.html" data-nav="Agenda" class="nav-item w-full flex items-center gap-gutter-md px-gutter-md py-gutter-sm rounded text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-on-surface transition-colors duration-state-change text-left" title="Agenda">
+            <span class="material-symbols-outlined text-[20px] shrink-0" aria-hidden="true">home</span>
+            <span class="nav-label font-label text-label-lg" data-design-text-token="label-lg">Agenda</span>
+          </a>
+          <a href="../clientes/Clientes.html" data-nav="Clientes" class="nav-item w-full flex items-center gap-gutter-md px-gutter-md py-gutter-sm rounded text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-on-surface transition-colors duration-state-change text-left" title="Clientes">
+            <span class="material-symbols-outlined text-[20px] shrink-0" aria-hidden="true">group</span>
+            <span class="nav-label font-label text-label-lg" data-design-text-token="label-lg">Clientes</span>
+          </a>
+
+          <button type="button" data-nav="Mascotas" aria-current="page" class="nav-item w-full flex items-center gap-gutter-md px-gutter-md py-gutter-sm rounded bg-light-secondary-container text-light-on-secondary-container transition-colors duration-state-change text-left" title="Mascotas">
+            <span class="material-symbols-outlined text-[20px] shrink-0" aria-hidden="true">pets</span>
+            <span class="nav-label font-label text-label-lg" data-design-text-token="label-lg">Mascotas</span>
+          </button>
+
+          <a href="../ventas/Ventas.html" data-nav="Ventas" class="nav-item w-full flex items-center gap-gutter-md px-gutter-md py-gutter-sm rounded text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-on-surface transition-colors duration-state-change text-left" title="Ventas">
+            <span class="material-symbols-outlined text-[20px] shrink-0" aria-hidden="true">point_of_sale</span>
+            <span class="nav-label font-label text-label-lg" data-design-text-token="label-lg">Ventas</span>
+          </a>
+
+          <a href="../facturacion/Facturacion.html" data-nav="Facturación" class="nav-item w-full flex items-center gap-gutter-md px-gutter-md py-gutter-sm rounded text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-on-surface transition-colors duration-state-change text-left" title="Facturación">
+            <span class="material-symbols-outlined text-[20px] shrink-0" aria-hidden="true">receipt_long</span>
+            <span class="nav-label font-label text-label-lg" data-design-text-token="label-lg">Facturación</span>
+          </a>
+
+          <a href="../medicamentos/Medicamentos.html" data-nav="Medicamentos" class="nav-item w-full flex items-center gap-gutter-md px-gutter-md py-gutter-sm rounded text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-on-surface transition-colors duration-state-change text-left" title="Medicamentos">
+            <span class="material-symbols-outlined text-[20px] shrink-0" aria-hidden="true">medication</span>
+            <span class="nav-label font-label text-label-lg" data-design-text-token="label-lg">Medicamentos</span>
+          </a>
+
+          <a href="../productos/Productos.html" data-nav="Productos" class="nav-item w-full flex items-center gap-gutter-md px-gutter-md py-gutter-sm rounded text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-on-surface transition-colors duration-state-change text-left" title="Productos">
+            <span class="material-symbols-outlined text-[20px] shrink-0" aria-hidden="true">inventory_2</span>
+            <span class="nav-label font-label text-label-lg" data-design-text-token="label-lg">Productos</span>
+          </a>
+
+          <div class="my-gutter-xs border-t border-light-outline-variant"></div>
+
+          <button type="button" data-nav="Más funciones" class="nav-item w-full flex items-center gap-gutter-md px-gutter-md py-gutter-sm rounded text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-on-surface transition-colors duration-state-change text-left" title="Más funciones">
+            <span class="material-symbols-outlined text-[20px] shrink-0" aria-hidden="true">apps</span>
+            <span class="nav-label font-label text-label-lg" data-design-text-token="label-lg">Más funciones</span>
+          </button>
+        </nav>
+      </div>
+
+      <div class="p-gutter-sm border-t border-light-outline-variant">
+        <button id="toggle-sidebar-btn" type="button" aria-label="Contraer menú lateral" class="nav-item w-full flex items-center gap-gutter-md px-gutter-md py-gutter-sm rounded text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-on-surface transition-colors duration-state-change text-left" title="Contraer menú">
+          <span id="toggle-sidebar-icon" class="material-symbols-outlined text-[20px] shrink-0" aria-hidden="true">left_panel_close</span>
+          <span class="nav-label font-label text-label-md" data-design-text-token="label-md">Contraer menú</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- CONTENEDOR DERECHO -->
+    <div class="flex-1 min-w-0 flex flex-col">
+
+      <!-- BARRA SUPERIOR COMPACTA -->
+      <header class="h-14 bg-light-surface-container-lowest border-b border-light-outline-variant px-page-margin flex items-center justify-between gap-gutter-lg shrink-0">
+        <div class="relative flex-1 max-w-xl">
+          <form
+            data-component-id="searchbar-standard"
+            data-component-type="searchbar"
+            data-component-variant="standard"
+            role="search"
+            class="flex items-center w-full bg-light-surface-container-low border border-light-outline-variant rounded px-gutter-md py-gutter-xs focus-within:bg-light-surface-container-lowest focus-within:border-light-primary transition-colors duration-state-change"
+          >
+            <span class="material-symbols-outlined text-[18px] text-light-on-surface-variant mr-gutter-sm" aria-hidden="true">search</span>
+            <input
+              type="search"
+              aria-label="Buscar cliente, mascota o teléfono"
+              placeholder="Buscar cliente, mascota o teléfono..."
+              autocomplete="off"
+              class="w-full bg-transparent border-0 p-0 text-body-sm text-light-on-surface placeholder:text-light-on-surface-variant focus:ring-0"
+            />
+            <span class="ml-gutter-sm text-label-md font-mono text-light-on-surface-variant bg-light-surface-container-lowest border border-light-outline-variant rounded-sm px-gutter-xs py-0.5 shrink-0" data-design-text-token="label-md">Ctrl K</span>
+          </form>
+        </div>
+
+        <div class="flex items-center gap-gutter-md shrink-0">
+          <a
+            href="../agenda-principal/AgendaPrincipal.html"
+            data-component-id="button-with-icon"
+            data-component-type="button"
+            data-component-variant="with-icon"
+            class="inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-gutter-sm rounded bg-light-primary text-light-on-primary font-label text-label-lg hover:bg-light-primary-container focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-primary transition-colors duration-state-change"
+          >
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">add</span>
+            <span data-design-text-token="label-lg">Nueva cita</span>
+          </a>
+
+          <a
+            href="../consulta-visita/ConsultaVisita.html"
+            data-component-id="button-with-icon"
+            data-component-type="button"
+            data-component-variant="with-icon"
+            class="inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-gutter-sm rounded bg-light-primary text-light-on-primary font-label text-label-lg hover:bg-light-primary-container focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-primary transition-colors duration-state-change"
+          >
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">add</span>
+            <span data-design-text-token="label-lg">Nueva Visita / Consulta</span>
+          </a>
+
+          <button
+            data-component-id="button-icon"
+            data-component-type="button"
+            data-component-variant="icon"
+            type="button"
+            aria-label="Notificaciones: 3 pendientes"
+            class="relative inline-flex items-center justify-center w-9 h-9 rounded bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-on-surface focus-visible:outline focus-visible:outline-2 focus-visible:outline-light-primary transition-colors duration-state-change"
+          >
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">notifications</span>
+            <span
+              data-component-id="badge-numeric"
+              data-component-type="badge"
+              data-component-variant="numeric"
+              aria-hidden="true"
+              class="absolute -top-1.5 -right-1.5 inline-flex items-center justify-center min-w-4 h-4 px-1 rounded-full bg-light-primary text-light-on-primary tabular-nums"
+            >
+              <span data-design-text-token="label-md" class="text-label-md leading-none">3</span>
+            </span>
+          </button>
+
+          <div class="h-6 w-px bg-light-outline-variant" aria-hidden="true"></div>
+
+          <div class="flex items-center gap-gutter-sm">
+            <span class="inline-flex items-center justify-center w-8 h-8 rounded-full bg-light-secondary-container text-light-on-secondary-container font-label text-label-md font-semibold" aria-hidden="true">MG</span>
+            <div class="flex flex-col leading-tight">
+              <span class="font-label text-label-lg text-light-on-surface" data-design-text-token="label-lg">Dra. Marta Gómez</span>
+              <span class="text-label-md text-light-on-surface-variant" data-design-text-token="label-md">Veterinaria · Consulta 1</span>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <!-- ÁREA CENTRAL: DIRECTORIO DE MASCOTAS + RESUMEN Y ACCESO A FICHA CLÍNICA -->
+      <main class="flex-1 p-page-margin grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_380px] gap-gutter-xl items-start">
+
+        <!-- LISTADO DE MASCOTAS -->
+        <section aria-labelledby="pets-heading" class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md flex flex-col">
+          <!-- Cabecera y filtros -->
+          <div class="px-gutter-lg py-gutter-md border-b border-light-outline-variant flex flex-wrap items-center justify-between gap-gutter-md">
+            <div class="flex flex-wrap items-center gap-gutter-md">
+              <h1 id="pets-heading" data-component-id="typography-display" data-component-type="typography" data-component-variant="display" data-design-text-token="headline-lg" class="font-headline text-headline-lg text-light-on-surface">
+                Mascotas
+              </h1>
+              <span id="pets-count" class="text-body-sm text-light-on-surface-variant tabular-nums">12 pacientes</span>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-gutter-sm">
+              <div class="flex items-center bg-light-surface-container-low border border-light-outline-variant rounded px-gutter-md py-1 focus-within:border-light-primary">
+                <span class="material-symbols-outlined text-[16px] text-light-on-surface-variant mr-gutter-xs" aria-hidden="true">search</span>
+                <input id="pet-search-input" type="search" aria-label="Buscar mascota" placeholder="Nombre, microchip o propietario..." class="w-60 bg-transparent border-0 p-0 text-body-sm text-light-on-surface placeholder:text-light-on-surface-variant focus:ring-0">
+              </div>
+
+              <label for="pet-status-filter" class="sr-only">Filtrar por estado</label>
+              <select id="pet-status-filter" class="bg-light-surface-container-low border border-light-outline-variant rounded text-body-sm text-light-on-surface px-gutter-md py-1.5 focus:border-light-primary focus:ring-0">
+                <option value="all">Todos</option>
+                <option value="Activo">Activos</option>
+                <option value="En tratamiento">En tratamiento</option>
+                <option value="Baja">Baja / Fallecido</option>
+              </select>
+
+              <button id="new-pet-btn" type="button" class="inline-flex items-center gap-gutter-xs px-gutter-md py-1.5 rounded bg-light-primary text-light-on-primary font-label text-label-lg hover:bg-light-primary-container transition-colors duration-state-change">
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">add</span>
+                <span data-design-text-token="label-lg">Nueva mascota</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Pestañas por especie -->
+          <div role="tablist" aria-label="Especie del paciente" class="px-gutter-lg pt-gutter-sm border-b border-light-outline-variant flex flex-wrap items-center gap-gutter-lg bg-light-surface-container-lowest">
+            <button type="button" role="tab" aria-selected="true" data-pet-tab="all" class="pet-tab-btn pb-gutter-sm border-b-2 border-light-primary text-light-primary font-label text-label-lg">
+              Todos (<span id="tab-pet-all">12</span>)
+            </button>
+            <button type="button" role="tab" aria-selected="false" data-pet-tab="Perro" class="pet-tab-btn pb-gutter-sm border-b-2 border-transparent text-light-on-surface-variant hover:text-light-on-surface font-label text-label-lg">
+              Perros (<span id="tab-pet-dog">6</span>)
+            </button>
+            <button type="button" role="tab" aria-selected="false" data-pet-tab="Gato" class="pet-tab-btn pb-gutter-sm border-b-2 border-transparent text-light-on-surface-variant hover:text-light-on-surface font-label text-label-lg">
+              Gatos (<span id="tab-pet-cat">4</span>)
+            </button>
+            <button type="button" role="tab" aria-selected="false" data-pet-tab="Exótico" class="pet-tab-btn pb-gutter-sm border-b-2 border-transparent text-light-on-surface-variant hover:text-light-on-surface font-label text-label-lg">
+              Exóticos (<span id="tab-pet-exotic">2</span>)
+            </button>
+          </div>
+
+          <!-- Cabecera de columnas -->
+          <div class="hidden xl:grid grid-cols-[minmax(0,1.4fr)_76px_136px_minmax(96px,1.1fr)_92px_104px] gap-gutter-sm items-center px-gutter-md py-gutter-sm bg-light-surface-container-low border-b border-light-outline-variant text-label-md text-light-on-surface-variant font-semibold">
+            <span>Paciente</span>
+            <span>Especie</span>
+            <span>Microchip</span>
+            <span>Propietario</span>
+            <span>Última visita</span>
+            <span>Estado</span>
+          </div>
+
+          <!-- Filas de mascotas -->
+          <div id="pets-list" class="divide-y divide-light-outline-variant">
+          </div>
+
+          <!-- Paginador -->
+          <div id="pets-pagination" class="px-gutter-lg py-gutter-sm border-t border-light-outline-variant bg-light-surface-container-low flex flex-wrap items-center justify-between gap-gutter-sm text-body-sm text-light-on-surface-variant">
+          </div>
+        </section>
+
+        <!-- PANEL LATERAL: RESUMEN DEL PACIENTE Y ACCESO A FICHA CLÍNICA -->
+        <aside id="pet-detail-panel" aria-label="Detalle de la mascota seleccionada" class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-lg flex flex-col gap-gutter-lg">
+        </aside>
+
+      </main>
+    </div>
+  </div>
+
+  <!-- MODAL: NUEVA / EDITAR MASCOTA -->
+  <div id="pet-modal" hidden role="dialog" aria-modal="true" aria-labelledby="pet-modal-title" class="fixed inset-0 z-50 flex items-center justify-center bg-light-on-surface/40 p-gutter-lg">
+    <div class="bg-light-surface-container-lowest border border-light-outline-variant rounded-lg w-full max-w-xl p-gutter-xl">
+      <div class="flex items-center justify-between pb-gutter-md mb-gutter-lg border-b border-light-outline-variant">
+        <h2 id="pet-modal-title" class="font-headline text-headline-md text-light-on-surface">Nueva mascota</h2>
+        <button id="close-pet-modal-btn" type="button" aria-label="Cerrar ventana" class="inline-flex items-center justify-center w-8 h-8 rounded text-light-on-surface-variant hover:bg-light-surface-container-low">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">close</span>
+        </button>
+      </div>
+
+      <form id="pet-form" class="flex flex-col gap-gutter-md">
+        <div class="grid grid-cols-1 sm:grid-cols-[minmax(0,1fr)_160px] gap-gutter-md">
+          <div>
+            <label for="pt-name" class="block text-label-md text-light-on-surface-variant mb-gutter-xs">Nombre de la mascota</label>
+            <input id="pt-name" type="text" required placeholder="Ej. Kira" class="w-full rounded border border-light-outline-variant bg-light-surface-container-lowest text-body-sm px-gutter-sm py-1.5 focus:border-light-primary focus:ring-0">
+          </div>
+          <div>
+            <label for="pt-species" class="block text-label-md text-light-on-surface-variant mb-gutter-xs">Especie</label>
+            <select id="pt-species" class="w-full rounded border border-light-outline-variant bg-light-surface-container-lowest text-body-sm px-gutter-sm py-1.5 focus:border-light-primary focus:ring-0">
+              <option value="Perro">Perro</option>
+              <option value="Gato">Gato</option>
+              <option value="Exótico">Exótico</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-gutter-md">
+          <div>
+            <label for="pt-breed" class="block text-label-md text-light-on-surface-variant mb-gutter-xs">Raza</label>
+            <input id="pt-breed" type="text" required placeholder="Ej. Mestizo / Labrador" class="w-full rounded border border-light-outline-variant bg-light-surface-container-lowest text-body-sm px-gutter-sm py-1.5 focus:border-light-primary focus:ring-0">
+          </div>
+          <div>
+            <label for="pt-chip" class="block text-label-md text-light-on-surface-variant mb-gutter-xs">Microchip</label>
+            <input id="pt-chip" type="text" placeholder="Ej. 941000024819204" class="w-full rounded border border-light-outline-variant bg-light-surface-container-lowest text-body-sm font-mono px-gutter-sm py-1.5 focus:border-light-primary focus:ring-0">
+          </div>
+        </div>
+
+        <div class="grid grid-cols-3 gap-gutter-md">
+          <div>
+            <label for="pt-sex" class="block text-label-md text-light-on-surface-variant mb-gutter-xs">Sexo</label>
+            <select id="pt-sex" class="w-full rounded border border-light-outline-variant bg-light-surface-container-lowest text-body-sm px-gutter-sm py-1.5 focus:border-light-primary focus:ring-0">
+              <option value="Hembra">Hembra</option>
+              <option value="Macho">Macho</option>
+            </select>
+          </div>
+          <div>
+            <label for="pt-neutered" class="block text-label-md text-light-on-surface-variant mb-gutter-xs">Esterilizado</label>
+            <select id="pt-neutered" class="w-full rounded border border-light-outline-variant bg-light-surface-container-lowest text-body-sm px-gutter-sm py-1.5 focus:border-light-primary focus:ring-0">
+              <option value="Sí">Sí</option>
+              <option value="No">No</option>
+            </select>
+          </div>
+          <div>
+            <label for="pt-weight" class="block text-label-md text-light-on-surface-variant mb-gutter-xs">Peso (kg)</label>
+            <input id="pt-weight" type="number" step="0.1" min="0" required placeholder="18.4" class="w-full rounded border border-light-outline-variant bg-light-surface-container-lowest text-body-sm font-mono tabular-nums px-gutter-sm py-1.5 focus:border-light-primary focus:ring-0">
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-gutter-md">
+          <div>
+            <label for="pt-birth" class="block text-label-md text-light-on-surface-variant mb-gutter-xs">Fecha nacimiento / Edad</label>
+            <input id="pt-birth" type="text" required placeholder="Ej. 14 mar 2021 (5 años)" class="w-full rounded border border-light-outline-variant bg-light-surface-container-lowest text-body-sm px-gutter-sm py-1.5 focus:border-light-primary focus:ring-0">
+          </div>
+          <div>
+            <label for="pt-status" class="block text-label-md text-light-on-surface-variant mb-gutter-xs">Estado</label>
+            <select id="pt-status" class="w-full rounded border border-light-outline-variant bg-light-surface-container-lowest text-body-sm px-gutter-sm py-1.5 focus:border-light-primary focus:ring-0">
+              <option value="Activo">Activo</option>
+              <option value="En tratamiento">En tratamiento</option>
+              <option value="Baja">Baja</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-gutter-md">
+          <div>
+            <label for="pt-owner" class="block text-label-md text-light-on-surface-variant mb-gutter-xs">Propietario / Entidad</label>
+            <input id="pt-owner" type="text" required placeholder="Ej. Carlos Mendoza" class="w-full rounded border border-light-outline-variant bg-light-surface-container-lowest text-body-sm px-gutter-sm py-1.5 focus:border-light-primary focus:ring-0">
+          </div>
+          <div>
+            <label for="pt-phone" class="block text-label-md text-light-on-surface-variant mb-gutter-xs">Teléfono de contacto</label>
+            <input id="pt-phone" type="text" required placeholder="Ej. 612 340 891" class="w-full rounded border border-light-outline-variant bg-light-surface-container-lowest text-body-sm font-mono px-gutter-sm py-1.5 focus:border-light-primary focus:ring-0">
+          </div>
+        </div>
+
+        <div>
+          <label for="pt-alerts" class="block text-label-md text-light-on-surface-variant mb-gutter-xs">Alertas clínicas / Alergias</label>
+          <input id="pt-alerts" type="text" placeholder="Ej. Alergia a AINEs o sin alertas" class="w-full rounded border border-light-outline-variant bg-light-surface-container-lowest text-body-sm px-gutter-sm py-1.5 focus:border-light-primary focus:ring-0">
+        </div>
+
+        <div class="flex items-center justify-end gap-gutter-sm pt-gutter-md border-t border-light-outline-variant">
+          <button id="cancel-pet-modal-btn" type="button" class="px-gutter-md py-gutter-sm rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface font-label text-label-lg hover:bg-light-surface-container-low">Cancelar</button>
+          <button id="pet-submit-btn" type="submit" class="px-gutter-lg py-gutter-sm rounded bg-light-primary text-light-on-primary font-label text-label-lg hover:bg-light-primary-container">Guardar mascota</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const petsData = [
+        {
+          id: 'pet1',
+          name: 'Kira',
+          species: 'Perro',
+          breed: 'Border Collie',
+          sex: 'Hembra',
+          neutered: 'Sí',
+          birth: '14 mar 2021 (5 años)',
+          weight: 18.4,
+          chip: '941000024819204',
+          owner: 'Carlos Mendoza',
+          ownerPhone: '612 340 891',
+          lastVisit: '15 dic 2026',
+          status: 'En tratamiento',
+          vaccineStatus: 'Al día (Rabia + Polivalente nov 2026)',
+          alerts: 'Sensibilidad digestiva leve; evitar antiinflamatorios sin protector gástrico.'
+        },
+        {
+          id: 'pet2',
+          name: 'Milo',
+          species: 'Gato',
+          breed: 'Común Europeo',
+          sex: 'Macho',
+          neutered: 'Sí',
+          birth: '02 ago 2019 (7 años)',
+          weight: 4.8,
+          chip: '941000023109442',
+          owner: 'Laura Serrano',
+          ownerPhone: '645 118 209',
+          lastVisit: '12 dic 2026',
+          status: 'Activo',
+          vaccineStatus: 'Al día (Trivalente + Leucemia oct 2026)',
+          alerts: ''
+        },
+        {
+          id: 'pet3',
+          name: 'Thor',
+          species: 'Perro',
+          breed: 'Labrador Retriever',
+          sex: 'Macho',
+          neutered: 'No',
+          birth: '21 nov 2017 (9 años)',
+          weight: 34.2,
+          chip: '941000019884110',
+          owner: 'Javier Ruiz',
+          ownerPhone: '678 902 145',
+          lastVisit: '10 dic 2026',
+          status: 'En tratamiento',
+          vaccineStatus: 'Pendiente revacunación anual',
+          alerts: 'Artrosis de cadera bilateral; tratamiento mensual con condroprotectores.'
+        },
+        {
+          id: 'pet4',
+          name: 'Nala',
+          species: 'Gato',
+          breed: 'Siamés',
+          sex: 'Hembra',
+          neutered: 'Sí',
+          birth: '09 may 2014 (12 años)',
+          weight: 3.6,
+          chip: '941000015662301',
+          owner: 'Elena Navarro',
+          ownerPhone: '633 780 412',
+          lastVisit: '08 dic 2026',
+          status: 'En tratamiento',
+          vaccineStatus: 'Al día',
+          alerts: 'Enfermedad renal crónica estadio IRIS II; dieta renal estricta.'
+        },
+        {
+          id: 'pet5',
+          name: 'Rocky',
+          species: 'Perro',
+          breed: 'Mestizo (14 kg)',
+          sex: 'Macho',
+          neutered: 'Sí',
+          birth: '11 ene 2023 (3 años)',
+          weight: 14.1,
+          chip: '941000027551008',
+          owner: 'Protectora Huellas del Sur',
+          ownerPhone: '914 220 388',
+          lastVisit: '06 dic 2026',
+          status: 'Activo',
+          vaccineStatus: 'Al día (Protocolo protectora)',
+          alerts: ''
+        },
+        {
+          id: 'pet6',
+          name: 'Copito',
+          species: 'Exótico',
+          breed: 'Conejo Belier',
+          sex: 'Macho',
+          neutered: 'Sí',
+          birth: '19 jul 2024 (2 años)',
+          weight: 1.9,
+          chip: '941000029004512',
+          owner: 'Sofía Martín',
+          ownerPhone: '659 441 023',
+          lastVisit: '04 dic 2026',
+          status: 'Activo',
+          vaccineStatus: 'Mixomatosis + RHDV2 al día',
+          alerts: ''
+        },
+        {
+          id: 'pet7',
+          name: 'Luna',
+          species: 'Perro',
+          breed: 'Teckel miniatura',
+          sex: 'Hembra',
+          neutered: 'Sí',
+          birth: '03 feb 2022 (4 años)',
+          weight: 5.3,
+          chip: '941000026119874',
+          owner: 'Marta Gómez-Pardo',
+          ownerPhone: '620 889 310',
+          lastVisit: '01 dic 2026',
+          status: 'Activo',
+          vaccineStatus: 'Al día',
+          alerts: ''
+        },
+        {
+          id: 'pet8',
+          name: 'Simba',
+          species: 'Gato',
+          breed: 'Maine Coon',
+          sex: 'Macho',
+          neutered: 'Sí',
+          birth: '27 sep 2020 (6 años)',
+          weight: 7.4,
+          chip: '941000022901775',
+          owner: 'David Ortega',
+          ownerPhone: '691 552 804',
+          lastVisit: '28 nov 2026',
+          status: 'Activo',
+          vaccineStatus: 'Al día',
+          alerts: 'Soplo sistólico grado II; revisión cardiológica semestral.'
+        },
+        {
+          id: 'pet9',
+          name: 'Bimba',
+          species: 'Perro',
+          breed: 'Beagle',
+          sex: 'Hembra',
+          neutered: 'Sí',
+          birth: '15 abr 2018 (8 años)',
+          weight: 12.8,
+          chip: '941000020114893',
+          owner: 'Lucía Fernández',
+          ownerPhone: '609 312 775',
+          lastVisit: '22 nov 2026',
+          status: 'Activo',
+          vaccineStatus: 'Al día',
+          alerts: ''
+        },
+        {
+          id: 'pet10',
+          name: 'Kiwi',
+          species: 'Exótico',
+          breed: 'Ninfa (Nymphicus hollandicus)',
+          sex: 'Hembra',
+          neutered: 'No',
+          birth: '10 jun 2023 (3 años)',
+          weight: 0.1,
+          chip: 'Anilla 2023-ES-41',
+          owner: 'Ana Belén Torres',
+          ownerPhone: '688 120 944',
+          lastVisit: '18 nov 2026',
+          status: 'Activo',
+          vaccineStatus: 'No aplica',
+          alerts: ''
+        },
+        {
+          id: 'pet11',
+          name: 'Coco',
+          species: 'Perro',
+          breed: 'Bichón Maltés',
+          sex: 'Macho',
+          neutered: 'No',
+          birth: '04 dic 2025 (1 año)',
+          weight: 4.1,
+          chip: '941000030441209',
+          owner: 'Pablo Iglesias',
+          ownerPhone: '677 412 009',
+          lastVisit: '11 nov 2026',
+          status: 'Activo',
+          vaccineStatus: 'Primovacunación completa',
+          alerts: ''
+        },
+        {
+          id: 'pet12',
+          name: 'Toby',
+          species: 'Gato',
+          breed: 'Persa',
+          sex: 'Macho',
+          neutered: 'Sí',
+          birth: '12 oct 2011 (15 años)',
+          weight: 3.9,
+          chip: '941000011204982',
+          owner: 'Carmen Díaz',
+          ownerPhone: '619 004 512',
+          lastVisit: '03 oct 2026',
+          status: 'Baja',
+          vaccineStatus: 'Histórico cerrado',
+          alerts: 'Paciente dado de baja del censo activo.'
+        }
+      ];
+
+      const SPECIES_STYLES = {
+        'Perro': 'bg-status-scheduled-bg text-status-scheduled-fg',
+        'Gato': 'bg-status-consulting-bg text-status-consulting-fg',
+        'Exótico': 'bg-light-secondary-container text-light-on-secondary-container'
+      };
+
+      const STATUS_STYLES = {
+        'Activo': 'bg-status-confirmed-bg text-status-confirmed-fg',
+        'En tratamiento': 'bg-status-waiting-bg text-status-waiting-fg',
+        'Baja': 'bg-status-cancelled-bg text-status-cancelled-fg'
+      };
+
+      let selectedPetId = 'pet1';
+      let activePetTab = 'all';
+      let currentPage = 1;
+      const PAGE_SIZE = 6;
+
+      const petsList = document.getElementById('pets-list');
+      const petsCount = document.getElementById('pets-count');
+      const petsPagination = document.getElementById('pets-pagination');
+      const detailPanel = document.getElementById('pet-detail-panel');
+      const searchInput = document.getElementById('pet-search-input');
+      const statusFilter = document.getElementById('pet-status-filter');
+      const tabButtons = document.querySelectorAll('.pet-tab-btn');
+
+      const sidebar = document.getElementById('app-sidebar');
+      const toggleBtn = document.getElementById('toggle-sidebar-btn');
+      const toggleIcon = document.getElementById('toggle-sidebar-icon');
+      toggleBtn.addEventListener('click', function () {
+        const collapsed = sidebar.classList.toggle('sidebar-collapsed');
+        sidebar.classList.toggle('w-56', !collapsed);
+        sidebar.classList.toggle('w-16', collapsed);
+        toggleIcon.textContent = collapsed ? 'left_panel_open' : 'left_panel_close';
+        toggleBtn.setAttribute('aria-label', collapsed ? 'Expandir menú lateral' : 'Contraer menú lateral');
+      });
+
+      function updateTabCounts() {
+        document.getElementById('tab-pet-all').textContent = String(petsData.length);
+        document.getElementById('tab-pet-dog').textContent = String(petsData.filter(p => p.species === 'Perro').length);
+        document.getElementById('tab-pet-cat').textContent = String(petsData.filter(p => p.species === 'Gato').length);
+        document.getElementById('tab-pet-exotic').textContent = String(petsData.filter(p => p.species === 'Exótico').length);
+      }
+
+      tabButtons.forEach(btn => {
+        btn.addEventListener('click', function () {
+          activePetTab = btn.dataset.petTab;
+          currentPage = 1;
+          tabButtons.forEach(b => {
+            const active = b.dataset.petTab === activePetTab;
+            b.setAttribute('aria-selected', String(active));
+            b.classList.toggle('border-light-primary', active);
+            b.classList.toggle('text-light-primary', active);
+            b.classList.toggle('border-transparent', !active);
+            b.classList.toggle('text-light-on-surface-variant', !active);
+          });
+          renderPets();
+        });
+      });
+
+      function renderPets() {
+        updateTabCounts();
+        const q = searchInput.value.trim().toLowerCase();
+        const sf = statusFilter.value;
+
+        const filtered = petsData.filter(p => {
+          const matchTab = activePetTab === 'all' || p.species === activePetTab;
+          const matchQ = !q ||
+            p.name.toLowerCase().includes(q) ||
+            p.chip.toLowerCase().includes(q) ||
+            p.owner.toLowerCase().includes(q) ||
+            p.breed.toLowerCase().includes(q);
+          const matchStatus = sf === 'all' || p.status === sf;
+          return matchTab && matchQ && matchStatus;
+        });
+
+        const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
+        if (currentPage > totalPages) currentPage = totalPages;
+        const startIdx = (currentPage - 1) * PAGE_SIZE;
+        const pageItems = filtered.slice(startIdx, startIdx + PAGE_SIZE);
+
+        petsCount.textContent = `${filtered.length} ${filtered.length === 1 ? 'paciente' : 'pacientes'}`;
+        petsList.innerHTML = '';
+
+        pageItems.forEach(p => {
+          const active = p.id === selectedPetId;
+          const spClass = SPECIES_STYLES[p.species] || SPECIES_STYLES['Perro'];
+          const stClass = STATUS_STYLES[p.status] || STATUS_STYLES['Activo'];
+
+          const row = document.createElement('button');
+          row.type = 'button';
+          row.className = `w-full text-left grid grid-cols-1 xl:grid-cols-[minmax(0,1.4fr)_76px_136px_minmax(96px,1.1fr)_92px_104px] gap-gutter-sm items-center px-gutter-md py-gutter-sm transition-colors duration-state-change ${active ? 'bg-light-secondary-container/60' : 'hover:bg-light-surface-container-low'}`;
+
+          row.innerHTML = `
+            <div class="min-w-0">
+              <p class="font-title text-title-md text-light-on-surface">${p.name}</p>
+              <p class="text-label-md text-light-on-surface-variant">${p.breed} · ${p.sex}</p>
+            </div>
+            <div>
+              <span class="inline-flex px-gutter-sm py-0.5 rounded-sm text-label-md font-semibold ${spClass}">${p.species}</span>
+            </div>
+            <div class="font-mono text-mono-md text-light-on-surface tabular-nums">${p.chip || 'Sin microchip'}</div>
+            <div class="min-w-0 text-body-sm text-light-on-surface">${p.owner}</div>
+            <div class="font-mono text-body-sm text-light-on-surface-variant tabular-nums">${p.lastVisit}</div>
+            <div>
+              <span class="inline-flex px-gutter-sm py-0.5 rounded-sm text-label-md font-semibold ${stClass}">${p.status}</span>
+            </div>
+          `;
+
+          row.addEventListener('click', function () {
+            selectedPetId = p.id;
+            renderPets();
+            renderDetail();
+          });
+          petsList.appendChild(row);
+        });
+
+        const showStart = filtered.length === 0 ? 0 : startIdx + 1;
+        const showEnd = startIdx + pageItems.length;
+        let pagesHtml = '';
+        for (let i = 1; i <= totalPages; i++) {
+          const isCur = i === currentPage;
+          pagesHtml += `<button type="button" data-page="${i}" class="pet-page-btn w-7 h-7 rounded border text-label-md font-mono tabular-nums ${isCur ? 'border-light-primary bg-light-primary text-light-on-primary' : 'border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface hover:bg-light-surface-container-low'}">${i}</button>`;
+        }
+
+        petsPagination.innerHTML = `
+          <span class="tabular-nums">Mostrando ${showStart}–${showEnd} de ${filtered.length} pacientes</span>
+          <div class="flex items-center gap-gutter-xs">
+            <button id="pet-prev-page" type="button" ${currentPage === 1 ? 'disabled' : ''} class="px-gutter-sm py-1 rounded border border-light-outline-variant bg-light-surface-container-lowest text-label-md text-light-on-surface hover:bg-light-surface-container-low disabled:opacity-40">Anterior</button>
+            ${pagesHtml}
+            <button id="pet-next-page" type="button" ${currentPage === totalPages ? 'disabled' : ''} class="px-gutter-sm py-1 rounded border border-light-outline-variant bg-light-surface-container-lowest text-label-md text-light-on-surface hover:bg-light-surface-container-low disabled:opacity-40">Siguiente</button>
+          </div>
+        `;
+
+        petsPagination.querySelectorAll('.pet-page-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            currentPage = Number(btn.dataset.page);
+            renderPets();
+          });
+        });
+        const prevBtn = document.getElementById('pet-prev-page');
+        const nextBtn = document.getElementById('pet-next-page');
+        if (prevBtn) prevBtn.addEventListener('click', () => { if (currentPage > 1) { currentPage--; renderPets(); } });
+        if (nextBtn) nextBtn.addEventListener('click', () => { if (currentPage < totalPages) { currentPage++; renderPets(); } });
+      }
+
+      function renderDetail() {
+        const p = petsData.find(x => x.id === selectedPetId) || petsData[0];
+        if (!p) return;
+
+        const spClass = SPECIES_STYLES[p.species] || SPECIES_STYLES['Perro'];
+        const stClass = STATUS_STYLES[p.status] || STATUS_STYLES['Activo'];
+
+        detailPanel.innerHTML = `
+          <div class="flex items-start justify-between gap-gutter-md pb-gutter-md border-b border-light-outline-variant">
+            <div class="min-w-0">
+              <h2 class="font-headline text-headline-md text-light-on-surface">${p.name}</h2>
+              <p class="text-body-sm text-light-on-surface-variant mt-gutter-xs">${p.breed} · ${p.sex}</p>
+              <div class="flex items-center gap-gutter-xs mt-gutter-sm flex-wrap">
+                <span class="px-gutter-sm py-0.5 rounded-sm text-label-md font-semibold ${spClass}">${p.species}</span>
+                <span class="px-gutter-sm py-0.5 rounded-sm text-label-md font-semibold ${stClass}">${p.status}</span>
+              </div>
+            </div>
+            <button id="edit-pet-btn" type="button" class="shrink-0 inline-flex items-center gap-1 px-gutter-sm py-1 rounded border border-light-outline-variant bg-light-surface-container-lowest text-label-md text-light-on-surface hover:bg-light-surface-container-low">
+              <span class="material-symbols-outlined text-[15px]" aria-hidden="true">edit</span>
+              <span>Editar</span>
+            </button>
+          </div>
+
+          <a href="../historial-clinico/HistorialClinico.html" class="w-full inline-flex items-center justify-center gap-gutter-sm px-gutter-md py-gutter-sm rounded bg-light-primary text-light-on-primary font-label text-label-lg hover:bg-light-primary-container transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">clinical_notes</span>
+            <span>Abrir ficha clínica e historial</span>
+          </a>
+
+          <div class="grid grid-cols-2 gap-gutter-sm text-body-sm">
+            <div class="col-span-2 p-gutter-sm rounded bg-light-surface-container-low flex items-center justify-between gap-gutter-sm">
+              <span class="text-label-md text-light-on-surface-variant">Microchip</span>
+              <span class="font-mono text-mono-md text-light-on-surface tabular-nums">${p.chip || 'Sin microchip'}</span>
+            </div>
+            <div class="p-gutter-sm rounded bg-light-surface-container-low">
+              <span class="block text-label-md text-light-on-surface-variant">Nacimiento / Edad</span>
+              <span class="font-medium text-light-on-surface">${p.birth}</span>
+            </div>
+            <div class="p-gutter-sm rounded bg-light-surface-container-low">
+              <span class="block text-label-md text-light-on-surface-variant">Peso actual</span>
+              <span class="font-mono text-mono-md text-light-on-surface tabular-nums">${Number(p.weight).toFixed(1).replace('.', ',')} kg</span>
+            </div>
+            <div class="p-gutter-sm rounded bg-light-surface-container-low">
+              <span class="block text-label-md text-light-on-surface-variant">Esterilizado</span>
+              <span class="font-medium text-light-on-surface">${p.neutered}</span>
+            </div>
+            <div class="p-gutter-sm rounded bg-light-surface-container-low">
+              <span class="block text-label-md text-light-on-surface-variant">Última visita</span>
+              <span class="font-mono text-mono-md text-light-on-surface tabular-nums">${p.lastVisit}</span>
+            </div>
+          </div>
+
+          <div class="p-gutter-sm rounded bg-light-surface-container-low text-body-sm flex flex-col gap-gutter-xs">
+            <span class="text-label-md text-light-on-surface-variant">Propietario / Entidad</span>
+            <div class="flex items-center justify-between gap-gutter-sm">
+              <span class="font-semibold text-light-on-surface">${p.owner}</span>
+              <span class="font-mono text-mono-md text-light-on-surface-variant tabular-nums">${p.ownerPhone}</span>
+            </div>
+          </div>
+
+          <div class="text-body-sm flex flex-col gap-gutter-xs">
+            <span class="text-label-md text-light-on-surface-variant">Vacunación y prevención</span>
+            <span class="font-medium text-light-on-surface">${p.vaccineStatus}</span>
+          </div>
+
+          <div class="p-gutter-md rounded border border-light-outline-variant ${p.alerts ? 'bg-light-error-container text-light-on-error-container' : 'bg-light-surface-container-low text-light-on-surface-variant'} text-body-sm">
+            <p class="font-semibold mb-gutter-xs">${p.alerts ? 'Alertas clínicas y alergias' : 'Alertas clínicas'}</p>
+            <p>${p.alerts || 'Sin alergias ni alertas registradas.'}</p>
+          </div>
+        `;
+
+        document.getElementById('edit-pet-btn').addEventListener('click', function () {
+          openPetModal(p);
+        });
+      }
+
+      searchInput.addEventListener('input', () => { currentPage = 1; renderPets(); });
+      statusFilter.addEventListener('change', () => { currentPage = 1; renderPets(); });
+
+      const petModal = document.getElementById('pet-modal');
+      const petForm = document.getElementById('pet-form');
+      const petModalTitle = document.getElementById('pet-modal-title');
+      const petSubmitBtn = document.getElementById('pet-submit-btn');
+      let editingPetId = null;
+
+      function openPetModal(petToEdit) {
+        petForm.reset();
+        if (petToEdit) {
+          editingPetId = petToEdit.id;
+          petModalTitle.textContent = 'Editar mascota';
+          petSubmitBtn.textContent = 'Guardar cambios';
+          document.getElementById('pt-name').value = petToEdit.name;
+          document.getElementById('pt-species').value = petToEdit.species;
+          document.getElementById('pt-breed').value = petToEdit.breed;
+          document.getElementById('pt-chip').value = petToEdit.chip || '';
+          document.getElementById('pt-sex').value = petToEdit.sex;
+          document.getElementById('pt-neutered').value = petToEdit.neutered;
+          document.getElementById('pt-weight').value = petToEdit.weight;
+          document.getElementById('pt-birth').value = petToEdit.birth;
+          document.getElementById('pt-status').value = petToEdit.status;
+          document.getElementById('pt-owner').value = petToEdit.owner;
+          document.getElementById('pt-phone').value = petToEdit.ownerPhone;
+          document.getElementById('pt-alerts').value = petToEdit.alerts || '';
+        } else {
+          editingPetId = null;
+          petModalTitle.textContent = 'Nueva mascota';
+          petSubmitBtn.textContent = 'Guardar mascota';
+        }
+        petModal.hidden = false;
+      }
+
+      document.getElementById('new-pet-btn').addEventListener('click', () => openPetModal(null));
+      document.getElementById('close-pet-modal-btn').addEventListener('click', () => { petModal.hidden = true; });
+      document.getElementById('cancel-pet-modal-btn').addEventListener('click', () => { petModal.hidden = true; });
+
+      petForm.addEventListener('submit', function (e) {
+        e.preventDefault();
+        const weightVal = Number(document.getElementById('pt-weight').value);
+
+        if (editingPetId) {
+          const target = petsData.find(x => x.id === editingPetId);
+          if (target) {
+            target.name = document.getElementById('pt-name').value.trim();
+            target.species = document.getElementById('pt-species').value;
+            target.breed = document.getElementById('pt-breed').value.trim();
+            target.chip = document.getElementById('pt-chip').value.trim();
+            target.sex = document.getElementById('pt-sex').value;
+            target.neutered = document.getElementById('pt-neutered').value;
+            target.weight = weightVal;
+            target.birth = document.getElementById('pt-birth').value.trim();
+            target.status = document.getElementById('pt-status').value;
+            target.owner = document.getElementById('pt-owner').value.trim();
+            target.ownerPhone = document.getElementById('pt-phone').value.trim();
+            target.alerts = document.getElementById('pt-alerts').value.trim();
+          }
+        } else {
+          const newPet = {
+            id: 'pet-' + Date.now(),
+            name: document.getElementById('pt-name').value.trim(),
+            species: document.getElementById('pt-species').value,
+            breed: document.getElementById('pt-breed').value.trim(),
+            sex: document.getElementById('pt-sex').value,
+            neutered: document.getElementById('pt-neutered').value,
+            birth: document.getElementById('pt-birth').value.trim(),
+            weight: weightVal,
+            chip: document.getElementById('pt-chip').value.trim(),
+            owner: document.getElementById('pt-owner').value.trim(),
+            ownerPhone: document.getElementById('pt-phone').value.trim(),
+            lastVisit: '17 dic 2026',
+            status: document.getElementById('pt-status').value,
+            vaccineStatus: 'Pendiente de revisión inicial',
+            alerts: document.getElementById('pt-alerts').value.trim()
+          };
+          petsData.unshift(newPet);
+          selectedPetId = newPet.id;
+          currentPage = 1;
+        }
+
+        editingPetId = null;
+        petForm.reset();
+        petModal.hidden = true;
+        renderPets();
+        renderDetail();
+      });
+
+      renderPets();
+      renderDetail();
+    })();
+  </script>
+</body>
+</html>

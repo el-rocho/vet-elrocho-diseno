@@ -1,0 +1,778 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ventas — VetCore</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" src="../../tailwind.config.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Source+Code+Pro:wght@600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+    .sidebar-collapsed .nav-label,
+    .sidebar-collapsed .brand-text {
+      display: none;
+    }
+    .sidebar-collapsed .nav-item {
+      justify-content: center;
+      padding-left: 0;
+      padding-right: 0;
+    }
+    .sidebar-collapsed .brand-row {
+      justify-content: center;
+    }
+  </style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+
+  <div class="flex min-h-screen w-full bg-light-surface">
+
+    <!-- MENÚ LATERAL IZQUIERDO (Mismo shell que el resto de módulos) -->
+    <aside id="app-sidebar" aria-label="Menú principal" class="w-56 shrink-0 min-h-screen bg-light-surface-container-lowest border-r border-light-outline-variant flex flex-col justify-between transition-colors duration-state-change">
+      <div>
+        <div class="h-14 px-gutter-lg border-b border-light-outline-variant flex items-center justify-between brand-row">
+          <a href="../agenda-principal/AgendaPrincipal.html" class="flex items-center gap-gutter-sm text-light-on-surface focus-visible:outline focus-visible:outline-2 focus-visible:outline-light-primary rounded-sm">
+            <span class="inline-flex items-center justify-center w-8 h-8 rounded bg-light-primary text-light-on-primary shrink-0" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 5v14M5 12h14"/>
+                <circle cx="12" cy="12" r="9" stroke-opacity="0.35"/>
+              </svg>
+            </span>
+            <span class="brand-text font-headline text-headline-md text-light-on-surface tracking-tight" data-design-text-token="headline-md">VetCore</span>
+          </a>
+        </div>
+
+        <nav class="p-gutter-sm flex flex-col gap-gutter-xs" aria-label="Módulos de la clínica">
+          <a href="../agenda-principal/AgendaPrincipal.html" data-nav="Agenda" class="nav-item w-full flex items-center gap-gutter-md px-gutter-md py-gutter-sm rounded text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-on-surface transition-colors duration-state-change text-left" title="Agenda">
+            <span class="material-symbols-outlined text-[20px] shrink-0" aria-hidden="true">home</span>
+            <span class="nav-label font-label text-label-lg" data-design-text-token="label-lg">Agenda</span>
+          </a>
+          <a href="../clientes/Clientes.html" data-nav="Clientes" class="nav-item w-full flex items-center gap-gutter-md px-gutter-md py-gutter-sm rounded text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-on-surface transition-colors duration-state-change text-left" title="Clientes">
+            <span class="material-symbols-outlined text-[20px] shrink-0" aria-hidden="true">group</span>
+            <span class="nav-label font-label text-label-lg" data-design-text-token="label-lg">Clientes</span>
+          </a>
+
+          <a href="../mascotas/Mascotas.html" data-nav="Mascotas" class="nav-item w-full flex items-center gap-gutter-md px-gutter-md py-gutter-sm rounded text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-on-surface transition-colors duration-state-change text-left" title="Mascotas">
+            <span class="material-symbols-outlined text-[20px] shrink-0" aria-hidden="true">pets</span>
+            <span class="nav-label font-label text-label-lg" data-design-text-token="label-lg">Mascotas</span>
+          </a>
+
+          <button type="button" data-nav="Ventas" aria-current="page" class="nav-item w-full flex items-center gap-gutter-md px-gutter-md py-gutter-sm rounded bg-light-secondary-container text-light-on-secondary-container transition-colors duration-state-change text-left" title="Ventas">
+            <span class="material-symbols-outlined text-[20px] shrink-0" aria-hidden="true">point_of_sale</span>
+            <span class="nav-label font-label text-label-lg" data-design-text-token="label-lg">Ventas</span>
+          </button>
+
+          <a href="../facturacion/Facturacion.html" data-nav="Facturación" class="nav-item w-full flex items-center gap-gutter-md px-gutter-md py-gutter-sm rounded text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-on-surface transition-colors duration-state-change text-left" title="Facturación">
+            <span class="material-symbols-outlined text-[20px] shrink-0" aria-hidden="true">receipt_long</span>
+            <span class="nav-label font-label text-label-lg" data-design-text-token="label-lg">Facturación</span>
+          </a>
+
+          <a href="../medicamentos/Medicamentos.html" data-nav="Medicamentos" class="nav-item w-full flex items-center gap-gutter-md px-gutter-md py-gutter-sm rounded text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-on-surface transition-colors duration-state-change text-left" title="Medicamentos">
+            <span class="material-symbols-outlined text-[20px] shrink-0" aria-hidden="true">medication</span>
+            <span class="nav-label font-label text-label-lg" data-design-text-token="label-lg">Medicamentos</span>
+          </a>
+
+          <a href="../productos/Productos.html" data-nav="Productos" class="nav-item w-full flex items-center gap-gutter-md px-gutter-md py-gutter-sm rounded text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-on-surface transition-colors duration-state-change text-left" title="Productos">
+            <span class="material-symbols-outlined text-[20px] shrink-0" aria-hidden="true">inventory_2</span>
+            <span class="nav-label font-label text-label-lg" data-design-text-token="label-lg">Productos</span>
+          </a>
+
+          <div class="my-gutter-xs border-t border-light-outline-variant"></div>
+
+          <button type="button" data-nav="Más funciones" class="nav-item w-full flex items-center gap-gutter-md px-gutter-md py-gutter-sm rounded text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-on-surface transition-colors duration-state-change text-left" title="Más funciones">
+            <span class="material-symbols-outlined text-[20px] shrink-0" aria-hidden="true">apps</span>
+            <span class="nav-label font-label text-label-lg" data-design-text-token="label-lg">Más funciones</span>
+          </button>
+        </nav>
+      </div>
+
+      <div class="p-gutter-sm border-t border-light-outline-variant">
+        <button id="toggle-sidebar-btn" type="button" aria-label="Contraer menú lateral" class="nav-item w-full flex items-center gap-gutter-md px-gutter-md py-gutter-sm rounded text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-on-surface transition-colors duration-state-change text-left" title="Contraer menú">
+          <span id="toggle-sidebar-icon" class="material-symbols-outlined text-[20px] shrink-0" aria-hidden="true">left_panel_close</span>
+          <span class="nav-label font-label text-label-md" data-design-text-token="label-md">Contraer menú</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- CONTENEDOR DERECHO -->
+    <div class="flex-1 min-w-0 flex flex-col">
+
+      <!-- BARRA SUPERIOR COMPACTA -->
+      <header class="h-14 bg-light-surface-container-lowest border-b border-light-outline-variant px-page-margin flex items-center justify-between gap-gutter-lg shrink-0">
+        <div class="relative flex-1 max-w-xl">
+          <form
+            data-component-id="searchbar-standard"
+            data-component-type="searchbar"
+            data-component-variant="standard"
+            role="search"
+            class="flex items-center w-full bg-light-surface-container-low border border-light-outline-variant rounded px-gutter-md py-gutter-xs focus-within:bg-light-surface-container-lowest focus-within:border-light-primary transition-colors duration-state-change"
+          >
+            <span class="material-symbols-outlined text-[18px] text-light-on-surface-variant mr-gutter-sm" aria-hidden="true">search</span>
+            <input
+              type="search"
+              aria-label="Buscar cliente, mascota o teléfono"
+              placeholder="Buscar cliente, mascota o teléfono..."
+              autocomplete="off"
+              class="w-full bg-transparent border-0 p-0 text-body-sm text-light-on-surface placeholder:text-light-on-surface-variant focus:ring-0"
+            />
+            <span class="ml-gutter-sm text-label-md font-mono text-light-on-surface-variant bg-light-surface-container-lowest border border-light-outline-variant rounded-sm px-gutter-xs py-0.5 shrink-0" data-design-text-token="label-md">Ctrl K</span>
+          </form>
+        </div>
+
+        <div class="flex items-center gap-gutter-md shrink-0">
+          <a
+            href="../agenda-principal/AgendaPrincipal.html"
+            data-component-id="button-with-icon"
+            data-component-type="button"
+            data-component-variant="with-icon"
+            class="inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-gutter-sm rounded bg-light-primary text-light-on-primary font-label text-label-lg hover:bg-light-primary-container focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-primary transition-colors duration-state-change"
+          >
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">add</span>
+            <span data-design-text-token="label-lg">Nueva cita</span>
+          </a>
+
+          <a
+            href="../consulta-visita/ConsultaVisita.html"
+            data-component-id="button-with-icon"
+            data-component-type="button"
+            data-component-variant="with-icon"
+            class="inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-gutter-sm rounded bg-light-primary text-light-on-primary font-label text-label-lg hover:bg-light-primary-container focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-primary transition-colors duration-state-change"
+          >
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">add</span>
+            <span data-design-text-token="label-lg">Nueva Visita / Consulta</span>
+          </a>
+
+          <button
+            data-component-id="button-icon"
+            data-component-type="button"
+            data-component-variant="icon"
+            type="button"
+            aria-label="Notificaciones: 3 pendientes"
+            class="relative inline-flex items-center justify-center w-9 h-9 rounded bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-on-surface focus-visible:outline focus-visible:outline-2 focus-visible:outline-light-primary transition-colors duration-state-change"
+          >
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">notifications</span>
+            <span
+              data-component-id="badge-numeric"
+              data-component-type="badge"
+              data-component-variant="numeric"
+              aria-hidden="true"
+              class="absolute -top-1.5 -right-1.5 inline-flex items-center justify-center min-w-4 h-4 px-1 rounded-full bg-light-primary text-light-on-primary tabular-nums"
+            >
+              <span data-design-text-token="label-md" class="text-label-md leading-none">3</span>
+            </span>
+          </button>
+
+          <div class="h-6 w-px bg-light-outline-variant" aria-hidden="true"></div>
+
+          <div class="flex items-center gap-gutter-sm">
+            <span class="inline-flex items-center justify-center w-8 h-8 rounded-full bg-light-secondary-container text-light-on-secondary-container font-label text-label-md font-semibold" aria-hidden="true">MG</span>
+            <div class="flex flex-col leading-tight">
+              <span class="font-label text-label-lg text-light-on-surface" data-design-text-token="label-lg">Dra. Marta Gómez</span>
+              <span class="text-label-md text-light-on-surface-variant" data-design-text-token="label-md">Veterinaria · Consulta 1</span>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <!-- ÁREA CENTRAL: VENTAS DE PRODUCTOS Y MATERIAL + DETALLE DE LÍNEAS -->
+      <main class="flex-1 p-page-margin grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_380px] gap-gutter-xl items-start">
+
+        <!-- LISTADO DE VENTAS -->
+        <section aria-labelledby="sales-heading" class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md flex flex-col">
+          <!-- Cabecera y filtros -->
+          <div class="px-gutter-lg py-gutter-md border-b border-light-outline-variant flex flex-wrap items-center justify-between gap-gutter-md">
+            <div class="flex flex-wrap items-center gap-gutter-md">
+              <h1 id="sales-heading" data-component-id="typography-display" data-component-type="typography" data-component-variant="display" data-design-text-token="headline-lg" class="font-headline text-headline-lg text-light-on-surface">
+                Ventas
+              </h1>
+              <span id="sales-count" class="text-body-sm text-light-on-surface-variant tabular-nums">10 ventas</span>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-gutter-sm">
+              <div class="flex items-center bg-light-surface-container-low border border-light-outline-variant rounded px-gutter-md py-1 focus-within:border-light-primary">
+                <span class="material-symbols-outlined text-[16px] text-light-on-surface-variant mr-gutter-xs" aria-hidden="true">search</span>
+                <input id="sale-search-input" type="search" aria-label="Buscar venta" placeholder="Cliente, mascota o producto..." class="w-56 bg-transparent border-0 p-0 text-body-sm text-light-on-surface placeholder:text-light-on-surface-variant focus:ring-0">
+              </div>
+
+              <label for="sale-pet-filter" class="sr-only">Filtrar por mascota asociada</label>
+              <select id="sale-pet-filter" class="bg-light-surface-container-low border border-light-outline-variant rounded text-body-sm text-light-on-surface px-gutter-md py-1.5 focus:border-light-primary focus:ring-0">
+                <option value="all">Todas las ventas</option>
+                <option value="with-pet">Con mascota asociada</option>
+                <option value="no-pet">Sin mascota asociada</option>
+              </select>
+
+              <button id="new-sale-btn" type="button" class="inline-flex items-center gap-gutter-xs px-gutter-md py-1.5 rounded bg-light-primary text-light-on-primary font-label text-label-lg hover:bg-light-primary-container transition-colors duration-state-change">
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">add</span>
+                <span data-design-text-token="label-lg">Nueva venta</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Pestañas por estado -->
+          <div role="tablist" aria-label="Estado de la venta" class="px-gutter-lg pt-gutter-sm border-b border-light-outline-variant flex flex-wrap items-center gap-gutter-lg bg-light-surface-container-lowest">
+            <button type="button" role="tab" aria-selected="true" data-sale-tab="all" class="sale-tab-btn pb-gutter-sm border-b-2 border-light-primary text-light-primary font-label text-label-lg">
+              Todas (<span id="tab-sale-all">10</span>)
+            </button>
+            <button type="button" role="tab" aria-selected="false" data-sale-tab="Borrador" class="sale-tab-btn pb-gutter-sm border-b-2 border-transparent text-light-on-surface-variant hover:text-light-on-surface font-label text-label-lg">
+              Borradores (<span id="tab-sale-draft">3</span>)
+            </button>
+            <button type="button" role="tab" aria-selected="false" data-sale-tab="Facturada" class="sale-tab-btn pb-gutter-sm border-b-2 border-transparent text-light-on-surface-variant hover:text-light-on-surface font-label text-label-lg">
+              Enviadas a facturación (<span id="tab-sale-billed">7</span>)
+            </button>
+          </div>
+
+          <!-- Cabecera de columnas -->
+          <div class="hidden xl:grid grid-cols-[96px_minmax(0,1.1fr)_minmax(100px,0.9fr)_minmax(0,1.4fr)_82px_108px] gap-gutter-sm items-center px-gutter-md py-gutter-sm bg-light-surface-container-low border-b border-light-outline-variant text-label-md text-light-on-surface-variant font-semibold">
+            <span>Fecha</span>
+            <span>Cliente</span>
+            <span>Mascota</span>
+            <span>Artículos</span>
+            <span class="text-right">Total</span>
+            <span>Estado</span>
+          </div>
+
+          <!-- Filas de ventas -->
+          <div id="sales-list" class="divide-y divide-light-outline-variant">
+          </div>
+
+          <!-- Paginador -->
+          <div id="sales-pagination" class="px-gutter-lg py-gutter-sm border-t border-light-outline-variant bg-light-surface-container-low flex flex-wrap items-center justify-between gap-gutter-sm text-body-sm text-light-on-surface-variant">
+          </div>
+        </section>
+
+        <!-- PANEL LATERAL: DETALLE DE LA VENTA Y ENVÍO A FACTURACIÓN -->
+        <aside id="sale-detail-panel" aria-label="Detalle de la venta seleccionada" class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-lg flex flex-col gap-gutter-lg">
+        </aside>
+
+      </main>
+    </div>
+  </div>
+
+  <!-- MODAL: NUEVA VENTA DE PRODUCTOS / MATERIAL -->
+  <div id="sale-modal" hidden role="dialog" aria-modal="true" aria-labelledby="sale-modal-title" class="fixed inset-0 z-50 flex items-center justify-center bg-light-on-surface/40 p-gutter-lg">
+    <div class="bg-light-surface-container-lowest border border-light-outline-variant rounded-lg w-full max-w-xl p-gutter-xl">
+      <div class="flex items-center justify-between pb-gutter-md mb-gutter-lg border-b border-light-outline-variant">
+        <div>
+          <h2 id="sale-modal-title" class="font-headline text-headline-md text-light-on-surface">Nueva venta de mostrador</h2>
+          <p class="text-body-sm text-light-on-surface-variant">Venta directa de productos o material (sin servicios veterinarios)</p>
+        </div>
+        <button id="close-sale-modal-btn" type="button" aria-label="Cerrar ventana" class="inline-flex items-center justify-center w-8 h-8 rounded text-light-on-surface-variant hover:bg-light-surface-container-low">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">close</span>
+        </button>
+      </div>
+
+      <form id="sale-form" class="flex flex-col gap-gutter-md">
+        <div class="grid grid-cols-2 gap-gutter-md">
+          <div>
+            <label for="s-client" class="block text-label-md text-light-on-surface-variant mb-gutter-xs">Cliente</label>
+            <select id="s-client" class="w-full rounded border border-light-outline-variant bg-light-surface-container-lowest text-body-sm px-gutter-sm py-1.5 focus:border-light-primary focus:ring-0">
+              <option value="Carlos Mendoza">Carlos Mendoza</option>
+              <option value="Laura Serrano">Laura Serrano</option>
+              <option value="Javier Ruiz">Javier Ruiz</option>
+              <option value="Elena Navarro">Elena Navarro</option>
+              <option value="Protectora Huellas del Sur">Protectora Huellas del Sur</option>
+              <option value="Cliente de paso">Cliente de paso (Mostrador)</option>
+            </select>
+          </div>
+          <div>
+            <label for="s-pet" class="block text-label-md text-light-on-surface-variant mb-gutter-xs">Mascota asociada (opcional)</label>
+            <select id="s-pet" class="w-full rounded border border-light-outline-variant bg-light-surface-container-lowest text-body-sm px-gutter-sm py-1.5 focus:border-light-primary focus:ring-0">
+              <option value="">Sin mascota asociada</option>
+              <option value="Kira (Perro)">Kira (Perro)</option>
+              <option value="Milo (Gato)">Milo (Gato)</option>
+              <option value="Thor (Perro)">Thor (Perro)</option>
+              <option value="Nala (Gato)">Nala (Gato)</option>
+              <option value="Rocky (Perro)">Rocky (Perro)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-[minmax(0,1fr)_96px] gap-gutter-md">
+          <div>
+            <label for="s-product" class="block text-label-md text-light-on-surface-variant mb-gutter-xs">Producto o material</label>
+            <select id="s-product" class="w-full rounded border border-light-outline-variant bg-light-surface-container-lowest text-body-sm px-gutter-sm py-1.5 focus:border-light-primary focus:ring-0">
+              <option value="0">Royal Canin Renal Canine (7 kg) — 64,90 €</option>
+              <option value="1">Seresto Collar Perro > 8 kg — 39,95 €</option>
+              <option value="2">Hill’s Prescription Diet i/d Feline (3 kg) — 42,50 €</option>
+              <option value="3">Douxo S3 Pyo Champú (200 ml) — 21,80 €</option>
+              <option value="4">Collar Isabelino Acolchado M — 14,50 €</option>
+              <option value="5">Gasas estériles 10×10 cm (Caja 100) — 14,50 €</option>
+              <option value="6">Vendas cohesivas 7,5 cm (Pack 12) — 21,60 €</option>
+            </select>
+          </div>
+          <div>
+            <label for="s-qty" class="block text-label-md text-light-on-surface-variant mb-gutter-xs">Unidades</label>
+            <input id="s-qty" type="number" min="1" required value="1" class="w-full rounded border border-light-outline-variant bg-light-surface-container-lowest text-body-sm font-mono tabular-nums px-gutter-sm py-1.5 focus:border-light-primary focus:ring-0">
+          </div>
+        </div>
+
+        <div>
+          <label for="s-status" class="block text-label-md text-light-on-surface-variant mb-gutter-xs">Destino inicial</label>
+          <select id="s-status" class="w-full rounded border border-light-outline-variant bg-light-surface-container-lowest text-body-sm px-gutter-sm py-1.5 focus:border-light-primary focus:ring-0">
+            <option value="Borrador">Guardar como borrador (pendiente de facturar)</option>
+            <option value="Facturada">Enviar directamente a Facturación</option>
+          </select>
+        </div>
+
+        <div class="flex items-center justify-end gap-gutter-sm pt-gutter-md border-t border-light-outline-variant">
+          <button id="cancel-sale-modal-btn" type="button" class="px-gutter-md py-gutter-sm rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface font-label text-label-lg hover:bg-light-surface-container-low">Cancelar</button>
+          <button type="submit" class="px-gutter-lg py-gutter-sm rounded bg-light-primary text-light-on-primary font-label text-label-lg hover:bg-light-primary-container">Registrar venta</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const catalogProducts = [
+        { name: 'Royal Canin Renal Canine (7 kg)', pvp: 64.90, iva: '10%' },
+        { name: 'Seresto Collar Perro > 8 kg', pvp: 39.95, iva: '10%' },
+        { name: 'Hill’s Prescription Diet i/d Feline (3 kg)', pvp: 42.50, iva: '10%' },
+        { name: 'Douxo S3 Pyo Champú (200 ml)', pvp: 21.80, iva: '21%' },
+        { name: 'Collar Isabelino Acolchado M', pvp: 14.50, iva: '21%' },
+        { name: 'Gasas estériles 10×10 cm (Caja 100)', pvp: 14.50, iva: '21%' },
+        { name: 'Vendas cohesivas 7,5 cm (Pack 12)', pvp: 21.60, iva: '21%' }
+      ];
+
+      const salesData = [
+        {
+          id: 'V-2026-089',
+          date: '17 dic',
+          time: '11:20',
+          client: 'Carlos Mendoza',
+          pet: 'Kira (Perro)',
+          status: 'Borrador',
+          items: [
+            { name: 'Royal Canin Renal Canine (7 kg)', qty: 1, pvp: 64.90, iva: '10%' },
+            { name: 'Fortiflora Canine Probiótico (30 sobres)', qty: 1, pvp: 31.50, iva: '10%' }
+          ],
+          note: 'Recogida en mostrador tras aviso telefónico.'
+        },
+        {
+          id: 'V-2026-088',
+          date: '17 dic',
+          time: '10:05',
+          client: 'Cliente de paso',
+          pet: '',
+          status: 'Facturada',
+          items: [
+            { name: 'Seresto Collar Perro > 8 kg', qty: 1, pvp: 39.95, iva: '10%' }
+          ],
+          note: 'Venta directa en recepción sin ficha asociada.'
+        },
+        {
+          id: 'V-2026-087',
+          date: '17 dic',
+          time: '09:30',
+          client: 'Protectora Huellas del Sur',
+          pet: '',
+          status: 'Borrador',
+          items: [
+            { name: 'Gasas estériles 10×10 cm (Caja 100)', qty: 2, pvp: 14.50, iva: '21%' },
+            { name: 'Vendas cohesivas 7,5 cm (Pack 12)', qty: 1, pvp: 21.60, iva: '21%' }
+          ],
+          note: 'Lote de material fungible para botiquín de la protectora.'
+        },
+        {
+          id: 'V-2026-086',
+          date: '16 dic',
+          time: '18:45',
+          client: 'Elena Navarro',
+          pet: 'Nala (Gato)',
+          status: 'Facturada',
+          items: [
+            { name: 'Advance Veterinary Diets Urinary (1,5 kg)', qty: 2, pvp: 22.90, iva: '10%' }
+          ],
+          note: 'Facturada en F-2026-0412.'
+        },
+        {
+          id: 'V-2026-085',
+          date: '16 dic',
+          time: '17:10',
+          client: 'Laura Serrano',
+          pet: 'Milo (Gato)',
+          status: 'Borrador',
+          items: [
+            { name: 'Body Postquirúrgico Talla S', qty: 1, pvp: 24.90, iva: '21%' },
+            { name: 'Douxo S3 Pyo Champú (200 ml)', qty: 1, pvp: 21.80, iva: '21%' }
+          ],
+          note: 'Pendiente de confirmar si añade pienso.'
+        },
+        {
+          id: 'V-2026-084',
+          date: '16 dic',
+          time: '12:15',
+          client: 'Javier Ruiz',
+          pet: 'Thor (Perro)',
+          status: 'Facturada',
+          items: [
+            { name: 'Advantix Pipetas 10–25 kg (4 ud.)', qty: 1, pvp: 29.90, iva: '10%' },
+            { name: 'Collar Isabelino Acolchado M', qty: 1, pvp: 14.50, iva: '21%' }
+          ],
+          note: 'Enviada a facturación.'
+        },
+        {
+          id: 'V-2026-083',
+          date: '15 dic',
+          time: '19:00',
+          client: 'Sofía Martín',
+          pet: 'Copito (Exótico)',
+          status: 'Facturada',
+          items: [
+            { name: 'Vendas cohesivas 7,5 cm (Pack 12)', qty: 1, pvp: 21.60, iva: '21%' }
+          ],
+          note: 'Enviada a facturación.'
+        },
+        {
+          id: 'V-2026-082',
+          date: '15 dic',
+          time: '13:40',
+          client: 'Cliente de paso',
+          pet: '',
+          status: 'Facturada',
+          items: [
+            { name: 'Douxo S3 Pyo Champú (200 ml)', qty: 1, pvp: 21.80, iva: '21%' }
+          ],
+          note: 'Ticket simplificado de tienda.'
+        },
+        {
+          id: 'V-2026-081',
+          date: '14 dic',
+          time: '16:20',
+          client: 'David Ortega',
+          pet: 'Simba (Gato)',
+          status: 'Facturada',
+          items: [
+            { name: 'Hill’s Prescription Diet i/d Feline (3 kg)', qty: 1, pvp: 42.50, iva: '10%' }
+          ],
+          note: 'Enviada a facturación.'
+        },
+        {
+          id: 'V-2026-080',
+          date: '14 dic',
+          time: '11:10',
+          client: 'Lucía Fernández',
+          pet: 'Bimba (Perro)',
+          status: 'Facturada',
+          items: [
+            { name: 'Seresto Collar Perro > 8 kg', qty: 1, pvp: 39.95, iva: '10%' }
+          ],
+          note: 'Enviada a facturación.'
+        }
+      ];
+
+      const STATUS_STYLES = {
+        'Borrador': 'bg-status-waiting-bg text-status-waiting-fg',
+        'Facturada': 'bg-status-confirmed-bg text-status-confirmed-fg'
+      };
+
+      let selectedSaleId = 'V-2026-089';
+      let activeSaleTab = 'all';
+      let currentPage = 1;
+      const PAGE_SIZE = 6;
+
+      const salesList = document.getElementById('sales-list');
+      const salesCount = document.getElementById('sales-count');
+      const salesPagination = document.getElementById('sales-pagination');
+      const detailPanel = document.getElementById('sale-detail-panel');
+      const searchInput = document.getElementById('sale-search-input');
+      const petFilter = document.getElementById('sale-pet-filter');
+      const tabButtons = document.querySelectorAll('.sale-tab-btn');
+
+      const sidebar = document.getElementById('app-sidebar');
+      const toggleBtn = document.getElementById('toggle-sidebar-btn');
+      const toggleIcon = document.getElementById('toggle-sidebar-icon');
+      toggleBtn.addEventListener('click', function () {
+        const collapsed = sidebar.classList.toggle('sidebar-collapsed');
+        sidebar.classList.toggle('w-56', !collapsed);
+        sidebar.classList.toggle('w-16', collapsed);
+        toggleIcon.textContent = collapsed ? 'left_panel_open' : 'left_panel_close';
+        toggleBtn.setAttribute('aria-label', collapsed ? 'Expandir menú lateral' : 'Contraer menú lateral');
+      });
+
+      function formatEur(val) {
+        return Number(val).toFixed(2).replace('.', ',') + ' €';
+      }
+
+      function calcTotal(sale) {
+        return sale.items.reduce((acc, it) => acc + it.qty * it.pvp, 0);
+      }
+
+      function updateTabCounts() {
+        document.getElementById('tab-sale-all').textContent = String(salesData.length);
+        document.getElementById('tab-sale-draft').textContent = String(salesData.filter(s => s.status === 'Borrador').length);
+        document.getElementById('tab-sale-billed').textContent = String(salesData.filter(s => s.status === 'Facturada').length);
+      }
+
+      tabButtons.forEach(btn => {
+        btn.addEventListener('click', function () {
+          activeSaleTab = btn.dataset.saleTab;
+          currentPage = 1;
+          tabButtons.forEach(b => {
+            const active = b.dataset.saleTab === activeSaleTab;
+            b.setAttribute('aria-selected', String(active));
+            b.classList.toggle('border-light-primary', active);
+            b.classList.toggle('text-light-primary', active);
+            b.classList.toggle('border-transparent', !active);
+            b.classList.toggle('text-light-on-surface-variant', !active);
+          });
+          renderSales();
+        });
+      });
+
+      function renderSales() {
+        updateTabCounts();
+        const q = searchInput.value.trim().toLowerCase();
+        const pf = petFilter.value;
+
+        const filtered = salesData.filter(s => {
+          const matchTab = activeSaleTab === 'all' || s.status === activeSaleTab;
+          const itemsSummary = s.items.map(i => i.name).join(' ').toLowerCase();
+          const matchQ = !q ||
+            s.client.toLowerCase().includes(q) ||
+            (s.pet && s.pet.toLowerCase().includes(q)) ||
+            s.id.toLowerCase().includes(q) ||
+            itemsSummary.includes(q);
+          const matchPet = pf === 'all' ||
+            (pf === 'with-pet' && Boolean(s.pet)) ||
+            (pf === 'no-pet' && !s.pet);
+          return matchTab && matchQ && matchPet;
+        });
+
+        const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
+        if (currentPage > totalPages) currentPage = totalPages;
+        const startIdx = (currentPage - 1) * PAGE_SIZE;
+        const pageItems = filtered.slice(startIdx, startIdx + PAGE_SIZE);
+
+        salesCount.textContent = `${filtered.length} ${filtered.length === 1 ? 'venta' : 'ventas'}`;
+        salesList.innerHTML = '';
+
+        pageItems.forEach(s => {
+          const active = s.id === selectedSaleId;
+          const stClass = STATUS_STYLES[s.status] || STATUS_STYLES['Borrador'];
+          const total = calcTotal(s);
+          const totalUnits = s.items.reduce((acc, i) => acc + i.qty, 0);
+          const firstItem = s.items[0] ? s.items[0].name : '—';
+          const extra = s.items.length > 1 ? ` (+${s.items.length - 1} más)` : '';
+
+          const row = document.createElement('button');
+          row.type = 'button';
+          row.className = `w-full text-left grid grid-cols-1 xl:grid-cols-[96px_minmax(0,1.1fr)_minmax(100px,0.9fr)_minmax(0,1.4fr)_82px_108px] gap-gutter-sm items-center px-gutter-md py-gutter-sm transition-colors duration-state-change ${active ? 'bg-light-secondary-container/60' : 'hover:bg-light-surface-container-low'}`;
+
+          row.innerHTML = `
+            <div>
+              <p class="font-mono text-mono-md text-light-on-surface tabular-nums">${s.date}</p>
+              <p class="font-mono text-label-md text-light-on-surface-variant tabular-nums">${s.time}</p>
+            </div>
+            <div class="min-w-0">
+              <p class="font-title text-title-md text-light-on-surface">${s.client}</p>
+              <p class="font-mono text-label-md text-light-on-surface-variant">${s.id}</p>
+            </div>
+            <div class="min-w-0 text-body-sm ${s.pet ? 'text-light-on-surface' : 'text-light-on-surface-variant'}">
+              ${s.pet || 'Sin mascota'}
+            </div>
+            <div class="min-w-0">
+              <p class="text-body-sm text-light-on-surface">${firstItem}${extra}</p>
+              <p class="text-label-md text-light-on-surface-variant tabular-nums">${totalUnits} ${totalUnits === 1 ? 'unidad' : 'unidades'}</p>
+            </div>
+            <div class="text-right font-mono text-mono-md text-light-on-surface font-semibold tabular-nums">${formatEur(total)}</div>
+            <div>
+              <span class="inline-flex px-gutter-sm py-0.5 rounded-sm text-label-md font-semibold ${stClass}">${s.status}</span>
+            </div>
+          `;
+
+          row.addEventListener('click', function () {
+            selectedSaleId = s.id;
+            renderSales();
+            renderDetail();
+          });
+          salesList.appendChild(row);
+        });
+
+        const showStart = filtered.length === 0 ? 0 : startIdx + 1;
+        const showEnd = startIdx + pageItems.length;
+        let pagesHtml = '';
+        for (let i = 1; i <= totalPages; i++) {
+          const isCur = i === currentPage;
+          pagesHtml += `<button type="button" data-page="${i}" class="sale-page-btn w-7 h-7 rounded border text-label-md font-mono tabular-nums ${isCur ? 'border-light-primary bg-light-primary text-light-on-primary' : 'border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface hover:bg-light-surface-container-low'}">${i}</button>`;
+        }
+
+        salesPagination.innerHTML = `
+          <span class="tabular-nums">Mostrando ${showStart}–${showEnd} de ${filtered.length} ventas</span>
+          <div class="flex items-center gap-gutter-xs">
+            <button id="sale-prev-page" type="button" ${currentPage === 1 ? 'disabled' : ''} class="px-gutter-sm py-1 rounded border border-light-outline-variant bg-light-surface-container-lowest text-label-md text-light-on-surface hover:bg-light-surface-container-low disabled:opacity-40">Anterior</button>
+            ${pagesHtml}
+            <button id="sale-next-page" type="button" ${currentPage === totalPages ? 'disabled' : ''} class="px-gutter-sm py-1 rounded border border-light-outline-variant bg-light-surface-container-lowest text-label-md text-light-on-surface hover:bg-light-surface-container-low disabled:opacity-40">Siguiente</button>
+          </div>
+        `;
+
+        salesPagination.querySelectorAll('.sale-page-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            currentPage = Number(btn.dataset.page);
+            renderSales();
+          });
+        });
+        const prevBtn = document.getElementById('sale-prev-page');
+        const nextBtn = document.getElementById('sale-next-page');
+        if (prevBtn) prevBtn.addEventListener('click', () => { if (currentPage > 1) { currentPage--; renderSales(); } });
+        if (nextBtn) nextBtn.addEventListener('click', () => { if (currentPage < totalPages) { currentPage++; renderSales(); } });
+      }
+
+      function renderDetail() {
+        const s = salesData.find(x => x.id === selectedSaleId) || salesData[0];
+        if (!s) return;
+
+        const stClass = STATUS_STYLES[s.status] || STATUS_STYLES['Borrador'];
+        const total = calcTotal(s);
+
+        const linesHtml = s.items.map(it => `
+          <div class="py-gutter-xs flex items-start justify-between gap-gutter-sm text-body-sm">
+            <div class="min-w-0">
+              <p class="font-medium text-light-on-surface">${it.name}</p>
+              <p class="text-label-md text-light-on-surface-variant tabular-nums">${it.qty} ud. × ${formatEur(it.pvp)} · IVA ${it.iva}</p>
+            </div>
+            <span class="shrink-0 font-mono text-mono-md text-light-on-surface tabular-nums">${formatEur(it.qty * it.pvp)}</span>
+          </div>
+        `).join('');
+
+        detailPanel.innerHTML = `
+          <div class="flex items-start justify-between gap-gutter-md pb-gutter-md border-b border-light-outline-variant">
+            <div class="min-w-0">
+              <div class="flex items-center gap-gutter-xs flex-wrap">
+                <h2 class="font-headline text-headline-md text-light-on-surface">${s.id}</h2>
+                <span class="px-gutter-sm py-0.5 rounded-sm text-label-md font-semibold ${stClass}">${s.status}</span>
+              </div>
+              <p class="text-body-sm text-light-on-surface-variant mt-gutter-xs">${s.date} 2026 · ${s.time}</p>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 gap-gutter-sm text-body-sm">
+            <div class="p-gutter-sm rounded bg-light-surface-container-low flex items-center justify-between gap-gutter-sm">
+              <span class="text-label-md text-light-on-surface-variant">Cliente</span>
+              <span class="font-semibold text-light-on-surface">${s.client}</span>
+            </div>
+            <div class="p-gutter-sm rounded bg-light-surface-container-low flex items-center justify-between gap-gutter-sm">
+              <span class="text-label-md text-light-on-surface-variant">Mascota asociada</span>
+              <span class="font-medium ${s.pet ? 'text-light-on-surface' : 'text-light-on-surface-variant'}">${s.pet || 'Sin mascota asociada'}</span>
+            </div>
+          </div>
+
+          <div>
+            <h3 class="font-title text-title-md text-light-on-surface mb-gutter-xs">Artículos de la venta</h3>
+            <div class="divide-y divide-light-outline-variant border-y border-light-outline-variant">
+              ${linesHtml}
+            </div>
+          </div>
+
+          ${s.status === 'Borrador' ? `
+          <form id="add-line-form" class="flex items-center gap-gutter-xs">
+            <label for="quick-add-prod" class="sr-only">Añadir producto</label>
+            <select id="quick-add-prod" class="flex-1 min-w-0 rounded border border-light-outline-variant bg-light-surface-container-low text-body-sm px-gutter-sm py-1 focus:border-light-primary focus:ring-0">
+              ${catalogProducts.map((cp, idx) => `<option value="${idx}">${cp.name} (${formatEur(cp.pvp)})</option>`).join('')}
+            </select>
+            <button type="submit" class="shrink-0 px-gutter-sm py-1 rounded border border-light-outline-variant bg-light-surface-container-lowest text-label-md text-light-primary hover:bg-light-surface-container-low">+ Añadir</button>
+          </form>
+          ` : ''}
+
+          <div class="p-gutter-md rounded bg-light-surface-container-low border border-light-outline-variant flex items-center justify-between">
+            <span class="text-label-md text-light-on-surface-variant">Total venta (IVA inc.)</span>
+            <span class="font-mono text-headline-md text-light-primary tabular-nums">${formatEur(total)}</span>
+          </div>
+
+          <p class="text-body-sm text-light-on-surface-variant">${s.note}</p>
+
+          ${s.status === 'Borrador' ? `
+          <button id="send-to-billing-btn" type="button" class="w-full inline-flex items-center justify-center gap-gutter-sm px-gutter-md py-gutter-sm rounded bg-light-primary text-light-on-primary font-label text-label-lg hover:bg-light-primary-container transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">receipt_long</span>
+            <span>Enviar a Facturación</span>
+          </button>
+          ` : `
+          <a href="../facturacion/Facturacion.html" class="w-full inline-flex items-center justify-center gap-gutter-sm px-gutter-md py-gutter-sm rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-primary font-label text-label-lg hover:bg-light-surface-container-low transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">receipt_long</span>
+            <span>Ver en Facturación</span>
+          </a>
+          `}
+        `;
+
+        const addLineForm = document.getElementById('add-line-form');
+        if (addLineForm) {
+          addLineForm.addEventListener('submit', function (e) {
+            e.preventDefault();
+            const prod = catalogProducts[Number(document.getElementById('quick-add-prod').value)];
+            if (prod) {
+              const existing = s.items.find(i => i.name === prod.name);
+              if (existing) {
+                existing.qty++;
+              } else {
+                s.items.push({ name: prod.name, qty: 1, pvp: prod.pvp, iva: prod.iva });
+              }
+              renderSales();
+              renderDetail();
+            }
+          });
+        }
+
+        const sendBtn = document.getElementById('send-to-billing-btn');
+        if (sendBtn) {
+          sendBtn.addEventListener('click', function () {
+            s.status = 'Facturada';
+            s.note = 'Enviada a Facturación para cobro y numeración.';
+            renderSales();
+            renderDetail();
+          });
+        }
+      }
+
+      searchInput.addEventListener('input', () => { currentPage = 1; renderSales(); });
+      petFilter.addEventListener('change', () => { currentPage = 1; renderSales(); });
+
+      const saleModal = document.getElementById('sale-modal');
+      const saleForm = document.getElementById('sale-form');
+      document.getElementById('new-sale-btn').addEventListener('click', () => { saleModal.hidden = false; });
+      document.getElementById('close-sale-modal-btn').addEventListener('click', () => { saleModal.hidden = true; });
+      document.getElementById('cancel-sale-modal-btn').addEventListener('click', () => { saleModal.hidden = true; });
+
+      saleForm.addEventListener('submit', function (e) {
+        e.preventDefault();
+        const prod = catalogProducts[Number(document.getElementById('s-product').value)];
+        const qtyVal = Math.max(1, Number(document.getElementById('s-qty').value));
+        const statusVal = document.getElementById('s-status').value;
+        const newSale = {
+          id: 'V-2026-0' + (90 + salesData.length),
+          date: '17 dic',
+          time: '12:00',
+          client: document.getElementById('s-client').value,
+          pet: document.getElementById('s-pet').value,
+          status: statusVal,
+          items: [{ name: prod.name, qty: qtyVal, pvp: prod.pvp, iva: prod.iva }],
+          note: statusVal === 'Borrador' ? 'Borrador registrado en mostrador.' : 'Enviada directamente a Facturación.'
+        };
+        salesData.unshift(newSale);
+        selectedSaleId = newSale.id;
+        currentPage = 1;
+        saleForm.reset();
+        saleModal.hidden = true;
+        renderSales();
+        renderDetail();
+      });
+
+      renderSales();
+      renderDetail();
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,122 @@
+{
+  "project": {
+    "id": "16590354596508879268",
+    "title": "Gestión Clínica Veterinaria"
+  },
+  "syncedAt": "2026-12-18T15:31:55.312Z",
+  "screens": [
+    {
+      "index": 1,
+      "title": "Agenda Principal — VetCore",
+      "id": "node_6471811514623382294",
+      "file": "screens/agenda-principal/AgendaPrincipal.html",
+      "etag": "\"44ed96b96a600801f1daa8954309c9065ef38d479cc6ed54aa741e822a1e65f2\"",
+      "updateTime": "2026-12-18T12:55:48.274567Z",
+      "sizeBytes": 53449
+    },
+    {
+      "index": 2,
+      "title": "Clientes — VetCore",
+      "id": "node_4933572550528546891",
+      "file": "screens/clientes/Clientes.html",
+      "etag": "\"4af1bfd19c430e36dcd8354e5724ca1f9cc6b5449b3bfd23f343cf1498d4449f\"",
+      "updateTime": "2026-12-18T14:46:04.816158Z",
+      "sizeBytes": 47178
+    },
+    {
+      "index": 3,
+      "title": "Facturación — VetCore",
+      "id": "node_6304396508135639289",
+      "file": "screens/facturacion/Facturacion.html",
+      "etag": "\"c5f2b41834ed595f049df24ecca70ee46ea1e3c50dfea78f33f6928574727673\"",
+      "updateTime": "2026-12-18T14:46:04.816158Z",
+      "sizeBytes": 45812
+    },
+    {
+      "index": 4,
+      "title": "Medicamentos — VetCore",
+      "id": "node_2433590865279768613",
+      "file": "screens/medicamentos/Medicamentos.html",
+      "etag": "\"9f369e60d02c7cf92b50c5289b30f9ed68cd4f5f6d9d38e330db9b1dd2235543\"",
+      "updateTime": "2026-12-18T14:46:04.816158Z",
+      "sizeBytes": 55682
+    },
+    {
+      "index": 5,
+      "title": "Productos — VetCore",
+      "id": "node_12767263607774403769",
+      "file": "screens/productos/Productos.html",
+      "etag": "\"2138528ad5136d731cb4510d8aacca7b3953adfedb4ff04bbb1e3fe745084935\"",
+      "updateTime": "2026-12-18T14:46:04.816158Z",
+      "sizeBytes": 56172
+    },
+    {
+      "index": 6,
+      "title": "Mascotas — VetCore",
+      "id": "node_394107370991146812",
+      "file": "screens/mascotas/Mascotas.html",
+      "etag": "\"fa0bb06021c32f243bdc0be7d28db7147e2208a320d0f63c869c0b5e7cf4cf0c\"",
+      "updateTime": "2026-12-18T14:46:04.816158Z",
+      "sizeBytes": 50287
+    },
+    {
+      "index": 7,
+      "title": "Ventas — VetCore",
+      "id": "node_7500900841984800813",
+      "file": "screens/ventas/Ventas.html",
+      "etag": "\"fdd5f7e932aee709b7d0c74a1f30725966968fb38fa60df0f213b7c00e261f6d\"",
+      "updateTime": "2026-12-18T12:17:18.504997Z",
+      "sizeBytes": 45108
+    },
+    {
+      "index": 8,
+      "title": "Consulta / Visita — VetCore",
+      "id": "node_16354281538831858184",
+      "file": "screens/consulta-visita/ConsultaVisita.html",
+      "etag": "\"753cfd99903534c2f29dfcac25ab6abe93b46709b6c226edb5f4f1aa85aa98c0\"",
+      "updateTime": "2026-12-18T15:15:25.607553Z",
+      "sizeBytes": 76984
+    },
+    {
+      "index": 9,
+      "title": "Modal de Cobro y Deudas — VetCore",
+      "id": "node_7645947139080424034",
+      "file": "screens/cobro-visita/CobroVisitaModal.html",
+      "etag": "\"0ac22ad5b9ba14f4907bae856d88be63773a55ab5e263f26e2a33c494b2ee24c\"",
+      "updateTime": "2026-12-18T14:46:04.816158Z",
+      "sizeBytes": 65557
+    },
+    {
+      "index": 10,
+      "title": "Cita — VetCore",
+      "id": "node_3840617540620812030",
+      "file": "screens/cita/Cita.html",
+      "etag": "\"7e566bc0307122b8ce2773db2d26da2f06886a04b1aad33a2af5b049b3f3ec3a\"",
+      "updateTime": "2026-12-18T12:44:18.483249Z",
+      "sizeBytes": 38974
+    },
+    {
+      "index": 11,
+      "title": "Historial Clínico — VetCore",
+      "id": "node_13569194266756355039",
+      "file": "screens/historial-clinico/HistorialClinico.html",
+      "etag": "\"a0be7f139db3acd05bbfbb638d77677c9eb3368118d08ff49e5422337c385ec8\"",
+      "updateTime": "2026-12-18T15:23:03.872040Z",
+      "sizeBytes": 64900
+    }
+  ],
+  "designSystem": [
+    {
+      "file": "DESIGN.md",
+      "etag": "\"13d35819fbf053eef7980a6c777c03ab8a4d86d3dc5ff09962fc4e69f8ec00ac\"",
+      "updateTime": "2026-12-17T13:07:02.110893Z",
+      "sizeBytes": 8974
+    },
+    {
+      "file": "tailwind.config.js",
+      "etag": "\"0db19a5ea83f80b6b8b85e74607ecc28ee009b0c249af1d838952565849b93e7\"",
+      "updateTime": "2026-12-17T13:06:57.033628Z",
+      "sizeBytes": 6007
+    }
+  ]
+}

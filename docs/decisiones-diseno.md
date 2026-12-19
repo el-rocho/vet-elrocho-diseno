@@ -1,0 +1,148 @@
+# Registro de Decisiones de Diseño y Plan de Evolución — VetElRocho
+
+**Proyecto Google Stitch:** Gestión Clínica Veterinaria (`16590354596508879268`)  
+**Fecha de cierre de Fase 1:** 18 de diciembre de 2026  
+**Originales conservados intactos:** `stitch-originals/`
+
+---
+
+## 1. Decisiones funcionales y de diseño aprobadas (Rondas 1–4)
+
+1. **Estrategia Stitch vs. Prototipo (1A / 20A):** Corregir en Google Stitch los ajustes visuales y estructurales prioritarios; construir en Fase 2 el prototipo web navegable con estado compartido, navegación contextual y lógica interactiva, manteniendo `stitch-originals/` intacto para re-sincronizaciones y comparaciones.
+2. **Marca y clínica (19):**
+   - Nombre del software: **`VetElRocho`** (sustituye a `VetCore`).
+   - Nombre de clínica por defecto (encabezados de facturas, recetas, perfil): **`Clínica veterinaria El Rocho`** hasta implementar *Configuración de la clínica* en `Más funciones`.
+   - Se descarta el archivo no seleccionado `screens/ficha-clinica/FichaClinica.html` en favor de `HistorialClinico.html`.
+3. **Shell común y navegación global (3, 4B, 14, 15A, 17A):**
+   - Menú lateral unificado con enlaces operativos en todas las pantallas, icono `calendar_month` para `Agenda`, y resaltado de la sección padre en vistas secundarias (`Agenda` en `Cita` y `Consulta / Visita`; `Mascotas` en `Historial Clínico`).
+   - `Más funciones` despliega un popover con módulos futuros marcados como *Próximamente*: *Configuración de la clínica, Equipo y consultas, Proveedores y albaranes, Informes y caja*. Perfil de `Dra. Marta Gómez` informativo.
+   - Barra superior con **dos botones primarios sólidos**:
+     - `Nueva cita` → abre `Cita` siempre en **modo creación (formulario vacío)**.
+     - `Nueva Consulta / Visita` → abre directamente `Consulta / Visita` con el cliente/paciente seleccionado en el buscador global.
+   - Buscador global (`Ctrl K`) y panel de notificaciones unificados y operativos en todas las pantallas.
+4. **Flujo clínico (`Agenda` → `Cita` → `Consulta / Visita` → `Historial Clínico`) (2A, 5, 12A, 13A, 14):**
+   - Para citas ya programadas en la `Agenda`, **siempre se pasa por `Cita` → `Iniciar Consulta / Visita`** (sin botón directo de consulta en la fila de la Agenda).
+   - Popup rápido de mascota en `Agenda` renombrado a *Vista rápida del paciente* con accesos directos a `Abrir cita` y `Ver historial clínico`.
+   - En `Consulta / Visita`: pestañas 1, 2 y 3 realizan **guardado automático**; pestaña 4 (`Conceptos y cobro`) mantiene `Guardar borrador` y `Generar factura`; el cobro (`Cobrar ahora`) es independiente.
+   - Modal unificado `Editar mascota` compartido por `Mascotas` e `Historial Clínico` (con selector vinculado a `Clientes` y guardado de todos los campos, incluidos Estado y Alertas); propietario clicable hacia `Clientes`; botón `Volver` dinámico en `Historial Clínico`.
+   - Previsualización modal para `Ver adjunto / Ver informe` y vista previa imprimible para `Emitir receta`; botón contextual `+ Nueva cita` en `Citas programadas`.
+5. **Flujo comercial, facturación y cobro (2A, 6, 7A, 16A):**
+   - `Ventas` replica exactamente el funcionamiento de `Conceptos y cobro` de `Consulta / Visita`: `Guardar borrador`, `Generar factura` y `Cobrar ahora` (el cobro es independiente de generar borrador o factura).
+   - El **Modal de Cobro y Deudas** es un único componente reutilizable desde `Consulta / Visita`, `Ventas` y `Facturación` (eliminando la divergencia de `CobroVisitaModal.html` como pantalla aislada desactualizada).
+   - En `Facturación`: soporte multi-IVA por línea (`10%` y `21%`), edición permitida **solo en borradores**, facturas numeradas con `Imprimir / PDF` y `Anular / Rectificar`, botón `+ Nuevo borrador`, control real de cobros parciales/mixtos mediante el Modal de Cobro y Deudas.
+   - **Pagador distinto al propietario (16):** Las facturas y el Modal de Cobro deben permitir que el **Cliente pagador** sea diferente del **Propietario de la mascota**.
+6. **CRM `Clientes` (11A):** Activar `Editar cliente`, añadir `+ Añadir mascota` (con cliente preseleccionado) y mostrar saldo/deuda pendiente en el panel lateral con acceso directo a cobrar o ver facturas.
+7. **Inventario `Medicamentos` y `Productos` (8A, 9A, 10A):**
+   - **Regla de dominio veterinario:** La clínica no vende medicamentos libremente en mostrador; los aplica como servicio dentro de `Consulta / Visita`.
+   - Todos los fármacos/antiparasitarios con registro veterinario CIMAVet (`Seresto`, `Advantix`, `Simparica Trio`, `Omeprazol`, etc.) se gestionan en `Medicamentos`, que incorpora `PVP`, `IVA (10%)` (y coste opcional) y estado `Agotado`.
+   - `Productos` gestiona alimentación, higiene, accesorios y material clínico (eliminando la etiqueta ambigua *"catálogo de tienda"*).
+   - En el prototipo, confirmar ventas en `Ventas` o añadir medicamentos/productos en `Consulta / Visita` descuenta stock automáticamente, manteniendo ajustes manuales `+/-`.
+8. **Coherencia visual y terminológica (16A, 17A):**
+   - Términos oficiales: **`Consulta / Visita`**, **`Historial clínico`** (`HC` solo botón compacto en tabla), `Cliente` / `Propietario`, `Mascota` / `Paciente`, `Profesional`, tipos de cita/visita unificados, mayúsculas tipo oración según `DESIGN.md`.
+   - Tablas con `xl:grid` (≥1280 px), densidad compacta y paginación homogénea.
+   - Dos anchos únicos de panel derecho: `340 px` (vistas clínicas/agenda) y `380 px` (listados maestro-detalle).
+   - Paleta semántica de badges unificada: `Borrador` (gris pizarra); `Stock bajo` / `Pendiente` / `Próx. caducidad` (ámbar); `Agotado` / `Anulada` / `De riesgo` / `Cancelada` (rojo); `Vigente` / `Disponible` / `Pagada` / `Activo` (verde).
+9. **Datos maestros compartidos (18A):**
+   - **Kira** (Perro · Border Collie · Hembra est. · 5 años · `18,4 kg` · Chip `941000024819204` · Alerta `Precaución AINEs`) → propietario **Carlos Mendoza** (`612 340 891`, `cmendoza@correo.es`, `51903421M`), cita `17 dic 2026` `10:00` (`C-2026-1142`, cojera EPD), visita `131,30 €`.
+   - **Protectora Huellas del Sur** (`CIF G84920134`, `916 420 815`) para lotes y deudas acumuladas (eliminando *Protectora Huellas Felices*).
+   - Serie única de facturación: `F-2026-10XX`.
+   - Equipo clínico único: `Dra. Marta Gómez`, `Dr. Alejandro Vidal`, `Dra. Elena Pastor` y `Laura Navarro (ATV)`.
+
+---
+
+## 2. Revisión 1 — Menú Agenda y derivados (18 dic 2026)
+
+1. **`Nueva Consulta / Visita` en barra superior:** Si no hay ningún paciente seleccionado previamente en el buscador global (`Ctrl K`), no abre una consulta por defecto; muestra un modal de aviso indicando que es necesario seleccionar un paciente primero (con acceso directo al buscador). `Nueva cita` sigue abriendo `Cita` en modo creación vacío porque permite seleccionar el paciente dentro del formulario.
+2. **Agenda Principal (acceso a `Cita`):** Se elimina el icono confuso de lápiz (`edit`) en la fila de la agenda. Hacer clic en cualquier zona libre de la fila navega directamente a la pantalla `Cita` correspondiente, manteniendo funcionales el clic en el nombre de la mascota (*Vista rápida del paciente*), el enlace del propietario, el selector de estado, el botón `HC` y el arrastre para reorganizar horarios.
+3. **Pantalla `Cita`:** Se elimina el botón superior duplicado `Marcar llegada` (ya existe el control de estado `En espera` en la tarjeta `Control de cita`).
+4. **Inicio de `Consulta / Visita` desde `Cita`:** Corregida la resolución del paciente/cita en `ConsultaVisita.html` para cargar o crear la consulta del paciente exacto de la cita activa (con su propietario, motivo, profesional y constantes), vinculando `appointmentId` y evitando caer por defecto en Kira.
+5. **Unificación del botón de edición de mascota:** En toda la interfaz (`Mascotas` e `Historial Clínico`) el botón para editar los datos de la mascota usa el icono de huella (`pets`) y el texto único **`Mascota`**.
+
+---
+
+## 3. Revisión 2 — Citas, Consulta / Visita, Clientes y Modal de Cobro (18 dic 2026)
+
+1. **Cambio automático del estado de cita al realizar la consulta:** Al abrir una `Consulta / Visita` vinculada a una cita, la cita pasa automáticamente a `En consulta`. Al **finalizar la consulta** (mediante el botón `Finalizar consulta`, al `Generar factura` o al confirmar el cobro en `Cobrar ahora`), el estado de la consulta y el de la cita vinculada en `Agenda` pasan automáticamente a **`Finalizada`**.
+2. **Unificación del botón de edición de clientes:** Todos los botones y accesos de edición/ficha de cliente utilizan el icono de clientes del menú lateral (`group`) y el texto **`Cliente`** o **`Propietario`** según el contexto (`Clientes`, `Cita`, `Mascotas`, `Historial Clínico`, `Facturación`).
+3. **Selector de paciente en `Consulta / Visita`:** Limitado exclusivamente a las **mascotas del cliente propietario actual** (evitando cargar listados inviables con miles de mascotas; en propietarios con una sola mascota queda informativo y en propietarios con varias permite cambiar al instante entre ellas).
+4. **Pestaña `Pruebas y adjuntos` en `Consulta / Visita`:** El comportamiento de adjuntar un documento de muestra sin diálogo de archivo es intencionado como modo demo del prototipo; se renombra el botón a **`Adjuntar documento`** (término más general).
+5. **Buscador de cliente pagador en el Modal de Cobro y Deudas:** Se sustituye el desplegable plano por un **buscador alfabético** filtrado estrictamente por **nombre, apellidos y documento identificativo (DNI/CIF)**, escalable a miles de clientes.
+6. **Escalabilidad para protectoras con 100+ mascotas (`Protectora Huellas del Sur` = 105 mascotas):**
+   - Generación determinista de 105 mascotas reales (perros y gatos con microchips `941000028101001`–`941000028101105`) asociadas a `Protectora Huellas del Sur`.
+   - En `Clientes.html`: la tabla resume clientes con > 3 mascotas mediante badge compacto (`+103 más`) y el panel derecho muestra las tarjetas paginadas de **3 en 3** con **buscador por nombre y microchip** + filtro por especie, evitando cualquier desbordamiento vertical.
+   - Selectores de mascota en `Cita`, `Consulta / Visita` y `Ventas` filtrados por cliente propietario y ordenados alfabéticamente.
+
+---
+
+## 4. Módulo previsto e implementado: Realizar tareas en lote (Batch multi-tarea) (18–19 dic 2026)
+
+Especificación aprobada e incorporada al prototipo (`screens/operacion-lote/OperacionLote.html`) y a Google Stitch:
+
+- **Puntos de entrada:**
+  - Acceso global en el menú lateral **`Más opciones → Tareas en lote`**.
+  - Acceso contextual **`Iniciar lote`** en `Cita` (cuando el cliente tiene varias mascotas o es protectora, marcando la cita como `Finalizada` al confirmar).
+- **Flujo en 3 bloques (`minmax(0,1fr)` + panel derecho `340 px`):**
+  1. **Datos comunes del lote:** buscador alfabético de cliente, fecha, profesional y nota clínica común.
+  2. **Tareas del lote (soporte multi-tarea):** permite añadir y combinar múltiples tareas en un mismo lote (`Vacunación`, `Desparasitación`, `Implantación de microchip`, `Generación de pasaporte`, `Test rápido / Analítica`, `Servicio clínico general` y **`Venta / Producto`** desde el catálogo), con PVP editable inline, IVA (`10%`/`21%`) y campos específicos por tipo (medicamento CIMAVet + lote + próxima dosis, o producto de catálogo).
+  3. **Selección de mascotas y datos dinámicos por tarea:** buscador/escáner con coincidencias en vivo + **`Añadir a la lista`**; selector múltiple paginado con **`Seleccionar todo`** + **`Añadir seleccionados`** y `+ Alta rápida de mascota`; lista con scroll vertical que despliega automáticamente los campos necesarios por mascota según las tareas añadidas (lote + **`Aplicar ↓`** por cada vacuna/desparasitación, Nº microchip con detección de duplicados y salto `Enter`, Nº pasaporte, resultado de test).
+  4. **Resumen del lote multi-IVA, stock y borrador en curso:**
+     - **Facturación:** genera **1 línea individual por cada tarea y mascota** (`T × N` líneas) con desglose **multi-IVA (`10%` y `21%`)**, soporte de cliente pagador diferente y `Cobrar ahora` independiente.
+     - **Historial e inventario:** registra el conjunto de tareas en el `Historial Clínico` de cada mascota (visita `[Lote]`, vacunas individuales y actualización de peso/chip) y descuenta `N` unidades de stock de todos los medicamentos y productos incluidos.
+     - **Interrupción por urgencias:** **`Guardar lote en curso`** (conserva todas las tareas y datos por mascota) ubicado en la parte inferior del `Resumen del lote` encima de `Confirmar y registrar`.
+
+---
+
+## 5. Revisión 3 — Facturación sin doble filtro y gestión de Presupuestos (19 dic 2026)
+
+- **Eliminación del doble filtro en `Facturación`:** Se retiran las pestañas redundantes (`Todos` / `Borradores` / `Facturas numeradas`) que duplicaban el desplegable de estado.
+- **Pestañas superiores de sección (`Facturación` | `Presupuestos`):**
+  - **Pestaña `Facturación`:** filtro único unificado (*Todos los documentos*, *Solo borradores*, *Solo facturas numeradas*, *Pendiente*, *Parcial*, *Pagada*, *Anulada*), botón **`+ Nuevo borrador`**, y en el panel derecho de borradores las acciones **`Imprimir / PDF`** (con aviso de borrador sin numerar) y **`Eliminar borrador`** (con confirmación).
+  - **Pestaña `Presupuestos`:** misma estructura tabular `xl:grid` + paginación + panel derecho `380 px` con serie propia **`P-2026-00XX`**, validez, estados (*Borrador*, *Enviado*, *Aceptado*, *Rechazado*, *Caducado*), botón **`+ Nuevo presupuesto`**, vista `Imprimir / PDF`, conversión en un clic **`Convertir a borrador de factura`** y acción **`Eliminar presupuesto`** (con confirmación) en el panel derecho.
+
+---
+
+## 6. Revisión 4 — Vista completa multi-línea de Nueva / Editar venta (19 dic 2026)
+
+- **Sustitución del modal sencillo por vista completa en `Ventas.html`:** Al pulsar **`+ Nueva venta`** (o **`Abrir vista completa`** desde cualquier borrador de venta), la pantalla abre una vista completa de 2 columnas (`minmax(0,1fr)` + panel resumen derecho de `340 px`) con el mismo lenguaje visual y potencia que `Consulta / Visita → Conceptos y cobro`:
+  - **Datos de cliente, pagador y mascota:** buscador alfabético de cliente (con opción `Cliente de paso`), buscador alfabético independiente de **cliente pagador** (con aviso visible cuando difiere del cliente), y selector de mascota filtrado al propietario.
+  - **Alta y edición de múltiples líneas:** filtro por categoría (`Alimentación`, `Higiene`, `Accesorios`, `Suplementos`), selector de producto con stock disponible en vivo, cantidad, PVP editable e IVA (`10%` / `21%`); tabla `xl:grid` con ajuste rápido de cantidad `+`/`-`, aviso si la cantidad supera el stock disponible, eliminación por línea y campo de notas/observaciones.
+  - **Resumen y acciones independientes:** desglose multi-IVA (`Base imponible`, `IVA 10%`, `IVA 21%`, `Total`), botones independientes **`Guardar borrador`**, **`Generar factura`**, **`Cobrar ahora`** (abre directamente el Modal de Cobro y Deudas sin apilar modales), **`Imprimir / PDF`** y **`Eliminar borrador`** (con confirmación), más enlace directo **`Ver en Facturación`**.
+- **Simplificación de estados en `Ventas`:** Se elimina el estado intermedio redundante **`Enviada a facturación`** (y su pestaña). Dado que la sincronización con `Facturación` es automática e inmediata, las ventas solo tienen 2 estados: **`Borrador`** (editable y eliminable, aunque ya esté guardada como borrador en `Facturación`) y **`Facturada`** (factura numerada emitida), con pestañas `Todas` · `Borradores` · `Facturadas`.
+- **Reestructuración del menú lateral definitivo (en todas las pantallas):**
+  - **Bloque superior visible:** `Agenda`, `Clientes`, `Mascotas`, `Hospitalización` *(pendiente, sin resaltar)*, `Ventas`, `Facturación`, `Caja` *(pendiente, sin resaltar)*.
+  - **Desplegable `Más opciones` (en este orden):**
+    1. `Equipo` *(desplegable, todo pendiente: `Personal`, `Horario`, `Vacaciones`, `Ausencias`, `Festivos`)*
+    2. `Servicios` *(pendiente)*
+    3. **`Tareas en lote`** *(operativa)*
+    4. **`Almacén`** *(desplegable: `Proveedores` [pendiente], **`Medicamentos`** [operativa], **`Productos`** [operativa], `Stock` [pendiente], `Gastos` [pendiente])*
+    5. `Informes` *(pendiente)*
+    6. `Configuración` *(desplegable, todo pendiente: `Clínica`, `Actividades`, `Salas`, `Usuarios`, `Avisos`, `Razas`)*
+- **Botón global `Nueva tarea` en la cabecera (en todas las pantallas):** Situado a la izquierda de `Nueva cita` con el mismo formato visual. Abre una ventana modal (reutilizable también para **editar y eliminar** tareas) con **Empleado asignado**, **Tarea**, **Detalles**, **Prioridad** (`Baja` · `Normal` · `Urgente`), **Para cuándo** (calendario `date` + atajos `Hoy` / `Mañana` / `+7 días`) y **Cliente** *(opcional, buscador alfabético)*.
+- **Agenda de tareas integrada en `AgendaPrincipal.html` (`Citas` | `Tareas`) y unificación con `Facturación` (`Facturación` | `Presupuestos`):**
+  - En **`Agenda`**: fecha única en la parte superior encima de las pestañas **`Citas`** y **`Tareas`** (sin fechas duplicadas), texto informativo simplificado dentro de cada pestaña y calendario mensual compartido con indicadores diferenciados (`· Citas` y `· Tareas`).
+  - En **`Facturación`**: mismo diseño y tipografía (`font-headline text-title-md`) en las pestañas superiores **`Facturación` | `Presupuestos`** sin títulos duplicados, con los buscadores, filtros y botón primario dentro de la pestaña activa.
+  - En la pestaña **`Citas`**, tarjeta compacta **`Tareas pendientes`** debajo del calendario con las 3 más prioritarias/vencidas, botones explícitos **`Completar`** y **`Hoy`** (en vencidas) y enlace **`Ver todas →`**.
+  - En la pestaña **`Tareas`**: botón explícito **`Completar`** en cada fila pendiente, bloque superior **`Vencidas`** con **`Pasar todas a hoy`** y reprogramación inline en un clic (`Hoy`, `Mañana`, `+7 días` o calendario `date`). Al completar una tarea, permanece visible en la lista destacada con **fondo gris** (`Completada`) y con la opción **Reprogramar bloqueada**; al pulsar sobre la fila se abre la modal **`Editar tarea`** para modificarla, **`Volver a activar`** o **`Eliminar`** definitivamente (sin botón de borrado en fila para evitar pulsaciones accidentales).
+- **Cambio de propietario (transferencia) y campo `Notas` en `Editar mascota`:**
+  - En el modal unificado **`Editar mascota`** (accesible desde cualquier botón `Mascota`), el propietario aparece protegido en solo lectura con el botón **`Cambiar propietario`** (`swap_horiz`) y un **buscador alfabético por nombre, apellidos y DNI/CIF** (directamente abierto al crear `Nueva mascota`).
+  - Se añade un campo genérico **`Notas`** debajo de `Alertas clínicas y alergias` (visible también en la ficha de `Mascotas` e `Historial Clínico`).
+  - Al seleccionar un propietario distinto, aparece un **aviso en rojo** en la barra inferior a la izquierda de `Cancelar` y **`Confirmar cambio`** (sin diálogo de confirmación adicional al guardar). Al guardar, las facturas y deudas anteriores permanecen en el cliente previo, las citas futuras pendientes de la mascota se actualizan al nuevo titular y se registra automáticamente una entrada de trazabilidad (*Transferencia de propietario*) en el `Historial Clínico`.
+- **Clasificación regulatoria de medicamentos y pestaña `Recetas` en `Medicamentos.html`:**
+  - Pestañas superiores unificadas con `Agenda` y `Facturación` (`font-headline text-title-md`): **`Medicamentos`** | **`Recetas`**.
+  - En **`Medicamentos`**: el selector **`Clasificación`** distingue **`Ordinario`**, **`Antibiótico`**, **`Estupefaciente`**, **`Psicótropo`** y **`Otros controles especiales`**; los filtros de tabla corresponden a **`Todos` · `Ordinarios` · `Antibióticos` · `Estupefacientes` · `Psicótropos` · `Otros controles especiales`**.
+  - En **`Recetas`**: listado paginado de todas las recetas emitidas (alimentado también automáticamente al emitir recetas desde `Consulta / Visita`) con una **única fila superior** de filtros simultáneos (buscador compacto por medicamento/mascota/cliente + selector de tipo de medicamento + rango de fechas `Desde`–`Hasta`) y botón **`Imprimir PDF`** previsto para el libro registro de recetas prescritas, más panel derecho de detalle e **`Imprimir / PDF`** individual.
+
+---
+
+## 7. Limitaciones del prototipo inicial y evolución futura
+
+- **Limitaciones intencionadas en Fase 2:** Sin backend, base de datos persistente en servidor, autenticación/roles, validación fiscal real (VeriFactu/facturación electrónica), ni conexión real a CIMAVet o PRESVET.
+- **Evolución futura (reservada en `Más opciones`):** Configuración de datos de la clínica, gestión de equipo/salas, proveedores y albaranes de compra, libro oficial de estupefacientes y reportes de caja.
+
+---
+
+## 8. Protocolo de mantenimiento con Google Stitch
+
+Cada vez que se incorporen o actualicen pantallas en Google Stitch:
+1. Re-sincronizar los archivos intactos en `stitch-originals/` mediante `npx @google/stitch` actualizando `stitch-originals/manifest.json`.
+2. Ejecutar una nueva comprobación de coherencia comparando `etag`/contenido frente a estas decisiones e informar de cualquier conflicto antes de trasladarlo al prototipo.

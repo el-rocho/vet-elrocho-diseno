@@ -1,0 +1,846 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Agenda Principal — VetCore</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" src="../../tailwind.config.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Source+Code+Pro:wght@600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+    .sidebar-collapsed .nav-label,
+    .sidebar-collapsed .brand-text {
+      display: none;
+    }
+    .sidebar-collapsed .nav-item {
+      justify-content: center;
+      padding-left: 0;
+      padding-right: 0;
+    }
+    .sidebar-collapsed .brand-row {
+      justify-content: center;
+    }
+  </style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+
+  <div class="flex min-h-screen w-full bg-light-surface">
+
+    <!-- 1. MENÚ LATERAL IZQUIERDO (Permanente y colapsable) -->
+    <aside id="app-sidebar" aria-label="Menú principal" class="w-56 shrink-0 min-h-screen bg-light-surface-container-lowest border-r border-light-outline-variant flex flex-col justify-between transition-colors duration-state-change">
+      <div>
+        <!-- Logotipo y nombre de la aplicación -->
+        <div class="h-14 px-gutter-lg border-b border-light-outline-variant flex items-center justify-between brand-row">
+          <a href="#agenda" class="flex items-center gap-gutter-sm text-light-on-surface focus-visible:outline focus-visible:outline-2 focus-visible:outline-light-primary rounded-sm">
+            <span class="inline-flex items-center justify-center w-8 h-8 rounded bg-light-primary text-light-on-primary shrink-0" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 5v14M5 12h14"/>
+                <circle cx="12" cy="12" r="9" stroke-opacity="0.35"/>
+              </svg>
+            </span>
+            <span class="brand-text font-headline text-headline-md text-light-on-surface tracking-tight" data-design-text-token="headline-md">VetCore</span>
+          </a>
+        </div>
+
+        <!-- Navegación principal -->
+        <nav class="p-gutter-sm flex flex-col gap-gutter-xs" aria-label="Módulos de la clínica">
+          <a href="../agenda-principal/AgendaPrincipal.html" data-nav="Agenda" aria-current="page" class="nav-item w-full flex items-center gap-gutter-md px-gutter-md py-gutter-sm rounded bg-light-secondary-container text-light-on-secondary-container transition-colors duration-state-change text-left" title="Agenda">
+            <span class="material-symbols-outlined text-[20px] shrink-0" aria-hidden="true">home</span>
+            <span class="nav-label font-label text-label-lg" data-design-text-token="label-lg">Agenda</span>
+          </a>
+          <button type="button" data-nav="Clientes" class="nav-item w-full flex items-center gap-gutter-md px-gutter-md py-gutter-sm rounded text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-on-surface transition-colors duration-state-change text-left" title="Clientes">
+            <span class="material-symbols-outlined text-[20px] shrink-0" aria-hidden="true">group</span>
+            <span class="nav-label font-label text-label-lg" data-design-text-token="label-lg">Clientes</span>
+          </button>
+
+          <button type="button" data-nav="Mascotas" class="nav-item w-full flex items-center gap-gutter-md px-gutter-md py-gutter-sm rounded text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-on-surface transition-colors duration-state-change text-left" title="Mascotas">
+            <span class="material-symbols-outlined text-[20px] shrink-0" aria-hidden="true">pets</span>
+            <span class="nav-label font-label text-label-lg" data-design-text-token="label-lg">Mascotas</span>
+          </button>
+
+          <a href="../ventas/Ventas.html" data-nav="Ventas" class="nav-item w-full flex items-center gap-gutter-md px-gutter-md py-gutter-sm rounded text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-on-surface transition-colors duration-state-change text-left" title="Ventas">
+            <span class="material-symbols-outlined text-[20px] shrink-0" aria-hidden="true">point_of_sale</span>
+            <span class="nav-label font-label text-label-lg" data-design-text-token="label-lg">Ventas</span>
+          </a>
+
+          <button type="button" data-nav="Facturación" class="nav-item w-full flex items-center gap-gutter-md px-gutter-md py-gutter-sm rounded text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-on-surface transition-colors duration-state-change text-left" title="Facturación">
+            <span class="material-symbols-outlined text-[20px] shrink-0" aria-hidden="true">receipt_long</span>
+            <span class="nav-label font-label text-label-lg" data-design-text-token="label-lg">Facturación</span>
+          </button>
+
+          <button type="button" data-nav="Medicamentos" class="nav-item w-full flex items-center gap-gutter-md px-gutter-md py-gutter-sm rounded text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-on-surface transition-colors duration-state-change text-left" title="Medicamentos">
+            <span class="material-symbols-outlined text-[20px] shrink-0" aria-hidden="true">medication</span>
+            <span class="nav-label font-label text-label-lg" data-design-text-token="label-lg">Medicamentos</span>
+          </button>
+
+          <button type="button" data-nav="Productos" class="nav-item w-full flex items-center gap-gutter-md px-gutter-md py-gutter-sm rounded text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-on-surface transition-colors duration-state-change text-left" title="Productos">
+            <span class="material-symbols-outlined text-[20px] shrink-0" aria-hidden="true">inventory_2</span>
+            <span class="nav-label font-label text-label-lg" data-design-text-token="label-lg">Productos</span>
+          </button>
+
+          <div class="my-gutter-xs border-t border-light-outline-variant"></div>
+
+          <button type="button" id="more-functions-btn" data-nav="Más funciones" class="nav-item w-full flex items-center gap-gutter-md px-gutter-md py-gutter-sm rounded text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-on-surface transition-colors duration-state-change text-left" title="Más funciones">
+            <span class="material-symbols-outlined text-[20px] shrink-0" aria-hidden="true">apps</span>
+            <span class="nav-label font-label text-label-lg" data-design-text-token="label-lg">Más funciones</span>
+          </button>
+        </nav>
+      </div>
+
+      <!-- Pie del menú lateral: botón para contraer -->
+      <div class="p-gutter-sm border-t border-light-outline-variant">
+        <button id="toggle-sidebar-btn" type="button" aria-label="Contraer menú lateral" class="nav-item w-full flex items-center gap-gutter-md px-gutter-md py-gutter-sm rounded text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-on-surface transition-colors duration-state-change text-left" title="Contraer menú">
+          <span id="toggle-sidebar-icon" class="material-symbols-outlined text-[20px] shrink-0" aria-hidden="true">left_panel_close</span>
+          <span class="nav-label font-label text-label-md" data-design-text-token="label-md">Contraer menú</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- CONTENEDOR DERECHO: BARRA SUPERIOR + ÁREA DE TRABAJO -->
+    <div class="flex-1 min-w-0 flex flex-col">
+
+      <!-- 4. BARRA SUPERIOR COMPACTA -->
+      <header class="h-14 bg-light-surface-container-lowest border-b border-light-outline-variant px-page-margin flex items-center justify-between gap-gutter-lg shrink-0">
+        <!-- Buscador global de clientes y mascotas -->
+        <div class="relative flex-1 max-w-xl">
+          <form
+            id="global-search-form"
+            data-component-id="searchbar-standard"
+            data-component-type="searchbar"
+            data-component-variant="standard"
+            role="search"
+            class="flex items-center w-full bg-light-surface-container-low border border-light-outline-variant rounded px-gutter-md py-gutter-xs focus-within:bg-light-surface-container-lowest focus-within:border-light-primary transition-colors duration-state-change"
+          >
+            <span class="material-symbols-outlined text-[18px] text-light-on-surface-variant mr-gutter-sm" aria-hidden="true">search</span>
+            <input
+              id="global-search-input"
+              type="search"
+              aria-label="Buscar cliente, mascota o teléfono"
+              placeholder="Buscar cliente, mascota o teléfono..."
+              autocomplete="off"
+              class="w-full bg-transparent border-0 p-0 text-body-sm text-light-on-surface placeholder:text-light-on-surface-variant focus:ring-0"
+            />
+            <span class="ml-gutter-sm text-label-md font-mono text-light-on-surface-variant bg-light-surface-container-lowest border border-light-outline-variant rounded-sm px-gutter-xs py-0.5 shrink-0" data-design-text-token="label-md">Ctrl K</span>
+          </form>
+
+          <!-- Resultados rápidos del buscador -->
+          <ul id="global-search-results" hidden role="listbox" aria-label="Resultados de búsqueda" class="absolute left-0 right-0 top-full mt-gutter-xs z-30 bg-light-surface-container-lowest border border-light-outline-variant rounded-md py-gutter-xs">
+          </ul>
+        </div>
+
+        <!-- Acciones derechas: Nueva cita, Notificaciones, Usuario activo -->
+        <div class="flex items-center gap-gutter-md shrink-0">
+          <!-- Botón para crear una nueva cita -->
+          <a
+            href="../cita/Cita.html"
+            data-component-id="button-with-icon"
+            data-component-type="button"
+            data-component-variant="with-icon"
+            class="inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-gutter-sm rounded bg-light-primary text-light-on-primary font-label text-label-lg hover:bg-light-primary-container focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-primary transition-colors duration-state-change"
+          >
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">add</span>
+            <span data-design-text-token="label-lg">Nueva cita</span>
+          </a>
+
+          <!-- Botón para iniciar una nueva visita/consulta sin cita previa -->
+          <a
+            href="../consulta-visita/ConsultaVisita.html"
+            data-component-id="button-with-icon"
+            data-component-type="button"
+            data-component-variant="with-icon"
+            class="inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-gutter-sm rounded bg-light-primary text-light-on-primary font-label text-label-lg hover:bg-light-primary-container focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-primary transition-colors duration-state-change"
+          >
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">add</span>
+            <span data-design-text-token="label-lg">Nueva Visita / Consulta</span>
+          </a>
+
+          <!-- Notificaciones -->
+          <div class="relative">
+            <button
+              id="notifications-btn"
+              data-component-id="button-icon"
+              data-component-type="button"
+              data-component-variant="icon"
+              type="button"
+              aria-label="Notificaciones: 3 pendientes"
+              class="relative inline-flex items-center justify-center w-9 h-9 rounded bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-on-surface focus-visible:outline focus-visible:outline-2 focus-visible:outline-light-primary transition-colors duration-state-change"
+            >
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">notifications</span>
+              <span
+                data-component-id="badge-numeric"
+                data-component-type="badge"
+                data-component-variant="numeric"
+                aria-hidden="true"
+                class="absolute -top-1.5 -right-1.5 inline-flex items-center justify-center min-w-4 h-4 px-1 rounded-full bg-light-primary text-light-on-primary tabular-nums"
+              >
+                <span data-design-text-token="label-md" class="text-label-md leading-none">3</span>
+              </span>
+            </button>
+
+            <!-- Panel desplegable de notificaciones -->
+            <div id="notifications-panel" hidden class="absolute right-0 top-full mt-gutter-sm w-80 z-30 bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-md">
+              <div class="flex items-center justify-between pb-gutter-sm mb-gutter-sm border-b border-light-outline-variant">
+                <span class="font-label text-label-lg text-light-on-surface" data-design-text-token="label-lg">Notificaciones</span>
+                <span class="text-label-md text-light-on-surface-variant" data-design-text-token="label-md">Hoy</span>
+              </div>
+              <ul class="flex flex-col gap-gutter-sm text-body-sm">
+                <li class="p-gutter-sm rounded bg-light-surface-container-low">
+                  <p class="font-medium text-light-on-surface">Resultado analítica disponible</p>
+                  <p class="text-light-on-surface-variant">Thor (Perro) · Bioquímica completa</p>
+                </li>
+                <li class="p-gutter-sm rounded bg-light-surface-container-low">
+                  <p class="font-medium text-light-on-surface">Paciente en sala de espera</p>
+                  <p class="text-light-on-surface-variant">Kira llegó hace 6 min (cita 10:00)</p>
+                </li>
+                <li class="p-gutter-sm rounded bg-light-surface-container-low">
+                  <p class="font-medium text-light-on-surface">Confirmación recibida</p>
+                  <p class="text-light-on-surface-variant">Nala (Gato) confirmó cita de las 12:30</p>
+                </li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="h-6 w-px bg-light-outline-variant" aria-hidden="true"></div>
+
+          <!-- Usuario activo -->
+          <div class="flex items-center gap-gutter-sm">
+            <span class="inline-flex items-center justify-center w-8 h-8 rounded-full bg-light-secondary-container text-light-on-secondary-container font-label text-label-md font-semibold" aria-hidden="true">MG</span>
+            <div class="flex flex-col leading-tight">
+              <span class="font-label text-label-lg text-light-on-surface" data-design-text-token="label-lg">Dra. Marta Gómez</span>
+              <span class="text-label-md text-light-on-surface-variant" data-design-text-token="label-md">Veterinaria · Consulta 1</span>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <!-- ÁREA CENTRAL: AGENDA DIARIA + SELECTOR DE FECHAS -->
+      <main class="flex-1 p-page-margin grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_320px] gap-gutter-xl items-start">
+
+        <!-- 2. AGENDA DIARIA (Elemento central dominante) -->
+        <section aria-labelledby="agenda-heading" class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md flex flex-col">
+          <!-- Cabecera de la agenda diaria -->
+          <div class="px-gutter-lg py-gutter-md border-b border-light-outline-variant flex flex-wrap items-center justify-between gap-gutter-md">
+            <div class="flex items-center gap-gutter-md">
+              <h1 id="agenda-heading" data-component-id="typography-display" data-component-type="typography" data-component-variant="display" data-design-text-token="headline-lg" class="font-headline text-headline-lg text-light-on-surface">
+                Jueves, 17 de diciembre de 2026
+              </h1>
+              <span id="today-pill" class="px-gutter-sm py-0.5 rounded-sm bg-light-secondary-container text-light-on-secondary-container font-label text-label-md" data-design-text-token="label-md">Hoy</span>
+              <span id="agenda-count" class="text-body-sm text-light-on-surface-variant tabular-nums" data-design-text-token="body-sm">10 citas</span>
+            </div>
+
+            <!-- Filtros rápidos de trabajo -->
+            <div class="flex flex-wrap items-center gap-gutter-sm">
+              <label for="filter-professional" class="sr-only">Filtrar por profesional</label>
+              <select id="filter-professional" class="bg-light-surface-container-low border border-light-outline-variant rounded text-body-sm text-light-on-surface px-gutter-md py-1.5 focus:border-light-primary focus:ring-0">
+                <option value="all">Todos los profesionales</option>
+                <option value="Dra. Marta Gómez">Dra. Marta Gómez</option>
+                <option value="Dr. Javier Ruiz">Dr. Javier Ruiz</option>
+                <option value="Laura Navarro (ATV)">Laura Navarro (ATV)</option>
+              </select>
+
+              <label for="filter-status" class="sr-only">Filtrar por estado</label>
+              <select id="filter-status" class="bg-light-surface-container-low border border-light-outline-variant rounded text-body-sm text-light-on-surface px-gutter-md py-1.5 focus:border-light-primary focus:ring-0">
+                <option value="all">Todos los estados</option>
+                <option value="Programada">Programada</option>
+                <option value="Confirmada">Confirmada</option>
+                <option value="En espera">En espera</option>
+                <option value="En consulta">En consulta</option>
+                <option value="Finalizada">Finalizada</option>
+                <option value="Cancelada">Cancelada</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Cabecera de columnas de la agenda -->
+          <div class="hidden 2xl:grid grid-cols-[20px_120px_minmax(0,1.1fr)_minmax(0,0.9fr)_minmax(0,1.4fr)_155px_130px_136px] gap-gutter-md items-center px-gutter-lg py-gutter-sm bg-light-surface-container-low border-b border-light-outline-variant text-label-md text-light-on-surface-variant font-semibold">
+            <span aria-hidden="true"></span>
+            <span>Hora</span>
+            <span>Mascota y especie</span>
+            <span>Propietario</span>
+            <span>Motivo de la visita</span>
+            <span>Profesional</span>
+            <span>Estado</span>
+            <span class="text-right">Acciones</span>
+          </div>
+
+          <!-- Lista de citas del día (renderizada dinámicamente y manipulable) -->
+          <div id="agenda-list" class="divide-y divide-light-outline-variant">
+          </div>
+
+          <!-- Estado vacío cuando no hay citas -->
+          <div id="agenda-empty" hidden class="px-gutter-xl py-section text-center flex flex-col items-center gap-gutter-md">
+            <span class="material-symbols-outlined text-[32px] text-light-on-surface-variant" aria-hidden="true">event_available</span>
+            <div>
+              <p class="font-title text-title-md text-light-on-surface">No hay citas programadas para esta fecha</p>
+              <p class="text-body-sm text-light-on-surface-variant mt-gutter-xs">Selecciona otro día en el calendario o añade una nueva cita.</p>
+            </div>
+            <a href="../cita/Cita.html" class="inline-flex items-center gap-gutter-sm px-gutter-lg py-gutter-sm rounded bg-light-primary text-light-on-primary font-label text-label-lg hover:bg-light-primary-container transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">add</span>
+              <span>Programar cita</span>
+            </a>
+          </div>
+        </section>
+
+        <!-- 3. SELECTOR DE FECHAS (Calendario mensual compacto junto a la agenda) -->
+        <aside aria-label="Selector de fechas" class="flex flex-col gap-gutter-lg">
+          <div class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-lg">
+            <!-- Cabecera del calendario: Selector directo mes/año + flechas + Botón Hoy -->
+            <div class="flex items-center justify-between gap-gutter-xs mb-gutter-md">
+              <div class="flex items-center gap-gutter-xs">
+                <label for="calendar-month-select" class="sr-only">Mes</label>
+                <select id="calendar-month-select" class="bg-light-surface-container-low border border-light-outline-variant rounded text-label-lg text-light-on-surface px-gutter-sm py-1 focus:border-light-primary focus:ring-0">
+                  <option value="0">Enero</option>
+                  <option value="1">Febrero</option>
+                  <option value="2">Marzo</option>
+                  <option value="3">Abril</option>
+                  <option value="4">Mayo</option>
+                  <option value="5">Junio</option>
+                  <option value="6">Julio</option>
+                  <option value="7">Agosto</option>
+                  <option value="8">Septiembre</option>
+                  <option value="9">Octubre</option>
+                  <option value="10">Noviembre</option>
+                  <option value="11" selected>Diciembre</option>
+                </select>
+
+                <label for="calendar-year-select" class="sr-only">Año</label>
+                <select id="calendar-year-select" class="bg-light-surface-container-low border border-light-outline-variant rounded text-label-lg text-light-on-surface px-gutter-sm py-1 tabular-nums focus:border-light-primary focus:ring-0">
+                  <option value="2025">2025</option>
+                  <option value="2026" selected>2026</option>
+                  <option value="2027">2027</option>
+                </select>
+              </div>
+
+              <div class="flex items-center gap-gutter-xs">
+                <button
+                  id="prev-month-btn"
+                  data-component-id="button-icon"
+                  data-component-type="button"
+                  data-component-variant="icon"
+                  type="button"
+                  aria-label="Mes anterior"
+                  class="inline-flex items-center justify-center w-7 h-7 rounded bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-on-surface transition-colors duration-state-change"
+                >
+                  <span class="material-symbols-outlined text-[18px]" aria-hidden="true">chevron_left</span>
+                </button>
+                <button
+                  id="next-month-btn"
+                  data-component-id="button-icon"
+                  data-component-type="button"
+                  data-component-variant="icon"
+                  type="button"
+                  aria-label="Mes siguiente"
+                  class="inline-flex items-center justify-center w-7 h-7 rounded bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-on-surface transition-colors duration-state-change"
+                >
+                  <span class="material-symbols-outlined text-[18px]" aria-hidden="true">chevron_right</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Botón Hoy -->
+            <div class="flex items-center justify-between mb-gutter-md">
+              <span class="text-label-md text-light-on-surface-variant" data-design-text-token="label-md">Fecha actual: 17 dic 2026</span>
+              <button
+                id="today-btn"
+                data-component-id="button-secondary"
+                data-component-type="button"
+                data-component-variant="secondary"
+                type="button"
+                class="inline-flex items-center justify-center px-gutter-md py-1 rounded bg-light-surface-container-lowest text-light-primary border border-light-outline-variant font-label text-label-md hover:bg-light-surface-container-low transition-colors duration-state-change"
+              >
+                <span data-design-text-token="label-md">Hoy</span>
+              </button>
+            </div>
+
+            <!-- Días de la semana -->
+            <div class="grid grid-cols-7 gap-gutter-xs text-center mb-gutter-xs">
+              <span class="text-label-md text-light-on-surface-variant py-1">L</span>
+              <span class="text-label-md text-light-on-surface-variant py-1">M</span>
+              <span class="text-label-md text-light-on-surface-variant py-1">X</span>
+              <span class="text-label-md text-light-on-surface-variant py-1">J</span>
+              <span class="text-label-md text-light-on-surface-variant py-1">V</span>
+              <span class="text-label-md text-light-on-surface-variant py-1">S</span>
+              <span class="text-label-md text-light-on-surface-variant py-1">D</span>
+            </div>
+
+            <!-- Cuadrícula mensual de días -->
+            <div id="calendar-grid" class="grid grid-cols-7 gap-gutter-xs">
+            </div>
+          </div>
+
+          <!-- Leyenda compacta de estados y acceso rápido -->
+          <div class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-lg">
+            <h2 class="font-title text-title-md text-light-on-surface mb-gutter-md">Estados de cita</h2>
+            <div class="grid grid-cols-2 gap-gutter-sm">
+              <span class="inline-flex items-center gap-gutter-xs px-gutter-sm py-1 rounded-sm bg-status-scheduled-bg text-status-scheduled-fg text-label-md font-semibold">Programada</span>
+              <span class="inline-flex items-center gap-gutter-xs px-gutter-sm py-1 rounded-sm bg-status-confirmed-bg text-status-confirmed-fg text-label-md font-semibold">Confirmada</span>
+              <span class="inline-flex items-center gap-gutter-xs px-gutter-sm py-1 rounded-sm bg-status-waiting-bg text-status-waiting-fg text-label-md font-semibold">En espera</span>
+              <span class="inline-flex items-center gap-gutter-xs px-gutter-sm py-1 rounded-sm bg-status-consulting-bg text-status-consulting-fg text-label-md font-semibold">En consulta</span>
+              <span class="inline-flex items-center gap-gutter-xs px-gutter-sm py-1 rounded-sm bg-status-finished-bg text-status-finished-fg text-label-md font-semibold">Finalizada</span>
+              <span class="inline-flex items-center gap-gutter-xs px-gutter-sm py-1 rounded-sm bg-status-cancelled-bg text-status-cancelled-fg text-label-md font-semibold">Cancelada</span>
+            </div>
+          </div>
+        </aside>
+
+      </main>
+    </div>
+  </div>
+
+  <!-- MODAL: ACCESO DIRECTO A FICHA CLÍNICA -->
+  <div id="clinical-modal" hidden role="dialog" aria-modal="true" aria-labelledby="clinical-title" class="fixed inset-0 z-50 flex items-center justify-center bg-light-on-surface/40 p-gutter-lg">
+    <div class="bg-light-surface-container-lowest border border-light-outline-variant rounded-lg w-full max-w-md p-gutter-xl">
+      <div class="flex items-center justify-between pb-gutter-md mb-gutter-md border-b border-light-outline-variant">
+        <div>
+          <h2 id="clinical-title" class="font-headline text-headline-md text-light-on-surface">Ficha clínica</h2>
+          <p id="clinical-subtitle" class="text-body-sm text-light-on-surface-variant"></p>
+        </div>
+        <button id="close-clinical-btn" type="button" aria-label="Cerrar ficha clínica" class="inline-flex items-center justify-center w-8 h-8 rounded text-light-on-surface-variant hover:bg-light-surface-container-low">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">close</span>
+        </button>
+      </div>
+      <div id="clinical-body" class="flex flex-col gap-gutter-md text-body-sm">
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const TODAY_KEY = '2026-12-17';
+      let selectedDateKey = TODAY_KEY;
+      let viewYear = 2026;
+      let viewMonth = 11; // Diciembre (0-index)
+      let draggedApptId = null;
+
+      const STATUS_STYLES = {
+        'Programada': 'bg-status-scheduled-bg text-status-scheduled-fg',
+        'Confirmada': 'bg-status-confirmed-bg text-status-confirmed-fg',
+        'En espera': 'bg-status-waiting-bg text-status-waiting-fg',
+        'En consulta': 'bg-status-consulting-bg text-status-consulting-fg',
+        'Finalizada': 'bg-status-finished-bg text-status-finished-fg',
+        'Cancelada': 'bg-status-cancelled-bg text-status-cancelled-fg'
+      };
+
+      const MONTH_NAMES = [
+        'enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio',
+        'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'
+      ];
+      const WEEKDAY_NAMES = [
+        'Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'
+      ];
+
+      // Datos ficticios realistas por fecha
+      const appointmentsByDate = {
+        '2026-12-17': [
+          { id: 'c1', time: '09:00', duration: 30, pet: 'Thor', species: 'Perro · Pastor Alemán', owner: 'Andrés Salgado', phone: '612 340 918', reason: 'Vacunación anual polivalente + revisión', vet: 'Dra. Marta Gómez', status: 'Finalizada', weight: '34,2 kg', age: '5 años', chip: '941000024819203', notes: 'Sin reacciones adversas previas. Próxima dosis en 12 meses.' },
+          { id: 'c2', time: '09:30', duration: 30, pet: 'Misu', species: 'Gato · Común Europeo', owner: 'Elena Navarro', phone: '645 812 034', reason: 'Control renal y extracción sanguínea', vet: 'Dr. Javier Ruiz', status: 'Finalizada', weight: '4,1 kg', age: '11 años', chip: '941000019384712', notes: 'Dieta renal prescrita. Revisar creatinina.' },
+          { id: 'c3', time: '10:00', duration: 30, pet: 'Kira', species: 'Perro · Border Collie', owner: 'Lucía Fernández', phone: '678 192 445', reason: 'Cojera en extremidad anterior derecha', vet: 'Dra. Marta Gómez', status: 'En consulta', weight: '18,6 kg', age: '3 años', chip: '941000028371904', notes: 'Inicio agudo tras ejercicio ayer.' },
+          { id: 'c4', time: '10:30', duration: 15, pet: 'Coco', species: 'Perro · Bichón Maltés', owner: 'Roberto Díaz', phone: '622 908 112', reason: 'Retirada de puntos postoperatorio', vet: 'Laura Navarro (ATV)', status: 'En espera', weight: '5,4 kg', age: '6 años', chip: '941000021938475', notes: 'Castración realizada hace 10 días.' },
+          { id: 'c5', time: '11:00', duration: 45, pet: 'Simba', species: 'Gato · Maine Coon', owner: 'Patricia Morales', phone: '689 441 720', reason: 'Ecografía abdominal por vómitos', vet: 'Dr. Javier Ruiz', status: 'En espera', weight: '7,8 kg', age: '4 años', chip: '941000025512398', notes: 'Ayuno de 8 horas confirmado por propietaria.' },
+          { id: 'c6', time: '11:45', duration: 30, pet: 'Luna', species: 'Perro · Mestizo', owner: 'Carlos Mendoza', phone: '654 210 889', reason: 'Otitis bilateral y limpieza ótica', vet: 'Dra. Marta Gómez', status: 'Confirmada', weight: '14,0 kg', age: '7 años', chip: '941000018273645', notes: 'Alergia estacional documentada.' },
+          { id: 'c7', time: '12:30', duration: 30, pet: 'Nala', species: 'Gato · Siamés', owner: 'Sofía Ortega', phone: '633 774 510', reason: 'Revisión dental y valoración de sarro', vet: 'Dr. Javier Ruiz', status: 'Confirmada', weight: '3,6 kg', age: '8 años', chip: '941000020192837', notes: 'Posible limpieza bajo sedación.' },
+          { id: 'c8', time: '13:15', duration: 15, pet: 'Bimba', species: 'Conejo · Belier', owner: 'Marcos Gil', phone: '691 023 418', reason: 'Corte de incisivos y control peso', vet: 'Laura Navarro (ATV)', status: 'Programada', weight: '1,9 kg', age: '2 años', chip: 'No aplica', notes: 'Revisión trimestral de dentición.' },
+          { id: 'c9', time: '16:30', duration: 30, pet: 'Max', species: 'Perro · Labrador Retriever', owner: 'Beatriz Castro', phone: '619 558 302', reason: 'Primera consulta cachorro y pauta vacunal', vet: 'Dra. Marta Gómez', status: 'Confirmada', weight: '6,8 kg', age: '2 meses', chip: 'Pendiente', notes: 'Entregar cartilla sanitaria.' },
+          { id: 'c10', time: '17:30', duration: 30, pet: 'Toby', species: 'Perro · Teckel', owner: 'Javier Serrano', phone: '667 390 124', reason: 'Revisión dermatológica', vet: 'Dr. Javier Ruiz', status: 'Cancelada', weight: '9,2 kg', age: '5 años', chip: '941000023948172', notes: 'Cancelada por el propietario; reprogramar.' }
+        ],
+        '2026-12-16': [
+          { id: 'p1', time: '09:30', duration: 30, pet: 'Zeus', species: 'Perro · Boxer', owner: 'Iván Torres', phone: '611 223 344', reason: 'Control cardiológico', vet: 'Dr. Javier Ruiz', status: 'Finalizada', weight: '29,5 kg', age: '9 años', chip: '941000017726354', notes: 'Estable con medicación actual.' },
+          { id: 'p2', time: '11:00', duration: 30, pet: 'Oliva', species: 'Gato · Persa', owner: 'Carmen Vidal', phone: '677 889 900', reason: 'Desparasitación y corte de uñas', vet: 'Laura Navarro (ATV)', status: 'Finalizada', weight: '3,9 kg', age: '4 años', chip: '941000024451230', notes: 'Completado sin incidencias.' }
+        ],
+        '2026-12-18': [
+          { id: 'n1', time: '09:15', duration: 45, pet: 'Rocky', species: 'Perro · Bulldog Francés', owner: 'David Martín', phone: '655 123 987', reason: 'Valoración respiratoria y paladar', vet: 'Dr. Javier Ruiz', status: 'Confirmada', weight: '12,4 kg', age: '4 años', chip: '941000026612345', notes: 'Traer informes previos.' },
+          { id: 'n2', time: '10:30', duration: 30, pet: 'Lola', species: 'Gato · Ragdoll', owner: 'Ana Beltrán', phone: '644 987 654', reason: 'Vacuna trivalente anual', vet: 'Dra. Marta Gómez', status: 'Programada', weight: '4,8 kg', age: '3 años', chip: '941000029987654', notes: 'Gata tranquila.' },
+          { id: 'n3', time: '12:00', duration: 30, pet: 'Bruno', species: 'Perro · Golden Retriever', owner: 'Sergio Peña', phone: '633 456 789', reason: 'Revisión oído izquierdo', vet: 'Dra. Marta Gómez', status: 'Confirmada', weight: '31,0 kg', age: '6 años', chip: '941000021122334', notes: 'Control tras 7 días de tratamiento.' }
+        ],
+        '2026-12-21': [
+          { id: 'd21a', time: '10:00', duration: 30, pet: 'Chispa', species: 'Perro · Jack Russell', owner: 'Paula Jiménez', phone: '622 334 455', reason: 'Identificación con microchip', vet: 'Dra. Marta Gómez', status: 'Programada', weight: '6,5 kg', age: '4 meses', chip: 'Pendiente', notes: 'Registro en RIAC.' }
+        ],
+        '2026-12-22': [
+          { id: 'd22a', time: '11:30', duration: 30, pet: 'Otto', species: 'Perro · Schnauzer', owner: 'Hugo Ramos', phone: '688 776 655', reason: 'Analítica preoperatoria', vet: 'Laura Navarro (ATV)', status: 'Confirmada', weight: '8,4 kg', age: '7 años', chip: '941000022233445', notes: 'Ayuno de 12 h.' }
+        ],
+        '2026-12-23': [
+          { id: 'd23a', time: '09:00', duration: 60, pet: 'Otto', species: 'Perro · Schnauzer', owner: 'Hugo Ramos', phone: '688 776 655', reason: 'Limpieza bucal con ultrasonidos', vet: 'Dr. Javier Ruiz', status: 'Programada', weight: '8,4 kg', age: '7 años', chip: '941000022233445', notes: 'Quirófano 1 reservado.' }
+        ]
+      };
+
+      const sidebar = document.getElementById('app-sidebar');
+      const toggleSidebarBtn = document.getElementById('toggle-sidebar-btn');
+      const toggleSidebarIcon = document.getElementById('toggle-sidebar-icon');
+      const agendaList = document.getElementById('agenda-list');
+      const agendaEmpty = document.getElementById('agenda-empty');
+      const agendaHeading = document.getElementById('agenda-heading');
+      const agendaCount = document.getElementById('agenda-count');
+      const todayPill = document.getElementById('today-pill');
+      const filterProf = document.getElementById('filter-professional');
+      const filterStatus = document.getElementById('filter-status');
+
+      const calendarGrid = document.getElementById('calendar-grid');
+      const monthSelect = document.getElementById('calendar-month-select');
+      const yearSelect = document.getElementById('calendar-year-select');
+      const prevMonthBtn = document.getElementById('prev-month-btn');
+      const nextMonthBtn = document.getElementById('next-month-btn');
+      const todayBtn = document.getElementById('today-btn');
+
+      const searchInput = document.getElementById('global-search-input');
+      const searchResults = document.getElementById('global-search-results');
+      const notificationsBtn = document.getElementById('notifications-btn');
+      const notificationsPanel = document.getElementById('notifications-panel');
+
+      const clinicalModal = document.getElementById('clinical-modal');
+      const clinicalTitle = document.getElementById('clinical-title');
+      const clinicalSubtitle = document.getElementById('clinical-subtitle');
+      const clinicalBody = document.getElementById('clinical-body');
+
+      // 1. Colapsar / expandir menú lateral
+      toggleSidebarBtn.addEventListener('click', function () {
+        const collapsed = sidebar.classList.toggle('sidebar-collapsed');
+        sidebar.classList.toggle('w-56', !collapsed);
+        sidebar.classList.toggle('w-16', collapsed);
+        toggleSidebarIcon.textContent = collapsed ? 'left_panel_open' : 'left_panel_close';
+        toggleSidebarBtn.setAttribute('aria-label', collapsed ? 'Expandir menú lateral' : 'Contraer menú lateral');
+      });
+
+      // Formato de fecha legible en español
+      function formatFullDate(dateKey) {
+        const [y, m, d] = dateKey.split('-').map(Number);
+        const dateObj = new Date(y, m - 1, d);
+        const weekday = WEEKDAY_NAMES[dateObj.getDay()];
+        return `${weekday}, ${d} de ${MONTH_NAMES[m - 1]} de ${y}`;
+      }
+
+      // Renderizar agenda del día seleccionado
+      function renderAgenda() {
+        const list = (appointmentsByDate[selectedDateKey] || []).slice().sort((a, b) => a.time.localeCompare(b.time));
+        const profVal = filterProf.value;
+        const statusVal = filterStatus.value;
+
+        const filtered = list.filter(item => {
+          const matchProf = profVal === 'all' || item.vet === profVal;
+          const matchStatus = statusVal === 'all' || item.status === statusVal;
+          return matchProf && matchStatus;
+        });
+
+        agendaHeading.textContent = formatFullDate(selectedDateKey);
+        todayPill.hidden = selectedDateKey !== TODAY_KEY;
+        agendaCount.textContent = `${filtered.length} ${filtered.length === 1 ? 'cita' : 'citas'}`;
+
+        agendaList.innerHTML = '';
+
+        if (filtered.length === 0) {
+          agendaEmpty.hidden = false;
+          return;
+        }
+        agendaEmpty.hidden = true;
+
+        filtered.forEach(item => {
+          const row = document.createElement('div');
+          row.draggable = true;
+          row.dataset.id = item.id;
+          row.className = 'grid grid-cols-1 2xl:grid-cols-[20px_120px_minmax(0,1.1fr)_minmax(0,0.9fr)_minmax(0,1.4fr)_155px_130px_136px] gap-gutter-sm 2xl:gap-gutter-md items-center px-gutter-lg py-gutter-md hover:bg-light-surface-container-low transition-colors duration-state-change';
+
+          const statusClasses = STATUS_STYLES[item.status] || STATUS_STYLES['Programada'];
+
+          row.innerHTML = `
+            <button type="button" class="drag-handle cursor-grab text-light-on-surface-variant hover:text-light-on-surface hidden 2xl:inline-flex items-center justify-center" title="Arrastrar para desplazar cita" aria-label="Desplazar cita de ${item.pet}">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">drag_indicator</span>
+            </button>
+
+            <div class="flex items-center gap-gutter-xs font-mono text-mono-md text-light-on-surface tabular-nums">
+              <span>${item.time}</span>
+              <span class="text-light-on-surface-variant font-body text-body-sm">· ${item.duration} min</span>
+            </div>
+
+            <div class="flex flex-col min-w-0">
+              <button type="button" class="open-clinical-btn text-left font-title text-title-md text-light-on-surface hover:text-light-primary transition-colors duration-state-change" data-id="${item.id}">
+                ${item.pet}
+              </button>
+              <span class="text-body-sm text-light-on-surface-variant">${item.species}</span>
+            </div>
+
+            <div class="flex flex-col min-w-0">
+              <span class="text-body-md text-light-on-surface font-medium">${item.owner}</span>
+              <span class="text-label-md text-light-on-surface-variant font-mono tabular-nums">${item.phone}</span>
+            </div>
+
+            <div class="text-body-sm text-light-on-surface">
+              ${item.reason}
+            </div>
+
+            <div class="text-body-sm text-light-on-surface-variant">
+              ${item.vet}
+            </div>
+
+            <div>
+              <select aria-label="Estado de la cita de ${item.pet}" data-id="${item.id}" class="status-select w-full rounded-sm border-0 px-gutter-sm py-1 text-label-md font-semibold cursor-pointer focus:ring-2 focus:ring-light-primary ${statusClasses}">
+                ${Object.keys(STATUS_STYLES).map(st => `<option value="${st}" ${st === item.status ? 'selected' : ''}>${st}</option>`).join('')}
+              </select>
+            </div>
+
+            <div class="flex items-center justify-end gap-gutter-xs">
+              <a href="../historial-clinico/HistorialClinico.html" class="inline-flex items-center gap-1 px-gutter-sm py-1 rounded border border-light-outline-variant bg-light-surface-container-lowest text-label-md font-semibold text-light-primary hover:bg-light-surface-container-low transition-colors duration-state-change" title="Historial Clínico" aria-label="Historial Clínico de ${item.pet}">
+                <span class="material-symbols-outlined text-[15px]" aria-hidden="true">medical_information</span>
+                <span>HC</span>
+              </a>
+              <a href="../cita/Cita.html" class="inline-flex items-center justify-center w-7 h-7 rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-on-surface transition-colors duration-state-change" title="Editar cita" aria-label="Editar cita de ${item.pet}">
+                <span class="material-symbols-outlined text-[16px]" aria-hidden="true">edit</span>
+              </a>
+            </div>
+          `;
+
+          // Drag & drop para desplazar cita intuitivamente e intercambiar horario
+          row.addEventListener('dragstart', function () {
+            draggedApptId = item.id;
+            row.classList.add('opacity-50');
+          });
+          row.addEventListener('dragend', function () {
+            draggedApptId = null;
+            row.classList.remove('opacity-50');
+          });
+          row.addEventListener('dragover', function (e) {
+            e.preventDefault();
+          });
+          row.addEventListener('drop', function (e) {
+            e.preventDefault();
+            if (!draggedApptId || draggedApptId === item.id) return;
+            const dayList = appointmentsByDate[selectedDateKey] || [];
+            const a = dayList.find(x => x.id === draggedApptId);
+            const b = dayList.find(x => x.id === item.id);
+            if (a && b) {
+              const tmpTime = a.time;
+              a.time = b.time;
+              b.time = tmpTime;
+              renderAgenda();
+            }
+          });
+
+          agendaList.appendChild(row);
+        });
+
+        // Eventos de cambio rápido de estado
+        agendaList.querySelectorAll('.status-select').forEach(sel => {
+          sel.addEventListener('change', function () {
+            const appt = (appointmentsByDate[selectedDateKey] || []).find(x => x.id === sel.dataset.id);
+            if (appt) {
+              appt.status = sel.value;
+              renderAgenda();
+            }
+          });
+        });
+
+        // Eventos de ficha clínica
+        agendaList.querySelectorAll('.open-clinical-btn').forEach(btn => {
+          btn.addEventListener('click', function () {
+            const appt = (appointmentsByDate[selectedDateKey] || []).find(x => x.id === btn.dataset.id);
+            if (appt) openClinicalModal(appt);
+          });
+        });
+      }
+
+      // 3. Renderizar calendario mensual compacto
+      function renderCalendar() {
+        monthSelect.value = String(viewMonth);
+        yearSelect.value = String(viewYear);
+        calendarGrid.innerHTML = '';
+
+        const firstDay = new Date(viewYear, viewMonth, 1);
+        const daysInMonth = new Date(viewYear, viewMonth + 1, 0).getDate();
+        // Lunes = 0 ... Domingo = 6
+        const startOffset = (firstDay.getDay() + 6) % 7;
+
+        for (let i = 0; i < startOffset; i++) {
+          const emptyCell = document.createElement('div');
+          emptyCell.className = 'h-9';
+          calendarGrid.appendChild(emptyCell);
+        }
+
+        for (let day = 1; day <= daysInMonth; day++) {
+          const mm = String(viewMonth + 1).padStart(2, '0');
+          const dd = String(day).padStart(2, '0');
+          const dateKey = `${viewYear}-${mm}-${dd}`;
+          const isToday = dateKey === TODAY_KEY;
+          const isSelected = dateKey === selectedDateKey;
+          const hasAppointments = (appointmentsByDate[dateKey] && appointmentsByDate[dateKey].length > 0);
+
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.setAttribute('aria-label', `${day} de ${MONTH_NAMES[viewMonth]} de ${viewYear}${hasAppointments ? ', con citas' : ''}`);
+
+          let cellClass = 'relative h-9 rounded flex flex-col items-center justify-center text-body-sm tabular-nums transition-colors duration-state-change ';
+          if (isSelected) {
+            cellClass += 'bg-light-primary text-light-on-primary font-semibold';
+          } else if (isToday) {
+            cellClass += 'bg-light-secondary-container text-light-on-secondary-container border border-light-primary font-semibold';
+          } else {
+            cellClass += 'text-light-on-surface hover:bg-light-surface-container-low';
+          }
+
+          btn.className = cellClass;
+          btn.innerHTML = `
+            <span>${day}</span>
+            ${hasAppointments ? `<span data-component-id="badge-dot" data-component-type="badge" data-component-variant="dot" aria-hidden="true" class="w-1 h-1 rounded-full mt-0.5 ${isSelected ? 'bg-light-on-primary' : 'bg-light-primary'}"></span>` : '<span class="h-1 mt-0.5"></span>'}
+          `;
+
+          btn.addEventListener('click', function () {
+            selectedDateKey = dateKey;
+            renderCalendar();
+            renderAgenda();
+          });
+
+          calendarGrid.appendChild(btn);
+        }
+      }
+
+      prevMonthBtn.addEventListener('click', function () {
+        viewMonth--;
+        if (viewMonth < 0) { viewMonth = 11; viewYear--; }
+        renderCalendar();
+      });
+
+      nextMonthBtn.addEventListener('click', function () {
+        viewMonth++;
+        if (viewMonth > 11) { viewMonth = 0; viewYear++; }
+        renderCalendar();
+      });
+
+      monthSelect.addEventListener('change', function () {
+        viewMonth = Number(monthSelect.value);
+        renderCalendar();
+      });
+
+      yearSelect.addEventListener('change', function () {
+        viewYear = Number(yearSelect.value);
+        renderCalendar();
+      });
+
+      todayBtn.addEventListener('click', function () {
+        selectedDateKey = TODAY_KEY;
+        viewYear = 2026;
+        viewMonth = 11;
+        renderCalendar();
+        renderAgenda();
+      });
+
+      filterProf.addEventListener('change', renderAgenda);
+      filterStatus.addEventListener('change', renderAgenda);
+
+      // Buscador global de clientes y mascotas
+      function getAllEntities() {
+        const seen = new Set();
+        const items = [];
+        Object.keys(appointmentsByDate).forEach(dateKey => {
+          appointmentsByDate[dateKey].forEach(a => {
+            const key = `${a.pet}-${a.owner}`;
+            if (!seen.has(key)) {
+              seen.add(key);
+              items.push({ ...a, dateKey });
+            }
+          });
+        });
+        return items;
+      }
+
+      searchInput.addEventListener('input', function () {
+        const q = searchInput.value.trim().toLowerCase();
+        if (!q) {
+          searchResults.hidden = true;
+          return;
+        }
+        const matches = getAllEntities().filter(x =>
+          x.pet.toLowerCase().includes(q) ||
+          x.owner.toLowerCase().includes(q) ||
+          x.phone.includes(q)
+        ).slice(0, 6);
+
+        searchResults.innerHTML = '';
+        if (matches.length === 0) {
+          searchResults.innerHTML = '<li class="px-gutter-md py-gutter-sm text-body-sm text-light-on-surface-variant">Sin resultados</li>';
+        } else {
+          matches.forEach(m => {
+            const li = document.createElement('li');
+            li.setAttribute('role', 'option');
+            li.className = 'px-gutter-md py-gutter-sm hover:bg-light-surface-container-low cursor-pointer flex items-center justify-between gap-gutter-md';
+            li.innerHTML = `
+              <div>
+                <span class="text-body-sm font-semibold text-light-on-surface">${m.pet}</span>
+                <span class="text-body-sm text-light-on-surface-variant"> (${m.species})</span>
+              </div>
+              <span class="text-label-md text-light-on-surface-variant">${m.owner}</span>
+            `;
+            li.addEventListener('click', function () {
+              searchResults.hidden = true;
+              searchInput.value = '';
+              openClinicalModal(m);
+            });
+            searchResults.appendChild(li);
+          });
+        }
+        searchResults.hidden = false;
+      });
+
+      document.addEventListener('click', function (e) {
+        if (!e.target.closest('#global-search-form') && !e.target.closest('#global-search-results')) {
+          searchResults.hidden = true;
+        }
+        if (!e.target.closest('#notifications-btn') && !e.target.closest('#notifications-panel')) {
+          notificationsPanel.hidden = true;
+        }
+      });
+
+      notificationsBtn.addEventListener('click', function () {
+        notificationsPanel.hidden = !notificationsPanel.hidden;
+      });
+
+      // Modal Ficha Clínica
+      function openClinicalModal(appt) {
+        clinicalTitle.textContent = `Ficha clínica · ${appt.pet}`;
+        clinicalSubtitle.textContent = `${appt.species} · Propietario: ${appt.owner}`;
+        clinicalBody.innerHTML = `
+          <div class="grid grid-cols-3 gap-gutter-sm bg-light-surface-container-low p-gutter-md rounded">
+            <div>
+              <span class="block text-label-md text-light-on-surface-variant">Peso</span>
+              <span class="font-semibold text-light-on-surface tabular-nums">${appt.weight || '—'}</span>
+            </div>
+            <div>
+              <span class="block text-label-md text-light-on-surface-variant">Edad</span>
+              <span class="font-semibold text-light-on-surface">${appt.age || '—'}</span>
+            </div>
+            <div>
+              <span class="block text-label-md text-light-on-surface-variant">Microchip</span>
+              <span class="font-mono text-label-md text-light-on-surface tabular-nums">${appt.chip || '—'}</span>
+            </div>
+          </div>
+          <div>
+            <span class="block text-label-md text-light-on-surface-variant mb-gutter-xs">Motivo de consulta actual</span>
+            <p class="text-light-on-surface font-medium">${appt.reason}</p>
+          </div>
+          <div>
+            <span class="block text-label-md text-light-on-surface-variant mb-gutter-xs">Notas clínicas</span>
+            <p class="text-light-on-surface-variant">${appt.notes || 'Sin observaciones registradas.'}</p>
+          </div>
+        `;
+        clinicalModal.hidden = false;
+      }
+
+      document.getElementById('close-clinical-btn').addEventListener('click', () => { clinicalModal.hidden = true; });
+
+      // Inicializar vista
+      renderCalendar();
+      renderAgenda();
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>VetElRocho — Prototipo Navegable</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="./tailwind.config.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@600;700&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Source+Code+Pro:wght@600&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet" />
+  </head>
+  <body class="bg-light-surface text-light-on-surface font-body antialiased min-h-screen p-gutter-xl">
+    <div class="max-w-5xl mx-auto space-y-gutter-xl">
+      <header class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-xl flex flex-wrap items-center justify-between gap-gutter-lg">
+        <div class="flex items-center gap-gutter-md">
+          <div class="w-11 h-11 rounded bg-light-primary text-light-on-primary flex items-center justify-center shrink-0">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M12 3C7.03 3 3 7.03 3 12C3 16.97 7.03 21 12 21C16.97 21 21 16.97 21 12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+              <path d="M12 8V16M8 12H16" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <div>
+            <h1 class="font-headline text-headline-lg text-light-on-surface">VetElRocho — Prototipo Navegable</h1>
+            <p class="text-body-sm text-light-outline">Clínica veterinaria El Rocho · Prototipo interactivo de diseño visual (11 pantallas)</p>
+          </div>
+        </div>
+        <div class="flex flex-wrap items-center gap-gutter-sm">
+          <button type="button" id="reset-demo-btn" class="h-10 px-gutter-md rounded border border-light-outline-variant bg-light-surface-container-lowest text-label-lg text-light-on-surface-variant hover:bg-light-surface-container-low inline-flex items-center gap-1.5">
+            <span class="material-symbols-outlined text-[18px]">restart_alt</span>
+            <span>Reiniciar datos de prueba</span>
+          </button>
+          <a href="./screens/agenda-principal/AgendaPrincipal.html" class="h-10 px-gutter-xl rounded bg-light-primary text-light-on-primary text-label-lg hover:bg-light-primary-container inline-flex items-center gap-1.5">
+            <span class="material-symbols-outlined text-[18px]">calendar_month</span>
+            <span>Abrir aplicación (Agenda)</span>
+          </a>
+        </div>
+      </header>
+
+      <section class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-xl space-y-gutter-md">
+        <div class="flex items-center justify-between gap-2">
+          <h2 class="font-headline text-headline-md text-light-on-surface">Acceso directo a las 11 pantallas operativas</h2>
+          <span id="reset-status" class="text-label-md text-status-confirmed-fg"></span>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-gutter-md">
+          <a href="./screens/agenda-principal/AgendaPrincipal.html" class="p-gutter-lg rounded border border-light-outline-variant hover:border-light-primary transition-colors block">
+            <p class="text-title-md text-light-on-surface flex items-center gap-1.5"><span class="material-symbols-outlined text-[18px] text-light-primary">calendar_month</span>1. Agenda (Citas y Tareas)</p>
+            <p class="text-body-sm text-light-outline mt-1">Agenda diaria con drag &amp; drop, pestaña de tareas con vencidas, reprogramación rápida y botón global Nueva tarea.</p>
+          </a>
+          <a href="./screens/cita/Cita.html?appointmentId=C-2026-1142" class="p-gutter-lg rounded border border-light-outline-variant hover:border-light-primary transition-colors block">
+            <p class="text-title-md text-light-on-surface flex items-center gap-1.5"><span class="material-symbols-outlined text-[18px] text-light-primary">edit_calendar</span>2. Cita (Edición y Creación)</p>
+            <p class="text-body-sm text-light-outline mt-1">Control de cita programada, cambio de estado, inicio de Consulta / Visita e inicio de lote.</p>
+          </a>
+          <a href="./screens/consulta-visita/ConsultaVisita.html?visitId=V-2026-0413" class="p-gutter-lg rounded border border-light-outline-variant hover:border-light-primary transition-colors block">
+            <p class="text-title-md text-light-on-surface flex items-center gap-1.5"><span class="material-symbols-outlined text-[18px] text-light-primary">stethoscope</span>3. Consulta / Visita</p>
+            <p class="text-body-sm text-light-outline mt-1">Guardado automático en pestañas 1–3, emisión de recetas, conceptos multi-IVA y Modal de Cobro reutilizable.</p>
+          </a>
+          <a href="./screens/historial-clinico/HistorialClinico.html?petId=pet1&from=mascotas" class="p-gutter-lg rounded border border-light-outline-variant hover:border-light-primary transition-colors block">
+            <p class="text-title-md text-light-on-surface flex items-center gap-1.5"><span class="material-symbols-outlined text-[18px] text-light-primary">medical_information</span>4. Historial Clínico</p>
+            <p class="text-body-sm text-light-outline mt-1">Visitas, vacunas, analíticas con visor de informe, medicación, trazabilidad de transferencias y recetas imprimibles.</p>
+          </a>
+          <a href="./screens/clientes/Clientes.html" class="p-gutter-lg rounded border border-light-outline-variant hover:border-light-primary transition-colors block">
+            <p class="text-title-md text-light-on-surface flex items-center gap-1.5"><span class="material-symbols-outlined text-[18px] text-light-primary">group</span>5. Clientes</p>
+            <p class="text-body-sm text-light-outline mt-1">Particulares y Protectora Huellas del Sur (105 mascotas con búsqueda y paginación), edición y cobro de deudas.</p>
+          </a>
+          <a href="./screens/mascotas/Mascotas.html" class="p-gutter-lg rounded border border-light-outline-variant hover:border-light-primary transition-colors block">
+            <p class="text-title-md text-light-on-surface flex items-center gap-1.5"><span class="material-symbols-outlined text-[18px] text-light-primary">pets</span>6. Mascotas</p>
+            <p class="text-body-sm text-light-outline mt-1">Censo completo con filtros por especie, notas y cambio de propietario protegido con aviso en edición.</p>
+          </a>
+          <a href="./screens/ventas/Ventas.html" class="p-gutter-lg rounded border border-light-outline-variant hover:border-light-primary transition-colors block">
+            <p class="text-title-md text-light-on-surface flex items-center gap-1.5"><span class="material-symbols-outlined text-[18px] text-light-primary">point_of_sale</span>7. Ventas</p>
+            <p class="text-body-sm text-light-outline mt-1">Vista completa multi-línea de mostrador, cliente pagador distinto, multi-IVA, borradores y cobro independiente.</p>
+          </a>
+          <a href="./screens/facturacion/Facturacion.html" class="p-gutter-lg rounded border border-light-outline-variant hover:border-light-primary transition-colors block">
+            <p class="text-title-md text-light-on-surface flex items-center gap-1.5"><span class="material-symbols-outlined text-[18px] text-light-primary">receipt_long</span>8. Facturación y Presupuestos</p>
+            <p class="text-body-sm text-light-outline mt-1">Pestañas Facturación y Presupuestos, borradores editables con PDF y borrado, facturas numeradas y cobro de deudas.</p>
+          </a>
+          <a href="./screens/medicamentos/Medicamentos.html" class="p-gutter-lg rounded border border-light-outline-variant hover:border-light-primary transition-colors block">
+            <p class="text-title-md text-light-on-surface flex items-center gap-1.5"><span class="material-symbols-outlined text-[18px] text-light-primary">medication</span>9. Medicamentos y Recetas</p>
+            <p class="text-body-sm text-light-outline mt-1">Clasificación regulatoria (Ordinario, Antibiótico, Estupefaciente, Psicótropo, Otros) y pestaña Recetas con filtros simultáneos.</p>
+          </a>
+          <a href="./screens/productos/Productos.html" class="p-gutter-lg rounded border border-light-outline-variant hover:border-light-primary transition-colors block">
+            <p class="text-title-md text-light-on-surface flex items-center gap-1.5"><span class="material-symbols-outlined text-[18px] text-light-primary">inventory_2</span>10. Productos</p>
+            <p class="text-body-sm text-light-outline mt-1">Alimentación, higiene, accesorios y material clínico con control de stock sincronizado con Ventas y Lotes.</p>
+          </a>
+          <a href="./screens/operacion-lote/OperacionLote.html" class="p-gutter-lg rounded border border-light-primary bg-light-secondary-container/25 hover:bg-light-secondary-container/45 transition-colors block">
+            <p class="text-title-md text-light-on-surface flex items-center gap-1.5"><span class="material-symbols-outlined text-[18px] text-light-primary">layers</span>11. Realizar tareas en lote</p>
+            <p class="text-body-sm text-light-outline mt-1">Lotes multi-tarea (vacunas, microchips, pasaportes, servicios y productos) con propagación de lote y multi-IVA.</p>
+          </a>
+        </div>
+      </section>
+
+      <section class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-lg text-body-sm text-light-on-surface-variant">
+        <p><strong class="text-light-on-surface">Estado compartido local:</strong> Todos los cambios que realices en el prototipo (tareas, citas, consultas, cambios de propietario, ventas, presupuestos, facturas, recetas, lotes y cobros) se guardan únicamente en el <code class="font-mono text-label-md">localStorage</code> de tu navegador. Pulsa <strong>Reiniciar datos de prueba</strong> en cualquier momento para restaurar los datos iniciales.</p>
+      </section>
+    </div>
+
+    <script>
+      document.getElementById('reset-demo-btn').addEventListener('click', () => {
+        localStorage.removeItem('vetelrocho_state_v2');
+        document.getElementById('reset-status').textContent = 'Datos de prueba reiniciados correctamente.';
+      });
+    </script>
+  </body>
+</html>

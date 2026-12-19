@@ -1,0 +1,52 @@
+# VetElRocho — Prototipo de Diseño Visual
+
+Prototipo web navegable del diseño de **VetElRocho**, una aplicación de gestión para pequeñas clínicas veterinarias de código abierto, sincronizado con Google Stitch (`16590354596508879268`).
+
+- **Demo interactiva en línea (GitHub Pages):** https://el-rocho.github.io/vet-elrocho-diseno/
+- **Documentación de decisiones de diseño:** [docs/decisiones-diseno.md](docs/decisiones-diseno.md)
+
+> Este repositorio contiene exclusivamente el **prototipo visual interactivo** y su sincronización con Google Stitch (datos 100 % ficticios en `localStorage`, sin backend ni lógica fiscal real). El desarrollo de la aplicación completa se realizará en un repositorio independiente.
+
+## Estructura del proyecto
+
+- `prototype/` — Prototipo web navegable (publicado automáticamente en GitHub Pages):
+  - `prototype/index.html` — Lanzador con acceso directo a las 11 pantallas operativas y botón para reiniciar los datos de prueba.
+  - `prototype/screens/` — Las 11 pantallas interactivas con estado compartido en `localStorage`:
+    1. `Agenda` (pestañas `Citas` y `Tareas`, vencidas y reprogramación rápida, botón global `Nueva tarea`)
+    2. `Cita` (creación, edición, control de cita e inicio de lote)
+    3. `Consulta / Visita` (guardado automático, recetas, adjuntos y conceptos multi-IVA)
+    4. `Historial Clínico` (visitas, vacunas, analíticas, trazabilidad de transferencias y recetas)
+    5. `Clientes` (particulares y protectoras con 100+ mascotas paginadas y buscador)
+    6. `Mascotas` (censo, notas y transferencia de propietario protegida)
+    7. `Ventas` (vista completa multi-línea de mostrador y cobro independiente)
+    8. `Facturación` (pestañas `Facturación` y `Presupuestos`, borradores con PDF/borrado y Modal de Cobro y Deudas)
+    9. `Medicamentos` (pestañas `Medicamentos` y `Recetas` con clasificación regulatoria y filtros simultáneos)
+    10. `Productos` (catálogo y control de stock sincronizado)
+    11. `Realizar tareas en lote` (lotes multi-tarea: vacunas, microchips, pasaportes, servicios y productos)
+  - `prototype/server.mjs` — Servidor HTTP local sin dependencias externas.
+- `stitch-originals/` — Copias descargadas directamente desde Google Stitch:
+  - `stitch-originals/v1-inicial/` — Copia histórica intacta de las pantallas iniciales.
+  - `stitch-originals/screens/` — Las 11 pantallas actuales sincronizadas.
+  - `stitch-originals/manifest.json` — Registro de nodos, `etag` y fecha de sincronización.
+- `scripts/` — Utilidades de mantenimiento con Google Stitch:
+  - `scripts/sync-stitch.mjs` — Re-sincroniza desde Google Stitch, actualiza `prototype/` y ejecuta el chequeo de coherencia.
+  - `scripts/check-coherence.mjs` — Validador automático de coherencia visual, terminológica, estructural y de sintaxis JS.
+- `.github/workflows/pages.yml` — Flujo de GitHub Actions que despliega automáticamente `prototype/` en GitHub Pages al hacer `push` a `main`.
+
+## Ejecutar localmente
+
+```powershell
+node prototype/server.mjs
+```
+
+Abre en el navegador: **http://localhost:4173/**
+
+## Sincronizar cambios desde Google Stitch
+
+```powershell
+node scripts/sync-stitch.mjs
+```
+
+## Licencia
+
+Este proyecto se distribuye bajo la licencia **GNU Affero General Public License v3.0 (AGPL-3.0)**. Consulta el archivo [LICENSE](LICENSE) para más detalles.

@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cita — VetCore</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" src="../../tailwind.config.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Source+Code+Pro:wght@600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+    .sidebar-collapsed .nav-label,
+    .sidebar-collapsed .brand-text {
+      display: none;
+    }
+    .sidebar-collapsed .nav-item {
+      justify-content: center;
+      padding-left: 0;
+      padding-right: 0;
+    }
+    .sidebar-collapsed .brand-row {
+      justify-content: center;
+    }
+  </style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+
+  <div class="flex min-h-screen w-full bg-light-surface">
+
+    <!-- MENÚ LATERAL IZQUIERDO (Mismo shell que el resto de módulos) -->
+    <aside id="app-sidebar" aria-label="Menú principal" class="w-56 shrink-0 min-h-screen bg-light-surface-container-lowest border-r border-light-outline-variant flex flex-col justify-between transition-colors duration-state-change">
+      <div>
+        <div class="h-14 px-gutter-lg border-b border-light-outline-variant flex items-center justify-between brand-row">
+          <a href="../agenda-principal/AgendaPrincipal.html" class="flex items-center gap-gutter-sm text-light-on-surface focus-visible:outline focus-visible:outline-2 focus-visible:outline-light-primary rounded-sm">
+            <span class="inline-flex items-center justify-center w-8 h-8 rounded bg-light-primary text-light-on-primary shrink-0" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 5v14M5 12h14"/>
+                <circle cx="12" cy="12" r="9" stroke-opacity="0.35"/>
+              </svg>
+            </span>
+            <span class="brand-text font-headline text-headline-md text-light-on-surface tracking-tight" data-design-text-token="headline-md">VetCore</span>
+          </a>
+        </div>
+
+        <nav class="p-gutter-sm flex flex-col gap-gutter-xs" aria-label="Módulos de la clínica">
+          <a href="../agenda-principal/AgendaPrincipal.html" data-nav="Agenda" class="nav-item w-full flex items-center gap-gutter-md px-gutter-md py-gutter-sm rounded text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-on-surface transition-colors duration-state-change text-left" title="Agenda">
+            <span class="material-symbols-outlined text-[20px] shrink-0" aria-hidden="true">home</span>
+            <span class="nav-label font-label text-label-lg" data-design-text-token="label-lg">Agenda</span>
+          </a>
+          <a href="../clientes/Clientes.html" data-nav="Clientes" class="nav-item w-full flex items-center gap-gutter-md px-gutter-md py-gutter-sm rounded text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-on-surface transition-colors duration-state-change text-left" title="Clientes">
+            <span class="material-symbols-outlined text-[20px] shrink-0" aria-hidden="true">group</span>
+            <span class="nav-label font-label text-label-lg" data-design-text-token="label-lg">Clientes</span>
+          </a>
+
+          <a href="../mascotas/Mascotas.html" data-nav="Mascotas" class="nav-item w-full flex items-center gap-gutter-md px-gutter-md py-gutter-sm rounded text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-on-surface transition-colors duration-state-change text-left" title="Mascotas">
+            <span class="material-symbols-outlined text-[20px] shrink-0" aria-hidden="true">pets</span>
+            <span class="nav-label font-label text-label-lg" data-design-text-token="label-lg">Mascotas</span>
+          </a>
+
+          <a href="../ventas/Ventas.html" data-nav="Ventas" class="nav-item w-full flex items-center gap-gutter-md px-gutter-md py-gutter-sm rounded text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-on-surface transition-colors duration-state-change text-left" title="Ventas">
+            <span class="material-symbols-outlined text-[20px] shrink-0" aria-hidden="true">point_of_sale</span>
+            <span class="nav-label font-label text-label-lg" data-design-text-token="label-lg">Ventas</span>
+          </a>
+
+          <a href="../facturacion/Facturacion.html" data-nav="Facturación" class="nav-item w-full flex items-center gap-gutter-md px-gutter-md py-gutter-sm rounded text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-on-surface transition-colors duration-state-change text-left" title="Facturación">
+            <span class="material-symbols-outlined text-[20px] shrink-0" aria-hidden="true">receipt_long</span>
+            <span class="nav-label font-label text-label-lg" data-design-text-token="label-lg">Facturación</span>
+          </a>
+
+          <a href="../medicamentos/Medicamentos.html" data-nav="Medicamentos" class="nav-item w-full flex items-center gap-gutter-md px-gutter-md py-gutter-sm rounded text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-on-surface transition-colors duration-state-change text-left" title="Medicamentos">
+            <span class="material-symbols-outlined text-[20px] shrink-0" aria-hidden="true">medication</span>
+            <span class="nav-label font-label text-label-lg" data-design-text-token="label-lg">Medicamentos</span>
+          </a>
+
+          <a href="../productos/Productos.html" data-nav="Productos" class="nav-item w-full flex items-center gap-gutter-md px-gutter-md py-gutter-sm rounded text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-on-surface transition-colors duration-state-change text-left" title="Productos">
+            <span class="material-symbols-outlined text-[20px] shrink-0" aria-hidden="true">inventory_2</span>
+            <span class="nav-label font-label text-label-lg" data-design-text-token="label-lg">Productos</span>
+          </a>
+
+          <div class="my-gutter-xs border-t border-light-outline-variant"></div>
+
+          <button type="button" data-nav="Más funciones" class="nav-item w-full flex items-center gap-gutter-md px-gutter-md py-gutter-sm rounded text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-on-surface transition-colors duration-state-change text-left" title="Más funciones">
+            <span class="material-symbols-outlined text-[20px] shrink-0" aria-hidden="true">apps</span>
+            <span class="nav-label font-label text-label-lg" data-design-text-token="label-lg">Más funciones</span>
+          </button>
+        </nav>
+      </div>
+
+      <div class="p-gutter-sm border-t border-light-outline-variant">
+        <button id="toggle-sidebar-btn" type="button" aria-label="Contraer menú lateral" class="nav-item w-full flex items-center gap-gutter-md px-gutter-md py-gutter-sm rounded text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-on-surface transition-colors duration-state-change text-left" title="Contraer menú">
+          <span id="toggle-sidebar-icon" class="material-symbols-outlined text-[20px] shrink-0" aria-hidden="true">left_panel_close</span>
+          <span class="nav-label font-label text-label-md" data-design-text-token="label-md">Contraer menú</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- CONTENEDOR DERECHO -->
+    <div class="flex-1 min-w-0 flex flex-col">
+
+      <!-- BARRA SUPERIOR COMPACTA -->
+      <header class="h-14 bg-light-surface-container-lowest border-b border-light-outline-variant px-page-margin flex items-center justify-between gap-gutter-lg shrink-0">
+        <div class="relative flex-1 max-w-xl">
+          <form
+            data-component-id="searchbar-standard"
+            data-component-type="searchbar"
+            data-component-variant="standard"
+            role="search"
+            class="flex items-center w-full bg-light-surface-container-low border border-light-outline-variant rounded px-gutter-md py-gutter-xs focus-within:bg-light-surface-container-lowest focus-within:border-light-primary transition-colors duration-state-change"
+          >
+            <span class="material-symbols-outlined text-[18px] text-light-on-surface-variant mr-gutter-sm" aria-hidden="true">search</span>
+            <input
+              type="search"
+              aria-label="Buscar cliente, mascota o teléfono"
+              placeholder="Buscar cliente, mascota o teléfono..."
+              autocomplete="off"
+              class="w-full bg-transparent border-0 p-0 text-body-sm text-light-on-surface placeholder:text-light-on-surface-variant focus:ring-0"
+            />
+            <span class="ml-gutter-sm text-label-md font-mono text-light-on-surface-variant bg-light-surface-container-lowest border border-light-outline-variant rounded-sm px-gutter-xs py-0.5 shrink-0" data-design-text-token="label-md">Ctrl K</span>
+          </form>
+        </div>
+
+        <div class="flex items-center gap-gutter-md shrink-0">
+          <a
+            href="../agenda-principal/AgendaPrincipal.html"
+            data-component-id="button-with-icon"
+            data-component-type="button"
+            data-component-variant="with-icon"
+            class="inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-gutter-sm rounded bg-light-primary text-light-on-primary font-label text-label-lg hover:bg-light-primary-container focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-primary transition-colors duration-state-change"
+          >
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">add</span>
+            <span data-design-text-token="label-lg">Nueva cita</span>
+          </a>
+
+          <a
+            href="../consulta-visita/ConsultaVisita.html"
+            data-component-id="button-with-icon"
+            data-component-type="button"
+            data-component-variant="with-icon"
+            class="inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-gutter-sm rounded bg-light-primary text-light-on-primary font-label text-label-lg hover:bg-light-primary-container focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-primary transition-colors duration-state-change"
+          >
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">add</span>
+            <span data-design-text-token="label-lg">Nueva Visita / Consulta</span>
+          </a>
+
+          <button
+            data-component-id="button-icon"
+            data-component-type="button"
+            data-component-variant="icon"
+            type="button"
+            aria-label="Notificaciones: 3 pendientes"
+            class="relative inline-flex items-center justify-center w-9 h-9 rounded bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-on-surface focus-visible:outline focus-visible:outline-2 focus-visible:outline-light-primary transition-colors duration-state-change"
+          >
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">notifications</span>
+            <span
+              data-component-id="badge-numeric"
+              data-component-type="badge"
+              data-component-variant="numeric"
+              aria-hidden="true"
+              class="absolute -top-1.5 -right-1.5 inline-flex items-center justify-center min-w-4 h-4 px-1 rounded-full bg-light-primary text-light-on-primary tabular-nums"
+            >
+              <span data-design-text-token="label-md" class="text-label-md leading-none">3</span>
+            </span>
+          </button>
+
+          <div class="h-6 w-px bg-light-outline-variant" aria-hidden="true"></div>
+
+          <div class="flex items-center gap-gutter-sm">
+            <span class="inline-flex items-center justify-center w-8 h-8 rounded-full bg-light-secondary-container text-light-on-secondary-container font-label text-label-md font-semibold" aria-hidden="true">MG</span>
+            <div class="flex flex-col leading-tight">
+              <span class="font-label text-label-lg text-light-on-surface" data-design-text-token="label-lg">Dra. Marta Gómez</span>
+              <span class="text-label-md text-light-on-surface-variant" data-design-text-token="label-md">Veterinaria · Consulta 1</span>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <!-- ÁREA CENTRAL: GESTIÓN DE CITA -->
+      <main class="flex-1 p-page-margin flex flex-col gap-gutter-lg">
+
+        <!-- CABECERA CONTEXTUAL DE LA CITA -->
+        <section aria-label="Datos de la cita" class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md px-gutter-lg py-gutter-md flex flex-wrap items-center justify-between gap-gutter-md">
+          <div class="flex flex-wrap items-center gap-gutter-md">
+            <a href="../agenda-principal/AgendaPrincipal.html" class="inline-flex items-center gap-1 px-gutter-sm py-1 rounded border border-light-outline-variant bg-light-surface-container-low text-label-md text-light-on-surface hover:bg-light-surface-container">
+              <span class="material-symbols-outlined text-[16px]" aria-hidden="true">arrow_back</span>
+              <span>Agenda</span>
+            </a>
+            <div>
+              <div class="flex flex-wrap items-center gap-gutter-sm">
+                <h1 class="font-headline text-headline-lg text-light-on-surface" data-design-text-token="headline-lg">Cita C-2026-1142 · Kira</h1>
+                <span id="cita-status-badge" class="px-gutter-sm py-0.5 rounded-sm text-label-md font-semibold bg-status-confirmed-bg text-status-confirmed-fg">Confirmada</span>
+                <span class="px-gutter-sm py-0.5 rounded-sm text-label-md font-semibold bg-light-error-container text-light-on-error-container">Precaución AINEs</span>
+              </div>
+              <p id="cita-subtitle" class="text-body-sm text-light-on-surface-variant">Jueves, 17 dic 2026 · 11:30 – 12:00 (30 min) · Consulta 1 · Dra. Marta Gómez</p>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-gutter-sm">
+            <button id="save-cita-btn" type="button" class="inline-flex items-center gap-1 px-gutter-md py-1.5 rounded border border-light-outline-variant bg-light-surface-container-lowest text-label-lg text-light-on-surface hover:bg-light-surface-container-low">
+              <span class="material-symbols-outlined text-[16px]" aria-hidden="true">save</span>
+              <span>Guardar cita</span>
+            </button>
+            <button id="checkin-btn" type="button" class="inline-flex items-center gap-1 px-gutter-md py-1.5 rounded border border-light-primary bg-light-surface-container-lowest text-label-lg text-light-primary hover:bg-light-surface-container-low">
+              <span class="material-symbols-outlined text-[16px]" aria-hidden="true">hourglass_top</span>
+              <span>Marcar llegada a sala de espera</span>
+            </button>
+            <a href="../consulta-visita/ConsultaVisita.html" class="inline-flex items-center gap-gutter-xs px-gutter-lg py-1.5 rounded bg-light-primary text-light-on-primary font-label text-label-lg hover:bg-light-primary-container transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">stethoscope</span>
+              <span>Iniciar Consulta / Visita</span>
+            </a>
+          </div>
+        </section>
+
+        <!-- CUERPO DE LA CITA: FORMULARIO + PANEL LATERAL -->
+        <div class="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_350px] gap-gutter-xl items-start">
+
+          <!-- PANEL PRINCIPAL DE DATOS DE LA CITA -->
+          <form id="cita-form" class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-lg flex flex-col gap-gutter-lg">
+
+            <!-- 1. Cliente y Paciente -->
+            <div class="flex flex-col gap-gutter-sm">
+              <div class="flex items-center justify-between">
+                <h2 class="font-title text-title-md text-light-on-surface">Cliente y paciente</h2>
+                <a href="../historial-clinico/HistorialClinico.html" class="inline-flex items-center gap-1 text-label-md font-semibold text-light-primary hover:underline">
+                  <span class="material-symbols-outlined text-[16px]" aria-hidden="true">clinical_notes</span>
+                  <span>Ver historial clínico</span>
+                </a>
+              </div>
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-gutter-md">
+                <div>
+                  <label for="c-client" class="block text-label-md text-light-on-surface-variant mb-gutter-xs">Propietario / Cliente</label>
+                  <div class="flex items-center rounded border border-light-outline-variant bg-light-surface-container-low px-gutter-sm py-1.5 focus-within:bg-light-surface-container-lowest focus-within:border-light-primary">
+                    <span class="material-symbols-outlined text-[16px] text-light-on-surface-variant mr-gutter-xs" aria-hidden="true">search</span>
+                    <input id="c-client" type="search" list="clients-datalist" value="Carlos Mendoza · 612 340 891" placeholder="Buscar cliente por nombre, DNI o teléfono..." autocomplete="off" class="w-full bg-transparent border-0 p-0 text-body-sm text-light-on-surface placeholder:text-light-on-surface-variant focus:ring-0">
+                  </div>
+                  <datalist id="clients-datalist">
+                    <option value="Carlos Mendoza · 612 340 891"></option>
+                    <option value="Protectora Huellas Felices · CIF G-28941203"></option>
+                    <option value="Lucía Fernández · 645 119 208"></option>
+                    <option value="Andrés Salgado · 612 340 918"></option>
+                  </datalist>
+                </div>
+                <div>
+                  <label for="c-pet" class="block text-label-md text-light-on-surface-variant mb-gutter-xs">Mascota / Paciente</label>
+                  <div class="flex items-center rounded border border-light-outline-variant bg-light-surface-container-low px-gutter-sm py-1.5 focus-within:bg-light-surface-container-lowest focus-within:border-light-primary">
+                    <span class="material-symbols-outlined text-[16px] text-light-on-surface-variant mr-gutter-xs" aria-hidden="true">search</span>
+                    <input id="c-pet" type="search" list="pets-datalist" value="Kira · Perro · Border Collie · 5 años" placeholder="Buscar mascota por nombre o microchip..." autocomplete="off" class="w-full bg-transparent border-0 p-0 text-body-sm text-light-on-surface placeholder:text-light-on-surface-variant focus:ring-0">
+                  </div>
+                  <datalist id="pets-datalist">
+                    <option value="Kira · Perro · Border Collie · 5 años"></option>
+                    <option value="Toby · Perro · Mestizo · 3 años"></option>
+                    <option value="Misu · Gato · Europeo · 7 años"></option>
+                    <option value="Thor · Perro · Pastor Alemán · 4 años"></option>
+                  </datalist>
+                </div>
+              </div>
+            </div>
+
+            <!-- 2. Programación y Asignación -->
+            <div class="pt-gutter-md border-t border-light-outline-variant flex flex-col gap-gutter-sm">
+              <h2 class="font-title text-title-md text-light-on-surface">Fecha, horario y asignación</h2>
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-gutter-md">
+                <div>
+                  <label for="c-date" class="block text-label-md text-light-on-surface-variant mb-gutter-xs">Fecha</label>
+                  <input id="c-date" type="date" value="2026-12-17" class="w-full rounded border border-light-outline-variant bg-light-surface-container-low text-body-sm font-mono tabular-nums px-gutter-sm py-1.5 focus:bg-light-surface-container-lowest focus:border-light-primary focus:ring-0">
+                </div>
+                <div>
+                  <label for="c-time" class="block text-label-md text-light-on-surface-variant mb-gutter-xs">Hora inicio</label>
+                  <input id="c-time" type="time" value="11:30" class="w-full rounded border border-light-outline-variant bg-light-surface-container-low text-body-sm font-mono tabular-nums px-gutter-sm py-1.5 focus:bg-light-surface-container-lowest focus:border-light-primary focus:ring-0">
+                </div>
+                <div>
+                  <label for="c-duration" class="block text-label-md text-light-on-surface-variant mb-gutter-xs">Duración</label>
+                  <select id="c-duration" class="w-full rounded border border-light-outline-variant bg-light-surface-container-low text-body-sm px-gutter-sm py-1.5 focus:bg-light-surface-container-lowest focus:border-light-primary focus:ring-0">
+                    <option value="15">15 min</option>
+                    <option value="30" selected>30 min</option>
+                    <option value="45">45 min</option>
+                    <option value="60">60 min</option>
+                  </select>
+                </div>
+                <div>
+                  <label for="c-room" class="block text-label-md text-light-on-surface-variant mb-gutter-xs">Sala / Box</label>
+                  <select id="c-room" class="w-full rounded border border-light-outline-variant bg-light-surface-container-low text-body-sm px-gutter-sm py-1.5 focus:bg-light-surface-container-lowest focus:border-light-primary focus:ring-0">
+                    <option value="Consulta 1">Consulta 1</option>
+                    <option value="Consulta 2">Consulta 2</option>
+                    <option value="Sala de Curas">Sala de Curas</option>
+                    <option value="Quirófano">Quirófano</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-gutter-md">
+                <div>
+                  <label for="c-vet" class="block text-label-md text-light-on-surface-variant mb-gutter-xs">Veterinario asignado</label>
+                  <select id="c-vet" class="w-full rounded border border-light-outline-variant bg-light-surface-container-low text-body-sm px-gutter-sm py-1.5 focus:bg-light-surface-container-lowest focus:border-light-primary focus:ring-0">
+                    <option value="Dra. Marta Gómez">Dra. Marta Gómez · Traumatología / General</option>
+                    <option value="Dr. Alejandro Vidal">Dr. Alejandro Vidal · Cirugía</option>
+                    <option value="Dra. Elena Pastor">Dra. Elena Pastor · Medicina Interna</option>
+                  </select>
+                </div>
+                <div>
+                  <label for="c-type" class="block text-label-md text-light-on-surface-variant mb-gutter-xs">Tipo de cita</label>
+                  <div class="flex items-center gap-gutter-xs">
+                    <select id="c-type" class="w-full rounded border border-light-outline-variant bg-light-surface-container-low text-body-sm px-gutter-sm py-1.5 focus:bg-light-surface-container-lowest focus:border-light-primary focus:ring-0">
+                    </select>
+                    <button id="config-types-btn" type="button" title="Configurar tipos de cita" class="inline-flex items-center gap-1 px-gutter-sm py-1.5 rounded border border-light-outline-variant bg-light-surface-container-low text-label-md text-light-on-surface-variant hover:text-light-on-surface hover:bg-light-surface-container shrink-0">
+                      <span class="material-symbols-outlined text-[15px]" aria-hidden="true">tune</span>
+                      <span>Tipos</span>
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- 3. Motivo y Notas previas -->
+            <div class="pt-gutter-md border-t border-light-outline-variant flex flex-col gap-gutter-md">
+              <div>
+                <label for="c-reason" class="block text-label-md text-light-on-surface-variant mb-gutter-xs">Motivo de la cita (se traspasará a Consulta / Visita)</label>
+                <input id="c-reason" type="text" value="Cojera intermitente en extremidad posterior derecha desde hace 48 h y ligera apatía." class="w-full rounded border border-light-outline-variant bg-light-surface-container-low text-body-sm px-gutter-sm py-1.5 focus:bg-light-surface-container-lowest focus:border-light-primary focus:ring-0">
+              </div>
+              <div>
+                <label for="c-notes" class="block text-label-md text-light-on-surface-variant mb-gutter-xs">Observaciones de recepción / Preparación previa</label>
+                <textarea id="c-notes" rows="2" class="w-full rounded border border-light-outline-variant bg-light-surface-container-low text-body-sm p-gutter-sm focus:bg-light-surface-container-lowest focus:border-light-primary focus:ring-0">El propietario confirma asistencia por WhatsApp. Solicita valorar radiografía de rodilla si procede.</textarea>
+              </div>
+            </div>
+
+            <!-- 4. Estado de la cita -->
+            <div class="pt-gutter-md border-t border-light-outline-variant flex flex-col gap-gutter-xs">
+              <span class="text-label-md text-light-on-surface-variant font-semibold">Estado de la cita</span>
+              <div class="flex flex-wrap items-center gap-gutter-xs" role="group" aria-label="Cambiar estado de la cita">
+                <button type="button" data-status="Programada" class="cita-state-btn px-gutter-md py-1 rounded border border-light-outline-variant bg-light-surface-container-lowest text-label-md text-light-on-surface-variant hover:text-light-on-surface">Programada</button>
+                <button type="button" data-status="Confirmada" class="cita-state-btn px-gutter-md py-1 rounded border border-light-primary bg-status-confirmed-bg text-label-md font-semibold text-status-confirmed-fg">Confirmada</button>
+                <button type="button" data-status="En espera" class="cita-state-btn px-gutter-md py-1 rounded border border-light-outline-variant bg-light-surface-container-lowest text-label-md text-light-on-surface-variant hover:text-light-on-surface">En espera (Recepción)</button>
+                <button type="button" data-status="En consulta" class="cita-state-btn px-gutter-md py-1 rounded border border-light-outline-variant bg-light-surface-container-lowest text-label-md text-light-on-surface-variant hover:text-light-on-surface">En consulta</button>
+                <button type="button" data-status="Finalizada" class="cita-state-btn px-gutter-md py-1 rounded border border-light-outline-variant bg-light-surface-container-lowest text-label-md text-light-on-surface-variant hover:text-light-on-surface">Finalizada</button>
+                <button type="button" data-status="Cancelada" class="cita-state-btn px-gutter-md py-1 rounded border border-light-outline-variant bg-light-surface-container-lowest text-label-md text-light-on-surface-variant hover:text-light-on-surface">Cancelada</button>
+                <button id="delete-cita-btn" type="button" class="ml-auto inline-flex items-center gap-1 px-gutter-md py-1 rounded border border-light-outline-variant bg-light-surface-container-lowest text-label-md font-medium text-status-cancelled-fg hover:bg-status-cancelled-bg transition-colors duration-state-change">
+                  <span class="material-symbols-outlined text-[16px]" aria-hidden="true">delete</span>
+                  <span>Eliminar cita</span>
+                </button>
+              </div>
+            </div>
+          </form>
+
+          <!-- PANEL LATERAL: RECEPCIÓN, RECORDATORIO Y PASO A CONSULTA -->
+          <aside aria-label="Acciones rápidas de la cita" class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-lg flex flex-col gap-gutter-md">
+            <div class="pb-gutter-sm border-b border-light-outline-variant">
+              <h2 class="font-headline text-headline-md text-light-on-surface">Control de cita</h2>
+              <p id="side-arrival-text" class="text-body-sm text-light-on-surface-variant mt-gutter-xs">Confirmada por cliente · Pendiente de llegada</p>
+            </div>
+
+            <div class="p-gutter-md rounded bg-light-surface-container-low border border-light-outline-variant flex flex-col gap-gutter-xs text-body-sm">
+              <div class="flex items-center justify-between">
+                <span class="text-light-on-surface-variant">Recordatorio</span>
+                <span class="px-gutter-sm py-0.5 rounded-sm text-label-md font-semibold bg-status-confirmed-bg text-status-confirmed-fg">WhatsApp OK</span>
+              </div>
+              <p class="text-label-md text-light-on-surface-variant">Enviado el 16 dic 2026 a las 18:00</p>
+              <button id="resend-reminder-btn" type="button" class="mt-gutter-xs w-full py-1.5 rounded border border-light-outline-variant bg-light-surface-container-lowest text-label-md font-medium text-light-on-surface hover:bg-light-surface-container">Reenviar recordatorio</button>
+            </div>
+
+            <div class="p-gutter-md rounded bg-light-surface-container-low border border-light-outline-variant flex flex-col gap-gutter-xs text-body-sm">
+              <div class="flex items-center justify-between">
+                <span class="text-light-on-surface-variant">Estado económico cliente</span>
+                <span class="font-mono font-semibold text-status-confirmed-fg tabular-nums">0,00 €</span>
+              </div>
+              <p class="text-label-md text-light-on-surface-variant">Sin facturas pendientes anteriores</p>
+            </div>
+          </aside>
+
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- MODAL: CONFIGURAR TIPOS DE CITA -->
+  <div id="type-modal" hidden role="dialog" aria-modal="true" aria-labelledby="type-modal-title" class="fixed inset-0 z-50 flex items-center justify-center bg-light-on-surface/40 p-gutter-lg">
+    <div class="bg-light-surface-container-lowest border border-light-outline-variant rounded-lg w-full max-w-md p-gutter-xl">
+      <div class="flex items-center justify-between pb-gutter-md mb-gutter-lg border-b border-light-outline-variant">
+        <div>
+          <h2 id="type-modal-title" class="font-headline text-headline-md text-light-on-surface">Tipos de cita</h2>
+          <p class="text-body-sm text-light-on-surface-variant">Configura las categorías disponibles en la agenda</p>
+        </div>
+        <button id="close-type-modal-btn" type="button" aria-label="Cerrar ventana" class="inline-flex items-center justify-center w-8 h-8 rounded text-light-on-surface-variant hover:bg-light-surface-container-low">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">close</span>
+        </button>
+      </div>
+
+      <div id="type-list" class="flex flex-col divide-y divide-light-outline-variant border border-light-outline-variant rounded mb-gutter-lg">
+      </div>
+
+      <form id="type-form" class="flex items-center gap-gutter-sm">
+        <label for="new-type-name" class="sr-only">Nuevo tipo de cita</label>
+        <input id="new-type-name" type="text" required placeholder="Ej. Peluquería, Ecografía, Domicilio..." class="flex-1 rounded border border-light-outline-variant bg-light-surface-container-lowest text-body-sm px-gutter-sm py-1.5 focus:border-light-primary focus:ring-0">
+        <button type="submit" class="px-gutter-md py-1.5 rounded bg-light-primary text-light-on-primary font-label text-label-lg hover:bg-light-primary-container">Añadir</button>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const appointmentTypes = [
+        'Consulta general / Traumatología',
+        'Vacunación y desparasitación',
+        'Revisión de seguimiento',
+        'Urgencia',
+        'Cirugía programada'
+      ];
+
+      const sidebar = document.getElementById('app-sidebar');
+      const toggleBtn = document.getElementById('toggle-sidebar-btn');
+      const toggleIcon = document.getElementById('toggle-sidebar-icon');
+      toggleBtn.addEventListener('click', function () {
+        const collapsed = sidebar.classList.toggle('sidebar-collapsed');
+        sidebar.classList.toggle('w-56', !collapsed);
+        sidebar.classList.toggle('w-16', collapsed);
+        toggleIcon.textContent = collapsed ? 'left_panel_open' : 'left_panel_close';
+        toggleBtn.setAttribute('aria-label', collapsed ? 'Expandir menú lateral' : 'Contraer menú lateral');
+      });
+
+      const typeSelect = document.getElementById('c-type');
+      const typeModal = document.getElementById('type-modal');
+      const typeList = document.getElementById('type-list');
+
+      function renderTypes() {
+        const prev = typeSelect.value;
+        typeSelect.innerHTML = appointmentTypes.map(t => `<option value="${t}">${t}</option>`).join('');
+        if (appointmentTypes.includes(prev)) {
+          typeSelect.value = prev;
+        }
+        typeList.innerHTML = appointmentTypes.map((t, idx) => `
+          <div class="flex items-center justify-between px-gutter-md py-gutter-sm text-body-sm">
+            <span class="font-medium text-light-on-surface">${t}</span>
+            ${appointmentTypes.length > 1 ? `<button type="button" data-del-type="${idx}" aria-label="Eliminar ${t}" class="text-light-on-surface-variant hover:text-status-cancelled-fg"><span class="material-symbols-outlined text-[18px]" aria-hidden="true">delete</span></button>` : ''}
+          </div>
+        `).join('');
+
+        typeList.querySelectorAll('[data-del-type]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            appointmentTypes.splice(Number(btn.dataset.delType), 1);
+            renderTypes();
+          });
+        });
+      }
+
+      document.getElementById('config-types-btn').addEventListener('click', () => {
+        renderTypes();
+        typeModal.hidden = false;
+      });
+      document.getElementById('close-type-modal-btn').addEventListener('click', () => {
+        typeModal.hidden = true;
+      });
+      document.getElementById('type-form').addEventListener('submit', function (e) {
+        e.preventDefault();
+        const input = document.getElementById('new-type-name');
+        const val = input.value.trim();
+        if (val && !appointmentTypes.includes(val)) {
+          appointmentTypes.push(val);
+          renderTypes();
+          typeSelect.value = val;
+        }
+        input.value = '';
+      });
+
+      const STATUS_STYLES = {
+        'Programada': 'bg-status-scheduled-bg text-status-scheduled-fg',
+        'Confirmada': 'bg-status-confirmed-bg text-status-confirmed-fg',
+        'En espera': 'bg-status-waiting-bg text-status-waiting-fg',
+        'En consulta': 'bg-status-consulting-bg text-status-consulting-fg',
+        'Finalizada': 'bg-status-finished-bg text-status-finished-fg',
+        'Cancelada': 'bg-status-cancelled-bg text-status-cancelled-fg'
+      };
+
+      const statusBadge = document.getElementById('cita-status-badge');
+      const sideArrival = document.getElementById('side-arrival-text');
+      const stateBtns = document.querySelectorAll('.cita-state-btn');
+
+      function setStatus(status) {
+        const cls = STATUS_STYLES[status] || STATUS_STYLES['Programada'];
+        statusBadge.textContent = status;
+        statusBadge.className = `px-gutter-sm py-0.5 rounded-sm text-label-md font-semibold ${cls}`;
+        stateBtns.forEach(b => {
+          const active = b.dataset.status === status;
+          b.className = active
+            ? `cita-state-btn px-gutter-md py-1 rounded border border-light-primary font-semibold text-label-md ${cls}`
+            : 'cita-state-btn px-gutter-md py-1 rounded border border-light-outline-variant bg-light-surface-container-lowest text-label-md text-light-on-surface-variant hover:text-light-on-surface';
+        });
+        if (status === 'En espera') {
+          sideArrival.textContent = 'En sala de espera · Llegada registrada a las 11:24';
+        } else if (status === 'En consulta') {
+          sideArrival.textContent = 'Paciente atendido actualmente en Consulta 1';
+        } else if (status === 'Cancelada') {
+          sideArrival.textContent = 'Cita cancelada · Hueco liberado en agenda';
+        } else {
+          sideArrival.textContent = `Estado: ${status}`;
+        }
+      }
+
+      stateBtns.forEach(btn => {
+        btn.addEventListener('click', () => setStatus(btn.dataset.status));
+      });
+
+      document.getElementById('checkin-btn').addEventListener('click', () => {
+        setStatus('En espera');
+      });
+
+      document.getElementById('resend-reminder-btn').addEventListener('click', function () {
+        this.textContent = 'Recordatorio reenviado ahora';
+        this.disabled = true;
+      });
+
+      document.getElementById('save-cita-btn').addEventListener('click', function () {
+        const vet = document.getElementById('c-vet').value;
+        const room = document.getElementById('c-room').value;
+        const time = document.getElementById('c-time').value;
+        const dur = document.getElementById('c-duration').value;
+        document.getElementById('cita-subtitle').textContent = `Jueves, 17 dic 2026 · ${time} (${dur} min) · ${room} · ${vet}`;
+        this.querySelector('span:last-child').textContent = 'Cita guardada';
+      });
+
+      document.getElementById('delete-cita-btn').addEventListener('click', function () {
+        setStatus('Cancelada');
+        statusBadge.textContent = 'Eliminada';
+        sideArrival.textContent = 'Cita eliminada correctamente';
+        this.querySelector('span:last-child').textContent = 'Cita eliminada';
+        this.disabled = true;
+      });
+
+      renderTypes();
+    })();
+  </script>
+</body>
+</html>

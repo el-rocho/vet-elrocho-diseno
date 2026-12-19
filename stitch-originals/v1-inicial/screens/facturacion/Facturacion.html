@@ -1,0 +1,800 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Facturación — VetCore</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" src="../../tailwind.config.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Source+Code+Pro:wght@600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+    .sidebar-collapsed .nav-label,
+    .sidebar-collapsed .brand-text {
+      display: none;
+    }
+    .sidebar-collapsed .nav-item {
+      justify-content: center;
+      padding-left: 0;
+      padding-right: 0;
+    }
+    .sidebar-collapsed .brand-row {
+      justify-content: center;
+    }
+  </style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+
+  <div class="flex min-h-screen w-full bg-light-surface">
+
+    <!-- MENÚ LATERAL IZQUIERDO (Mismo shell que Agenda Principal) -->
+    <aside id="app-sidebar" aria-label="Menú principal" class="w-56 shrink-0 min-h-screen bg-light-surface-container-lowest border-r border-light-outline-variant flex flex-col justify-between transition-colors duration-state-change">
+      <div>
+        <div class="h-14 px-gutter-lg border-b border-light-outline-variant flex items-center justify-between brand-row">
+          <a href="../agenda-principal/AgendaPrincipal.html" class="flex items-center gap-gutter-sm text-light-on-surface focus-visible:outline focus-visible:outline-2 focus-visible:outline-light-primary rounded-sm">
+            <span class="inline-flex items-center justify-center w-8 h-8 rounded bg-light-primary text-light-on-primary shrink-0" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 5v14M5 12h14"/>
+                <circle cx="12" cy="12" r="9" stroke-opacity="0.35"/>
+              </svg>
+            </span>
+            <span class="brand-text font-headline text-headline-md text-light-on-surface tracking-tight" data-design-text-token="headline-md">VetCore</span>
+          </a>
+        </div>
+
+        <nav class="p-gutter-sm flex flex-col gap-gutter-xs" aria-label="Módulos de la clínica">
+          <a href="../agenda-principal/AgendaPrincipal.html" data-nav="Agenda" class="nav-item w-full flex items-center gap-gutter-md px-gutter-md py-gutter-sm rounded text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-on-surface transition-colors duration-state-change text-left" title="Agenda">
+            <span class="material-symbols-outlined text-[20px] shrink-0" aria-hidden="true">home</span>
+            <span class="nav-label font-label text-label-lg" data-design-text-token="label-lg">Agenda</span>
+          </a>
+          <a href="../clientes/Clientes.html" data-nav="Clientes" class="nav-item w-full flex items-center gap-gutter-md px-gutter-md py-gutter-sm rounded text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-on-surface transition-colors duration-state-change text-left" title="Clientes">
+            <span class="material-symbols-outlined text-[20px] shrink-0" aria-hidden="true">group</span>
+            <span class="nav-label font-label text-label-lg" data-design-text-token="label-lg">Clientes</span>
+          </a>
+
+          <a href="../mascotas/Mascotas.html" data-nav="Mascotas" class="nav-item w-full flex items-center gap-gutter-md px-gutter-md py-gutter-sm rounded text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-on-surface transition-colors duration-state-change text-left" title="Mascotas">
+            <span class="material-symbols-outlined text-[20px] shrink-0" aria-hidden="true">pets</span>
+            <span class="nav-label font-label text-label-lg" data-design-text-token="label-lg">Mascotas</span>
+          </a>
+
+          <a href="../ventas/Ventas.html" data-nav="Ventas" class="nav-item w-full flex items-center gap-gutter-md px-gutter-md py-gutter-sm rounded text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-on-surface transition-colors duration-state-change text-left" title="Ventas">
+            <span class="material-symbols-outlined text-[20px] shrink-0" aria-hidden="true">point_of_sale</span>
+            <span class="nav-label font-label text-label-lg" data-design-text-token="label-lg">Ventas</span>
+          </a>
+
+          <button type="button" data-nav="Facturación" aria-current="page" class="nav-item w-full flex items-center gap-gutter-md px-gutter-md py-gutter-sm rounded bg-light-secondary-container text-light-on-secondary-container transition-colors duration-state-change text-left" title="Facturación">
+            <span class="material-symbols-outlined text-[20px] shrink-0" aria-hidden="true">receipt_long</span>
+            <span class="nav-label font-label text-label-lg" data-design-text-token="label-lg">Facturación</span>
+          </button>
+
+          <button type="button" data-nav="Medicamentos" class="nav-item w-full flex items-center gap-gutter-md px-gutter-md py-gutter-sm rounded text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-on-surface transition-colors duration-state-change text-left" title="Medicamentos">
+            <span class="material-symbols-outlined text-[20px] shrink-0" aria-hidden="true">medication</span>
+            <span class="nav-label font-label text-label-lg" data-design-text-token="label-lg">Medicamentos</span>
+          </button>
+
+          <button type="button" data-nav="Productos" class="nav-item w-full flex items-center gap-gutter-md px-gutter-md py-gutter-sm rounded text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-on-surface transition-colors duration-state-change text-left" title="Productos">
+            <span class="material-symbols-outlined text-[20px] shrink-0" aria-hidden="true">inventory_2</span>
+            <span class="nav-label font-label text-label-lg" data-design-text-token="label-lg">Productos</span>
+          </button>
+
+          <div class="my-gutter-xs border-t border-light-outline-variant"></div>
+
+          <button type="button" data-nav="Más funciones" class="nav-item w-full flex items-center gap-gutter-md px-gutter-md py-gutter-sm rounded text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-on-surface transition-colors duration-state-change text-left" title="Más funciones">
+            <span class="material-symbols-outlined text-[20px] shrink-0" aria-hidden="true">apps</span>
+            <span class="nav-label font-label text-label-lg" data-design-text-token="label-lg">Más funciones</span>
+          </button>
+        </nav>
+      </div>
+
+      <div class="p-gutter-sm border-t border-light-outline-variant">
+        <button id="toggle-sidebar-btn" type="button" aria-label="Contraer menú lateral" class="nav-item w-full flex items-center gap-gutter-md px-gutter-md py-gutter-sm rounded text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-on-surface transition-colors duration-state-change text-left" title="Contraer menú">
+          <span id="toggle-sidebar-icon" class="material-symbols-outlined text-[20px] shrink-0" aria-hidden="true">left_panel_close</span>
+          <span class="nav-label font-label text-label-md" data-design-text-token="label-md">Contraer menú</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- CONTENEDOR DERECHO -->
+    <div class="flex-1 min-w-0 flex flex-col">
+
+      <!-- BARRA SUPERIOR COMPACTA (Idéntica al shell principal) -->
+      <header class="h-14 bg-light-surface-container-lowest border-b border-light-outline-variant px-page-margin flex items-center justify-between gap-gutter-lg shrink-0">
+        <div class="relative flex-1 max-w-xl">
+          <form
+            data-component-id="searchbar-standard"
+            data-component-type="searchbar"
+            data-component-variant="standard"
+            role="search"
+            class="flex items-center w-full bg-light-surface-container-low border border-light-outline-variant rounded px-gutter-md py-gutter-xs focus-within:bg-light-surface-container-lowest focus-within:border-light-primary transition-colors duration-state-change"
+          >
+            <span class="material-symbols-outlined text-[18px] text-light-on-surface-variant mr-gutter-sm" aria-hidden="true">search</span>
+            <input
+              type="search"
+              aria-label="Buscar cliente, mascota o teléfono"
+              placeholder="Buscar cliente, mascota o teléfono..."
+              autocomplete="off"
+              class="w-full bg-transparent border-0 p-0 text-body-sm text-light-on-surface placeholder:text-light-on-surface-variant focus:ring-0"
+            />
+            <span class="ml-gutter-sm text-label-md font-mono text-light-on-surface-variant bg-light-surface-container-lowest border border-light-outline-variant rounded-sm px-gutter-xs py-0.5 shrink-0" data-design-text-token="label-md">Ctrl K</span>
+          </form>
+        </div>
+
+        <div class="flex items-center gap-gutter-md shrink-0">
+          <a
+            href="../agenda-principal/AgendaPrincipal.html"
+            data-component-id="button-with-icon"
+            data-component-type="button"
+            data-component-variant="with-icon"
+            class="inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-gutter-sm rounded bg-light-primary text-light-on-primary font-label text-label-lg hover:bg-light-primary-container focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-primary transition-colors duration-state-change"
+          >
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">add</span>
+            <span data-design-text-token="label-lg">Nueva cita</span>
+          </a>
+
+          <a
+            href="../consulta-visita/ConsultaVisita.html"
+            data-component-id="button-with-icon"
+            data-component-type="button"
+            data-component-variant="with-icon"
+            class="inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-gutter-sm rounded bg-light-primary text-light-on-primary font-label text-label-lg hover:bg-light-primary-container focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-primary transition-colors duration-state-change"
+          >
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">add</span>
+            <span data-design-text-token="label-lg">Nueva Visita / Consulta</span>
+          </a>
+
+          <button
+            data-component-id="button-icon"
+            data-component-type="button"
+            data-component-variant="icon"
+            type="button"
+            aria-label="Notificaciones: 3 pendientes"
+            class="relative inline-flex items-center justify-center w-9 h-9 rounded bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-on-surface focus-visible:outline focus-visible:outline-2 focus-visible:outline-light-primary transition-colors duration-state-change"
+          >
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">notifications</span>
+            <span
+              data-component-id="badge-numeric"
+              data-component-type="badge"
+              data-component-variant="numeric"
+              aria-hidden="true"
+              class="absolute -top-1.5 -right-1.5 inline-flex items-center justify-center min-w-4 h-4 px-1 rounded-full bg-light-primary text-light-on-primary tabular-nums"
+            >
+              <span data-design-text-token="label-md" class="text-label-md leading-none">3</span>
+            </span>
+          </button>
+
+          <div class="h-6 w-px bg-light-outline-variant" aria-hidden="true"></div>
+
+          <div class="flex items-center gap-gutter-sm">
+            <span class="inline-flex items-center justify-center w-8 h-8 rounded-full bg-light-secondary-container text-light-on-secondary-container font-label text-label-md font-semibold" aria-hidden="true">MG</span>
+            <div class="flex flex-col leading-tight">
+              <span class="font-label text-label-lg text-light-on-surface" data-design-text-token="label-lg">Dra. Marta Gómez</span>
+              <span class="text-label-md text-light-on-surface-variant" data-design-text-token="label-md">Veterinaria · Consulta 1</span>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <!-- ÁREA CENTRAL: LISTADO DE FACTURAS + DETALLE DE FACTURA Y COBRO -->
+      <main class="flex-1 p-page-margin grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_400px] gap-gutter-xl items-start">
+
+        <!-- LISTADO DE FACTURACIÓN -->
+        <section aria-labelledby="billing-heading" class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md flex flex-col">
+          <div class="px-gutter-lg py-gutter-md border-b border-light-outline-variant flex flex-wrap items-center justify-between gap-gutter-md">
+            <div class="flex items-center gap-gutter-md">
+              <h1 id="billing-heading" data-component-id="typography-display" data-component-type="typography" data-component-variant="display" data-design-text-token="headline-lg" class="font-headline text-headline-lg text-light-on-surface">
+                Facturación
+              </h1>
+              <span id="invoices-count" class="text-body-sm text-light-on-surface-variant tabular-nums">8 facturas</span>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-gutter-sm">
+              <div class="flex items-center bg-light-surface-container-low border border-light-outline-variant rounded px-gutter-md py-1 focus-within:border-light-primary">
+                <span class="material-symbols-outlined text-[16px] text-light-on-surface-variant mr-gutter-xs" aria-hidden="true">search</span>
+                <input id="invoice-search-input" type="search" aria-label="Buscar factura" placeholder="Nº factura, cliente o mascota..." class="w-56 bg-transparent border-0 p-0 text-body-sm text-light-on-surface placeholder:text-light-on-surface-variant focus:ring-0">
+              </div>
+
+              <label for="invoice-status-filter" class="sr-only">Filtrar por estado</label>
+              <select id="invoice-status-filter" class="bg-light-surface-container-low border border-light-outline-variant rounded text-body-sm text-light-on-surface px-gutter-md py-1.5 focus:border-light-primary focus:ring-0">
+                <option value="all">Todos los estados</option>
+                <option value="Borrador">Borradores (sin numerar)</option>
+                <option value="Pendiente">Pendientes de cobro</option>
+                <option value="Parcial">Pago parcial</option>
+                <option value="Pagada">Pagadas</option>
+                <option value="Anulada">Anuladas</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Pestañas rápidas: Todos / Borradores / Facturas -->
+          <div role="tablist" aria-label="Tipo de documento" class="px-gutter-lg pt-gutter-sm border-b border-light-outline-variant flex items-center gap-gutter-lg bg-light-surface-container-lowest">
+            <button type="button" role="tab" aria-selected="true" data-doc-tab="all" class="doc-tab-btn pb-gutter-sm border-b-2 border-light-primary text-light-primary font-label text-label-lg">
+              Todos (<span id="tab-count-all">11</span>)
+            </button>
+            <button type="button" role="tab" aria-selected="false" data-doc-tab="drafts" class="doc-tab-btn pb-gutter-sm border-b-2 border-transparent text-light-on-surface-variant hover:text-light-on-surface font-label text-label-lg">
+              Borradores (<span id="tab-count-drafts">3</span>)
+            </button>
+            <button type="button" role="tab" aria-selected="false" data-doc-tab="invoices" class="doc-tab-btn pb-gutter-sm border-b-2 border-transparent text-light-on-surface-variant hover:text-light-on-surface font-label text-label-lg">
+              Facturas numeradas (<span id="tab-count-invoices">8</span>)
+            </button>
+          </div>
+
+          <!-- Cabecera de columnas -->
+          <div class="hidden 2xl:grid grid-cols-[130px_110px_minmax(0,1.2fr)_minmax(0,1fr)_100px_115px_110px] gap-gutter-md items-center px-gutter-lg py-gutter-sm bg-light-surface-container-low border-b border-light-outline-variant text-label-md text-light-on-surface-variant font-semibold">
+            <span>Nº Documento</span>
+            <span>Fecha</span>
+            <span>Cliente</span>
+            <span>Mascota / Lote</span>
+            <span class="text-right">Total</span>
+            <span>Método</span>
+            <span>Estado</span>
+          </div>
+
+          <!-- Filas de facturas -->
+          <div id="invoices-list" class="divide-y divide-light-outline-variant">
+          </div>
+        </section>
+
+        <!-- PANEL LATERAL: DETALLE DE FACTURA Y COBRO RÁPIDO -->
+        <aside id="invoice-detail-panel" aria-label="Detalle de factura" class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-lg flex flex-col gap-gutter-lg">
+        </aside>
+
+      </main>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const invoicesData = [
+        {
+          id: 'draft-1',
+          isDraft: true,
+          date: '17 dic 2026',
+          client: 'Protectora Huellas del Sur',
+          taxId: 'G84920134',
+          address: 'Camino de la Vega s/n · Getafe, Madrid',
+          pet: 'Lote diciembre (en curso)',
+          method: '—',
+          status: 'Borrador',
+          items: [
+            { desc: 'Esterilización felina (Bruma)', qty: 1, total: 95.00 },
+            { desc: 'Microchip + alta RIAC (Canela)', qty: 1, total: 38.00 },
+            { desc: 'Analítica preoperatoria (Duke)', qty: 1, total: 55.00 },
+            { desc: 'Desparasitación interna lote 4', qty: 4, total: 60.50 }
+          ]
+        },
+        {
+          id: 'draft-2',
+          isDraft: true,
+          date: '17 dic 2026',
+          client: 'Patricia Morales',
+          taxId: '50291847P',
+          address: 'C/ Goya 64, 4º C · Madrid',
+          pet: 'Simba (Gato)',
+          method: '—',
+          status: 'Borrador',
+          items: [
+            { desc: 'Ecografía abdominal completa', qty: 1, total: 68.00 },
+            { desc: 'Medicación antiemética inyectable', qty: 1, total: 16.00 }
+          ]
+        },
+        {
+          id: 'draft-3',
+          isDraft: true,
+          date: '17 dic 2026',
+          client: 'Hugo Ramos',
+          taxId: '72819304H',
+          address: 'C/ Narváez 15, 2º D · Madrid',
+          pet: 'Otto (Perro)',
+          method: '—',
+          status: 'Borrador',
+          items: [
+            { desc: 'Limpieza bucal ultrasonidos (presupuestado)', qty: 1, total: 110.00 },
+            { desc: 'Anestesia inhalatoria isoflurano', qty: 1, total: 45.00 }
+          ]
+        },
+        {
+          id: 'F-2026-1042',
+          date: '17 dic 2026',
+          client: 'Lucía Fernández',
+          taxId: '47291834L',
+          address: 'C/ Mayor 42, 3º B · Madrid',
+          pet: 'Kira (Perro)',
+          method: '—',
+          status: 'Pendiente',
+          items: [
+            { desc: 'Consulta traumatológica', qty: 1, total: 42.00 },
+            { desc: 'Meloxicam 1,5 mg/ml (15 ml)', qty: 1, total: 14.61 }
+          ]
+        },
+        {
+          id: 'F-2026-1041',
+          date: '17 dic 2026',
+          client: 'Roberto Díaz',
+          taxId: '11928374D',
+          address: 'C/ Serrano 32, Bajo B · Madrid',
+          pet: 'Coco (Perro)',
+          method: 'Tarjeta',
+          status: 'Pagada',
+          items: [
+            { desc: 'Retirada de puntos y cura postoperatoria', qty: 1, total: 28.00 }
+          ]
+        },
+        {
+          id: 'F-2026-1040',
+          date: '17 dic 2026',
+          client: 'Elena Navarro',
+          taxId: '39104822N',
+          address: 'C/ Velázquez 89, 2º Izq · Madrid',
+          pet: 'Misu (Gato)',
+          method: 'Tarjeta',
+          status: 'Pagada',
+          items: [
+            { desc: 'Control geriátrico renal', qty: 1, total: 36.00 },
+            { desc: 'Perfil bioquímico renal (SDMA + Creat)', qty: 1, total: 58.20 }
+          ]
+        },
+        {
+          id: 'F-2026-1039',
+          date: '17 dic 2026',
+          client: 'Andrés Salgado',
+          taxId: '08451290S',
+          address: 'C/ Alcalá 214, 5º D · Madrid',
+          pet: 'Thor (Perro)',
+          method: 'Efectivo',
+          status: 'Pagada',
+          items: [
+            { desc: 'Vacunación anual polivalente', qty: 1, total: 40.00 },
+            { desc: 'Desparasitación interna (comprimido)', qty: 1, total: 12.00 }
+          ]
+        },
+        {
+          id: 'F-2026-1038',
+          date: '15 dic 2026',
+          client: 'Protectora Huellas del Sur',
+          taxId: 'G84920134',
+          address: 'Camino de la Vega s/n · Getafe, Madrid',
+          pet: 'Lote mensual (6 mascotas)',
+          method: 'Transferencia',
+          status: 'Pendiente',
+          items: [
+            { desc: 'Vacunación trivalente felina (lote 6 gatos)', qty: 6, total: 168.00 },
+            { desc: 'Test rápido FeLV/FIV', qty: 6, total: 144.00 },
+            { desc: 'Desparasitación externa pipetas (lote)', qty: 6, total: 106.60 }
+          ]
+        },
+        {
+          id: 'F-2026-1037',
+          date: '14 dic 2026',
+          client: 'Hugo Ramos',
+          taxId: '72819304H',
+          address: 'C/ Narváez 15, 2º D · Madrid',
+          pet: 'Otto (Perro)',
+          method: 'Tarjeta',
+          status: 'Parcial',
+          items: [
+            { desc: 'Analítica preoperatoria completa', qty: 1, total: 65.00 },
+            { desc: 'Anticipo reserva quirófano (23 dic)', qty: 1, total: 50.00 }
+          ]
+        },
+        {
+          id: 'F-2026-1036',
+          date: '12 dic 2026',
+          client: 'Carlos Mendoza',
+          taxId: '51903421M',
+          address: 'Av. de América 18, 1º A · Madrid',
+          pet: 'Luna (Perro)',
+          method: 'Efectivo',
+          status: 'Pagada',
+          items: [
+            { desc: 'Consulta dermatológica + citología ótica', qty: 1, total: 45.00 }
+          ]
+        },
+        {
+          id: 'F-2026-1035',
+          date: '10 dic 2026',
+          client: 'Sofía Ortega',
+          taxId: '44810293R',
+          address: 'Pº de la Castellana 120 · Madrid',
+          pet: 'Nala (Gato)',
+          method: '—',
+          status: 'Anulada',
+          items: [
+            { desc: 'Limpieza bucal (reprogramada)', qty: 1, total: 38.00 }
+          ]
+        }
+      ];
+
+      const STATUS_STYLES = {
+        'Borrador': 'bg-status-scheduled-bg text-status-scheduled-fg',
+        'Pendiente': 'bg-status-waiting-bg text-status-waiting-fg',
+        'Parcial': 'bg-status-consulting-bg text-status-consulting-fg',
+        'Pagada': 'bg-status-confirmed-bg text-status-confirmed-fg',
+        'Anulada': 'bg-status-cancelled-bg text-status-cancelled-fg'
+      };
+
+      let selectedInvoiceId = 'draft-1';
+      let activeDocTab = 'all';
+      let nextInvoiceSeq = 1043;
+
+      const invoicesList = document.getElementById('invoices-list');
+      const invoicesCount = document.getElementById('invoices-count');
+      const detailPanel = document.getElementById('invoice-detail-panel');
+      const searchInput = document.getElementById('invoice-search-input');
+      const statusFilter = document.getElementById('invoice-status-filter');
+      const docTabButtons = document.querySelectorAll('.doc-tab-btn');
+
+      const sidebar = document.getElementById('app-sidebar');
+      const toggleBtn = document.getElementById('toggle-sidebar-btn');
+      const toggleIcon = document.getElementById('toggle-sidebar-icon');
+      toggleBtn.addEventListener('click', function () {
+        const collapsed = sidebar.classList.toggle('sidebar-collapsed');
+        sidebar.classList.toggle('w-56', !collapsed);
+        sidebar.classList.toggle('w-16', collapsed);
+        toggleIcon.textContent = collapsed ? 'left_panel_open' : 'left_panel_close';
+        toggleBtn.setAttribute('aria-label', collapsed ? 'Expandir menú lateral' : 'Contraer menú lateral');
+      });
+
+      function formatEuro(val) {
+        return val.toFixed(2).replace('.', ',') + ' €';
+      }
+
+      function getInvoiceTotal(inv) {
+        return inv.items.reduce((acc, it) => acc + it.total, 0);
+      }
+
+      function updateTabCounts() {
+        const draftsCount = invoicesData.filter(x => x.isDraft).length;
+        const invCount = invoicesData.length - draftsCount;
+        document.getElementById('tab-count-all').textContent = String(invoicesData.length);
+        document.getElementById('tab-count-drafts').textContent = String(draftsCount);
+        document.getElementById('tab-count-invoices').textContent = String(invCount);
+      }
+
+      docTabButtons.forEach(btn => {
+        btn.addEventListener('click', function () {
+          activeDocTab = btn.dataset.docTab;
+          docTabButtons.forEach(b => {
+            const active = b.dataset.docTab === activeDocTab;
+            b.setAttribute('aria-selected', String(active));
+            b.classList.toggle('border-light-primary', active);
+            b.classList.toggle('text-light-primary', active);
+            b.classList.toggle('border-transparent', !active);
+            b.classList.toggle('text-light-on-surface-variant', !active);
+          });
+          renderInvoices();
+        });
+      });
+
+      function renderInvoices() {
+        updateTabCounts();
+        const q = searchInput.value.trim().toLowerCase();
+        const st = statusFilter.value;
+
+        const filtered = invoicesData.filter(inv => {
+          const matchTab = activeDocTab === 'all' ||
+            (activeDocTab === 'drafts' && inv.isDraft) ||
+            (activeDocTab === 'invoices' && !inv.isDraft);
+          const matchText = !q ||
+            (!inv.isDraft && inv.id.toLowerCase().includes(q)) ||
+            inv.client.toLowerCase().includes(q) ||
+            inv.taxId.toLowerCase().includes(q) ||
+            inv.pet.toLowerCase().includes(q);
+          const matchStatus = st === 'all' || inv.status === st;
+          return matchTab && matchText && matchStatus;
+        });
+
+        invoicesCount.textContent = `${filtered.length} ${filtered.length === 1 ? 'documento' : 'documentos'}`;
+        invoicesList.innerHTML = '';
+
+        filtered.forEach(inv => {
+          const active = inv.id === selectedInvoiceId;
+          const total = getInvoiceTotal(inv);
+          const badgeClass = STATUS_STYLES[inv.status] || STATUS_STYLES['Pendiente'];
+
+          const row = document.createElement('button');
+          row.type = 'button';
+          row.className = `w-full text-left grid grid-cols-1 2xl:grid-cols-[130px_110px_minmax(0,1.2fr)_minmax(0,1fr)_100px_115px_110px] gap-gutter-sm 2xl:gap-gutter-md items-center px-gutter-lg py-gutter-md transition-colors duration-state-change ${active ? 'bg-light-secondary-container/60' : 'hover:bg-light-surface-container-low'}`;
+
+          const docNumHtml = inv.isDraft
+            ? '<span class="text-body-sm text-light-on-surface-variant italic">Sin numerar</span>'
+            : `<span class="font-mono text-mono-md text-light-on-surface tabular-nums">${inv.id}</span>`;
+
+          row.innerHTML = `
+            <div>${docNumHtml}</div>
+            <div class="text-body-sm font-mono text-light-on-surface-variant tabular-nums">${inv.date}</div>
+            <div class="min-w-0">
+              <p class="font-title text-title-md text-light-on-surface">${inv.client}</p>
+              <p class="text-label-md text-light-on-surface-variant font-mono tabular-nums">${inv.taxId}</p>
+            </div>
+            <div class="text-body-sm text-light-on-surface">${inv.pet}</div>
+            <div class="text-right font-mono text-mono-md text-light-on-surface tabular-nums">${formatEuro(total)}</div>
+            <div class="text-body-sm text-light-on-surface-variant">${inv.method}</div>
+            <div>
+              <span class="inline-flex px-gutter-sm py-0.5 rounded-sm text-label-md font-semibold ${badgeClass}">${inv.status}</span>
+            </div>
+          `;
+
+          row.addEventListener('click', function () {
+            selectedInvoiceId = inv.id;
+            renderInvoices();
+            renderDetail();
+          });
+          invoicesList.appendChild(row);
+        });
+      }
+
+      let isEditingDoc = false;
+
+      function renderDetail() {
+        const inv = invoicesData.find(x => x.id === selectedInvoiceId) || invoicesData[0];
+        if (!inv) return;
+
+        const total = getInvoiceTotal(inv);
+        const base = total / 1.21;
+        const iva = total - base;
+        const badgeClass = STATUS_STYLES[inv.status] || STATUS_STYLES['Pendiente'];
+        const isEditable = inv.isDraft || inv.status === 'Pendiente' || inv.status === 'Parcial';
+        const canCollect = !inv.isDraft && (inv.status === 'Pendiente' || inv.status === 'Parcial');
+        const originLabel = inv.origin || (inv.isDraft ? 'Consulta veterinaria' : 'Visita clínica');
+
+        detailPanel.innerHTML = `
+          <div class="flex items-start justify-between gap-gutter-md pb-gutter-md border-b border-light-outline-variant">
+            <div>
+              <div class="flex items-center gap-gutter-sm flex-wrap">
+                <h2 class="font-headline text-headline-md text-light-on-surface ${inv.isDraft ? '' : 'font-mono tabular-nums'}">${inv.isDraft ? 'Borrador sin numerar' : inv.id}</h2>
+                <span class="px-gutter-sm py-0.5 rounded-sm text-label-md font-semibold ${badgeClass}">${inv.status}</span>
+              </div>
+              <p class="text-label-md text-light-on-surface-variant font-mono tabular-nums mt-gutter-xs">${inv.isDraft ? 'Última actualización' : 'Fecha emisión'}: ${inv.date}</p>
+              <p class="text-label-md text-light-on-surface-variant mt-gutter-xs">Origen: <span class="text-light-on-surface font-medium">${originLabel}</span></p>
+            </div>
+            <div class="flex flex-col items-end gap-gutter-xs">
+              <span class="font-mono text-headline-md text-light-on-surface tabular-nums">${formatEuro(total)}</span>
+              ${isEditable ? `
+                <button id="toggle-edit-doc-btn" type="button" class="inline-flex items-center gap-1 px-gutter-sm py-1 rounded border border-light-outline-variant bg-light-surface-container-lowest text-label-md text-light-primary hover:bg-light-surface-container-low">
+                  <span class="material-symbols-outlined text-[15px]" aria-hidden="true">${isEditingDoc ? 'close' : 'edit'}</span>
+                  <span>${isEditingDoc ? 'Cancelar edición' : 'Editar documento'}</span>
+                </button>
+              ` : ''}
+            </div>
+          </div>
+
+          ${isEditingDoc && isEditable ? `
+            <form id="edit-doc-form" class="flex flex-col gap-gutter-md">
+              <div class="grid grid-cols-2 gap-gutter-sm">
+                <div>
+                  <label for="edit-client" class="block text-label-md text-light-on-surface-variant mb-gutter-xs">Cliente</label>
+                  <input id="edit-client" type="text" required value="${inv.client}" class="w-full rounded border border-light-outline-variant bg-light-surface-container-lowest text-body-sm px-gutter-sm py-1 focus:border-light-primary focus:ring-0">
+                </div>
+                <div>
+                  <label for="edit-pet" class="block text-label-md text-light-on-surface-variant mb-gutter-xs">Paciente / Lote</label>
+                  <input id="edit-pet" type="text" required value="${inv.pet}" class="w-full rounded border border-light-outline-variant bg-light-surface-container-lowest text-body-sm px-gutter-sm py-1 focus:border-light-primary focus:ring-0">
+                </div>
+              </div>
+
+              <div>
+                <h3 class="font-title text-title-md text-light-on-surface mb-gutter-xs">Editar conceptos (${inv.items.length})</h3>
+                <div class="flex flex-col gap-gutter-xs">
+                  ${inv.items.map((it, idx) => `
+                    <div class="flex items-center gap-gutter-xs">
+                      <input type="text" data-item-idx="${idx}" data-field="desc" value="${it.desc}" aria-label="Descripción concepto ${idx + 1}" class="edit-item-input flex-1 min-w-0 rounded border border-light-outline-variant bg-light-surface-container-lowest text-body-sm px-gutter-sm py-1 focus:border-light-primary focus:ring-0">
+                      <input type="number" min="1" step="1" data-item-idx="${idx}" data-field="qty" value="${it.qty}" aria-label="Unidades concepto ${idx + 1}" class="edit-item-input w-14 rounded border border-light-outline-variant bg-light-surface-container-lowest text-body-sm font-mono tabular-nums text-center px-gutter-xs py-1 focus:border-light-primary focus:ring-0">
+                      <input type="number" min="0" step="0.01" data-item-idx="${idx}" data-field="total" value="${it.total.toFixed(2)}" aria-label="Importe concepto ${idx + 1}" class="edit-item-input w-20 rounded border border-light-outline-variant bg-light-surface-container-lowest text-body-sm font-mono tabular-nums text-right px-gutter-xs py-1 focus:border-light-primary focus:ring-0">
+                      <button type="button" data-remove-idx="${idx}" aria-label="Eliminar concepto" class="remove-item-btn inline-flex items-center justify-center w-7 h-7 rounded text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-error">
+                        <span class="material-symbols-outlined text-[16px]" aria-hidden="true">delete_outline</span>
+                      </button>
+                    </div>
+                  `).join('')}
+                </div>
+              </div>
+
+              <div class="flex justify-end gap-gutter-sm pt-gutter-xs">
+                <button type="submit" class="px-gutter-md py-1.5 rounded bg-light-primary text-light-on-primary font-label text-label-lg hover:bg-light-primary-container">Guardar cambios</button>
+              </div>
+            </form>
+          ` : `
+            <div class="text-body-sm flex flex-col gap-gutter-xs">
+              <span class="font-semibold text-light-on-surface text-body-md">${inv.client}</span>
+              <span class="font-mono text-label-md text-light-on-surface-variant tabular-nums">NIF/CIF: ${inv.taxId}</span>
+              <span class="text-light-on-surface-variant">${inv.address}</span>
+              <span class="text-light-on-surface mt-gutter-xs">Paciente / Lote: <strong>${inv.pet}</strong></span>
+            </div>
+
+            <div>
+              <div class="flex items-center justify-between mb-gutter-sm">
+                <h3 class="font-title text-title-md text-light-on-surface">Conceptos (${inv.items.length})</h3>
+              </div>
+              <div class="border border-light-outline-variant rounded overflow-hidden">
+                <table class="w-full text-left border-collapse text-body-sm">
+                  <thead>
+                    <tr class="bg-light-surface-container-low border-b border-light-outline-variant text-label-md text-light-on-surface-variant">
+                      <th class="py-gutter-xs px-gutter-sm font-semibold">Descripción</th>
+                      <th class="py-gutter-xs px-gutter-sm font-semibold text-center">Ud.</th>
+                      <th class="py-gutter-xs px-gutter-sm font-semibold text-right">Importe</th>
+                    </tr>
+                  </thead>
+                  <tbody class="divide-y divide-light-outline-variant">
+                    ${inv.items.map(it => `
+                      <tr>
+                        <td class="py-gutter-sm px-gutter-sm text-light-on-surface">${it.desc}</td>
+                        <td class="py-gutter-sm px-gutter-sm text-center font-mono tabular-nums text-light-on-surface-variant">${it.qty}</td>
+                        <td class="py-gutter-sm px-gutter-sm text-right font-mono tabular-nums text-light-on-surface">${formatEuro(it.total)}</td>
+                      </tr>
+                    `).join('')}
+                  </tbody>
+                </table>
+              </div>
+
+              ${isEditable ? `
+                <form id="add-concept-form" class="mt-gutter-sm flex items-center gap-gutter-xs">
+                  <input id="new-concept-desc" type="text" required placeholder="Añadir concepto..." class="flex-1 min-w-0 rounded border border-light-outline-variant bg-light-surface-container-low text-body-sm px-gutter-sm py-1 focus:border-light-primary focus:ring-0">
+                  <input id="new-concept-price" type="number" step="0.01" min="0" required placeholder="€" class="w-20 rounded border border-light-outline-variant bg-light-surface-container-low text-body-sm font-mono tabular-nums px-gutter-sm py-1 focus:border-light-primary focus:ring-0">
+                  <button type="submit" class="px-gutter-sm py-1 rounded border border-light-outline-variant bg-light-surface-container-lowest text-label-md text-light-primary hover:bg-light-surface-container-low shrink-0">+ Añadir</button>
+                </form>
+              ` : ''}
+
+              <div class="mt-gutter-md flex flex-col gap-gutter-xs text-body-sm">
+                <div class="flex justify-between text-light-on-surface-variant">
+                  <span>Base imponible</span>
+                  <span class="font-mono tabular-nums">${formatEuro(base)}</span>
+                </div>
+                <div class="flex justify-between text-light-on-surface-variant">
+                  <span>IVA (21 %)</span>
+                  <span class="font-mono tabular-nums">${formatEuro(iva)}</span>
+                </div>
+                <div class="flex justify-between font-semibold text-light-on-surface text-body-md pt-gutter-xs border-t border-light-outline-variant">
+                  <span>Total ${inv.isDraft ? 'borrador' : 'factura'}</span>
+                  <span class="font-mono tabular-nums">${formatEuro(total)}</span>
+                </div>
+              </div>
+            </div>
+          `}
+
+          ${inv.isDraft ? `
+            <div class="p-gutter-md rounded bg-light-surface-container-low border border-light-outline-variant flex flex-col gap-gutter-sm">
+              <p class="text-body-sm text-light-on-surface-variant">Trabajo procedente de consulta/ventas pendiente de numerar. Edita los conceptos si es necesario antes de emitir la factura definitiva.</p>
+              <button id="convert-to-invoice-btn" type="button" class="w-full inline-flex items-center justify-center gap-gutter-xs px-gutter-md py-gutter-sm rounded bg-light-primary text-light-on-primary font-label text-label-lg hover:bg-light-primary-container transition-colors duration-state-change">
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">receipt_long</span>
+                <span>Facturar y numerar</span>
+              </button>
+            </div>
+          ` : (canCollect ? `
+            <div class="p-gutter-md rounded bg-light-surface-container-low border border-light-outline-variant flex flex-col gap-gutter-sm">
+              <h3 class="font-title text-title-md text-light-on-surface">Registrar cobro</h3>
+              <div class="flex items-center gap-gutter-sm">
+                <select id="collect-method" aria-label="Método de cobro" class="flex-1 rounded border border-light-outline-variant bg-light-surface-container-lowest text-body-sm px-gutter-sm py-1.5 focus:border-light-primary focus:ring-0">
+                  <option value="Tarjeta">Tarjeta</option>
+                  <option value="Efectivo">Efectivo</option>
+                  <option value="Transferencia">Transferencia</option>
+                  <option value="Bizum">Bizum</option>
+                </select>
+                <button id="mark-paid-btn" type="button" class="px-gutter-md py-1.5 rounded bg-light-primary text-light-on-primary font-label text-label-lg hover:bg-light-primary-container transition-colors duration-state-change">
+                  Marcar pagada
+                </button>
+              </div>
+            </div>
+          ` : `
+            <div class="p-gutter-md rounded bg-light-surface-container-low text-body-sm text-light-on-surface-variant">
+              Método registrado: <strong class="text-light-on-surface">${inv.method}</strong>
+            </div>
+          `)}
+
+          <div class="flex items-center gap-gutter-sm pt-gutter-xs">
+            <button id="send-email-btn" type="button" class="flex-1 inline-flex items-center justify-center gap-gutter-xs px-gutter-md py-gutter-sm rounded border border-light-outline-variant bg-light-surface-container-lowest text-label-lg text-light-on-surface hover:bg-light-surface-container-low">
+              <span class="material-symbols-outlined text-[16px]" aria-hidden="true">mail</span>
+              <span>Enviar por correo</span>
+            </button>
+          </div>
+          <p id="action-feedback" hidden class="text-label-md text-light-primary font-medium"></p>
+        `;
+
+        const toggleEditBtn = document.getElementById('toggle-edit-doc-btn');
+        if (toggleEditBtn) {
+          toggleEditBtn.addEventListener('click', function () {
+            isEditingDoc = !isEditingDoc;
+            renderDetail();
+          });
+        }
+
+        const editDocForm = document.getElementById('edit-doc-form');
+        if (editDocForm) {
+          editDocForm.querySelectorAll('.remove-item-btn').forEach(btn => {
+            btn.addEventListener('click', function () {
+              const idx = Number(btn.dataset.removeIdx);
+              if (inv.items.length > 1) {
+                inv.items.splice(idx, 1);
+                renderInvoices();
+                renderDetail();
+              }
+            });
+          });
+
+          editDocForm.addEventListener('submit', function (e) {
+            e.preventDefault();
+            inv.client = document.getElementById('edit-client').value.trim();
+            inv.pet = document.getElementById('edit-pet').value.trim();
+            editDocForm.querySelectorAll('.edit-item-input').forEach(inp => {
+              const idx = Number(inp.dataset.itemIdx);
+              const field = inp.dataset.field;
+              if (inv.items[idx]) {
+                inv.items[idx][field] = field === 'desc' ? inp.value.trim() : Number(inp.value);
+              }
+            });
+            isEditingDoc = false;
+            renderInvoices();
+            renderDetail();
+          });
+        }
+
+        const addConceptForm = document.getElementById('add-concept-form');
+        if (addConceptForm) {
+          addConceptForm.addEventListener('submit', function (e) {
+            e.preventDefault();
+            const desc = document.getElementById('new-concept-desc').value.trim();
+            const price = Number(document.getElementById('new-concept-price').value);
+            if (desc && !Number.isNaN(price)) {
+              inv.items.push({ desc, qty: 1, total: price });
+              renderInvoices();
+              renderDetail();
+            }
+          });
+        }
+
+        const convertBtn = document.getElementById('convert-to-invoice-btn');
+        if (convertBtn) {
+          convertBtn.addEventListener('click', function () {
+            inv.id = `F-2026-${nextInvoiceSeq++}`;
+            inv.isDraft = false;
+            inv.status = 'Pendiente';
+            inv.date = '17 dic 2026';
+            isEditingDoc = false;
+            selectedInvoiceId = inv.id;
+            renderInvoices();
+            renderDetail();
+          });
+        }
+
+        const markPaidBtn = document.getElementById('mark-paid-btn');
+        if (markPaidBtn) {
+          markPaidBtn.addEventListener('click', function () {
+            const methodSel = document.getElementById('collect-method');
+            inv.status = 'Pagada';
+            inv.method = methodSel.value;
+            isEditingDoc = false;
+            renderInvoices();
+            renderDetail();
+          });
+        }
+
+        const sendBtn = document.getElementById('send-email-btn');
+        const feedback = document.getElementById('action-feedback');
+        sendBtn.addEventListener('click', function () {
+          feedback.textContent = inv.isDraft
+            ? `Resumen del borrador preparado para ${inv.client}.`
+            : `Copia de ${inv.id} preparada para envío a ${inv.client}.`;
+          feedback.hidden = false;
+        });
+      }
+
+      searchInput.addEventListener('input', renderInvoices);
+      statusFilter.addEventListener('change', renderInvoices);
+
+      renderInvoices();
+      renderDetail();
+    })();
+  </script>
+</body>
+</html>

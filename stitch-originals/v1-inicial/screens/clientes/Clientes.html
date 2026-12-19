@@ -1,0 +1,793 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Clientes — VetCore</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" src="../../tailwind.config.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Source+Code+Pro:wght@600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+    .sidebar-collapsed .nav-label,
+    .sidebar-collapsed .brand-text {
+      display: none;
+    }
+    .sidebar-collapsed .nav-item {
+      justify-content: center;
+      padding-left: 0;
+      padding-right: 0;
+    }
+    .sidebar-collapsed .brand-row {
+      justify-content: center;
+    }
+  </style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+
+  <div class="flex min-h-screen w-full bg-light-surface">
+
+    <!-- MENÚ LATERAL IZQUIERDO (Mismo shell que Agenda Principal) -->
+    <aside id="app-sidebar" aria-label="Menú principal" class="w-56 shrink-0 min-h-screen bg-light-surface-container-lowest border-r border-light-outline-variant flex flex-col justify-between transition-colors duration-state-change">
+      <div>
+        <div class="h-14 px-gutter-lg border-b border-light-outline-variant flex items-center justify-between brand-row">
+          <a href="../agenda-principal/AgendaPrincipal.html" class="flex items-center gap-gutter-sm text-light-on-surface focus-visible:outline focus-visible:outline-2 focus-visible:outline-light-primary rounded-sm">
+            <span class="inline-flex items-center justify-center w-8 h-8 rounded bg-light-primary text-light-on-primary shrink-0" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 5v14M5 12h14"/>
+                <circle cx="12" cy="12" r="9" stroke-opacity="0.35"/>
+              </svg>
+            </span>
+            <span class="brand-text font-headline text-headline-md text-light-on-surface tracking-tight" data-design-text-token="headline-md">VetCore</span>
+          </a>
+        </div>
+
+        <nav class="p-gutter-sm flex flex-col gap-gutter-xs" aria-label="Módulos de la clínica">
+          <a href="../agenda-principal/AgendaPrincipal.html" data-nav="Agenda" class="nav-item w-full flex items-center gap-gutter-md px-gutter-md py-gutter-sm rounded text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-on-surface transition-colors duration-state-change text-left" title="Agenda">
+            <span class="material-symbols-outlined text-[20px] shrink-0" aria-hidden="true">home</span>
+            <span class="nav-label font-label text-label-lg" data-design-text-token="label-lg">Agenda</span>
+          </a>
+          <button type="button" data-nav="Clientes" aria-current="page" class="nav-item w-full flex items-center gap-gutter-md px-gutter-md py-gutter-sm rounded bg-light-secondary-container text-light-on-secondary-container transition-colors duration-state-change text-left" title="Clientes">
+            <span class="material-symbols-outlined text-[20px] shrink-0" aria-hidden="true">group</span>
+            <span class="nav-label font-label text-label-lg" data-design-text-token="label-lg">Clientes</span>
+          </button>
+
+          <a href="../mascotas/Mascotas.html" data-nav="Mascotas" class="nav-item w-full flex items-center gap-gutter-md px-gutter-md py-gutter-sm rounded text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-on-surface transition-colors duration-state-change text-left" title="Mascotas">
+            <span class="material-symbols-outlined text-[20px] shrink-0" aria-hidden="true">pets</span>
+            <span class="nav-label font-label text-label-lg" data-design-text-token="label-lg">Mascotas</span>
+          </a>
+
+          <a href="../ventas/Ventas.html" data-nav="Ventas" class="nav-item w-full flex items-center gap-gutter-md px-gutter-md py-gutter-sm rounded text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-on-surface transition-colors duration-state-change text-left" title="Ventas">
+            <span class="material-symbols-outlined text-[20px] shrink-0" aria-hidden="true">point_of_sale</span>
+            <span class="nav-label font-label text-label-lg" data-design-text-token="label-lg">Ventas</span>
+          </a>
+
+          <button type="button" data-nav="Facturación" class="nav-item w-full flex items-center gap-gutter-md px-gutter-md py-gutter-sm rounded text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-on-surface transition-colors duration-state-change text-left" title="Facturación">
+            <span class="material-symbols-outlined text-[20px] shrink-0" aria-hidden="true">receipt_long</span>
+            <span class="nav-label font-label text-label-lg" data-design-text-token="label-lg">Facturación</span>
+          </button>
+
+          <button type="button" data-nav="Medicamentos" class="nav-item w-full flex items-center gap-gutter-md px-gutter-md py-gutter-sm rounded text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-on-surface transition-colors duration-state-change text-left" title="Medicamentos">
+            <span class="material-symbols-outlined text-[20px] shrink-0" aria-hidden="true">medication</span>
+            <span class="nav-label font-label text-label-lg" data-design-text-token="label-lg">Medicamentos</span>
+          </button>
+
+          <button type="button" data-nav="Productos" class="nav-item w-full flex items-center gap-gutter-md px-gutter-md py-gutter-sm rounded text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-on-surface transition-colors duration-state-change text-left" title="Productos">
+            <span class="material-symbols-outlined text-[20px] shrink-0" aria-hidden="true">inventory_2</span>
+            <span class="nav-label font-label text-label-lg" data-design-text-token="label-lg">Productos</span>
+          </button>
+
+          <div class="my-gutter-xs border-t border-light-outline-variant"></div>
+
+          <button type="button" data-nav="Más funciones" class="nav-item w-full flex items-center gap-gutter-md px-gutter-md py-gutter-sm rounded text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-on-surface transition-colors duration-state-change text-left" title="Más funciones">
+            <span class="material-symbols-outlined text-[20px] shrink-0" aria-hidden="true">apps</span>
+            <span class="nav-label font-label text-label-lg" data-design-text-token="label-lg">Más funciones</span>
+          </button>
+        </nav>
+      </div>
+
+      <div class="p-gutter-sm border-t border-light-outline-variant">
+        <button id="toggle-sidebar-btn" type="button" aria-label="Contraer menú lateral" class="nav-item w-full flex items-center gap-gutter-md px-gutter-md py-gutter-sm rounded text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-on-surface transition-colors duration-state-change text-left" title="Contraer menú">
+          <span id="toggle-sidebar-icon" class="material-symbols-outlined text-[20px] shrink-0" aria-hidden="true">left_panel_close</span>
+          <span class="nav-label font-label text-label-md" data-design-text-token="label-md">Contraer menú</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- CONTENEDOR DERECHO -->
+    <div class="flex-1 min-w-0 flex flex-col">
+
+      <!-- BARRA SUPERIOR COMPACTA (Idéntica al shell principal) -->
+      <header class="h-14 bg-light-surface-container-lowest border-b border-light-outline-variant px-page-margin flex items-center justify-between gap-gutter-lg shrink-0">
+        <div class="relative flex-1 max-w-xl">
+          <form
+            data-component-id="searchbar-standard"
+            data-component-type="searchbar"
+            data-component-variant="standard"
+            role="search"
+            class="flex items-center w-full bg-light-surface-container-low border border-light-outline-variant rounded px-gutter-md py-gutter-xs focus-within:bg-light-surface-container-lowest focus-within:border-light-primary transition-colors duration-state-change"
+          >
+            <span class="material-symbols-outlined text-[18px] text-light-on-surface-variant mr-gutter-sm" aria-hidden="true">search</span>
+            <input
+              type="search"
+              aria-label="Buscar cliente, mascota o teléfono"
+              placeholder="Buscar cliente, mascota o teléfono..."
+              autocomplete="off"
+              class="w-full bg-transparent border-0 p-0 text-body-sm text-light-on-surface placeholder:text-light-on-surface-variant focus:ring-0"
+            />
+            <span class="ml-gutter-sm text-label-md font-mono text-light-on-surface-variant bg-light-surface-container-lowest border border-light-outline-variant rounded-sm px-gutter-xs py-0.5 shrink-0" data-design-text-token="label-md">Ctrl K</span>
+          </form>
+        </div>
+
+        <div class="flex items-center gap-gutter-md shrink-0">
+          <a
+            href="../agenda-principal/AgendaPrincipal.html"
+            data-component-id="button-with-icon"
+            data-component-type="button"
+            data-component-variant="with-icon"
+            class="inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-gutter-sm rounded bg-light-primary text-light-on-primary font-label text-label-lg hover:bg-light-primary-container focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-primary transition-colors duration-state-change"
+          >
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">add</span>
+            <span data-design-text-token="label-lg">Nueva cita</span>
+          </a>
+
+          <a
+            href="../consulta-visita/ConsultaVisita.html"
+            data-component-id="button-with-icon"
+            data-component-type="button"
+            data-component-variant="with-icon"
+            class="inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-gutter-sm rounded bg-light-primary text-light-on-primary font-label text-label-lg hover:bg-light-primary-container focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-primary transition-colors duration-state-change"
+          >
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">add</span>
+            <span data-design-text-token="label-lg">Nueva Visita / Consulta</span>
+          </a>
+
+          <button
+            data-component-id="button-icon"
+            data-component-type="button"
+            data-component-variant="icon"
+            type="button"
+            aria-label="Notificaciones: 3 pendientes"
+            class="relative inline-flex items-center justify-center w-9 h-9 rounded bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-on-surface focus-visible:outline focus-visible:outline-2 focus-visible:outline-light-primary transition-colors duration-state-change"
+          >
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">notifications</span>
+            <span
+              data-component-id="badge-numeric"
+              data-component-type="badge"
+              data-component-variant="numeric"
+              aria-hidden="true"
+              class="absolute -top-1.5 -right-1.5 inline-flex items-center justify-center min-w-4 h-4 px-1 rounded-full bg-light-primary text-light-on-primary tabular-nums"
+            >
+              <span data-design-text-token="label-md" class="text-label-md leading-none">3</span>
+            </span>
+          </button>
+
+          <div class="h-6 w-px bg-light-outline-variant" aria-hidden="true"></div>
+
+          <div class="flex items-center gap-gutter-sm">
+            <span class="inline-flex items-center justify-center w-8 h-8 rounded-full bg-light-secondary-container text-light-on-secondary-container font-label text-label-md font-semibold" aria-hidden="true">MG</span>
+            <div class="flex flex-col leading-tight">
+              <span class="font-label text-label-lg text-light-on-surface" data-design-text-token="label-lg">Dra. Marta Gómez</span>
+              <span class="text-label-md text-light-on-surface-variant" data-design-text-token="label-md">Veterinaria · Consulta 1</span>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <!-- ÁREA CENTRAL: DIRECTORIO DE CLIENTES + PANEL DE DETALLE -->
+      <main class="flex-1 p-page-margin grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_380px] gap-gutter-xl items-start">
+
+        <!-- LISTADO DE CLIENTES -->
+        <section aria-labelledby="clients-heading" class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md flex flex-col">
+          <!-- Cabecera y filtros del módulo -->
+          <div class="px-gutter-lg py-gutter-md border-b border-light-outline-variant flex flex-wrap items-center justify-between gap-gutter-md">
+            <div class="flex items-center gap-gutter-md">
+              <h1 id="clients-heading" data-component-id="typography-display" data-component-type="typography" data-component-variant="display" data-design-text-token="headline-lg" class="font-headline text-headline-lg text-light-on-surface">
+                Clientes
+              </h1>
+              <span id="clients-count" class="text-body-sm text-light-on-surface-variant tabular-nums">8 clientes activos</span>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-gutter-sm">
+              <div class="flex items-center bg-light-surface-container-low border border-light-outline-variant rounded px-gutter-md py-1 focus-within:border-light-primary">
+                <span class="material-symbols-outlined text-[16px] text-light-on-surface-variant mr-gutter-xs" aria-hidden="true">search</span>
+                <input id="client-filter-input" type="search" aria-label="Filtrar clientes" placeholder="Nombre, teléfono o mascota..." class="w-56 bg-transparent border-0 p-0 text-body-sm text-light-on-surface placeholder:text-light-on-surface-variant focus:ring-0">
+              </div>
+
+              <label for="client-status-filter" class="sr-only">Filtrar por estado</label>
+              <select id="client-status-filter" class="bg-light-surface-container-low border border-light-outline-variant rounded text-body-sm text-light-on-surface px-gutter-md py-1.5 focus:border-light-primary focus:ring-0">
+                <option value="all">Todos</option>
+                <option value="Protectora">Protectoras y entidades</option>
+                <option value="Plan activo">Con plan preventivo</option>
+                <option value="Cita próxima">Con cita próxima</option>
+              </select>
+
+              <button id="new-client-btn" type="button" class="inline-flex items-center gap-gutter-xs px-gutter-md py-1.5 rounded bg-light-primary text-light-on-primary font-label text-label-lg hover:bg-light-primary-container transition-colors duration-state-change">
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">person_add</span>
+                <span data-design-text-token="label-lg">Nuevo cliente</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Cabecera de columnas -->
+          <div class="hidden 2xl:grid grid-cols-[minmax(0,1.2fr)_minmax(0,1.1fr)_minmax(0,1fr)_120px_120px_110px] gap-gutter-md items-center px-gutter-lg py-gutter-sm bg-light-surface-container-low border-b border-light-outline-variant text-label-md text-light-on-surface-variant font-semibold">
+            <span>Propietario</span>
+            <span>Contacto</span>
+            <span>Mascotas</span>
+            <span>Última visita</span>
+            <span>Próxima cita</span>
+            <span>Estado</span>
+          </div>
+
+          <!-- Filas de clientes -->
+          <div id="clients-list" class="divide-y divide-light-outline-variant">
+          </div>
+        </section>
+
+        <!-- PANEL LATERAL DE DETALLE DEL CLIENTE -->
+        <aside id="client-detail-panel" aria-label="Detalle del cliente seleccionado" class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-lg flex flex-col gap-gutter-lg">
+        </aside>
+
+      </main>
+    </div>
+  </div>
+
+  <!-- MODAL: NUEVO CLIENTE -->
+  <div id="client-modal" hidden role="dialog" aria-modal="true" aria-labelledby="client-modal-title" class="fixed inset-0 z-50 flex items-center justify-center bg-light-on-surface/40 p-gutter-lg">
+    <div class="bg-light-surface-container-lowest border border-light-outline-variant rounded-lg w-full max-w-lg p-gutter-xl">
+      <div class="flex items-center justify-between pb-gutter-md mb-gutter-lg border-b border-light-outline-variant">
+        <h2 id="client-modal-title" class="font-headline text-headline-md text-light-on-surface">Nuevo cliente</h2>
+        <button id="close-client-modal-btn" type="button" aria-label="Cerrar ventana" class="inline-flex items-center justify-center w-8 h-8 rounded text-light-on-surface-variant hover:bg-light-surface-container-low">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">close</span>
+        </button>
+      </div>
+
+      <form id="client-form" class="flex flex-col gap-gutter-md">
+        <div>
+          <label for="c-type" class="block text-label-md text-light-on-surface-variant mb-gutter-xs">Tipo de cliente</label>
+          <select id="c-type" class="w-full rounded border border-light-outline-variant bg-light-surface-container-lowest text-body-sm px-gutter-sm py-1.5 focus:border-light-primary focus:ring-0">
+            <option value="Particular">Particular (persona física)</option>
+            <option value="Protectora">Protectora / Entidad (múltiples mascotas)</option>
+          </select>
+        </div>
+        <div class="grid grid-cols-2 gap-gutter-md">
+          <div>
+            <label for="c-name" class="block text-label-md text-light-on-surface-variant mb-gutter-xs">Nombre completo o razón social</label>
+            <input id="c-name" type="text" required placeholder="Ej. Laura Sánchez / Protectora..." class="w-full rounded border border-light-outline-variant bg-light-surface-container-lowest text-body-sm px-gutter-sm py-1.5 focus:border-light-primary focus:ring-0">
+          </div>
+          <div>
+            <label for="c-dni" class="block text-label-md text-light-on-surface-variant mb-gutter-xs">DNI / NIF / CIF</label>
+            <input id="c-dni" type="text" required placeholder="Ej. 48291034K o G84920134" class="w-full rounded border border-light-outline-variant bg-light-surface-container-lowest text-body-sm font-mono px-gutter-sm py-1.5 focus:border-light-primary focus:ring-0">
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-gutter-md">
+          <div>
+            <label for="c-phone" class="block text-label-md text-light-on-surface-variant mb-gutter-xs">Teléfono</label>
+            <input id="c-phone" type="tel" required placeholder="600 123 456" class="w-full rounded border border-light-outline-variant bg-light-surface-container-lowest text-body-sm font-mono px-gutter-sm py-1.5 focus:border-light-primary focus:ring-0">
+          </div>
+          <div>
+            <label for="c-email" class="block text-label-md text-light-on-surface-variant mb-gutter-xs">Correo electrónico</label>
+            <input id="c-email" type="email" required placeholder="correo@ejemplo.es" class="w-full rounded border border-light-outline-variant bg-light-surface-container-lowest text-body-sm px-gutter-sm py-1.5 focus:border-light-primary focus:ring-0">
+          </div>
+        </div>
+        <div>
+          <label for="c-address" class="block text-label-md text-light-on-surface-variant mb-gutter-xs">Dirección</label>
+          <input id="c-address" type="text" placeholder="Calle, número, piso, ciudad" class="w-full rounded border border-light-outline-variant bg-light-surface-container-lowest text-body-sm px-gutter-sm py-1.5 focus:border-light-primary focus:ring-0">
+        </div>
+        <div class="flex items-center justify-end gap-gutter-sm pt-gutter-md border-t border-light-outline-variant">
+          <button id="cancel-client-modal-btn" type="button" class="px-gutter-md py-gutter-sm rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface font-label text-label-lg hover:bg-light-surface-container-low">Cancelar</button>
+          <button type="submit" class="px-gutter-lg py-gutter-sm rounded bg-light-primary text-light-on-primary font-label text-label-lg hover:bg-light-primary-container">Guardar cliente</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const clientsData = [
+        {
+          id: 'cli1',
+          name: 'Lucía Fernández',
+          dni: '47291834L',
+          phone: '678 192 445',
+          email: 'lucia.fernandez@correo.es',
+          address: 'C/ Mayor 42, 3º B · Madrid',
+          lastVisit: '17 dic 2026',
+          nextVisit: '24 dic 2026',
+          plan: 'Plan Preventivo Anual',
+          status: 'Cita próxima',
+          notes: 'Prefiere confirmación por WhatsApp. Autorizada para recibir analíticas por correo.',
+          pets: [
+            { name: 'Kira', species: 'Perro · Border Collie', age: '3 años', weight: '18,6 kg' }
+          ],
+          recentAppointments: [
+            { date: '17 dic 2026 · 10:00', reason: 'Cojera extremidad anterior derecha', state: 'En consulta' },
+            { date: '04 oct 2026 · 11:15', reason: 'Revacunación Rabia + Bordetella', state: 'Finalizada' }
+          ]
+        },
+        {
+          id: 'cli-shelter',
+          type: 'Protectora',
+          name: 'Protectora Huellas del Sur',
+          dni: 'G84920134',
+          phone: '916 420 815',
+          email: 'veterinaria@huellasdelsur.org',
+          address: 'Camino de la Vega s/n · Getafe, Madrid',
+          lastVisit: '17 dic 2026',
+          nextVisit: '18 dic 2026',
+          plan: 'Convenio Protectora',
+          status: 'Cita próxima',
+          totalPets: 142,
+          speciesSummary: '98 perros · 44 gatos',
+          notes: 'Facturación mensual agrupada por lote. Autorizados para recogida de medicación: Elena y Sergio.',
+          pets: [
+            { name: 'Canela', species: 'Perro · Podenco', age: '2 años', weight: '13,4 kg', chip: '941000028101001' },
+            { name: 'Bruma', species: 'Gato · Común Europeo', age: '8 meses', weight: '2,9 kg', chip: '941000028101002' },
+            { name: 'Duke', species: 'Perro · Mestizo', age: '6 años', weight: '24,0 kg', chip: '941000028101003' },
+            { name: 'Pixel', species: 'Gato · Común Europeo', age: '1 año', weight: '3,4 kg', chip: '941000028101004' },
+            { name: 'Trufa', species: 'Perro · Breton', age: '4 años', weight: '15,2 kg', chip: '941000028101005' },
+            { name: 'Nube', species: 'Gato · Siamés mestizo', age: '3 años', weight: '3,8 kg', chip: '941000028101006' },
+            { name: 'Roco', species: 'Perro · Mastín', age: '5 años', weight: '41,5 kg', chip: '941000028101007' },
+            { name: 'Menta', species: 'Gato · Común Europeo', age: '5 meses', weight: '1,8 kg', chip: '941000028101008' },
+            { name: 'Bowie', species: 'Perro · Galgo', age: '3 años', weight: '22,1 kg', chip: '941000028101009' },
+            { name: 'Sombra', species: 'Perro · Pastor mestizo', age: '7 años', weight: '26,8 kg', chip: '941000028101010' }
+          ],
+          recentAppointments: [
+            { date: '18 dic 2026 · 09:30', reason: 'Esterilización lote 4 (Canela, Bruma)', state: 'Programada' },
+            { date: '15 dic 2026 · 12:00', reason: 'Vacunación trivalente felina (6 gatos)', state: 'Finalizada' }
+          ]
+        },
+        {
+          id: 'cli2',
+          name: 'Carlos Mendoza',
+          dni: '51903421M',
+          phone: '654 210 889',
+          email: 'cmendoza@correo.es',
+          address: 'Av. de América 18, 1º A · Madrid',
+          lastVisit: '17 dic 2026',
+          nextVisit: '—',
+          plan: 'Sin plan',
+          status: 'Activo',
+          notes: 'Acude habitualmente en horario de mañana.',
+          pets: [
+            { name: 'Luna', species: 'Perro · Mestizo', age: '7 años', weight: '14,0 kg' }
+          ],
+          recentAppointments: [
+            { date: '17 dic 2026 · 11:45', reason: 'Otitis bilateral y limpieza ótica', state: 'Confirmada' }
+          ]
+        },
+        {
+          id: 'cli3',
+          name: 'Andrés Salgado',
+          dni: '08451290S',
+          phone: '612 340 918',
+          email: 'andres.salgado@correo.es',
+          address: 'C/ Alcalá 214, 5º D · Madrid',
+          lastVisit: '17 dic 2026',
+          nextVisit: '—',
+          plan: 'Plan Preventivo Anual',
+          status: 'Plan activo',
+          notes: 'Solicita factura con CIF empresarial para perro de trabajo.',
+          pets: [
+            { name: 'Thor', species: 'Perro · Pastor Alemán', age: '5 años', weight: '34,2 kg' }
+          ],
+          recentAppointments: [
+            { date: '17 dic 2026 · 09:00', reason: 'Vacunación anual polivalente', state: 'Finalizada' }
+          ]
+        },
+        {
+          id: 'cli4',
+          name: 'Elena Navarro',
+          dni: '39104822N',
+          phone: '645 812 034',
+          email: 'elena.navarro@correo.es',
+          address: 'C/ Velázquez 89, 2º Izq · Madrid',
+          lastVisit: '17 dic 2026',
+          nextVisit: '—',
+          plan: 'Plan Senior Felino',
+          status: 'Plan activo',
+          notes: 'Misu requiere transportín cubierto en sala de espera.',
+          pets: [
+            { name: 'Misu', species: 'Gato · Común Europeo', age: '11 años', weight: '4,1 kg' }
+          ],
+          recentAppointments: [
+            { date: '17 dic 2026 · 09:30', reason: 'Control renal y extracción sanguínea', state: 'Finalizada' }
+          ]
+        },
+        {
+          id: 'cli5',
+          name: 'Patricia Morales',
+          dni: '50291847P',
+          phone: '689 441 720',
+          email: 'pmorales@correo.es',
+          address: 'C/ Goya 64, 4º C · Madrid',
+          lastVisit: '17 dic 2026',
+          nextVisit: '—',
+          plan: 'Sin plan',
+          status: 'Activo',
+          notes: 'Ayuno preoperatorio siempre confirmado telefónicamente.',
+          pets: [
+            { name: 'Simba', species: 'Gato · Maine Coon', age: '4 años', weight: '7,8 kg' }
+          ],
+          recentAppointments: [
+            { date: '17 dic 2026 · 11:00', reason: 'Ecografía abdominal por vómitos', state: 'En espera' }
+          ]
+        },
+        {
+          id: 'cli6',
+          name: 'Sofía Ortega',
+          dni: '44810293R',
+          phone: '633 774 510',
+          email: 'sofia.ortega@correo.es',
+          address: 'Pº de la Castellana 120 · Madrid',
+          lastVisit: '17 dic 2026',
+          nextVisit: '—',
+          plan: 'Sin plan',
+          status: 'Activo',
+          notes: 'Interesada en presupuesto para limpieza dental.',
+          pets: [
+            { name: 'Nala', species: 'Gato · Siamés', age: '8 años', weight: '3,6 kg' }
+          ],
+          recentAppointments: [
+            { date: '17 dic 2026 · 12:30', reason: 'Revisión dental y valoración de sarro', state: 'Confirmada' }
+          ]
+        },
+        {
+          id: 'cli7',
+          name: 'Roberto Díaz',
+          dni: '11928374D',
+          phone: '622 908 112',
+          email: 'roberto.diaz@correo.es',
+          address: 'C/ Serrano 32, Bajo B · Madrid',
+          lastVisit: '17 dic 2026',
+          nextVisit: '—',
+          plan: 'Sin plan',
+          status: 'Activo',
+          notes: 'Contacto alternativo: Marta Díaz (622 908 113).',
+          pets: [
+            { name: 'Coco', species: 'Perro · Bichón Maltés', age: '6 años', weight: '5,4 kg' }
+          ],
+          recentAppointments: [
+            { date: '17 dic 2026 · 10:30', reason: 'Retirada de puntos postoperatorio', state: 'En espera' }
+          ]
+        },
+        {
+          id: 'cli8',
+          name: 'Hugo Ramos',
+          dni: '72819304H',
+          phone: '688 776 655',
+          email: 'hugo.ramos@correo.es',
+          address: 'C/ Narváez 15, 2º D · Madrid',
+          lastVisit: '10 dic 2026',
+          nextVisit: '22 dic 2026',
+          plan: 'Plan Preventivo Anual',
+          status: 'Cita próxima',
+          notes: 'Limpieza bucal programada para el 23 dic.',
+          pets: [
+            { name: 'Otto', species: 'Perro · Schnauzer', age: '7 años', weight: '8,4 kg' }
+          ],
+          recentAppointments: [
+            { date: '22 dic 2026 · 11:30', reason: 'Analítica preoperatoria', state: 'Programada' },
+            { date: '23 dic 2026 · 09:00', reason: 'Limpieza bucal con ultrasonidos', state: 'Programada' }
+          ]
+        }
+      ];
+
+      let selectedClientId = 'cli-shelter';
+      let petSearchQuery = '';
+      let petSpeciesFilter = 'all';
+      let petPage = 0;
+      const PETS_PER_PAGE = 4;
+
+      const clientsList = document.getElementById('clients-list');
+      const clientsCount = document.getElementById('clients-count');
+      const detailPanel = document.getElementById('client-detail-panel');
+      const filterInput = document.getElementById('client-filter-input');
+      const statusFilter = document.getElementById('client-status-filter');
+
+      const sidebar = document.getElementById('app-sidebar');
+      const toggleBtn = document.getElementById('toggle-sidebar-btn');
+      const toggleIcon = document.getElementById('toggle-sidebar-icon');
+      toggleBtn.addEventListener('click', function () {
+        const collapsed = sidebar.classList.toggle('sidebar-collapsed');
+        sidebar.classList.toggle('w-56', !collapsed);
+        sidebar.classList.toggle('w-16', collapsed);
+        toggleIcon.textContent = collapsed ? 'left_panel_open' : 'left_panel_close';
+        toggleBtn.setAttribute('aria-label', collapsed ? 'Expandir menú lateral' : 'Contraer menú lateral');
+      });
+
+      function renderClients() {
+        const q = filterInput.value.trim().toLowerCase();
+        const st = statusFilter.value;
+
+        const filtered = clientsData.filter(c => {
+          const matchText = !q ||
+            c.name.toLowerCase().includes(q) ||
+            c.phone.includes(q) ||
+            c.dni.toLowerCase().includes(q) ||
+            c.pets.some(p => p.name.toLowerCase().includes(q));
+          const matchStatus = st === 'all' ||
+            c.status === st ||
+            (st === 'Protectora' && c.type === 'Protectora') ||
+            (st === 'Plan activo' && c.plan !== 'Sin plan');
+          return matchText && matchStatus;
+        });
+
+        clientsCount.textContent = `${filtered.length} ${filtered.length === 1 ? 'cliente' : 'clientes'}`;
+        clientsList.innerHTML = '';
+
+        filtered.forEach(c => {
+          const active = c.id === selectedClientId;
+          const row = document.createElement('button');
+          row.type = 'button';
+          row.className = `w-full text-left grid grid-cols-1 2xl:grid-cols-[minmax(0,1.2fr)_minmax(0,1.1fr)_minmax(0,1fr)_120px_120px_110px] gap-gutter-sm 2xl:gap-gutter-md items-center px-gutter-lg py-gutter-md transition-colors duration-state-change ${active ? 'bg-light-secondary-container/60' : 'hover:bg-light-surface-container-low'}`;
+
+          const badgeClass = c.status === 'Cita próxima'
+            ? 'bg-status-consulting-bg text-status-consulting-fg'
+            : (c.plan !== 'Sin plan' ? 'bg-status-confirmed-bg text-status-confirmed-fg' : 'bg-status-finished-bg text-status-finished-fg');
+
+          const totalCount = c.totalPets || c.pets.length;
+          let petsCellHtml = '';
+          if (totalCount === 0) {
+            petsCellHtml = '<span class="text-label-md text-light-on-surface-variant">Sin mascotas</span>';
+          } else if (totalCount <= 2) {
+            petsCellHtml = c.pets.map(p => `<span class="px-gutter-sm py-0.5 rounded-sm bg-light-surface-container text-light-on-surface text-label-md font-medium">${p.name}</span>`).join('');
+          } else {
+            petsCellHtml = `
+              <span class="px-gutter-sm py-0.5 rounded-sm bg-light-secondary-container text-light-on-secondary-container text-label-md font-semibold tabular-nums">${totalCount} mascotas</span>
+              <span class="text-label-md text-light-on-surface-variant">${c.speciesSummary || ''}</span>
+            `;
+          }
+
+          row.innerHTML = `
+            <div class="min-w-0">
+              <div class="flex items-center gap-gutter-xs flex-wrap">
+                <p class="font-title text-title-md text-light-on-surface">${c.name}</p>
+                ${c.type === 'Protectora' ? '<span class="px-gutter-xs py-0.5 rounded-sm bg-light-surface-container border border-light-outline-variant text-label-md text-light-on-surface-variant">Protectora</span>' : ''}
+              </div>
+              <p class="text-label-md text-light-on-surface-variant font-mono tabular-nums">${c.dni}</p>
+            </div>
+            <div class="min-w-0">
+              <p class="text-body-sm font-mono text-light-on-surface tabular-nums">${c.phone}</p>
+              <p class="text-label-md text-light-on-surface-variant">${c.email}</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-gutter-xs">
+              ${petsCellHtml}
+            </div>
+            <div class="text-body-sm font-mono text-light-on-surface-variant tabular-nums">${c.lastVisit}</div>
+            <div class="text-body-sm font-mono text-light-on-surface tabular-nums">${c.nextVisit}</div>
+            <div>
+              <span class="inline-flex px-gutter-sm py-0.5 rounded-sm text-label-md font-semibold ${badgeClass}">${c.status}</span>
+            </div>
+          `;
+
+          row.addEventListener('click', function () {
+            selectedClientId = c.id;
+            petSearchQuery = '';
+            petSpeciesFilter = 'all';
+            petPage = 0;
+            renderClients();
+            renderDetail();
+          });
+          clientsList.appendChild(row);
+        });
+      }
+
+      function renderDetail() {
+        const c = clientsData.find(x => x.id === selectedClientId) || clientsData[0];
+        if (!c) return;
+
+        const totalCount = c.totalPets || c.pets.length;
+        const isLargePetList = totalCount > 4;
+
+        const filteredPets = c.pets.filter(p => {
+          const q = petSearchQuery.trim().toLowerCase();
+          const matchQ = !q ||
+            p.name.toLowerCase().includes(q) ||
+            (p.chip && p.chip.toLowerCase().includes(q)) ||
+            p.species.toLowerCase().includes(q);
+          const matchSpecies = petSpeciesFilter === 'all' || p.species.toLowerCase().startsWith(petSpeciesFilter.toLowerCase());
+          return matchQ && matchSpecies;
+        });
+
+        const totalPages = Math.max(1, Math.ceil(filteredPets.length / PETS_PER_PAGE));
+        if (petPage >= totalPages) petPage = totalPages - 1;
+        const startIdx = petPage * PETS_PER_PAGE;
+        const visiblePets = isLargePetList
+          ? filteredPets.slice(startIdx, startIdx + PETS_PER_PAGE)
+          : filteredPets;
+
+        detailPanel.innerHTML = `
+          <div class="flex items-start justify-between gap-gutter-md pb-gutter-md border-b border-light-outline-variant">
+            <div>
+              <div class="flex items-center gap-gutter-xs flex-wrap">
+                <h2 class="font-headline text-headline-md text-light-on-surface">${c.name}</h2>
+                ${c.type === 'Protectora' ? '<span class="px-gutter-xs py-0.5 rounded-sm bg-light-secondary-container text-light-on-secondary-container text-label-md">Protectora</span>' : ''}
+              </div>
+              <p class="text-label-md text-light-on-surface-variant font-mono tabular-nums mt-gutter-xs">${c.type === 'Protectora' ? 'CIF' : 'DNI'} ${c.dni} · ${c.plan}</p>
+            </div>
+            <button type="button" class="inline-flex items-center justify-center w-8 h-8 rounded border border-light-outline-variant text-light-on-surface-variant hover:bg-light-surface-container-low" title="Editar cliente" aria-label="Editar datos de ${c.name}">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">edit</span>
+            </button>
+          </div>
+
+          <div class="flex flex-col gap-gutter-xs text-body-sm">
+            <div class="flex items-center gap-gutter-sm text-light-on-surface">
+              <span class="material-symbols-outlined text-[16px] text-light-on-surface-variant" aria-hidden="true">call</span>
+              <span class="font-mono tabular-nums">${c.phone}</span>
+            </div>
+            <div class="flex items-center gap-gutter-sm text-light-on-surface">
+              <span class="material-symbols-outlined text-[16px] text-light-on-surface-variant" aria-hidden="true">mail</span>
+              <span>${c.email}</span>
+            </div>
+            <div class="flex items-center gap-gutter-sm text-light-on-surface-variant">
+              <span class="material-symbols-outlined text-[16px]" aria-hidden="true">location_on</span>
+              <span>${c.address}</span>
+            </div>
+          </div>
+
+          <div>
+            <div class="flex items-center justify-between gap-gutter-sm mb-gutter-sm">
+              <h3 class="font-title text-title-md text-light-on-surface tabular-nums">Mascotas asociadas (${totalCount})</h3>
+              ${c.speciesSummary ? `<span class="text-label-md text-light-on-surface-variant">${c.speciesSummary}</span>` : ''}
+            </div>
+
+            ${isLargePetList ? `
+              <div class="flex items-center gap-gutter-xs mb-gutter-sm">
+                <div class="flex-1 flex items-center bg-light-surface-container-low border border-light-outline-variant rounded px-gutter-sm py-1 focus-within:border-light-primary">
+                  <span class="material-symbols-outlined text-[15px] text-light-on-surface-variant mr-gutter-xs" aria-hidden="true">search</span>
+                  <input id="detail-pet-search" type="search" value="${petSearchQuery}" aria-label="Buscar mascota asociada" placeholder="Buscar por nombre o microchip..." class="w-full bg-transparent border-0 p-0 text-body-sm text-light-on-surface placeholder:text-light-on-surface-variant focus:ring-0">
+                </div>
+                <select id="detail-pet-species" aria-label="Filtrar especie" class="bg-light-surface-container-low border border-light-outline-variant rounded text-body-sm text-light-on-surface px-gutter-sm py-1 focus:border-light-primary focus:ring-0">
+                  <option value="all" ${petSpeciesFilter === 'all' ? 'selected' : ''}>Todas</option>
+                  <option value="Perro" ${petSpeciesFilter === 'Perro' ? 'selected' : ''}>Perros</option>
+                  <option value="Gato" ${petSpeciesFilter === 'Gato' ? 'selected' : ''}>Gatos</option>
+                </select>
+              </div>
+            ` : ''}
+
+            <div class="flex flex-col gap-gutter-xs">
+              ${visiblePets.length === 0 ? `
+                <p class="text-body-sm text-light-on-surface-variant p-gutter-md bg-light-surface-container-low rounded">No hay mascotas que coincidan con el filtro.</p>
+              ` : visiblePets.map(p => `
+                <div class="px-gutter-md py-gutter-sm rounded border border-light-outline-variant bg-light-surface-container-low flex items-center justify-between gap-gutter-sm">
+                  <div class="min-w-0">
+                    <p class="font-title text-title-md text-light-on-surface">${p.name}</p>
+                    <p class="text-body-sm text-light-on-surface-variant">${p.species} · ${p.age} · ${p.weight}</p>
+                    ${p.chip ? `<p class="text-label-md font-mono text-light-on-surface-variant tabular-nums">Chip ${p.chip}</p>` : ''}
+                  </div>
+                  <a href="../historial-clinico/HistorialClinico.html" class="inline-flex items-center gap-1 px-gutter-sm py-1 rounded border border-light-outline-variant bg-light-surface-container-lowest text-label-md text-light-primary hover:bg-light-surface-container-low shrink-0">
+                    <span class="material-symbols-outlined text-[15px]" aria-hidden="true">medical_information</span>
+                    <span>Ficha</span>
+                  </a>
+                </div>
+              `).join('')}
+            </div>
+
+            ${isLargePetList && filteredPets.length > 0 ? `
+              <div class="flex items-center justify-between mt-gutter-sm pt-gutter-xs">
+                <span class="text-label-md text-light-on-surface-variant tabular-nums">Mostrando ${startIdx + 1}–${Math.min(startIdx + PETS_PER_PAGE, filteredPets.length)} de ${petSearchQuery || petSpeciesFilter !== 'all' ? filteredPets.length : totalCount}</span>
+                <div class="flex items-center gap-gutter-xs">
+                  <button id="pet-prev-btn" type="button" ${petPage === 0 ? 'disabled' : ''} class="px-gutter-sm py-0.5 rounded border border-light-outline-variant bg-light-surface-container-lowest text-label-md text-light-on-surface hover:bg-light-surface-container-low disabled:opacity-40 disabled:cursor-not-allowed">Anterior</button>
+                  <button id="pet-next-btn" type="button" ${petPage >= totalPages - 1 ? 'disabled' : ''} class="px-gutter-sm py-0.5 rounded border border-light-outline-variant bg-light-surface-container-lowest text-label-md text-light-on-surface hover:bg-light-surface-container-low disabled:opacity-40 disabled:cursor-not-allowed">Siguiente</button>
+                </div>
+              </div>
+            ` : ''}
+          </div>
+
+          <div>
+            <h3 class="font-title text-title-md text-light-on-surface mb-gutter-sm">Historial de citas</h3>
+            <ul class="flex flex-col gap-gutter-sm text-body-sm">
+              ${c.recentAppointments.map(a => `
+                <li class="p-gutter-sm rounded bg-light-surface-container-low flex items-center justify-between gap-gutter-sm">
+                  <div>
+                    <span class="block font-mono text-label-md text-light-on-surface tabular-nums">${a.date}</span>
+                    <span class="text-light-on-surface-variant">${a.reason}</span>
+                  </div>
+                  <span class="px-gutter-sm py-0.5 rounded-sm bg-light-surface-container-lowest border border-light-outline-variant text-label-md text-light-on-surface">${a.state}</span>
+                </li>
+              `).join('')}
+            </ul>
+          </div>
+
+          <div>
+            <h3 class="font-title text-title-md text-light-on-surface mb-gutter-xs">Notas de recepción</h3>
+            <p class="text-body-sm text-light-on-surface-variant bg-light-surface-container-low p-gutter-md rounded">${c.notes}</p>
+          </div>
+        `;
+
+        if (isLargePetList) {
+          const petSearchEl = document.getElementById('detail-pet-search');
+          const petSpeciesEl = document.getElementById('detail-pet-species');
+          const prevBtn = document.getElementById('pet-prev-btn');
+          const nextBtn = document.getElementById('pet-next-btn');
+
+          petSearchEl.addEventListener('input', function () {
+            petSearchQuery = petSearchEl.value;
+            petPage = 0;
+            renderDetail();
+            const restored = document.getElementById('detail-pet-search');
+            if (restored) {
+              restored.focus();
+              restored.setSelectionRange(restored.value.length, restored.value.length);
+            }
+          });
+
+          petSpeciesEl.addEventListener('change', function () {
+            petSpeciesFilter = petSpeciesEl.value;
+            petPage = 0;
+            renderDetail();
+          });
+
+          if (prevBtn) {
+            prevBtn.addEventListener('click', function () {
+              if (petPage > 0) { petPage--; renderDetail(); }
+            });
+          }
+          if (nextBtn) {
+            nextBtn.addEventListener('click', function () {
+              if (petPage < totalPages - 1) { petPage++; renderDetail(); }
+            });
+          }
+        }
+      }
+
+      filterInput.addEventListener('input', renderClients);
+      statusFilter.addEventListener('change', renderClients);
+
+      const clientModal = document.getElementById('client-modal');
+      const clientForm = document.getElementById('client-form');
+      document.getElementById('new-client-btn').addEventListener('click', () => { clientModal.hidden = false; });
+      document.getElementById('close-client-modal-btn').addEventListener('click', () => { clientModal.hidden = true; });
+      document.getElementById('cancel-client-modal-btn').addEventListener('click', () => { clientModal.hidden = true; });
+
+      clientForm.addEventListener('submit', function (e) {
+        e.preventDefault();
+        const cliType = document.getElementById('c-type').value;
+        const newCli = {
+          id: 'cli-' + Date.now(),
+          type: cliType,
+          name: document.getElementById('c-name').value.trim(),
+          dni: document.getElementById('c-dni').value.trim(),
+          phone: document.getElementById('c-phone').value.trim(),
+          email: document.getElementById('c-email').value.trim(),
+          address: document.getElementById('c-address').value.trim() || 'Dirección pendiente',
+          lastVisit: '—',
+          nextVisit: '—',
+          plan: cliType === 'Protectora' ? 'Convenio Protectora' : 'Sin plan',
+          status: 'Activo',
+          notes: 'Cliente dado de alta recientemente.',
+          pets: [],
+          recentAppointments: []
+        };
+        clientsData.unshift(newCli);
+        selectedClientId = newCli.id;
+        petSearchQuery = '';
+        petSpeciesFilter = 'all';
+        petPage = 0;
+        clientForm.reset();
+        clientModal.hidden = true;
+        renderClients();
+        renderDetail();
+      });
+
+      renderClients();
+      renderDetail();
+    })();
+  </script>
+</body>
+</html>

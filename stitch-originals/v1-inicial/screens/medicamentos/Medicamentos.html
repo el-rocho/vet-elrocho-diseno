@@ -1,0 +1,936 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Medicamentos — VetCore</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" src="../../tailwind.config.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Source+Code+Pro:wght@600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+    .sidebar-collapsed .nav-label,
+    .sidebar-collapsed .brand-text {
+      display: none;
+    }
+    .sidebar-collapsed .nav-item {
+      justify-content: center;
+      padding-left: 0;
+      padding-right: 0;
+    }
+    .sidebar-collapsed .brand-row {
+      justify-content: center;
+    }
+  </style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+
+  <div class="flex min-h-screen w-full bg-light-surface">
+
+    <!-- MENÚ LATERAL IZQUIERDO (Mismo shell que el resto de módulos) -->
+    <aside id="app-sidebar" aria-label="Menú principal" class="w-56 shrink-0 min-h-screen bg-light-surface-container-lowest border-r border-light-outline-variant flex flex-col justify-between transition-colors duration-state-change">
+      <div>
+        <div class="h-14 px-gutter-lg border-b border-light-outline-variant flex items-center justify-between brand-row">
+          <a href="../agenda-principal/AgendaPrincipal.html" class="flex items-center gap-gutter-sm text-light-on-surface focus-visible:outline focus-visible:outline-2 focus-visible:outline-light-primary rounded-sm">
+            <span class="inline-flex items-center justify-center w-8 h-8 rounded bg-light-primary text-light-on-primary shrink-0" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 5v14M5 12h14"/>
+                <circle cx="12" cy="12" r="9" stroke-opacity="0.35"/>
+              </svg>
+            </span>
+            <span class="brand-text font-headline text-headline-md text-light-on-surface tracking-tight" data-design-text-token="headline-md">VetCore</span>
+          </a>
+        </div>
+
+        <nav class="p-gutter-sm flex flex-col gap-gutter-xs" aria-label="Módulos de la clínica">
+          <a href="../agenda-principal/AgendaPrincipal.html" data-nav="Agenda" class="nav-item w-full flex items-center gap-gutter-md px-gutter-md py-gutter-sm rounded text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-on-surface transition-colors duration-state-change text-left" title="Agenda">
+            <span class="material-symbols-outlined text-[20px] shrink-0" aria-hidden="true">home</span>
+            <span class="nav-label font-label text-label-lg" data-design-text-token="label-lg">Agenda</span>
+          </a>
+          <a href="../clientes/Clientes.html" data-nav="Clientes" class="nav-item w-full flex items-center gap-gutter-md px-gutter-md py-gutter-sm rounded text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-on-surface transition-colors duration-state-change text-left" title="Clientes">
+            <span class="material-symbols-outlined text-[20px] shrink-0" aria-hidden="true">group</span>
+            <span class="nav-label font-label text-label-lg" data-design-text-token="label-lg">Clientes</span>
+          </a>
+
+          <a href="../mascotas/Mascotas.html" data-nav="Mascotas" class="nav-item w-full flex items-center gap-gutter-md px-gutter-md py-gutter-sm rounded text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-on-surface transition-colors duration-state-change text-left" title="Mascotas">
+            <span class="material-symbols-outlined text-[20px] shrink-0" aria-hidden="true">pets</span>
+            <span class="nav-label font-label text-label-lg" data-design-text-token="label-lg">Mascotas</span>
+          </a>
+
+          <a href="../ventas/Ventas.html" data-nav="Ventas" class="nav-item w-full flex items-center gap-gutter-md px-gutter-md py-gutter-sm rounded text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-on-surface transition-colors duration-state-change text-left" title="Ventas">
+            <span class="material-symbols-outlined text-[20px] shrink-0" aria-hidden="true">point_of_sale</span>
+            <span class="nav-label font-label text-label-lg" data-design-text-token="label-lg">Ventas</span>
+          </a>
+
+          <a href="../facturacion/Facturacion.html" data-nav="Facturación" class="nav-item w-full flex items-center gap-gutter-md px-gutter-md py-gutter-sm rounded text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-on-surface transition-colors duration-state-change text-left" title="Facturación">
+            <span class="material-symbols-outlined text-[20px] shrink-0" aria-hidden="true">receipt_long</span>
+            <span class="nav-label font-label text-label-lg" data-design-text-token="label-lg">Facturación</span>
+          </a>
+
+          <button type="button" data-nav="Medicamentos" aria-current="page" class="nav-item w-full flex items-center gap-gutter-md px-gutter-md py-gutter-sm rounded bg-light-secondary-container text-light-on-secondary-container transition-colors duration-state-change text-left" title="Medicamentos">
+            <span class="material-symbols-outlined text-[20px] shrink-0" aria-hidden="true">medication</span>
+            <span class="nav-label font-label text-label-lg" data-design-text-token="label-lg">Medicamentos</span>
+          </button>
+
+          <button type="button" data-nav="Productos" class="nav-item w-full flex items-center gap-gutter-md px-gutter-md py-gutter-sm rounded text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-on-surface transition-colors duration-state-change text-left" title="Productos">
+            <span class="material-symbols-outlined text-[20px] shrink-0" aria-hidden="true">inventory_2</span>
+            <span class="nav-label font-label text-label-lg" data-design-text-token="label-lg">Productos</span>
+          </button>
+
+          <div class="my-gutter-xs border-t border-light-outline-variant"></div>
+
+          <button type="button" data-nav="Más funciones" class="nav-item w-full flex items-center gap-gutter-md px-gutter-md py-gutter-sm rounded text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-on-surface transition-colors duration-state-change text-left" title="Más funciones">
+            <span class="material-symbols-outlined text-[20px] shrink-0" aria-hidden="true">apps</span>
+            <span class="nav-label font-label text-label-lg" data-design-text-token="label-lg">Más funciones</span>
+          </button>
+        </nav>
+      </div>
+
+      <div class="p-gutter-sm border-t border-light-outline-variant">
+        <button id="toggle-sidebar-btn" type="button" aria-label="Contraer menú lateral" class="nav-item w-full flex items-center gap-gutter-md px-gutter-md py-gutter-sm rounded text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-on-surface transition-colors duration-state-change text-left" title="Contraer menú">
+          <span id="toggle-sidebar-icon" class="material-symbols-outlined text-[20px] shrink-0" aria-hidden="true">left_panel_close</span>
+          <span class="nav-label font-label text-label-md" data-design-text-token="label-md">Contraer menú</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- CONTENEDOR DERECHO -->
+    <div class="flex-1 min-w-0 flex flex-col">
+
+      <!-- BARRA SUPERIOR COMPACTA -->
+      <header class="h-14 bg-light-surface-container-lowest border-b border-light-outline-variant px-page-margin flex items-center justify-between gap-gutter-lg shrink-0">
+        <div class="relative flex-1 max-w-xl">
+          <form
+            data-component-id="searchbar-standard"
+            data-component-type="searchbar"
+            data-component-variant="standard"
+            role="search"
+            class="flex items-center w-full bg-light-surface-container-low border border-light-outline-variant rounded px-gutter-md py-gutter-xs focus-within:bg-light-surface-container-lowest focus-within:border-light-primary transition-colors duration-state-change"
+          >
+            <span class="material-symbols-outlined text-[18px] text-light-on-surface-variant mr-gutter-sm" aria-hidden="true">search</span>
+            <input
+              type="search"
+              aria-label="Buscar cliente, mascota o teléfono"
+              placeholder="Buscar cliente, mascota o teléfono..."
+              autocomplete="off"
+              class="w-full bg-transparent border-0 p-0 text-body-sm text-light-on-surface placeholder:text-light-on-surface-variant focus:ring-0"
+            />
+            <span class="ml-gutter-sm text-label-md font-mono text-light-on-surface-variant bg-light-surface-container-lowest border border-light-outline-variant rounded-sm px-gutter-xs py-0.5 shrink-0" data-design-text-token="label-md">Ctrl K</span>
+          </form>
+        </div>
+
+        <div class="flex items-center gap-gutter-md shrink-0">
+          <a
+            href="../agenda-principal/AgendaPrincipal.html"
+            data-component-id="button-with-icon"
+            data-component-type="button"
+            data-component-variant="with-icon"
+            class="inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-gutter-sm rounded bg-light-primary text-light-on-primary font-label text-label-lg hover:bg-light-primary-container focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-primary transition-colors duration-state-change"
+          >
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">add</span>
+            <span data-design-text-token="label-lg">Nueva cita</span>
+          </a>
+
+          <a
+            href="../consulta-visita/ConsultaVisita.html"
+            data-component-id="button-with-icon"
+            data-component-type="button"
+            data-component-variant="with-icon"
+            class="inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-gutter-sm rounded bg-light-primary text-light-on-primary font-label text-label-lg hover:bg-light-primary-container focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-primary transition-colors duration-state-change"
+          >
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">add</span>
+            <span data-design-text-token="label-lg">Nueva Visita / Consulta</span>
+          </a>
+
+          <button
+            data-component-id="button-icon"
+            data-component-type="button"
+            data-component-variant="icon"
+            type="button"
+            aria-label="Notificaciones: 3 pendientes"
+            class="relative inline-flex items-center justify-center w-9 h-9 rounded bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-on-surface focus-visible:outline focus-visible:outline-2 focus-visible:outline-light-primary transition-colors duration-state-change"
+          >
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">notifications</span>
+            <span
+              data-component-id="badge-numeric"
+              data-component-type="badge"
+              data-component-variant="numeric"
+              aria-hidden="true"
+              class="absolute -top-1.5 -right-1.5 inline-flex items-center justify-center min-w-4 h-4 px-1 rounded-full bg-light-primary text-light-on-primary tabular-nums"
+            >
+              <span data-design-text-token="label-md" class="text-label-md leading-none">3</span>
+            </span>
+          </button>
+
+          <div class="h-6 w-px bg-light-outline-variant" aria-hidden="true"></div>
+
+          <div class="flex items-center gap-gutter-sm">
+            <span class="inline-flex items-center justify-center w-8 h-8 rounded-full bg-light-secondary-container text-light-on-secondary-container font-label text-label-md font-semibold" aria-hidden="true">MG</span>
+            <div class="flex flex-col leading-tight">
+              <span class="font-label text-label-lg text-light-on-surface" data-design-text-token="label-lg">Dra. Marta Gómez</span>
+              <span class="text-label-md text-light-on-surface-variant" data-design-text-token="label-md">Veterinaria · Consulta 1</span>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <!-- ÁREA CENTRAL: INVENTARIO DE MEDICAMENTOS + DETALLE DE LOTE Y CONTROL -->
+      <main class="flex-1 p-page-margin grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_380px] gap-gutter-xl items-start">
+
+        <!-- LISTADO DE MEDICAMENTOS -->
+        <section aria-labelledby="meds-heading" class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md flex flex-col">
+          <!-- Cabecera y filtros -->
+          <div class="px-gutter-lg py-gutter-md border-b border-light-outline-variant flex flex-wrap items-center justify-between gap-gutter-md">
+            <div class="flex flex-wrap items-center gap-gutter-md">
+              <h1 id="meds-heading" data-component-id="typography-display" data-component-type="typography" data-component-variant="display" data-design-text-token="headline-lg" class="font-headline text-headline-lg text-light-on-surface">
+                Medicamentos
+              </h1>
+              <span id="meds-count" class="text-body-sm text-light-on-surface-variant tabular-nums">12 medicamentos</span>
+              <span class="inline-flex items-center gap-1 px-gutter-sm py-0.5 rounded-sm bg-light-secondary-container text-light-on-secondary-container text-label-md">
+                <span class="material-symbols-outlined text-[14px]" aria-hidden="true">database</span>
+                <span>CIMAVet · Catálogo oficial precargado</span>
+              </span>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-gutter-sm">
+              <div class="flex items-center bg-light-surface-container-low border border-light-outline-variant rounded px-gutter-md py-1 focus-within:border-light-primary">
+                <span class="material-symbols-outlined text-[16px] text-light-on-surface-variant mr-gutter-xs" aria-hidden="true">search</span>
+                <input id="med-search-input" type="search" aria-label="Buscar medicamento" placeholder="Nombre, lote o laboratorio..." class="w-56 bg-transparent border-0 p-0 text-body-sm text-light-on-surface placeholder:text-light-on-surface-variant focus:ring-0">
+              </div>
+
+              <label for="med-alert-filter" class="sr-only">Filtrar por disponibilidad</label>
+              <select id="med-alert-filter" class="bg-light-surface-container-low border border-light-outline-variant rounded text-body-sm text-light-on-surface px-gutter-md py-1.5 focus:border-light-primary focus:ring-0">
+                <option value="all">Todos</option>
+                <option value="expiring">Próxima caducidad</option>
+                <option value="low">Stock bajo</option>
+              </select>
+
+              <button id="new-med-btn" type="button" class="inline-flex items-center gap-gutter-xs px-gutter-md py-1.5 rounded bg-light-primary text-light-on-primary font-label text-label-lg hover:bg-light-primary-container transition-colors duration-state-change">
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">add</span>
+                <span data-design-text-token="label-lg">Nuevo medicamento</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Pestañas por categoría normativa: Todos / General / Antibióticos / De riesgo -->
+          <div role="tablist" aria-label="Tipo de medicamento" class="px-gutter-lg pt-gutter-sm border-b border-light-outline-variant flex flex-wrap items-center gap-gutter-lg bg-light-surface-container-lowest">
+            <button type="button" role="tab" aria-selected="true" data-med-tab="all" class="med-tab-btn pb-gutter-sm border-b-2 border-light-primary text-light-primary font-label text-label-lg">
+              Todos (<span id="tab-med-all">12</span>)
+            </button>
+            <button type="button" role="tab" aria-selected="false" data-med-tab="General" class="med-tab-btn pb-gutter-sm border-b-2 border-transparent text-light-on-surface-variant hover:text-light-on-surface font-label text-label-lg">
+              General (<span id="tab-med-general">5</span>)
+            </button>
+            <button type="button" role="tab" aria-selected="false" data-med-tab="Antibiótico" class="med-tab-btn pb-gutter-sm border-b-2 border-transparent text-light-on-surface-variant hover:text-light-on-surface font-label text-label-lg">
+              Antibióticos (<span id="tab-med-antibiotic">4</span>)
+            </button>
+            <button type="button" role="tab" aria-selected="false" data-med-tab="De riesgo" class="med-tab-btn pb-gutter-sm border-b-2 border-transparent text-light-on-surface-variant hover:text-light-on-surface font-label text-label-lg">
+              De riesgo (<span id="tab-med-risk">3</span>)
+            </button>
+          </div>
+
+          <!-- Cabecera de columnas -->
+          <div class="hidden 2xl:grid grid-cols-[minmax(0,1.4fr)_122px_minmax(0,1fr)_118px_118px_82px_124px] gap-gutter-md items-center px-gutter-lg py-gutter-sm bg-light-surface-container-low border-b border-light-outline-variant text-label-md text-light-on-surface-variant font-semibold">
+            <span>Medicamento</span>
+            <span>Tipo</span>
+            <span>Laboratorio</span>
+            <span>Lote</span>
+            <span>Caducidad</span>
+            <span class="text-right">Stock</span>
+            <span>Estado</span>
+          </div>
+
+          <!-- Filas de medicamentos -->
+          <div id="meds-list" class="divide-y divide-light-outline-variant">
+          </div>
+        </section>
+
+        <!-- PANEL LATERAL: DETALLE DEL MEDICAMENTO, LOTE Y CONTROL -->
+        <aside id="med-detail-panel" aria-label="Detalle del medicamento seleccionado" class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-lg flex flex-col gap-gutter-lg">
+        </aside>
+
+      </main>
+    </div>
+  </div>
+
+  <!-- MODAL: NUEVO / EDITAR MEDICAMENTO (CON BASE DE DATOS CIMAVet PRECARGADA) -->
+  <div id="med-modal" hidden role="dialog" aria-modal="true" aria-labelledby="med-modal-title" class="fixed inset-0 z-50 flex items-center justify-center bg-light-on-surface/40 p-gutter-lg">
+    <div class="bg-light-surface-container-lowest border border-light-outline-variant rounded-lg w-full max-w-xl p-gutter-xl">
+      <div class="flex items-center justify-between pb-gutter-md mb-gutter-lg border-b border-light-outline-variant">
+        <div>
+          <h2 id="med-modal-title" class="font-headline text-headline-md text-light-on-surface">Nuevo medicamento</h2>
+          <p class="text-body-sm text-light-on-surface-variant">Datos oficiales sincronizados desde CIMAVet REST API (AEMPS)</p>
+        </div>
+        <button id="close-med-modal-btn" type="button" aria-label="Cerrar ventana" class="inline-flex items-center justify-center w-8 h-8 rounded text-light-on-surface-variant hover:bg-light-surface-container-low">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">close</span>
+        </button>
+      </div>
+
+      <form id="med-form" class="flex flex-col gap-gutter-md">
+        <!-- Buscador CIMAVet precargado -->
+        <div class="p-gutter-md rounded border border-light-outline-variant bg-light-surface-container-low relative">
+          <div class="flex items-center justify-between gap-gutter-sm mb-gutter-xs">
+            <label for="cimavet-search" class="text-label-md text-light-on-surface font-medium flex items-center gap-1">
+              <span class="material-symbols-outlined text-[15px] text-light-primary" aria-hidden="true">database</span>
+              <span>Buscar en base de datos oficial CIMAVet</span>
+            </label>
+            <span class="text-label-md text-light-primary">Precargada en local</span>
+          </div>
+          <div class="flex items-center bg-light-surface-container-lowest border border-light-outline-variant rounded px-gutter-sm py-1.5 focus-within:border-light-primary">
+            <span class="material-symbols-outlined text-[16px] text-light-on-surface-variant mr-gutter-xs" aria-hidden="true">search</span>
+            <input id="cimavet-search" type="search" autocomplete="off" placeholder="Nombre comercial, principio activo o nº de registro (ej. 2070 ESP)..." class="w-full bg-transparent border-0 p-0 text-body-sm text-light-on-surface placeholder:text-light-on-surface-variant focus:ring-0">
+          </div>
+          <div id="cimavet-results" hidden class="mt-gutter-xs border border-light-outline-variant rounded bg-light-surface-container-lowest divide-y divide-light-outline-variant">
+          </div>
+          <p id="cimavet-selected-info" hidden class="mt-gutter-xs text-label-md text-light-primary"></p>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-[minmax(0,1fr)_168px] gap-gutter-md">
+          <div>
+            <label for="m-name" class="block text-label-md text-light-on-surface-variant mb-gutter-xs">Nombre del medicamento</label>
+            <input id="m-name" type="text" required placeholder="Ej. Metacam 1,5 mg/ml" class="w-full rounded border border-light-outline-variant bg-light-surface-container-lowest text-body-sm px-gutter-sm py-1.5 focus:border-light-primary focus:ring-0">
+          </div>
+          <div>
+            <label for="m-reg" class="block text-label-md text-light-on-surface-variant mb-gutter-xs">Nº Reg. CIMAVet</label>
+            <input id="m-reg" type="text" required placeholder="Ej. 2070 ESP" class="w-full rounded border border-light-outline-variant bg-light-surface-container-lowest text-body-sm font-mono px-gutter-sm py-1.5 focus:border-light-primary focus:ring-0">
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-gutter-md">
+          <div>
+            <label for="m-presentation" class="block text-label-md text-light-on-surface-variant mb-gutter-xs">Presentación</label>
+            <input id="m-presentation" type="text" required placeholder="Ej. Suspensión oral 15 ml" class="w-full rounded border border-light-outline-variant bg-light-surface-container-lowest text-body-sm px-gutter-sm py-1.5 focus:border-light-primary focus:ring-0">
+          </div>
+          <div>
+            <label for="m-type" class="block text-label-md text-light-on-surface-variant mb-gutter-xs">Tipo</label>
+            <select id="m-type" class="w-full rounded border border-light-outline-variant bg-light-surface-container-lowest text-body-sm px-gutter-sm py-1.5 focus:border-light-primary focus:ring-0">
+              <option value="General">General</option>
+              <option value="Antibiótico">Antibiótico</option>
+              <option value="De riesgo">De riesgo (sedante, anestésico, eutanásico...)</option>
+            </select>
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-gutter-md">
+          <div>
+            <label for="m-lab" class="block text-label-md text-light-on-surface-variant mb-gutter-xs">Laboratorio</label>
+            <input id="m-lab" type="text" required placeholder="Ej. Boehringer Ingelheim" class="w-full rounded border border-light-outline-variant bg-light-surface-container-lowest text-body-sm px-gutter-sm py-1.5 focus:border-light-primary focus:ring-0">
+          </div>
+          <div>
+            <label for="m-batch" class="block text-label-md text-light-on-surface-variant mb-gutter-xs">Lote</label>
+            <input id="m-batch" type="text" required placeholder="Ej. L-2026-9012" class="w-full rounded border border-light-outline-variant bg-light-surface-container-lowest text-body-sm font-mono px-gutter-sm py-1.5 focus:border-light-primary focus:ring-0">
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-gutter-md">
+          <div>
+            <label for="m-expiry" class="block text-label-md text-light-on-surface-variant mb-gutter-xs">Fecha de caducidad</label>
+            <input id="m-expiry" type="text" required placeholder="Ej. 30 nov 2027" class="w-full rounded border border-light-outline-variant bg-light-surface-container-lowest text-body-sm font-mono px-gutter-sm py-1.5 focus:border-light-primary focus:ring-0">
+          </div>
+          <div>
+            <label for="m-stock" class="block text-label-md text-light-on-surface-variant mb-gutter-xs">Stock (ud.)</label>
+            <input id="m-stock" type="number" min="0" required value="10" class="w-full rounded border border-light-outline-variant bg-light-surface-container-lowest text-body-sm font-mono tabular-nums px-gutter-sm py-1.5 focus:border-light-primary focus:ring-0">
+          </div>
+        </div>
+        <div class="flex items-center justify-end gap-gutter-sm pt-gutter-md border-t border-light-outline-variant">
+          <button id="cancel-med-modal-btn" type="button" class="px-gutter-md py-gutter-sm rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface font-label text-label-lg hover:bg-light-surface-container-low">Cancelar</button>
+          <button id="med-submit-btn" type="submit" class="px-gutter-lg py-gutter-sm rounded bg-light-primary text-light-on-primary font-label text-label-lg hover:bg-light-primary-container">Guardar medicamento</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const medsData = [
+        {
+          id: 'med1',
+          regNumber: '2070 ESP',
+          name: 'Medetomidina 1 mg/ml',
+          presentation: 'Solución inyectable · Vial 10 ml',
+          type: 'De riesgo',
+          subtype: 'Sedante α2-agonista',
+          lab: 'Dechra Veterinary',
+          batch: 'DC-4410A',
+          expiry: '22 mar 2027',
+          stock: 4,
+          minStock: 3,
+          status: 'Vigente',
+          location: 'Armario de seguridad (bajo llave)',
+          controlNote: 'Medicamento de riesgo: requiere registro de dosis administrada y firma de veterinario responsable.'
+        },
+        {
+          id: 'med2',
+          regNumber: '2409 ESP',
+          name: 'Propofol 10 mg/ml',
+          presentation: 'Emulsión inyectable · Ampolla 20 ml',
+          type: 'De riesgo',
+          subtype: 'Anestésico general IV',
+          lab: 'B. Braun VetCare',
+          batch: 'BB-8921K',
+          expiry: '18 ene 2027',
+          stock: 6,
+          minStock: 5,
+          status: 'Próx. caducidad',
+          location: 'Armario de seguridad · Quirófano 1',
+          controlNote: 'Uso exclusivo en quirófano/consulta por personal facultativo. Desechar restos tras apertura.'
+        },
+        {
+          id: 'med3',
+          regNumber: '1768 ESP',
+          name: 'Pentobarbital sódico 200 mg/ml',
+          presentation: 'Solución inyectable · Vial 100 ml',
+          type: 'De riesgo',
+          subtype: 'Eutanásico / Estupefaciente',
+          lab: 'Fatro Ibérica',
+          batch: 'FT-1029E',
+          expiry: '10 sep 2027',
+          stock: 2,
+          minStock: 2,
+          status: 'Stock bajo',
+          location: 'Caja fuerte · Libro oficial',
+          controlNote: 'Control estricto de estupefacientes. Anotar cada ml utilizado en el libro oficial de la clínica.'
+        },
+        {
+          id: 'med4',
+          regNumber: '2815 ESP',
+          name: 'Amoxicilina + Ác. Clavulánico 250 mg',
+          presentation: 'Comprimidos · Caja 100 ud.',
+          type: 'Antibiótico',
+          subtype: 'Betalactámico amplio espectro',
+          lab: 'Zoetis',
+          batch: 'ZT-7721B',
+          expiry: '14 ago 2027',
+          stock: 14,
+          minStock: 5,
+          status: 'Vigente',
+          location: 'Dispensario · Estantería A2',
+          controlNote: 'Sujeto a prescripción veterinaria y comunicación obligatoria PRESVET.'
+        },
+        {
+          id: 'med5',
+          regNumber: '2890 ESP',
+          name: 'Marbofloxacino 20 mg',
+          presentation: 'Comprimidos · Caja 20 ud.',
+          type: 'Antibiótico',
+          subtype: 'Fluoroquinolona',
+          lab: 'Vetoquinol',
+          batch: 'VQ-3104M',
+          expiry: '29 ene 2027',
+          stock: 3,
+          minStock: 4,
+          status: 'Próx. caducidad',
+          location: 'Dispensario · Estantería A2',
+          controlNote: 'Antibiótico de uso restringido (Categoría B). Reservar para antibiograma confirmado.'
+        },
+        {
+          id: 'med6',
+          regNumber: '3112 ESP',
+          name: 'Doxiciclina 100 mg',
+          presentation: 'Comprimidos · Caja 30 ud.',
+          type: 'Antibiótico',
+          subtype: 'Tetraciclina',
+          lab: 'Karizoo',
+          batch: 'KZ-5508D',
+          expiry: '05 nov 2027',
+          stock: 11,
+          minStock: 4,
+          status: 'Vigente',
+          location: 'Dispensario · Estantería A3',
+          controlNote: 'Sujeto a prescripción veterinaria (PRESVET).'
+        },
+        {
+          id: 'med7',
+          regNumber: 'EU/2/06/065/001',
+          name: 'Cefovecina 80 mg/ml',
+          presentation: 'Polvo y disolvente · Vial 10 ml',
+          type: 'Antibiótico',
+          subtype: 'Cefalosporina 3ª gen.',
+          lab: 'Zoetis',
+          batch: 'ZT-9902C',
+          expiry: '12 jun 2027',
+          stock: 2,
+          minStock: 3,
+          status: 'Stock bajo',
+          location: 'Nevera 2–8 °C · Estante 1',
+          controlNote: 'Conservar refrigerado tras reconstitución (máx. 28 días).'
+        },
+        {
+          id: 'med8',
+          regNumber: 'EU/2/97/004/003',
+          name: 'Meloxicam 1,5 mg/ml',
+          presentation: 'Suspensión oral · Frasco 15 ml',
+          type: 'General',
+          subtype: 'AINE',
+          lab: 'Boehringer Ingelheim',
+          batch: 'BI-6412M',
+          expiry: '19 oct 2027',
+          stock: 18,
+          minStock: 6,
+          status: 'Vigente',
+          location: 'Dispensario · Estantería B1',
+          controlNote: 'Medicación de uso habitual en consulta y dispensación con receta.'
+        },
+        {
+          id: 'med9',
+          regNumber: 'EU/2/06/062/005',
+          name: 'Maropitant 10 mg/ml',
+          presentation: 'Solución inyectable · Vial 20 ml',
+          type: 'General',
+          subtype: 'Antiemético NK1',
+          lab: 'Zoetis',
+          batch: 'ZT-4019R',
+          expiry: '30 may 2027',
+          stock: 7,
+          minStock: 3,
+          status: 'Vigente',
+          location: 'Consulta 1 · Cajón medicación',
+          controlNote: 'Administrar preferiblemente a temperatura refrigerada para reducir molestia local.'
+        },
+        {
+          id: 'med10',
+          regNumber: 'EU/2/19/243/004',
+          name: 'Sarolaner + Moxidectina (Simparica Trio)',
+          presentation: 'Comprimidos masticables 10–20 kg',
+          type: 'General',
+          subtype: 'Antiparasitario',
+          lab: 'Zoetis',
+          batch: 'ST-9021P',
+          expiry: '11 jul 2027',
+          stock: 24,
+          minStock: 8,
+          status: 'Vigente',
+          location: 'Dispensario · Estantería C1',
+          controlNote: 'Stock disponible para dispensación directa tras consulta.'
+        },
+        {
+          id: 'med11',
+          regNumber: '3456 ESP',
+          name: 'Omeprazol 20 mg',
+          presentation: 'Cápsulas gastrorresistentes · Caja 28 ud.',
+          type: 'General',
+          subtype: 'Protector gástrico',
+          lab: 'MSD Animal Health',
+          batch: 'MS-2201G',
+          expiry: '20 dic 2027',
+          stock: 9,
+          minStock: 4,
+          status: 'Vigente',
+          location: 'Dispensario · Estantería B3',
+          controlNote: 'Sin restricciones especiales de custodia.'
+        },
+        {
+          id: 'med12',
+          regNumber: '3021 ESP',
+          name: 'Prednisolona 5 mg',
+          presentation: 'Comprimidos · Caja 30 ud.',
+          type: 'General',
+          subtype: 'Corticoesteroide',
+          lab: 'Elanco',
+          batch: 'EL-7103S',
+          expiry: '02 feb 2027',
+          stock: 5,
+          minStock: 4,
+          status: 'Próx. caducidad',
+          location: 'Dispensario · Estantería B2',
+          controlNote: 'Revisar lote próximo a caducar antes de dispensar tratamientos largos.'
+        }
+      ];
+
+      // Catálogo oficial CIMAVet REST API (AEMPS) precargado en local
+      const cimavetCatalog = [
+        { regNumber: 'EU/2/97/004/003', name: 'Metacam 1,5 mg/ml (Meloxicam)', active: 'Meloxicam', presentation: 'Suspensión oral · Frasco 15 ml', lab: 'Boehringer Ingelheim', type: 'General' },
+        { regNumber: '2070 ESP', name: 'Sedator 1 mg/ml (Medetomidina)', active: 'Hidrocloruro de medetomidina', presentation: 'Solución inyectable · Vial 10 ml', lab: 'Dechra Veterinary', type: 'De riesgo' },
+        { regNumber: '2409 ESP', name: 'Propovet Multidosis 10 mg/ml', active: 'Propofol', presentation: 'Emulsión inyectable · Ampolla 20 ml', lab: 'B. Braun VetCare', type: 'De riesgo' },
+        { regNumber: '1768 ESP', name: 'Dolethal 200 mg/ml', active: 'Pentobarbital sódico', presentation: 'Solución inyectable · Vial 100 ml', lab: 'Fatro Ibérica', type: 'De riesgo' },
+        { regNumber: '2815 ESP', name: 'Synulox 250 mg', active: 'Amoxicilina + Ác. Clavulánico', presentation: 'Comprimidos · Caja 100 ud.', lab: 'Zoetis', type: 'Antibiótico' },
+        { regNumber: '2890 ESP', name: 'Marbocyl P 20 mg', active: 'Marbofloxacino', presentation: 'Comprimidos · Caja 20 ud.', lab: 'Vetoquinol', type: 'Antibiótico' },
+        { regNumber: 'EU/2/06/065/001', name: 'Convenia 80 mg/ml', active: 'Cefovecina sódica', presentation: 'Polvo y disolvente · Vial 10 ml', lab: 'Zoetis', type: 'Antibiótico' },
+        { regNumber: 'EU/2/06/062/005', name: 'Cerenia 10 mg/ml', active: 'Maropitant', presentation: 'Solución inyectable · Vial 20 ml', lab: 'Zoetis', type: 'General' },
+        { regNumber: 'EU/2/19/243/004', name: 'Simparica Trio 10–20 kg', active: 'Sarolaner + Moxidectina + Pirantel', presentation: 'Comprimidos masticables', lab: 'Zoetis', type: 'General' },
+        { regNumber: '3112 ESP', name: 'Ronaxan 100 mg', active: 'Doxiciclina', presentation: 'Comprimidos · Caja 30 ud.', lab: 'Karizoo', type: 'Antibiótico' },
+        { regNumber: '2644 ESP', name: 'Vetmedin 5 mg', active: 'Pimobendán', presentation: 'Cápsulas duras · Caja 100 ud.', lab: 'Boehringer Ingelheim', type: 'General' }
+      ];
+
+      const TYPE_STYLES = {
+        'General': 'bg-status-scheduled-bg text-status-scheduled-fg',
+        'Antibiótico': 'bg-status-consulting-bg text-status-consulting-fg',
+        'De riesgo': 'bg-status-cancelled-bg text-status-cancelled-fg'
+      };
+
+      const STATUS_STYLES = {
+        'Vigente': 'bg-status-confirmed-bg text-status-confirmed-fg',
+        'Próx. caducidad': 'bg-status-waiting-bg text-status-waiting-fg',
+        'Stock bajo': 'bg-status-cancelled-bg text-status-cancelled-fg'
+      };
+
+      let selectedMedId = 'med1';
+      let activeMedTab = 'all';
+
+      const medsList = document.getElementById('meds-list');
+      const medsCount = document.getElementById('meds-count');
+      const detailPanel = document.getElementById('med-detail-panel');
+      const searchInput = document.getElementById('med-search-input');
+      const alertFilter = document.getElementById('med-alert-filter');
+      const tabButtons = document.querySelectorAll('.med-tab-btn');
+
+      const sidebar = document.getElementById('app-sidebar');
+      const toggleBtn = document.getElementById('toggle-sidebar-btn');
+      const toggleIcon = document.getElementById('toggle-sidebar-icon');
+      toggleBtn.addEventListener('click', function () {
+        const collapsed = sidebar.classList.toggle('sidebar-collapsed');
+        sidebar.classList.toggle('w-56', !collapsed);
+        sidebar.classList.toggle('w-16', collapsed);
+        toggleIcon.textContent = collapsed ? 'left_panel_open' : 'left_panel_close';
+        toggleBtn.setAttribute('aria-label', collapsed ? 'Expandir menú lateral' : 'Contraer menú lateral');
+      });
+
+      function updateTabCounts() {
+        document.getElementById('tab-med-all').textContent = String(medsData.length);
+        document.getElementById('tab-med-general').textContent = String(medsData.filter(m => m.type === 'General').length);
+        document.getElementById('tab-med-antibiotic').textContent = String(medsData.filter(m => m.type === 'Antibiótico').length);
+        document.getElementById('tab-med-risk').textContent = String(medsData.filter(m => m.type === 'De riesgo').length);
+      }
+
+      tabButtons.forEach(btn => {
+        btn.addEventListener('click', function () {
+          activeMedTab = btn.dataset.medTab;
+          tabButtons.forEach(b => {
+            const active = b.dataset.medTab === activeMedTab;
+            b.setAttribute('aria-selected', String(active));
+            b.classList.toggle('border-light-primary', active);
+            b.classList.toggle('text-light-primary', active);
+            b.classList.toggle('border-transparent', !active);
+            b.classList.toggle('text-light-on-surface-variant', !active);
+          });
+          renderMeds();
+        });
+      });
+
+      function renderMeds() {
+        updateTabCounts();
+        const q = searchInput.value.trim().toLowerCase();
+        const af = alertFilter.value;
+
+        const filtered = medsData.filter(m => {
+          const matchTab = activeMedTab === 'all' || m.type === activeMedTab;
+          const matchQ = !q ||
+            m.name.toLowerCase().includes(q) ||
+            m.lab.toLowerCase().includes(q) ||
+            m.batch.toLowerCase().includes(q);
+          const matchAlert = af === 'all' ||
+            (af === 'expiring' && m.status === 'Próx. caducidad') ||
+            (af === 'low' && (m.status === 'Stock bajo' || m.stock <= m.minStock));
+          return matchTab && matchQ && matchAlert;
+        });
+
+        medsCount.textContent = `${filtered.length} ${filtered.length === 1 ? 'medicamento' : 'medicamentos'}`;
+        medsList.innerHTML = '';
+
+        filtered.forEach(m => {
+          const active = m.id === selectedMedId;
+          const typeClass = TYPE_STYLES[m.type] || TYPE_STYLES['General'];
+          const statusClass = STATUS_STYLES[m.status] || STATUS_STYLES['Vigente'];
+
+          const row = document.createElement('button');
+          row.type = 'button';
+          row.className = `w-full text-left grid grid-cols-1 2xl:grid-cols-[minmax(0,1.4fr)_122px_minmax(0,1fr)_118px_118px_82px_124px] gap-gutter-sm 2xl:gap-gutter-md items-center px-gutter-lg py-gutter-md transition-colors duration-state-change ${active ? 'bg-light-secondary-container/60' : 'hover:bg-light-surface-container-low'}`;
+
+          row.innerHTML = `
+            <div class="min-w-0">
+              <p class="font-title text-title-md text-light-on-surface">${m.name}</p>
+              <p class="text-label-md text-light-on-surface-variant">${m.presentation}</p>
+            </div>
+            <div>
+              <span class="inline-flex items-center gap-1 px-gutter-sm py-0.5 rounded-sm text-label-md font-semibold ${typeClass}">
+                ${m.type === 'De riesgo' ? '<span class="material-symbols-outlined text-[13px]" aria-hidden="true">warning</span>' : ''}
+                <span>${m.type}</span>
+              </span>
+            </div>
+            <div class="text-body-sm text-light-on-surface">${m.lab}</div>
+            <div class="font-mono text-mono-md text-light-on-surface tabular-nums">${m.batch}</div>
+            <div class="font-mono text-body-sm text-light-on-surface tabular-nums">${m.expiry}</div>
+            <div class="text-right font-mono text-mono-md text-light-on-surface tabular-nums">${m.stock} ud.</div>
+            <div>
+              <span class="inline-flex px-gutter-sm py-0.5 rounded-sm text-label-md font-semibold ${statusClass}">${m.status}</span>
+            </div>
+          `;
+
+          row.addEventListener('click', function () {
+            selectedMedId = m.id;
+            renderMeds();
+            renderDetail();
+          });
+          medsList.appendChild(row);
+        });
+      }
+
+      function renderDetail() {
+        const m = medsData.find(x => x.id === selectedMedId) || medsData[0];
+        if (!m) return;
+
+        const typeClass = TYPE_STYLES[m.type] || TYPE_STYLES['General'];
+        const statusClass = STATUS_STYLES[m.status] || STATUS_STYLES['Vigente'];
+
+        detailPanel.innerHTML = `
+          <div class="flex items-start justify-between gap-gutter-md pb-gutter-md border-b border-light-outline-variant">
+            <div class="min-w-0">
+              <h2 class="font-headline text-headline-md text-light-on-surface">${m.name}</h2>
+              <p class="text-body-sm text-light-on-surface-variant mt-gutter-xs">${m.presentation}</p>
+              <div class="flex items-center gap-gutter-xs mt-gutter-sm flex-wrap">
+                <span class="inline-flex items-center gap-1 px-gutter-sm py-0.5 rounded-sm text-label-md font-semibold ${typeClass}">${m.type}</span>
+                <span class="px-gutter-sm py-0.5 rounded-sm text-label-md font-semibold ${statusClass}">${m.status}</span>
+              </div>
+            </div>
+            <button id="edit-med-btn" type="button" class="shrink-0 inline-flex items-center gap-1 px-gutter-sm py-1 rounded border border-light-outline-variant bg-light-surface-container-lowest text-label-md text-light-on-surface hover:bg-light-surface-container-low">
+              <span class="material-symbols-outlined text-[15px]" aria-hidden="true">edit</span>
+              <span>Editar</span>
+            </button>
+          </div>
+
+          <div class="grid grid-cols-2 gap-gutter-sm text-body-sm">
+            <div class="col-span-2 p-gutter-sm rounded bg-light-surface-container-low flex items-center justify-between gap-gutter-sm">
+              <span class="text-label-md text-light-on-surface-variant">Nº Reg. CIMAVet (AEMPS)</span>
+              <span class="font-mono text-mono-md text-light-primary font-semibold tabular-nums">${m.regNumber || '—'}</span>
+            </div>
+            <div class="p-gutter-sm rounded bg-light-surface-container-low">
+              <span class="block text-label-md text-light-on-surface-variant">Laboratorio</span>
+              <span class="font-semibold text-light-on-surface">${m.lab}</span>
+            </div>
+            <div class="p-gutter-sm rounded bg-light-surface-container-low">
+              <span class="block text-label-md text-light-on-surface-variant">Clasificación</span>
+              <span class="font-medium text-light-on-surface">${m.subtype}</span>
+            </div>
+            <div class="p-gutter-sm rounded bg-light-surface-container-low">
+              <span class="block text-label-md text-light-on-surface-variant">Lote activo</span>
+              <span class="font-mono text-mono-md text-light-on-surface tabular-nums">${m.batch}</span>
+            </div>
+            <div class="p-gutter-sm rounded bg-light-surface-container-low">
+              <span class="block text-label-md text-light-on-surface-variant">Caducidad</span>
+              <span class="font-mono text-mono-md text-light-on-surface tabular-nums">${m.expiry}</span>
+            </div>
+          </div>
+
+          <div class="text-body-sm flex flex-col gap-gutter-xs">
+            <span class="text-label-md text-light-on-surface-variant">Ubicación en clínica</span>
+            <span class="font-medium text-light-on-surface">${m.location}</span>
+          </div>
+
+          <div class="p-gutter-md rounded border border-light-outline-variant ${m.type === 'De riesgo' ? 'bg-light-error-container text-light-on-error-container' : 'bg-light-surface-container-low text-light-on-surface-variant'} text-body-sm">
+            <p class="font-semibold mb-gutter-xs">${m.type === 'De riesgo' ? 'Control de medicamento de riesgo' : 'Observaciones normativas'}</p>
+            <p>${m.controlNote}</p>
+          </div>
+
+          <!-- Ajuste rápido de stock -->
+          <div class="p-gutter-md rounded bg-light-surface-container-low border border-light-outline-variant flex items-center justify-between gap-gutter-md">
+            <div>
+              <span class="block text-label-md text-light-on-surface-variant">Stock disponible</span>
+              <span class="font-mono text-headline-md text-light-on-surface tabular-nums">${m.stock} ud.</span>
+            </div>
+            <div class="flex items-center gap-gutter-xs">
+              <button id="stock-minus-btn" type="button" aria-label="Restar una unidad" class="w-8 h-8 rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface hover:bg-light-surface-container-low font-mono font-semibold">-</button>
+              <button id="stock-plus-btn" type="button" aria-label="Sumar una unidad" class="w-8 h-8 rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface hover:bg-light-surface-container-low font-mono font-semibold">+</button>
+            </div>
+          </div>
+
+          <!-- Registrar nuevo lote -->
+          <form id="new-batch-form" class="flex flex-col gap-gutter-sm pt-gutter-sm border-t border-light-outline-variant">
+            <h3 class="font-title text-title-md text-light-on-surface">Actualizar lote y caducidad</h3>
+            <div class="grid grid-cols-2 gap-gutter-xs">
+              <input id="upd-batch" type="text" required value="${m.batch}" aria-label="Nuevo lote" class="rounded border border-light-outline-variant bg-light-surface-container-low text-body-sm font-mono px-gutter-sm py-1 focus:border-light-primary focus:ring-0">
+              <input id="upd-expiry" type="text" required value="${m.expiry}" aria-label="Nueva caducidad" class="rounded border border-light-outline-variant bg-light-surface-container-low text-body-sm font-mono px-gutter-sm py-1 focus:border-light-primary focus:ring-0">
+            </div>
+            <button type="submit" class="w-full py-1.5 rounded border border-light-outline-variant bg-light-surface-container-lowest text-label-lg text-light-primary hover:bg-light-surface-container-low">Guardar lote</button>
+          </form>
+        `;
+
+        document.getElementById('edit-med-btn').addEventListener('click', function () {
+          openMedModal(m);
+        });
+
+        document.getElementById('stock-minus-btn').addEventListener('click', function () {
+          if (m.stock > 0) {
+            m.stock--;
+            if (m.stock <= m.minStock) m.status = 'Stock bajo';
+            renderMeds();
+            renderDetail();
+          }
+        });
+
+        document.getElementById('stock-plus-btn').addEventListener('click', function () {
+          m.stock++;
+          if (m.stock > m.minStock && m.status === 'Stock bajo') m.status = 'Vigente';
+          renderMeds();
+          renderDetail();
+        });
+
+        document.getElementById('new-batch-form').addEventListener('submit', function (e) {
+          e.preventDefault();
+          m.batch = document.getElementById('upd-batch').value.trim();
+          m.expiry = document.getElementById('upd-expiry').value.trim();
+          m.status = m.stock <= m.minStock ? 'Stock bajo' : 'Vigente';
+          renderMeds();
+          renderDetail();
+        });
+      }
+
+      searchInput.addEventListener('input', renderMeds);
+      alertFilter.addEventListener('change', renderMeds);
+
+      const medModal = document.getElementById('med-modal');
+      const medForm = document.getElementById('med-form');
+      const medModalTitle = document.getElementById('med-modal-title');
+      const medSubmitBtn = document.getElementById('med-submit-btn');
+      const cimavetSearch = document.getElementById('cimavet-search');
+      const cimavetResults = document.getElementById('cimavet-results');
+      const cimavetSelectedInfo = document.getElementById('cimavet-selected-info');
+      let editingMedId = null;
+
+      function renderCimavetResults(query) {
+        const q = query.trim().toLowerCase();
+        const matches = q
+          ? cimavetCatalog.filter(c =>
+              c.name.toLowerCase().includes(q) ||
+              c.active.toLowerCase().includes(q) ||
+              c.regNumber.toLowerCase().includes(q) ||
+              c.lab.toLowerCase().includes(q)
+            ).slice(0, 5)
+          : cimavetCatalog.slice(0, 4);
+
+        if (!matches.length) {
+          cimavetResults.innerHTML = '<p class="px-gutter-sm py-gutter-xs text-body-sm text-light-on-surface-variant">Sin coincidencias en el catálogo CIMAVet precargado.</p>';
+          cimavetResults.hidden = false;
+          return;
+        }
+
+        cimavetResults.innerHTML = '';
+        matches.forEach(item => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'w-full text-left px-gutter-sm py-gutter-xs hover:bg-light-surface-container-low flex items-center justify-between gap-gutter-sm';
+          btn.innerHTML = `
+            <div class="min-w-0">
+              <p class="text-body-sm font-medium text-light-on-surface">${item.name}</p>
+              <p class="text-label-md text-light-on-surface-variant">${item.active} · ${item.lab}</p>
+            </div>
+            <span class="shrink-0 font-mono text-label-md text-light-primary">${item.regNumber}</span>
+          `;
+          btn.addEventListener('click', function () {
+            document.getElementById('m-name').value = item.name;
+            document.getElementById('m-reg').value = item.regNumber;
+            document.getElementById('m-presentation').value = item.presentation;
+            document.getElementById('m-lab').value = item.lab;
+            document.getElementById('m-type').value = item.type;
+            cimavetSearch.value = item.name;
+            cimavetResults.hidden = true;
+            cimavetSelectedInfo.textContent = `Vinculado con ficha CIMAVet ${item.regNumber} (${item.active})`;
+            cimavetSelectedInfo.hidden = false;
+          });
+          cimavetResults.appendChild(btn);
+        });
+        cimavetResults.hidden = false;
+      }
+
+      cimavetSearch.addEventListener('focus', () => renderCimavetResults(cimavetSearch.value));
+      cimavetSearch.addEventListener('input', () => renderCimavetResults(cimavetSearch.value));
+
+      function openMedModal(medToEdit) {
+        medForm.reset();
+        cimavetResults.hidden = true;
+        if (medToEdit) {
+          editingMedId = medToEdit.id;
+          medModalTitle.textContent = 'Editar medicamento';
+          medSubmitBtn.textContent = 'Guardar cambios';
+          document.getElementById('m-name').value = medToEdit.name;
+          document.getElementById('m-reg').value = medToEdit.regNumber || '';
+          document.getElementById('m-presentation').value = medToEdit.presentation;
+          document.getElementById('m-type').value = medToEdit.type;
+          document.getElementById('m-lab').value = medToEdit.lab;
+          document.getElementById('m-batch').value = medToEdit.batch;
+          document.getElementById('m-expiry').value = medToEdit.expiry;
+          document.getElementById('m-stock').value = medToEdit.stock;
+          cimavetSearch.value = '';
+          if (medToEdit.regNumber) {
+            cimavetSelectedInfo.textContent = `Ficha CIMAVet vinculada: ${medToEdit.regNumber}`;
+            cimavetSelectedInfo.hidden = false;
+          } else {
+            cimavetSelectedInfo.hidden = true;
+          }
+        } else {
+          editingMedId = null;
+          medModalTitle.textContent = 'Nuevo medicamento';
+          medSubmitBtn.textContent = 'Guardar medicamento';
+          cimavetSelectedInfo.hidden = true;
+        }
+        medModal.hidden = false;
+      }
+
+      document.getElementById('new-med-btn').addEventListener('click', () => openMedModal(null));
+      document.getElementById('close-med-modal-btn').addEventListener('click', () => { medModal.hidden = true; });
+      document.getElementById('cancel-med-modal-btn').addEventListener('click', () => { medModal.hidden = true; });
+
+      medForm.addEventListener('submit', function (e) {
+        e.preventDefault();
+        const typeVal = document.getElementById('m-type').value;
+        const stockVal = Number(document.getElementById('m-stock').value);
+        const regVal = document.getElementById('m-reg').value.trim();
+
+        if (editingMedId) {
+          const target = medsData.find(x => x.id === editingMedId);
+          if (target) {
+            target.name = document.getElementById('m-name').value.trim();
+            target.regNumber = regVal;
+            target.presentation = document.getElementById('m-presentation').value.trim();
+            target.type = typeVal;
+            target.lab = document.getElementById('m-lab').value.trim();
+            target.batch = document.getElementById('m-batch').value.trim();
+            target.expiry = document.getElementById('m-expiry').value.trim();
+            target.stock = stockVal;
+            target.status = stockVal <= target.minStock ? 'Stock bajo' : 'Vigente';
+          }
+        } else {
+          const newMed = {
+            id: 'med-' + Date.now(),
+            regNumber: regVal,
+            name: document.getElementById('m-name').value.trim(),
+            presentation: document.getElementById('m-presentation').value.trim(),
+            type: typeVal,
+            subtype: typeVal === 'De riesgo' ? 'Medicación controlada' : typeVal,
+            lab: document.getElementById('m-lab').value.trim(),
+            batch: document.getElementById('m-batch').value.trim(),
+            expiry: document.getElementById('m-expiry').value.trim(),
+            stock: stockVal,
+            minStock: 3,
+            status: stockVal <= 3 ? 'Stock bajo' : 'Vigente',
+            location: typeVal === 'De riesgo' ? 'Armario de seguridad (bajo llave)' : 'Dispensario general',
+            controlNote: typeVal === 'De riesgo'
+              ? 'Medicamento de riesgo: requiere registro de dosis y firma de veterinario.'
+              : (typeVal === 'Antibiótico' ? 'Sujeto a prescripción veterinaria (PRESVET).' : 'Alta registrada con datos oficiales CIMAVet.')
+          };
+          medsData.unshift(newMed);
+          selectedMedId = newMed.id;
+        }
+
+        editingMedId = null;
+        medForm.reset();
+        medModal.hidden = true;
+        renderMeds();
+        renderDetail();
+      });
+
+      renderMeds();
+      renderDetail();
+    })();
+  </script>
+</body>
+</html>

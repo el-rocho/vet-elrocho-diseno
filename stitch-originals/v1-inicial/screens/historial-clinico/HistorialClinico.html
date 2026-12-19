@@ -1,0 +1,975 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Historial Clínico — VetCore</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" src="../../tailwind.config.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Source+Code+Pro:wght@600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+    .sidebar-collapsed .nav-label,
+    .sidebar-collapsed .brand-text {
+      display: none;
+    }
+    .sidebar-collapsed .nav-item {
+      justify-content: center;
+      padding-left: 0;
+      padding-right: 0;
+    }
+    .sidebar-collapsed .brand-row {
+      justify-content: center;
+    }
+  </style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+
+  <div class="flex min-h-screen w-full bg-light-surface">
+
+    <!-- MENÚ LATERAL IZQUIERDO (Mismo shell que el resto de módulos) -->
+    <aside id="app-sidebar" aria-label="Menú principal" class="w-56 shrink-0 min-h-screen bg-light-surface-container-lowest border-r border-light-outline-variant flex flex-col justify-between transition-colors duration-state-change">
+      <div>
+        <div class="h-14 px-gutter-lg border-b border-light-outline-variant flex items-center justify-between brand-row">
+          <a href="../agenda-principal/AgendaPrincipal.html" class="flex items-center gap-gutter-sm text-light-on-surface focus-visible:outline focus-visible:outline-2 focus-visible:outline-light-primary rounded-sm">
+            <span class="inline-flex items-center justify-center w-8 h-8 rounded bg-light-primary text-light-on-primary shrink-0" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 5v14M5 12h14"/>
+                <circle cx="12" cy="12" r="9" stroke-opacity="0.35"/>
+              </svg>
+            </span>
+            <span class="brand-text font-headline text-headline-md text-light-on-surface tracking-tight" data-design-text-token="headline-md">VetCore</span>
+          </a>
+        </div>
+
+        <nav class="p-gutter-sm flex flex-col gap-gutter-xs" aria-label="Módulos de la clínica">
+          <a href="../agenda-principal/AgendaPrincipal.html" data-nav="Agenda" class="nav-item w-full flex items-center gap-gutter-md px-gutter-md py-gutter-sm rounded text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-on-surface transition-colors duration-state-change text-left" title="Agenda">
+            <span class="material-symbols-outlined text-[20px] shrink-0" aria-hidden="true">home</span>
+            <span class="nav-label font-label text-label-lg" data-design-text-token="label-lg">Agenda</span>
+          </a>
+
+          <a href="../clientes/Clientes.html" data-nav="Clientes" class="nav-item w-full flex items-center gap-gutter-md px-gutter-md py-gutter-sm rounded text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-on-surface transition-colors duration-state-change text-left" title="Clientes">
+            <span class="material-symbols-outlined text-[20px] shrink-0" aria-hidden="true">group</span>
+            <span class="nav-label font-label text-label-lg" data-design-text-token="label-lg">Clientes</span>
+          </a>
+
+          <a href="../mascotas/Mascotas.html" data-nav="Mascotas" class="nav-item w-full flex items-center gap-gutter-md px-gutter-md py-gutter-sm rounded text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-on-surface transition-colors duration-state-change text-left" title="Mascotas">
+            <span class="material-symbols-outlined text-[20px] shrink-0" aria-hidden="true">pets</span>
+            <span class="nav-label font-label text-label-lg" data-design-text-token="label-lg">Mascotas</span>
+          </a>
+
+          <a href="../ventas/Ventas.html" data-nav="Ventas" class="nav-item w-full flex items-center gap-gutter-md px-gutter-md py-gutter-sm rounded text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-on-surface transition-colors duration-state-change text-left" title="Ventas">
+            <span class="material-symbols-outlined text-[20px] shrink-0" aria-hidden="true">point_of_sale</span>
+            <span class="nav-label font-label text-label-lg" data-design-text-token="label-lg">Ventas</span>
+          </a>
+
+          <a href="../facturacion/Facturacion.html" data-nav="Facturación" class="nav-item w-full flex items-center gap-gutter-md px-gutter-md py-gutter-sm rounded text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-on-surface transition-colors duration-state-change text-left" title="Facturación">
+            <span class="material-symbols-outlined text-[20px] shrink-0" aria-hidden="true">receipt_long</span>
+            <span class="nav-label font-label text-label-lg" data-design-text-token="label-lg">Facturación</span>
+          </a>
+
+          <a href="../medicamentos/Medicamentos.html" data-nav="Medicamentos" class="nav-item w-full flex items-center gap-gutter-md px-gutter-md py-gutter-sm rounded text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-on-surface transition-colors duration-state-change text-left" title="Medicamentos">
+            <span class="material-symbols-outlined text-[20px] shrink-0" aria-hidden="true">medication</span>
+            <span class="nav-label font-label text-label-lg" data-design-text-token="label-lg">Medicamentos</span>
+          </a>
+
+          <a href="../productos/Productos.html" data-nav="Productos" class="nav-item w-full flex items-center gap-gutter-md px-gutter-md py-gutter-sm rounded text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-on-surface transition-colors duration-state-change text-left" title="Productos">
+            <span class="material-symbols-outlined text-[20px] shrink-0" aria-hidden="true">inventory_2</span>
+            <span class="nav-label font-label text-label-lg" data-design-text-token="label-lg">Productos</span>
+          </a>
+
+          <div class="my-gutter-xs border-t border-light-outline-variant"></div>
+
+          <button type="button" data-nav="Más funciones" class="nav-item w-full flex items-center gap-gutter-md px-gutter-md py-gutter-sm rounded text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-on-surface transition-colors duration-state-change text-left" title="Más funciones">
+            <span class="material-symbols-outlined text-[20px] shrink-0" aria-hidden="true">apps</span>
+            <span class="nav-label font-label text-label-lg" data-design-text-token="label-lg">Más funciones</span>
+          </button>
+        </nav>
+      </div>
+
+      <div class="p-gutter-sm border-t border-light-outline-variant">
+        <button id="toggle-sidebar-btn" type="button" aria-label="Contraer menú lateral" class="nav-item w-full flex items-center gap-gutter-md px-gutter-md py-gutter-sm rounded text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-on-surface transition-colors duration-state-change text-left" title="Contraer menú">
+          <span id="toggle-sidebar-icon" class="material-symbols-outlined text-[20px] shrink-0" aria-hidden="true">left_panel_close</span>
+          <span class="nav-label font-label text-label-md" data-design-text-token="label-md">Contraer menú</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- CONTENEDOR DERECHO -->
+    <div class="flex-1 min-w-0 flex flex-col">
+
+      <!-- BARRA SUPERIOR COMPACTA -->
+      <header class="h-14 bg-light-surface-container-lowest border-b border-light-outline-variant px-page-margin flex items-center justify-between gap-gutter-lg shrink-0">
+        <div class="relative flex-1 max-w-xl">
+          <form
+            data-component-id="searchbar-standard"
+            data-component-type="searchbar"
+            data-component-variant="standard"
+            role="search"
+            class="flex items-center w-full bg-light-surface-container-low border border-light-outline-variant rounded px-gutter-md py-gutter-xs focus-within:bg-light-surface-container-lowest focus-within:border-light-primary transition-colors duration-state-change"
+          >
+            <span class="material-symbols-outlined text-[18px] text-light-on-surface-variant mr-gutter-sm" aria-hidden="true">search</span>
+            <input
+              type="search"
+              aria-label="Buscar cliente, mascota o teléfono"
+              placeholder="Buscar cliente, mascota o teléfono..."
+              autocomplete="off"
+              class="w-full bg-transparent border-0 p-0 text-body-sm text-light-on-surface placeholder:text-light-on-surface-variant focus:ring-0"
+            />
+            <span class="ml-gutter-sm text-label-md font-mono text-light-on-surface-variant bg-light-surface-container-lowest border border-light-outline-variant rounded-sm px-gutter-xs py-0.5 shrink-0" data-design-text-token="label-md">Ctrl K</span>
+          </form>
+        </div>
+
+        <div class="flex items-center gap-gutter-md shrink-0">
+          <a
+            href="../cita/Cita.html"
+            data-component-id="button-with-icon"
+            data-component-type="button"
+            data-component-variant="with-icon"
+            class="inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-gutter-sm rounded bg-light-primary text-light-on-primary font-label text-label-lg hover:bg-light-primary-container focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-primary transition-colors duration-state-change"
+          >
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">add</span>
+            <span data-design-text-token="label-lg">Nueva cita</span>
+          </a>
+
+          <a
+            href="../consulta-visita/ConsultaVisita.html?from=historial"
+            data-component-id="button-with-icon"
+            data-component-type="button"
+            data-component-variant="with-icon"
+            class="inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-gutter-sm rounded bg-light-primary text-light-on-primary font-label text-label-lg hover:bg-light-primary-container focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-primary transition-colors duration-state-change"
+          >
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">add</span>
+            <span data-design-text-token="label-lg">Nueva Visita / Consulta</span>
+          </a>
+
+          <button
+            data-component-id="button-icon"
+            data-component-type="button"
+            data-component-variant="icon"
+            type="button"
+            aria-label="Notificaciones: 3 pendientes"
+            class="relative inline-flex items-center justify-center w-9 h-9 rounded bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-on-surface focus-visible:outline focus-visible:outline-2 focus-visible:outline-light-primary transition-colors duration-state-change"
+          >
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">notifications</span>
+            <span
+              data-component-id="badge-numeric"
+              data-component-type="badge"
+              data-component-variant="numeric"
+              aria-hidden="true"
+              class="absolute -top-1.5 -right-1.5 inline-flex items-center justify-center min-w-4 h-4 px-1 rounded-full bg-light-primary text-light-on-primary tabular-nums"
+            >
+              <span data-design-text-token="label-md" class="text-label-md leading-none">3</span>
+            </span>
+          </button>
+
+          <div class="h-6 w-px bg-light-outline-variant" aria-hidden="true"></div>
+
+          <div class="flex items-center gap-gutter-sm">
+            <span class="inline-flex items-center justify-center w-8 h-8 rounded-full bg-light-secondary-container text-light-on-secondary-container font-label text-label-md font-semibold" aria-hidden="true">MG</span>
+            <div class="flex flex-col leading-tight">
+              <span class="font-label text-label-lg text-light-on-surface" data-design-text-token="label-lg">Dra. Marta Gómez</span>
+              <span class="text-label-md text-light-on-surface-variant" data-design-text-token="label-md">Veterinaria · Consulta 1</span>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <!-- ÁREA CENTRAL: HISTORIAL CLÍNICO -->
+      <main class="flex-1 p-page-margin flex flex-col gap-gutter-lg">
+
+        <!-- CABECERA CONTEXTUAL + DATOS PRINCIPALES DE PACIENTE Y PROPIETARIO -->
+        <section aria-label="Datos del paciente y propietario" class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-lg flex flex-col gap-gutter-md">
+          <div class="flex flex-wrap items-center justify-between gap-gutter-md pb-gutter-md border-b border-light-outline-variant">
+            <div class="flex flex-wrap items-center gap-gutter-md">
+              <a href="../agenda-principal/AgendaPrincipal.html" class="inline-flex items-center gap-1 px-gutter-sm py-1 rounded border border-light-outline-variant bg-light-surface-container-low text-label-md text-light-on-surface hover:bg-light-surface-container">
+                <span class="material-symbols-outlined text-[16px]" aria-hidden="true">arrow_back</span>
+                <span>Volver</span>
+              </a>
+              <div>
+                <div class="flex flex-wrap items-center gap-gutter-sm">
+                  <h1 id="hc-title" class="font-headline text-headline-lg text-light-on-surface" data-design-text-token="headline-lg">Historial Clínico · Kira</h1>
+                  <span id="hc-status-badge" class="px-gutter-sm py-0.5 rounded-sm text-label-md font-semibold bg-status-confirmed-bg text-status-confirmed-fg">Paciente activo</span>
+                  <span class="px-gutter-sm py-0.5 rounded-sm text-label-md font-semibold bg-light-error-container text-light-on-error-container">Precaución AINEs</span>
+                </div>
+                <p class="text-body-sm text-light-on-surface-variant">Registro médico completo y evolutivo de visitas, diagnósticos, tratamientos y pruebas adjuntas</p>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-gutter-sm">
+              <button id="edit-pet-btn" type="button" class="inline-flex items-center gap-1 px-gutter-md py-1.5 rounded border border-light-outline-variant bg-light-surface-container-lowest text-label-lg text-light-on-surface hover:bg-light-surface-container-low transition-colors duration-state-change">
+                <span class="material-symbols-outlined text-[16px]" aria-hidden="true">pets</span>
+                <span>Datos mascota</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Dos tarjetas compactas: Paciente + Propietario -->
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-gutter-md">
+            <!-- Datos del paciente -->
+            <div class="p-gutter-md rounded bg-light-surface-container-low border border-light-outline-variant grid grid-cols-2 sm:grid-cols-4 gap-gutter-sm text-body-sm">
+              <div class="min-w-0">
+                <span class="block text-label-md text-light-on-surface-variant">Especie / Raza</span>
+                <span id="hc-pet-species-breed" class="font-medium text-light-on-surface">Perro · Border Collie</span>
+              </div>
+              <div class="min-w-0">
+                <span class="block text-label-md text-light-on-surface-variant">Sexo / Edad</span>
+                <span id="hc-pet-sex-age" class="font-medium text-light-on-surface">Hembra est. · 5 años</span>
+              </div>
+              <div class="min-w-0">
+                <span class="block text-label-md text-light-on-surface-variant">Peso actual</span>
+                <span id="hc-pet-weight" class="font-mono font-semibold text-light-on-surface tabular-nums">18,4 kg</span>
+              </div>
+              <div class="min-w-0">
+                <span class="block text-label-md text-light-on-surface-variant">Microchip</span>
+                <span id="hc-pet-chip" class="font-mono text-label-md text-light-on-surface tabular-nums truncate block">941000024819204</span>
+              </div>
+            </div>
+
+            <!-- Datos del propietario -->
+            <div class="p-gutter-md rounded bg-light-surface-container-low border border-light-outline-variant grid grid-cols-2 sm:grid-cols-4 gap-gutter-sm text-body-sm">
+              <div class="min-w-0">
+                <span class="block text-label-md text-light-on-surface-variant">Propietario</span>
+                <span id="hc-owner-name" class="font-medium text-light-on-surface">Carlos Mendoza</span>
+              </div>
+              <div class="min-w-0">
+                <span class="block text-label-md text-light-on-surface-variant">Teléfono</span>
+                <span id="hc-owner-phone" class="font-mono text-light-on-surface tabular-nums">612 340 891</span>
+              </div>
+              <div class="min-w-0">
+                <span class="block text-label-md text-light-on-surface-variant">DNI / NIF</span>
+                <span class="font-mono text-light-on-surface tabular-nums">51903421M</span>
+              </div>
+              <div class="min-w-0">
+                <span class="block text-label-md text-light-on-surface-variant">Correo electrónico</span>
+                <span class="text-light-on-surface truncate block">cmendoza@correo.es</span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- CUERPO DIVIDIDO: PESTAÑAS DE HISTORIAL (IZQUIERDA) + TARJETAS INFORMATIVAS LATERALES (DERECHA) -->
+        <div class="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_340px] gap-gutter-xl items-start">
+
+          <!-- COLUMNA PRINCIPAL: PESTAÑAS Y REGISTROS CLÍNICOS -->
+          <section aria-label="Historial y registros médicos" class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md flex flex-col">
+
+            <!-- Barra de pestañas -->
+            <div class="px-gutter-lg pt-gutter-md border-b border-light-outline-variant flex flex-wrap items-center justify-between gap-gutter-md">
+              <div role="tablist" aria-label="Secciones del historial clínico" class="flex flex-wrap items-center gap-gutter-lg">
+                <button type="button" role="tab" aria-selected="true" data-tab="visitas" class="tab-btn pb-gutter-md border-b-2 border-light-primary text-light-primary font-label text-label-lg">
+                  Visitas realizadas (5)
+                </button>
+                <button type="button" role="tab" aria-selected="false" data-tab="vacunas" class="tab-btn pb-gutter-md border-b-2 border-transparent text-light-on-surface-variant hover:text-light-on-surface font-label text-label-lg">
+                  Vacunas y desparasitación
+                </button>
+                <button type="button" role="tab" aria-selected="false" data-tab="analiticas" class="tab-btn pb-gutter-md border-b-2 border-transparent text-light-on-surface-variant hover:text-light-on-surface font-label text-label-lg">
+                  Analíticas y pruebas
+                </button>
+                <button type="button" role="tab" aria-selected="false" data-tab="medicacion" class="tab-btn pb-gutter-md border-b-2 border-transparent text-light-on-surface-variant hover:text-light-on-surface font-label text-label-lg">
+                  Medicación actual
+                </button>
+              </div>
+            </div>
+
+            <!-- PANEL 1: VISITAS REALIZADAS (LISTADO CRONOLÓGICO CLICABLE) -->
+            <div id="tab-visitas" role="tabpanel" class="flex flex-col">
+              <div class="px-gutter-lg py-gutter-md border-b border-light-outline-variant flex flex-wrap items-center justify-between gap-gutter-md">
+                <div class="flex items-center gap-gutter-md">
+                  <h2 id="visits-heading" class="font-headline text-headline-md text-light-on-surface">Visitas realizadas</h2>
+                  <span id="visits-count" class="text-body-sm text-light-on-surface-variant tabular-nums">5 visitas registradas</span>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-gutter-sm">
+                  <div class="flex items-center bg-light-surface-container-low border border-light-outline-variant rounded px-gutter-md py-1 focus-within:border-light-primary">
+                    <span class="material-symbols-outlined text-[16px] text-light-on-surface-variant mr-gutter-xs" aria-hidden="true">search</span>
+                    <input id="hc-search" type="search" aria-label="Buscar en el historial" placeholder="Motivo, diagnóstico, medicación..." class="w-52 bg-transparent border-0 p-0 text-body-sm text-light-on-surface placeholder:text-light-on-surface-variant focus:ring-0">
+                  </div>
+
+                  <label for="hc-type-filter" class="sr-only">Filtrar por tipo de visita</label>
+                  <select id="hc-type-filter" class="bg-light-surface-container-low border border-light-outline-variant rounded text-body-sm text-light-on-surface px-gutter-md py-1.5 focus:border-light-primary focus:ring-0">
+                    <option value="all">Todos los tipos</option>
+                    <option value="Consulta general">Consulta general</option>
+                    <option value="Vacunación">Vacunación</option>
+                    <option value="Urgencia">Urgencia</option>
+                    <option value="Cirugía">Cirugía</option>
+                    <option value="Revisión">Revisión</option>
+                  </select>
+
+                  <a id="new-visit-btn" href="../consulta-visita/ConsultaVisita.html?from=historial&mode=new&patient=Kira&species=Perro&breed=Border%20Collie&age=5%20a%C3%B1os&weight=18,4&owner=Carlos%20Mendoza&phone=612%20340%20891" class="inline-flex items-center gap-gutter-xs px-gutter-md py-1.5 rounded bg-light-primary text-light-on-primary font-label text-label-lg hover:bg-light-primary-container transition-colors duration-state-change">
+                    <span class="material-symbols-outlined text-[18px]" aria-hidden="true">stethoscope</span>
+                    <span>Nueva Visita / Consulta</span>
+                  </a>
+                </div>
+              </div>
+
+              <!-- Lista de visitas (clicables para abrir Consulta / Visita con retorno al historial) -->
+              <div id="visits-list" class="divide-y divide-light-outline-variant">
+              </div>
+            </div>
+
+            <!-- PANEL 2: VACUNAS Y DESPARASITACIÓN -->
+            <div id="tab-vacunas" role="tabpanel" hidden class="p-gutter-lg">
+              <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse">
+                  <thead>
+                    <tr class="border-b border-light-outline-variant text-label-md text-light-on-surface-variant">
+                      <th class="py-gutter-sm pr-gutter-md font-semibold">Vacuna / Antiparasitario</th>
+                      <th class="py-gutter-sm px-gutter-md font-semibold">Fecha</th>
+                      <th class="py-gutter-sm px-gutter-md font-semibold">Próxima dosis</th>
+                      <th class="py-gutter-sm px-gutter-md font-semibold">Lote</th>
+                      <th class="py-gutter-sm px-gutter-md font-semibold">Profesional</th>
+                      <th class="py-gutter-sm pl-gutter-md font-semibold">Estado</th>
+                    </tr>
+                  </thead>
+                  <tbody class="divide-y divide-light-outline-variant text-body-sm">
+                    <tr>
+                      <td class="py-gutter-md pr-gutter-md font-medium text-light-on-surface">Nobivac DHPPi + RL (Polivalente + Rabia)</td>
+                      <td class="py-gutter-md px-gutter-md font-mono tabular-nums">08 oct 2026</td>
+                      <td class="py-gutter-md px-gutter-md font-mono tabular-nums">08 oct 2027</td>
+                      <td class="py-gutter-md px-gutter-md font-mono">A482B1</td>
+                      <td class="py-gutter-md px-gutter-md text-light-on-surface-variant">Dra. Elena Pastor</td>
+                      <td class="py-gutter-md pl-gutter-md"><span class="px-gutter-sm py-0.5 rounded-sm bg-status-confirmed-bg text-status-confirmed-fg text-label-md font-semibold">Vigente</span></td>
+                    </tr>
+                    <tr>
+                      <td class="py-gutter-md pr-gutter-md font-medium text-light-on-surface">Milbemax perros (Desparasitación interna)</td>
+                      <td class="py-gutter-md px-gutter-md font-mono tabular-nums">08 oct 2026</td>
+                      <td class="py-gutter-md px-gutter-md font-mono tabular-nums">08 ene 2027</td>
+                      <td class="py-gutter-md px-gutter-md font-mono">MB-2091</td>
+                      <td class="py-gutter-md px-gutter-md text-light-on-surface-variant">Dra. Elena Pastor</td>
+                      <td class="py-gutter-md pl-gutter-md"><span class="px-gutter-sm py-0.5 rounded-sm bg-status-waiting-bg text-status-waiting-fg text-label-md font-semibold">Próxima</span></td>
+                    </tr>
+                    <tr>
+                      <td class="py-gutter-md pr-gutter-md font-medium text-light-on-surface">Bordetella bronchiseptica (Intranasal)</td>
+                      <td class="py-gutter-md px-gutter-md font-mono tabular-nums">14 jun 2026</td>
+                      <td class="py-gutter-md px-gutter-md font-mono tabular-nums">14 jun 2027</td>
+                      <td class="py-gutter-md px-gutter-md font-mono">KC-1190A</td>
+                      <td class="py-gutter-md px-gutter-md text-light-on-surface-variant">Dra. Marta Gómez</td>
+                      <td class="py-gutter-md pl-gutter-md"><span class="px-gutter-sm py-0.5 rounded-sm bg-status-confirmed-bg text-status-confirmed-fg text-label-md font-semibold">Vigente</span></td>
+                    </tr>
+                    <tr>
+                      <td class="py-gutter-md pr-gutter-md font-medium text-light-on-surface">Simparica Trio (Desparasitación externa + interna)</td>
+                      <td class="py-gutter-md px-gutter-md font-mono tabular-nums">01 dic 2026</td>
+                      <td class="py-gutter-md px-gutter-md font-mono tabular-nums">01 ene 2027</td>
+                      <td class="py-gutter-md px-gutter-md font-mono">ST-9021</td>
+                      <td class="py-gutter-md px-gutter-md text-light-on-surface-variant">Laura Navarro (ATV)</td>
+                      <td class="py-gutter-md pl-gutter-md"><span class="px-gutter-sm py-0.5 rounded-sm bg-status-confirmed-bg text-status-confirmed-fg text-label-md font-semibold">Vigente</span></td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <!-- PANEL 3: ANALÍTICAS Y PRUEBAS -->
+            <div id="tab-analiticas" role="tabpanel" hidden class="p-gutter-lg">
+              <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse">
+                  <thead>
+                    <tr class="border-b border-light-outline-variant text-label-md text-light-on-surface-variant">
+                      <th class="py-gutter-sm pr-gutter-md font-semibold">Prueba</th>
+                      <th class="py-gutter-sm px-gutter-md font-semibold">Fecha</th>
+                      <th class="py-gutter-sm px-gutter-md font-semibold">Resumen de resultados</th>
+                      <th class="py-gutter-sm pl-gutter-md font-semibold">Estado</th>
+                    </tr>
+                  </thead>
+                  <tbody class="divide-y divide-light-outline-variant text-body-sm">
+                    <tr>
+                      <td class="py-gutter-md pr-gutter-md font-medium text-light-on-surface">Radiografía EPD (2 proyecciones) + Panel bioquímico</td>
+                      <td class="py-gutter-md px-gutter-md font-mono tabular-nums">17 dic 2026</td>
+                      <td class="py-gutter-md px-gutter-md text-light-on-surface-variant">Sin rotura de LCA · Test Leishmania negativo</td>
+                      <td class="py-gutter-md pl-gutter-md"><span class="px-gutter-sm py-0.5 rounded-sm bg-status-confirmed-bg text-status-confirmed-fg text-label-md font-semibold">Disponible</span></td>
+                    </tr>
+                    <tr>
+                      <td class="py-gutter-md pr-gutter-md font-medium text-light-on-surface">Ecografía abdominal rápida + Rx simple abdomen</td>
+                      <td class="py-gutter-md px-gutter-md font-mono tabular-nums">14 jun 2026</td>
+                      <td class="py-gutter-md px-gutter-md text-light-on-surface-variant">Sin signos de obstrucción ni cuerpo extraño</td>
+                      <td class="py-gutter-md pl-gutter-md"><span class="px-gutter-sm py-0.5 rounded-sm bg-status-confirmed-bg text-status-confirmed-fg text-label-md font-semibold">Disponible</span></td>
+                    </tr>
+                    <tr>
+                      <td class="py-gutter-md pr-gutter-md font-medium text-light-on-surface">Analítica prequirúrgica completa</td>
+                      <td class="py-gutter-md px-gutter-md font-mono tabular-nums">11 abr 2024</td>
+                      <td class="py-gutter-md px-gutter-md text-light-on-surface-variant">Parámetros renales y hepáticos en rango normal</td>
+                      <td class="py-gutter-md pl-gutter-md"><span class="px-gutter-sm py-0.5 rounded-sm bg-status-confirmed-bg text-status-confirmed-fg text-label-md font-semibold">Disponible</span></td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <!-- PANEL 4: MEDICACIÓN ACTUAL -->
+            <div id="tab-medicacion" role="tabpanel" hidden class="p-gutter-lg flex flex-col gap-gutter-md">
+              <div class="flex flex-wrap items-center justify-between gap-gutter-md pb-gutter-sm border-b border-light-outline-variant">
+                <div>
+                  <h2 class="font-headline text-headline-md text-light-on-surface">Medicación actual</h2>
+                  <p class="text-body-sm text-light-on-surface-variant">Tratamientos activos y pautas prescritas al paciente</p>
+                </div>
+                <button id="open-prescribe-btn" type="button" class="inline-flex items-center gap-1 px-gutter-md py-1.5 rounded bg-light-primary text-light-on-primary font-label text-label-lg hover:bg-light-primary-container transition-colors duration-state-change">
+                  <span class="material-symbols-outlined text-[16px]" aria-hidden="true">prescriptions</span>
+                  <span>Prescribir</span>
+                </button>
+              </div>
+
+              <div id="medication-list" class="flex flex-col gap-gutter-sm">
+              </div>
+            </div>
+
+          </section>
+
+          <!-- COLUMNA LATERAL DERECHA: ALERTAS, CONSTANTES Y CITAS PROGRAMADAS -->
+          <aside aria-label="Resumen clínico lateral" class="flex flex-col gap-gutter-lg">
+
+            <!-- Alertas clínicas y alergias -->
+            <div class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-lg">
+              <h2 class="font-title text-title-md text-light-on-surface mb-gutter-md flex items-center gap-gutter-xs">
+                <span class="material-symbols-outlined text-[18px] text-light-error" aria-hidden="true">warning</span>
+                <span>Alertas y alergias</span>
+              </h2>
+              <ul class="flex flex-col gap-gutter-sm text-body-sm">
+                <li class="p-gutter-sm rounded bg-light-error-container text-light-on-error-container font-medium">
+                  Precaución AINEs · Sensibilidad digestiva leve
+                </li>
+                <li class="p-gutter-sm rounded bg-status-waiting-bg text-status-waiting-fg font-medium">
+                  Nerviosa en mesa de exploración (manejo tranquilo)
+                </li>
+              </ul>
+            </div>
+
+            <!-- Constantes recientes -->
+            <div class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-lg">
+              <div class="flex items-center justify-between mb-gutter-md">
+                <h2 class="font-title text-title-md text-light-on-surface">Últimas constantes</h2>
+                <span class="text-label-md text-light-on-surface-variant font-mono tabular-nums">17 dic 2026</span>
+              </div>
+              <div class="grid grid-cols-2 gap-gutter-sm">
+                <div class="p-gutter-sm rounded bg-light-surface-container-low">
+                  <span class="block text-label-md text-light-on-surface-variant">Peso</span>
+                  <span class="font-mono text-mono-md text-light-on-surface tabular-nums">18,4 kg</span>
+                </div>
+                <div class="p-gutter-sm rounded bg-light-surface-container-low">
+                  <span class="block text-label-md text-light-on-surface-variant">Temperatura</span>
+                  <span class="font-mono text-mono-md text-light-on-surface tabular-nums">38,7 °C</span>
+                </div>
+                <div class="p-gutter-sm rounded bg-light-surface-container-low">
+                  <span class="block text-label-md text-light-on-surface-variant">Frec. cardíaca</span>
+                  <span class="font-mono text-mono-md text-light-on-surface tabular-nums">104 lpm</span>
+                </div>
+                <div class="p-gutter-sm rounded bg-light-surface-container-low">
+                  <span class="block text-label-md text-light-on-surface-variant">Frec. resp.</span>
+                  <span class="font-mono text-mono-md text-light-on-surface tabular-nums">24 rpm</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Próximas citas -->
+            <div class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-lg">
+              <h2 class="font-title text-title-md text-light-on-surface mb-gutter-md">Citas programadas</h2>
+              <ul class="flex flex-col gap-gutter-sm text-body-sm">
+                <li class="flex items-center justify-between gap-gutter-sm p-gutter-sm rounded bg-light-surface-container-low">
+                  <div>
+                    <span class="block font-mono text-label-md text-light-on-surface tabular-nums">24 dic · 10:30</span>
+                    <span class="text-light-on-surface-variant">Revisión traumatológica</span>
+                  </div>
+                  <span class="px-gutter-sm py-0.5 rounded-sm bg-status-scheduled-bg text-status-scheduled-fg text-label-md font-semibold">Programada</span>
+                </li>
+              </ul>
+            </div>
+
+          </aside>
+
+        </div>
+
+      </main>
+    </div>
+  </div>
+
+  <!-- MODAL: EDITAR DATOS DE LA MASCOTA -->
+  <div id="pet-modal" hidden role="dialog" aria-modal="true" aria-labelledby="pet-modal-title" class="fixed inset-0 z-50 flex items-center justify-center bg-light-on-surface/40 p-gutter-lg">
+    <div class="bg-light-surface-container-lowest border border-light-outline-variant rounded-lg w-full max-w-xl p-gutter-xl">
+      <div class="flex items-center justify-between pb-gutter-md mb-gutter-lg border-b border-light-outline-variant">
+        <h2 id="pet-modal-title" class="font-headline text-headline-md text-light-on-surface">Editar mascota</h2>
+        <button id="close-pet-modal-btn" type="button" aria-label="Cerrar ventana" class="inline-flex items-center justify-center w-8 h-8 rounded text-light-on-surface-variant hover:bg-light-surface-container-low">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">close</span>
+        </button>
+      </div>
+
+      <form id="pet-form" class="flex flex-col gap-gutter-md">
+        <div class="grid grid-cols-1 sm:grid-cols-[minmax(0,1fr)_160px] gap-gutter-md">
+          <div>
+            <label for="pt-name" class="block text-label-md text-light-on-surface-variant mb-gutter-xs">Nombre de la mascota</label>
+            <input id="pt-name" type="text" required value="Kira" class="w-full rounded border border-light-outline-variant bg-light-surface-container-lowest text-body-sm px-gutter-sm py-1.5 focus:border-light-primary focus:ring-0">
+          </div>
+          <div>
+            <label for="pt-species" class="block text-label-md text-light-on-surface-variant mb-gutter-xs">Especie</label>
+            <select id="pt-species" class="w-full rounded border border-light-outline-variant bg-light-surface-container-lowest text-body-sm px-gutter-sm py-1.5 focus:border-light-primary focus:ring-0">
+              <option value="Perro" selected>Perro</option>
+              <option value="Gato">Gato</option>
+              <option value="Exótico">Exótico</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-gutter-md">
+          <div>
+            <label for="pt-breed" class="block text-label-md text-light-on-surface-variant mb-gutter-xs">Raza</label>
+            <input id="pt-breed" type="text" required value="Border Collie" class="w-full rounded border border-light-outline-variant bg-light-surface-container-lowest text-body-sm px-gutter-sm py-1.5 focus:border-light-primary focus:ring-0">
+          </div>
+          <div>
+            <label for="pt-chip" class="block text-label-md text-light-on-surface-variant mb-gutter-xs">Microchip</label>
+            <input id="pt-chip" type="text" value="941000024819204" class="w-full rounded border border-light-outline-variant bg-light-surface-container-lowest text-body-sm font-mono px-gutter-sm py-1.5 focus:border-light-primary focus:ring-0">
+          </div>
+        </div>
+
+        <div class="grid grid-cols-3 gap-gutter-md">
+          <div>
+            <label for="pt-sex" class="block text-label-md text-light-on-surface-variant mb-gutter-xs">Sexo</label>
+            <select id="pt-sex" class="w-full rounded border border-light-outline-variant bg-light-surface-container-lowest text-body-sm px-gutter-sm py-1.5 focus:border-light-primary focus:ring-0">
+              <option value="Hembra" selected>Hembra</option>
+              <option value="Macho">Macho</option>
+            </select>
+          </div>
+          <div>
+            <label for="pt-neutered" class="block text-label-md text-light-on-surface-variant mb-gutter-xs">Esterilizado</label>
+            <select id="pt-neutered" class="w-full rounded border border-light-outline-variant bg-light-surface-container-lowest text-body-sm px-gutter-sm py-1.5 focus:border-light-primary focus:ring-0">
+              <option value="Sí" selected>Sí</option>
+              <option value="No">No</option>
+            </select>
+          </div>
+          <div>
+            <label for="pt-weight" class="block text-label-md text-light-on-surface-variant mb-gutter-xs">Peso (kg)</label>
+            <input id="pt-weight" type="number" step="0.1" min="0" required value="18.4" class="w-full rounded border border-light-outline-variant bg-light-surface-container-lowest text-body-sm font-mono tabular-nums px-gutter-sm py-1.5 focus:border-light-primary focus:ring-0">
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-gutter-md">
+          <div>
+            <label for="pt-birth" class="block text-label-md text-light-on-surface-variant mb-gutter-xs">Fecha nacimiento / Edad</label>
+            <input id="pt-birth" type="text" required value="14 mar 2021 (5 años)" class="w-full rounded border border-light-outline-variant bg-light-surface-container-lowest text-body-sm px-gutter-sm py-1.5 focus:border-light-primary focus:ring-0">
+          </div>
+          <div>
+            <label for="pt-status" class="block text-label-md text-light-on-surface-variant mb-gutter-xs">Estado</label>
+            <select id="pt-status" class="w-full rounded border border-light-outline-variant bg-light-surface-container-lowest text-body-sm px-gutter-sm py-1.5 focus:border-light-primary focus:ring-0">
+              <option value="Activo" selected>Activo</option>
+              <option value="En tratamiento">En tratamiento</option>
+              <option value="Baja">Baja</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-gutter-md">
+          <div>
+            <label for="pt-owner" class="block text-label-md text-light-on-surface-variant mb-gutter-xs">Propietario / Entidad</label>
+            <input id="pt-owner" type="text" required value="Carlos Mendoza" class="w-full rounded border border-light-outline-variant bg-light-surface-container-lowest text-body-sm px-gutter-sm py-1.5 focus:border-light-primary focus:ring-0">
+          </div>
+          <div>
+            <label for="pt-phone" class="block text-label-md text-light-on-surface-variant mb-gutter-xs">Teléfono de contacto</label>
+            <input id="pt-phone" type="text" required value="612 340 891" class="w-full rounded border border-light-outline-variant bg-light-surface-container-lowest text-body-sm font-mono px-gutter-sm py-1.5 focus:border-light-primary focus:ring-0">
+          </div>
+        </div>
+
+        <div>
+          <label for="pt-alerts" class="block text-label-md text-light-on-surface-variant mb-gutter-xs">Alertas clínicas / Alergias</label>
+          <input id="pt-alerts" type="text" value="Precaución AINEs · Sensibilidad digestiva leve" class="w-full rounded border border-light-outline-variant bg-light-surface-container-lowest text-body-sm px-gutter-sm py-1.5 focus:border-light-primary focus:ring-0">
+        </div>
+
+        <div class="flex items-center justify-end gap-gutter-sm pt-gutter-md border-t border-light-outline-variant">
+          <button id="cancel-pet-modal-btn" type="button" class="px-gutter-md py-gutter-sm rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface font-label text-label-lg hover:bg-light-surface-container-low">Cancelar</button>
+          <button id="pet-submit-btn" type="submit" class="px-gutter-lg py-gutter-sm rounded bg-light-primary text-light-on-primary font-label text-label-lg hover:bg-light-primary-container">Guardar cambios</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: NUEVA PRESCRIPCIÓN (UNIFICADO CON CONSULTA / VISITA) -->
+  <div id="prescribe-modal" hidden role="dialog" aria-modal="true" aria-labelledby="prescribe-modal-title" class="fixed inset-0 z-50 flex items-center justify-center bg-light-on-surface/40 p-gutter-lg">
+    <div class="bg-light-surface-container-lowest border border-light-outline-variant rounded-lg w-full max-w-xl p-gutter-xl">
+      <div class="flex items-center justify-between pb-gutter-md mb-gutter-lg border-b border-light-outline-variant">
+        <div>
+          <h2 id="prescribe-modal-title" class="font-headline text-headline-md text-light-on-surface">Nueva prescripción</h2>
+          <p class="text-body-sm text-light-on-surface-variant">Se añadirá a la medicación activa del paciente</p>
+        </div>
+        <button id="close-prescribe-modal-btn" type="button" aria-label="Cerrar ventana" class="inline-flex items-center justify-center w-8 h-8 rounded text-light-on-surface-variant hover:bg-light-surface-container-low">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">close</span>
+        </button>
+      </div>
+
+      <form id="prescribe-modal-form" class="flex flex-col gap-gutter-md">
+        <div>
+          <label for="rxm-med" class="block text-label-md text-light-on-surface-variant mb-gutter-xs">Medicamento / Principio activo</label>
+          <input id="rxm-med" type="text" required placeholder="Ej. Omeprazol 20 mg cápsulas" class="w-full rounded border border-light-outline-variant bg-light-surface-container-lowest text-body-sm px-gutter-sm py-1.5 focus:border-light-primary focus:ring-0">
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-gutter-md">
+          <div>
+            <label for="rxm-dose" class="block text-label-md text-light-on-surface-variant mb-gutter-xs">Dosis por toma</label>
+            <input id="rxm-dose" type="text" required placeholder="Ej. 1 cápsula" class="w-full rounded border border-light-outline-variant bg-light-surface-container-lowest text-body-sm px-gutter-sm py-1.5 focus:border-light-primary focus:ring-0">
+          </div>
+          <div>
+            <label for="rxm-freq" class="block text-label-md text-light-on-surface-variant mb-gutter-xs">Frecuencia</label>
+            <select id="rxm-freq" class="w-full rounded border border-light-outline-variant bg-light-surface-container-lowest text-body-sm px-gutter-sm py-1.5 focus:border-light-primary focus:ring-0">
+              <option value="cada 24 h">Cada 24 h</option>
+              <option value="cada 12 h">Cada 12 h</option>
+              <option value="cada 8 h">Cada 8 h</option>
+              <option value="dosis única">Dosis única</option>
+            </select>
+          </div>
+          <div>
+            <label for="rxm-days" class="block text-label-md text-light-on-surface-variant mb-gutter-xs">Duración</label>
+            <input id="rxm-days" type="text" required placeholder="Ej. 10 días" class="w-full rounded border border-light-outline-variant bg-light-surface-container-lowest text-body-sm px-gutter-sm py-1.5 focus:border-light-primary focus:ring-0">
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
+          <div>
+            <label for="rxm-route" class="block text-label-md text-light-on-surface-variant mb-gutter-xs">Vía de administración</label>
+            <select id="rxm-route" class="w-full rounded border border-light-outline-variant bg-light-surface-container-lowest text-body-sm px-gutter-sm py-1.5 focus:border-light-primary focus:ring-0">
+              <option value="Vía oral">Vía oral</option>
+              <option value="Vía tópica">Vía tópica</option>
+              <option value="Vía ótica / oftálmica">Vía ótica / oftálmica</option>
+              <option value="Subcutánea">Subcutánea</option>
+            </select>
+          </div>
+          <div>
+            <label for="rxm-notes" class="block text-label-md text-light-on-surface-variant mb-gutter-xs">Observaciones / Pauta</label>
+            <input id="rxm-notes" type="text" placeholder="Ej. Administrar en ayunas" class="w-full rounded border border-light-outline-variant bg-light-surface-container-lowest text-body-sm px-gutter-sm py-1.5 focus:border-light-primary focus:ring-0">
+          </div>
+        </div>
+
+        <div class="flex items-center justify-end gap-gutter-sm pt-gutter-md border-t border-light-outline-variant">
+          <button id="cancel-prescribe-modal-btn" type="button" class="px-gutter-md py-gutter-sm rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface font-label text-label-lg hover:bg-light-surface-container-low">Cancelar</button>
+          <button type="submit" class="px-gutter-lg py-gutter-sm rounded bg-light-primary text-light-on-primary font-label text-label-lg hover:bg-light-primary-container">Añadir prescripción</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const visitsData = [
+        {
+          id: 'V-2026-0413',
+          date: '17 dic 2026',
+          time: '11:30',
+          type: 'Consulta general',
+          vet: 'Dra. Marta Gómez',
+          weight: '18,4 kg',
+          temp: '38,7 °C',
+          reason: 'Cojera intermitente en extremidad posterior derecha desde hace 48 h y ligera apatía.',
+          diagnosis: 'Distensión ligamentosa leve en rodilla derecha (sin rotura de LCA en estudio radiográfico).',
+          treatment: 'Reposo relativo 10 días · Omeprazol 20 mg/24 h · Condroprotector articular 1 comp./día.',
+          tests: 'Radiografía EPD (2 proyecciones) · Panel bioquímico · Test Leishmania (-)',
+          billing: 'Pendiente · 131,30 €',
+          billingCls: 'bg-status-waiting-bg text-status-waiting-fg'
+        },
+        {
+          id: 'V-2026-0311',
+          date: '08 oct 2026',
+          time: '17:15',
+          type: 'Vacunación',
+          vet: 'Dra. Elena Pastor',
+          weight: '18,1 kg',
+          temp: '38,5 °C',
+          reason: 'Revacunación anual polivalente + rabia y desparasitación interna.',
+          diagnosis: 'Exploración física normal. Apta para vacunación anual.',
+          treatment: 'Nobivac DHPPi + RL (Lote A482B1) · Milbemax perros 1 comp.',
+          tests: 'Sin pruebas complementarias',
+          billing: 'Cobrada · 62,00 €',
+          billingCls: 'bg-status-confirmed-bg text-status-confirmed-fg'
+        },
+        {
+          id: 'V-2026-0194',
+          date: '14 jun 2026',
+          time: '20:40',
+          type: 'Urgencia',
+          vet: 'Dr. Alejandro Vidal',
+          weight: '17,9 kg',
+          temp: '39,1 °C',
+          reason: 'Vómitos agudos tras ingesta de restos orgánicos en parque.',
+          diagnosis: 'Gastroenteritis aguda leve sin signos de obstrucción ni cuerpo extraño.',
+          treatment: 'Maropitant 1 mg/kg SC en clínica · Dieta blanda 72 h · Omeprazol 20 mg.',
+          tests: 'Ecografía abdominal rápida · Rx simple abdomen',
+          billing: 'Cobrada · 118,50 €',
+          billingCls: 'bg-status-confirmed-bg text-status-confirmed-fg'
+        },
+        {
+          id: 'V-2025-0882',
+          date: '22 nov 2025',
+          time: '10:00',
+          type: 'Revisión',
+          vet: 'Dra. Marta Gómez',
+          weight: '18,0 kg',
+          temp: '38,4 °C',
+          reason: 'Control dermatológico por prurito estacional leve en zona abdominal.',
+          diagnosis: 'Dermatitis alérgica estacional controlada.',
+          treatment: 'Champú Douxo S3 Calm 2 baños/semana · Ácidos grasos Omega-3.',
+          tests: 'Raspado cutáneo negativo',
+          billing: 'Cobrada · 48,00 €',
+          billingCls: 'bg-status-confirmed-bg text-status-confirmed-fg'
+        },
+        {
+          id: 'V-2024-0510',
+          date: '11 abr 2024',
+          time: '09:30',
+          type: 'Cirugía',
+          vet: 'Dr. Alejandro Vidal',
+          weight: '17,2 kg',
+          temp: '38,3 °C',
+          reason: 'Ovariohisterectomía programada.',
+          diagnosis: 'Procedimiento quirúrgico sin incidencias. Recuperación anestésica óptima.',
+          treatment: 'Amoxicilina/Clavulánico 7 días · Revisión y retirada de puntos a los 10 días.',
+          tests: 'Analítica prequirúrgica completa (en rango)',
+          billing: 'Cobrada · 245,00 €',
+          billingCls: 'bg-status-confirmed-bg text-status-confirmed-fg'
+        }
+      ];
+
+      const TYPE_BADGES = {
+        'Consulta general': 'bg-status-scheduled-bg text-status-scheduled-fg',
+        'Vacunación': 'bg-status-confirmed-bg text-status-confirmed-fg',
+        'Urgencia': 'bg-status-cancelled-bg text-status-cancelled-fg',
+        'Cirugía': 'bg-status-consulting-bg text-status-consulting-fg',
+        'Revisión': 'bg-status-finished-bg text-status-finished-fg'
+      };
+
+      const sidebar = document.getElementById('app-sidebar');
+      const toggleBtn = document.getElementById('toggle-sidebar-btn');
+      const toggleIcon = document.getElementById('toggle-sidebar-icon');
+      toggleBtn.addEventListener('click', function () {
+        const collapsed = sidebar.classList.toggle('sidebar-collapsed');
+        sidebar.classList.toggle('w-56', !collapsed);
+        sidebar.classList.toggle('w-16', collapsed);
+        toggleIcon.textContent = collapsed ? 'left_panel_open' : 'left_panel_close';
+        toggleBtn.setAttribute('aria-label', collapsed ? 'Expandir menú lateral' : 'Contraer menú lateral');
+      });
+
+      const tabButtons = document.querySelectorAll('.tab-btn');
+      const panels = {
+        visitas: document.getElementById('tab-visitas'),
+        vacunas: document.getElementById('tab-vacunas'),
+        analiticas: document.getElementById('tab-analiticas'),
+        medicacion: document.getElementById('tab-medicacion')
+      };
+
+      function switchTab(target) {
+        tabButtons.forEach(b => {
+          const active = b.dataset.tab === target;
+          b.setAttribute('aria-selected', String(active));
+          b.classList.toggle('border-light-primary', active);
+          b.classList.toggle('text-light-primary', active);
+          b.classList.toggle('border-transparent', !active);
+          b.classList.toggle('text-light-on-surface-variant', !active);
+        });
+        Object.keys(panels).forEach(k => {
+          panels[k].hidden = k !== target;
+        });
+      }
+
+      tabButtons.forEach(btn => {
+        btn.addEventListener('click', function () {
+          switchTab(btn.dataset.tab);
+        });
+      });
+
+      const medicationsData = [
+        { med: 'Omeprazol 20 mg cápsulas', dose: '1 cápsula', freq: 'cada 24 h', days: '10 días (17–26 dic 2026)', route: 'Vía oral', notes: 'En ayunas', issued: false },
+        { med: 'Condroprotector articular', dose: '1 comprimido', freq: 'cada 24 h', days: '30 días (17 dic 2026 – 16 ene 2027)', route: 'Vía oral', notes: 'Con comida', issued: false }
+      ];
+
+      const medicationList = document.getElementById('medication-list');
+      const prescribeModal = document.getElementById('prescribe-modal');
+      const prescribeModalForm = document.getElementById('prescribe-modal-form');
+
+      function renderMedications() {
+        if (!medicationsData.length) {
+          medicationList.innerHTML = '<p class="p-gutter-md rounded border border-light-outline-variant bg-light-surface-container-low text-body-sm text-light-on-surface-variant">Sin prescripciones activas.</p>';
+          return;
+        }
+        medicationList.innerHTML = medicationsData.map((r, idx) => `
+          <div class="p-gutter-md rounded border border-light-outline-variant bg-light-surface-container-low flex flex-wrap items-center justify-between gap-gutter-md">
+            <div class="min-w-0">
+              <p class="font-title text-title-md text-light-on-surface">${r.med} · <span class="font-mono text-body-sm">${r.dose} ${r.freq}</span></p>
+              <p class="text-body-sm text-light-on-surface-variant">${r.route} · Duración: ${r.days}${r.notes ? ' · ' + r.notes : ''}</p>
+            </div>
+            <div class="flex items-center gap-gutter-sm">
+              <span class="px-gutter-sm py-0.5 rounded-sm bg-status-consulting-bg text-status-consulting-fg text-label-md font-semibold">Activa</span>
+              <button type="button" data-rx-print="${idx}" class="issue-rx-btn inline-flex items-center gap-1 px-gutter-sm py-1 rounded border ${r.issued ? 'border-status-confirmed-fg bg-status-confirmed-bg text-status-confirmed-fg' : 'border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface hover:bg-light-surface-container'} text-label-md font-semibold transition-colors duration-state-change">
+                <span class="material-symbols-outlined text-[15px]" aria-hidden="true">${r.issued ? 'check_circle' : 'description'}</span>
+                <span>${r.issued ? 'Receta emitida' : 'Emitir receta'}</span>
+              </button>
+              <button type="button" data-rx-del="${idx}" aria-label="Eliminar prescripción" class="del-rx-btn text-light-on-surface-variant hover:text-status-cancelled-fg">
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">delete</span>
+              </button>
+            </div>
+          </div>
+        `).join('');
+
+        medicationList.querySelectorAll('.issue-rx-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const item = medicationsData[Number(btn.dataset.rxPrint)];
+            if (item) {
+              item.issued = true;
+              renderMedications();
+            }
+          });
+        });
+
+        medicationList.querySelectorAll('.del-rx-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            medicationsData.splice(Number(btn.dataset.rxDel), 1);
+            renderMedications();
+          });
+        });
+      }
+
+      document.getElementById('open-prescribe-btn').addEventListener('click', function () {
+        prescribeModalForm.reset();
+        prescribeModal.hidden = false;
+        document.getElementById('rxm-med').focus();
+      });
+      document.getElementById('close-prescribe-modal-btn').addEventListener('click', () => { prescribeModal.hidden = true; });
+      document.getElementById('cancel-prescribe-modal-btn').addEventListener('click', () => { prescribeModal.hidden = true; });
+
+      prescribeModalForm.addEventListener('submit', function (e) {
+        e.preventDefault();
+        const med = document.getElementById('rxm-med').value.trim();
+        const dose = document.getElementById('rxm-dose').value.trim();
+        const freq = document.getElementById('rxm-freq').value;
+        const days = document.getElementById('rxm-days').value.trim();
+        const route = document.getElementById('rxm-route').value;
+        const notes = document.getElementById('rxm-notes').value.trim();
+        if (!med || !dose || !days) return;
+
+        medicationsData.unshift({ med, dose, freq, days, route, notes, issued: false });
+        renderMedications();
+        prescribeModal.hidden = true;
+      });
+
+      renderMedications();
+
+      const searchInput = document.getElementById('hc-search');
+      const typeFilter = document.getElementById('hc-type-filter');
+      const listEl = document.getElementById('visits-list');
+      const countEl = document.getElementById('visits-count');
+
+      function renderVisits() {
+        const q = searchInput.value.trim().toLowerCase();
+        const type = typeFilter.value;
+        const filtered = visitsData.filter(v => {
+          const matchType = type === 'all' || v.type === type;
+          const matchText = !q || [v.reason, v.diagnosis, v.treatment, v.vet, v.tests, v.date].join(' ').toLowerCase().includes(q);
+          return matchType && matchText;
+        });
+
+        countEl.textContent = `${filtered.length} ${filtered.length === 1 ? 'visita registrada' : 'visitas registradas'}`;
+
+        listEl.innerHTML = filtered.map(v => {
+          const tCls = TYPE_BADGES[v.type] || TYPE_BADGES['Consulta general'];
+          return `
+            <a href="../consulta-visita/ConsultaVisita.html?from=historial&visit=${v.id}" class="block px-gutter-lg py-gutter-md hover:bg-light-surface-container-low transition-colors duration-state-change focus-visible:outline focus-visible:outline-2 focus-visible:outline-light-primary">
+              <div class="flex flex-wrap items-center justify-between gap-gutter-sm mb-gutter-sm">
+                <div class="flex flex-wrap items-center gap-gutter-sm">
+                  <span class="font-mono text-mono-md font-semibold text-light-on-surface tabular-nums">${v.date} · ${v.time}</span>
+                  <span class="px-gutter-sm py-0.5 rounded-sm text-label-md font-semibold ${tCls}">${v.type}</span>
+                  <span class="text-body-sm text-light-on-surface-variant">${v.vet}</span>
+                  <span class="text-label-md font-mono text-light-on-surface-variant tabular-nums">Peso: ${v.weight} · Temp: ${v.temp}</span>
+                </div>
+                <div class="flex items-center gap-gutter-sm">
+                  <span class="px-gutter-sm py-0.5 rounded-sm text-label-md font-semibold ${v.billingCls}">${v.billing}</span>
+                  <span class="inline-flex items-center gap-0.5 text-label-md font-semibold text-light-primary">
+                    <span>Abrir visita</span>
+                    <span class="material-symbols-outlined text-[16px]" aria-hidden="true">chevron_right</span>
+                  </span>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 lg:grid-cols-3 gap-gutter-md text-body-sm">
+                <div>
+                  <span class="block text-label-md text-light-on-surface-variant">Motivo y diagnóstico</span>
+                  <p class="font-medium text-light-on-surface">${v.reason}</p>
+                  <p class="text-light-on-surface-variant mt-0.5">${v.diagnosis}</p>
+                </div>
+                <div>
+                  <span class="block text-label-md text-light-on-surface-variant">Tratamiento / Medicación</span>
+                  <p class="text-light-on-surface">${v.treatment}</p>
+                </div>
+                <div>
+                  <span class="block text-label-md text-light-on-surface-variant">Pruebas realizadas</span>
+                  <p class="text-light-on-surface-variant">${v.tests}</p>
+                </div>
+              </div>
+            </a>
+          `;
+        }).join('');
+      }
+
+      searchInput.addEventListener('input', renderVisits);
+      typeFilter.addEventListener('change', renderVisits);
+
+      const petModal = document.getElementById('pet-modal');
+      const petForm = document.getElementById('pet-form');
+      document.getElementById('edit-pet-btn').addEventListener('click', () => { petModal.hidden = false; });
+      document.getElementById('close-pet-modal-btn').addEventListener('click', () => { petModal.hidden = true; });
+      document.getElementById('cancel-pet-modal-btn').addEventListener('click', () => { petModal.hidden = true; });
+
+      petForm.addEventListener('submit', function (e) {
+        e.preventDefault();
+        const name = document.getElementById('pt-name').value.trim();
+        const species = document.getElementById('pt-species').value;
+        const breed = document.getElementById('pt-breed').value.trim();
+        const chip = document.getElementById('pt-chip').value.trim();
+        const sex = document.getElementById('pt-sex').value;
+        const neutered = document.getElementById('pt-neutered').value;
+        const weight = Number(document.getElementById('pt-weight').value);
+        const birth = document.getElementById('pt-birth').value.trim();
+        const owner = document.getElementById('pt-owner').value.trim();
+        const phone = document.getElementById('pt-phone').value.trim();
+
+        const sexLabel = sex + (neutered === 'Sí' ? ' est.' : '');
+        const ageMatch = birth.match(/\(([^)]+)\)/);
+        const ageText = ageMatch ? ageMatch[1] : birth;
+
+        document.getElementById('hc-title').textContent = `Historial Clínico · ${name}`;
+        document.getElementById('hc-pet-species-breed').textContent = `${species} · ${breed}`;
+        document.getElementById('hc-pet-sex-age').textContent = `${sexLabel} · ${ageText}`;
+        document.getElementById('hc-pet-weight').textContent = `${weight.toFixed(1).replace('.', ',')} kg`;
+        document.getElementById('hc-pet-chip').textContent = chip || 'Sin microchip';
+        document.getElementById('hc-owner-name').textContent = owner;
+        document.getElementById('hc-owner-phone').textContent = phone;
+
+        const newVisitBtn = document.getElementById('new-visit-btn');
+        if (newVisitBtn) {
+          const params = new URLSearchParams({
+            from: 'historial',
+            mode: 'new',
+            patient: name,
+            species,
+            breed,
+            age: ageText,
+            weight: weight.toFixed(1).replace('.', ','),
+            owner,
+            phone
+          });
+          newVisitBtn.href = `../consulta-visita/ConsultaVisita.html?${params.toString()}`;
+        }
+
+        petModal.hidden = true;
+      });
+
+      renderVisits();
+    })();
+  </script>
+</body>
+</html>

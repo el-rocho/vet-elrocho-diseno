@@ -1,0 +1,1008 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Productos — VetCore</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" src="../../tailwind.config.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Source+Code+Pro:wght@600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+    .sidebar-collapsed .nav-label,
+    .sidebar-collapsed .brand-text {
+      display: none;
+    }
+    .sidebar-collapsed .nav-item {
+      justify-content: center;
+      padding-left: 0;
+      padding-right: 0;
+    }
+    .sidebar-collapsed .brand-row {
+      justify-content: center;
+    }
+  </style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+
+  <div class="flex min-h-screen w-full bg-light-surface">
+
+    <!-- MENÚ LATERAL IZQUIERDO (Mismo shell que el resto de módulos) -->
+    <aside id="app-sidebar" aria-label="Menú principal" class="w-56 shrink-0 min-h-screen bg-light-surface-container-lowest border-r border-light-outline-variant flex flex-col justify-between transition-colors duration-state-change">
+      <div>
+        <div class="h-14 px-gutter-lg border-b border-light-outline-variant flex items-center justify-between brand-row">
+          <a href="../agenda-principal/AgendaPrincipal.html" class="flex items-center gap-gutter-sm text-light-on-surface focus-visible:outline focus-visible:outline-2 focus-visible:outline-light-primary rounded-sm">
+            <span class="inline-flex items-center justify-center w-8 h-8 rounded bg-light-primary text-light-on-primary shrink-0" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 5v14M5 12h14"/>
+                <circle cx="12" cy="12" r="9" stroke-opacity="0.35"/>
+              </svg>
+            </span>
+            <span class="brand-text font-headline text-headline-md text-light-on-surface tracking-tight" data-design-text-token="headline-md">VetCore</span>
+          </a>
+        </div>
+
+        <nav class="p-gutter-sm flex flex-col gap-gutter-xs" aria-label="Módulos de la clínica">
+          <a href="../agenda-principal/AgendaPrincipal.html" data-nav="Agenda" class="nav-item w-full flex items-center gap-gutter-md px-gutter-md py-gutter-sm rounded text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-on-surface transition-colors duration-state-change text-left" title="Agenda">
+            <span class="material-symbols-outlined text-[20px] shrink-0" aria-hidden="true">home</span>
+            <span class="nav-label font-label text-label-lg" data-design-text-token="label-lg">Agenda</span>
+          </a>
+          <a href="../clientes/Clientes.html" data-nav="Clientes" class="nav-item w-full flex items-center gap-gutter-md px-gutter-md py-gutter-sm rounded text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-on-surface transition-colors duration-state-change text-left" title="Clientes">
+            <span class="material-symbols-outlined text-[20px] shrink-0" aria-hidden="true">group</span>
+            <span class="nav-label font-label text-label-lg" data-design-text-token="label-lg">Clientes</span>
+          </a>
+
+          <a href="../mascotas/Mascotas.html" data-nav="Mascotas" class="nav-item w-full flex items-center gap-gutter-md px-gutter-md py-gutter-sm rounded text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-on-surface transition-colors duration-state-change text-left" title="Mascotas">
+            <span class="material-symbols-outlined text-[20px] shrink-0" aria-hidden="true">pets</span>
+            <span class="nav-label font-label text-label-lg" data-design-text-token="label-lg">Mascotas</span>
+          </a>
+
+          <a href="../ventas/Ventas.html" data-nav="Ventas" class="nav-item w-full flex items-center gap-gutter-md px-gutter-md py-gutter-sm rounded text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-on-surface transition-colors duration-state-change text-left" title="Ventas">
+            <span class="material-symbols-outlined text-[20px] shrink-0" aria-hidden="true">point_of_sale</span>
+            <span class="nav-label font-label text-label-lg" data-design-text-token="label-lg">Ventas</span>
+          </a>
+
+          <a href="../facturacion/Facturacion.html" data-nav="Facturación" class="nav-item w-full flex items-center gap-gutter-md px-gutter-md py-gutter-sm rounded text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-on-surface transition-colors duration-state-change text-left" title="Facturación">
+            <span class="material-symbols-outlined text-[20px] shrink-0" aria-hidden="true">receipt_long</span>
+            <span class="nav-label font-label text-label-lg" data-design-text-token="label-lg">Facturación</span>
+          </a>
+
+          <a href="../medicamentos/Medicamentos.html" data-nav="Medicamentos" class="nav-item w-full flex items-center gap-gutter-md px-gutter-md py-gutter-sm rounded text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-on-surface transition-colors duration-state-change text-left" title="Medicamentos">
+            <span class="material-symbols-outlined text-[20px] shrink-0" aria-hidden="true">medication</span>
+            <span class="nav-label font-label text-label-lg" data-design-text-token="label-lg">Medicamentos</span>
+          </a>
+
+          <button type="button" data-nav="Productos" aria-current="page" class="nav-item w-full flex items-center gap-gutter-md px-gutter-md py-gutter-sm rounded bg-light-secondary-container text-light-on-secondary-container transition-colors duration-state-change text-left" title="Productos">
+            <span class="material-symbols-outlined text-[20px] shrink-0" aria-hidden="true">inventory_2</span>
+            <span class="nav-label font-label text-label-lg" data-design-text-token="label-lg">Productos</span>
+          </button>
+
+          <div class="my-gutter-xs border-t border-light-outline-variant"></div>
+
+          <button type="button" data-nav="Más funciones" class="nav-item w-full flex items-center gap-gutter-md px-gutter-md py-gutter-sm rounded text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-on-surface transition-colors duration-state-change text-left" title="Más funciones">
+            <span class="material-symbols-outlined text-[20px] shrink-0" aria-hidden="true">apps</span>
+            <span class="nav-label font-label text-label-lg" data-design-text-token="label-lg">Más funciones</span>
+          </button>
+        </nav>
+      </div>
+
+      <div class="p-gutter-sm border-t border-light-outline-variant">
+        <button id="toggle-sidebar-btn" type="button" aria-label="Contraer menú lateral" class="nav-item w-full flex items-center gap-gutter-md px-gutter-md py-gutter-sm rounded text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-on-surface transition-colors duration-state-change text-left" title="Contraer menú">
+          <span id="toggle-sidebar-icon" class="material-symbols-outlined text-[20px] shrink-0" aria-hidden="true">left_panel_close</span>
+          <span class="nav-label font-label text-label-md" data-design-text-token="label-md">Contraer menú</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- CONTENEDOR DERECHO -->
+    <div class="flex-1 min-w-0 flex flex-col">
+
+      <!-- BARRA SUPERIOR COMPACTA -->
+      <header class="h-14 bg-light-surface-container-lowest border-b border-light-outline-variant px-page-margin flex items-center justify-between gap-gutter-lg shrink-0">
+        <div class="relative flex-1 max-w-xl">
+          <form
+            data-component-id="searchbar-standard"
+            data-component-type="searchbar"
+            data-component-variant="standard"
+            role="search"
+            class="flex items-center w-full bg-light-surface-container-low border border-light-outline-variant rounded px-gutter-md py-gutter-xs focus-within:bg-light-surface-container-lowest focus-within:border-light-primary transition-colors duration-state-change"
+          >
+            <span class="material-symbols-outlined text-[18px] text-light-on-surface-variant mr-gutter-sm" aria-hidden="true">search</span>
+            <input
+              type="search"
+              aria-label="Buscar cliente, mascota o teléfono"
+              placeholder="Buscar cliente, mascota o teléfono..."
+              autocomplete="off"
+              class="w-full bg-transparent border-0 p-0 text-body-sm text-light-on-surface placeholder:text-light-on-surface-variant focus:ring-0"
+            />
+            <span class="ml-gutter-sm text-label-md font-mono text-light-on-surface-variant bg-light-surface-container-lowest border border-light-outline-variant rounded-sm px-gutter-xs py-0.5 shrink-0" data-design-text-token="label-md">Ctrl K</span>
+          </form>
+        </div>
+
+        <div class="flex items-center gap-gutter-md shrink-0">
+          <a
+            href="../agenda-principal/AgendaPrincipal.html"
+            data-component-id="button-with-icon"
+            data-component-type="button"
+            data-component-variant="with-icon"
+            class="inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-gutter-sm rounded bg-light-primary text-light-on-primary font-label text-label-lg hover:bg-light-primary-container focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-primary transition-colors duration-state-change"
+          >
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">add</span>
+            <span data-design-text-token="label-lg">Nueva cita</span>
+          </a>
+
+          <a
+            href="../consulta-visita/ConsultaVisita.html"
+            data-component-id="button-with-icon"
+            data-component-type="button"
+            data-component-variant="with-icon"
+            class="inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-gutter-sm rounded bg-light-primary text-light-on-primary font-label text-label-lg hover:bg-light-primary-container focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-primary transition-colors duration-state-change"
+          >
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">add</span>
+            <span data-design-text-token="label-lg">Nueva Visita / Consulta</span>
+          </a>
+
+          <button
+            data-component-id="button-icon"
+            data-component-type="button"
+            data-component-variant="icon"
+            type="button"
+            aria-label="Notificaciones: 3 pendientes"
+            class="relative inline-flex items-center justify-center w-9 h-9 rounded bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-on-surface focus-visible:outline focus-visible:outline-2 focus-visible:outline-light-primary transition-colors duration-state-change"
+          >
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">notifications</span>
+            <span
+              data-component-id="badge-numeric"
+              data-component-type="badge"
+              data-component-variant="numeric"
+              aria-hidden="true"
+              class="absolute -top-1.5 -right-1.5 inline-flex items-center justify-center min-w-4 h-4 px-1 rounded-full bg-light-primary text-light-on-primary tabular-nums"
+            >
+              <span data-design-text-token="label-md" class="text-label-md leading-none">3</span>
+            </span>
+          </button>
+
+          <div class="h-6 w-px bg-light-outline-variant" aria-hidden="true"></div>
+
+          <div class="flex items-center gap-gutter-sm">
+            <span class="inline-flex items-center justify-center w-8 h-8 rounded-full bg-light-secondary-container text-light-on-secondary-container font-label text-label-md font-semibold" aria-hidden="true">MG</span>
+            <div class="flex flex-col leading-tight">
+              <span class="font-label text-label-lg text-light-on-surface" data-design-text-token="label-lg">Dra. Marta Gómez</span>
+              <span class="text-label-md text-light-on-surface-variant" data-design-text-token="label-md">Veterinaria · Consulta 1</span>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <!-- ÁREA CENTRAL: CATÁLOGO DE PRODUCTOS Y TIENDA + DETALLE -->
+      <main class="flex-1 p-page-margin grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_380px] gap-gutter-xl items-start">
+
+        <!-- LISTADO DE PRODUCTOS -->
+        <section aria-labelledby="prods-heading" class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md flex flex-col">
+          <!-- Cabecera y filtros -->
+          <div class="px-gutter-lg py-gutter-md border-b border-light-outline-variant flex flex-wrap items-center justify-between gap-gutter-md">
+            <div class="flex flex-wrap items-center gap-gutter-md">
+              <h1 id="prods-heading" data-component-id="typography-display" data-component-type="typography" data-component-variant="display" data-design-text-token="headline-lg" class="font-headline text-headline-lg text-light-on-surface">
+                Productos
+              </h1>
+              <span id="prods-count" class="text-body-sm text-light-on-surface-variant tabular-nums">10 productos</span>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-gutter-sm">
+              <div class="flex items-center bg-light-surface-container-low border border-light-outline-variant rounded px-gutter-md py-1 focus-within:border-light-primary">
+                <span class="material-symbols-outlined text-[16px] text-light-on-surface-variant mr-gutter-xs" aria-hidden="true">search</span>
+                <input id="prod-search-input" type="search" aria-label="Buscar producto" placeholder="Nombre, SKU o marca..." class="w-56 bg-transparent border-0 p-0 text-body-sm text-light-on-surface placeholder:text-light-on-surface-variant focus:ring-0">
+              </div>
+
+              <label for="prod-stock-filter" class="sr-only">Filtrar por stock</label>
+              <select id="prod-stock-filter" class="bg-light-surface-container-low border border-light-outline-variant rounded text-body-sm text-light-on-surface px-gutter-md py-1.5 focus:border-light-primary focus:ring-0">
+                <option value="all">Todos</option>
+                <option value="available">Disponibles</option>
+                <option value="low">Stock bajo</option>
+                <option value="out">Agotados</option>
+              </select>
+
+              <button id="new-prod-btn" type="button" class="inline-flex items-center gap-gutter-xs px-gutter-md py-1.5 rounded bg-light-primary text-light-on-primary font-label text-label-lg hover:bg-light-primary-container transition-colors duration-state-change">
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">add</span>
+                <span data-design-text-token="label-lg">Nuevo producto</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Pestañas dinámicas por categoría (configurables por la clínica) -->
+          <div class="px-gutter-lg pt-gutter-sm border-b border-light-outline-variant flex flex-wrap items-center justify-between gap-gutter-md bg-light-surface-container-lowest">
+            <div id="prod-tabs" role="tablist" aria-label="Categoría de producto" class="flex flex-wrap items-center gap-gutter-lg">
+            </div>
+            <button id="add-cat-btn" type="button" class="mb-gutter-xs inline-flex items-center gap-1 px-gutter-sm py-1 rounded border border-light-outline-variant bg-light-surface-container-low text-label-md text-light-on-surface-variant hover:text-light-on-surface hover:bg-light-surface-container">
+              <span class="material-symbols-outlined text-[15px]" aria-hidden="true">tune</span>
+              <span>Categorías</span>
+            </button>
+          </div>
+
+          <!-- Cabecera de columnas -->
+          <div class="hidden xl:grid grid-cols-[minmax(0,2.2fr)_112px_90px_minmax(0,0.9fr)_68px_54px_86px] gap-gutter-sm items-center px-gutter-md py-gutter-sm bg-light-surface-container-low border-b border-light-outline-variant text-label-md text-light-on-surface-variant font-semibold">
+            <span>Producto</span>
+            <span>Categoría</span>
+            <span>SKU</span>
+            <span>Marca</span>
+            <span class="text-right">PVP</span>
+            <span class="text-right">Stock</span>
+            <span>Estado</span>
+          </div>
+
+          <!-- Filas de productos -->
+          <div id="prods-list" class="divide-y divide-light-outline-variant">
+          </div>
+
+          <!-- Paginador -->
+          <div id="prods-pagination" class="px-gutter-lg py-gutter-sm border-t border-light-outline-variant bg-light-surface-container-low flex flex-wrap items-center justify-between gap-gutter-sm text-body-sm text-light-on-surface-variant">
+          </div>
+        </section>
+
+        <!-- PANEL LATERAL: DETALLE DE PRODUCTO, PRECIO Y STOCK -->
+        <aside id="prod-detail-panel" aria-label="Detalle del producto seleccionado" class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-lg flex flex-col gap-gutter-lg">
+        </aside>
+
+      </main>
+    </div>
+  </div>
+
+  <!-- MODAL: NUEVO / EDITAR PRODUCTO -->
+  <div id="prod-modal" hidden role="dialog" aria-modal="true" aria-labelledby="prod-modal-title" class="fixed inset-0 z-50 flex items-center justify-center bg-light-on-surface/40 p-gutter-lg">
+    <div class="bg-light-surface-container-lowest border border-light-outline-variant rounded-lg w-full max-w-xl p-gutter-xl">
+      <div class="flex items-center justify-between pb-gutter-md mb-gutter-lg border-b border-light-outline-variant">
+        <h2 id="prod-modal-title" class="font-headline text-headline-md text-light-on-surface">Nuevo producto</h2>
+        <button id="close-prod-modal-btn" type="button" aria-label="Cerrar ventana" class="inline-flex items-center justify-center w-8 h-8 rounded text-light-on-surface-variant hover:bg-light-surface-container-low">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">close</span>
+        </button>
+      </div>
+
+      <form id="prod-form" class="flex flex-col gap-gutter-md">
+        <div class="grid grid-cols-1 sm:grid-cols-[minmax(0,1fr)_150px] gap-gutter-md">
+          <div>
+            <label for="p-name" class="block text-label-md text-light-on-surface-variant mb-gutter-xs">Nombre del producto</label>
+            <input id="p-name" type="text" required placeholder="Ej. Royal Canin Renal Canine" class="w-full rounded border border-light-outline-variant bg-light-surface-container-lowest text-body-sm px-gutter-sm py-1.5 focus:border-light-primary focus:ring-0">
+          </div>
+          <div>
+            <label for="p-sku" class="block text-label-md text-light-on-surface-variant mb-gutter-xs">SKU</label>
+            <input id="p-sku" type="text" required placeholder="Ej. RC-REN-7K" class="w-full rounded border border-light-outline-variant bg-light-surface-container-lowest text-body-sm font-mono px-gutter-sm py-1.5 focus:border-light-primary focus:ring-0">
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-gutter-md">
+          <div>
+            <label for="p-format" class="block text-label-md text-light-on-surface-variant mb-gutter-xs">Formato / Presentación</label>
+            <input id="p-format" type="text" required placeholder="Ej. Saco 7 kg" class="w-full rounded border border-light-outline-variant bg-light-surface-container-lowest text-body-sm px-gutter-sm py-1.5 focus:border-light-primary focus:ring-0">
+          </div>
+          <div>
+            <label for="p-category" class="block text-label-md text-light-on-surface-variant mb-gutter-xs">Categoría</label>
+            <select id="p-category" class="w-full rounded border border-light-outline-variant bg-light-surface-container-lowest text-body-sm px-gutter-sm py-1.5 focus:border-light-primary focus:ring-0">
+              <option value="Alimentación">Alimentación</option>
+              <option value="Higiene">Higiene</option>
+              <option value="Accesorios">Accesorios</option>
+              <option value="Antiparasitarios">Antiparasitarios</option>
+              <option value="Material clínico">Material clínico</option>
+            </select>
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-gutter-md">
+          <div>
+            <label for="p-brand" class="block text-label-md text-light-on-surface-variant mb-gutter-xs">Marca / Proveedor</label>
+            <input id="p-brand" type="text" required placeholder="Ej. Royal Canin" class="w-full rounded border border-light-outline-variant bg-light-surface-container-lowest text-body-sm px-gutter-sm py-1.5 focus:border-light-primary focus:ring-0">
+          </div>
+          <div>
+            <label for="p-ean" class="block text-label-md text-light-on-surface-variant mb-gutter-xs">Código de barras (EAN)</label>
+            <input id="p-ean" type="text" placeholder="Ej. 3182550711043" class="w-full rounded border border-light-outline-variant bg-light-surface-container-lowest text-body-sm font-mono px-gutter-sm py-1.5 focus:border-light-primary focus:ring-0">
+          </div>
+        </div>
+        <div class="grid grid-cols-3 gap-gutter-md">
+          <div>
+            <label for="p-pvp" class="block text-label-md text-light-on-surface-variant mb-gutter-xs">PVP (€)</label>
+            <input id="p-pvp" type="number" step="0.01" min="0" required placeholder="54.90" class="w-full rounded border border-light-outline-variant bg-light-surface-container-lowest text-body-sm font-mono tabular-nums px-gutter-sm py-1.5 focus:border-light-primary focus:ring-0">
+          </div>
+          <div>
+            <label for="p-iva" class="block text-label-md text-light-on-surface-variant mb-gutter-xs">IVA</label>
+            <select id="p-iva" class="w-full rounded border border-light-outline-variant bg-light-surface-container-lowest text-body-sm px-gutter-sm py-1.5 focus:border-light-primary focus:ring-0">
+              <option value="10%">10% (Reducido)</option>
+              <option value="21%">21% (General)</option>
+            </select>
+          </div>
+          <div>
+            <label for="p-stock" class="block text-label-md text-light-on-surface-variant mb-gutter-xs">Stock (ud.)</label>
+            <input id="p-stock" type="number" min="0" required value="8" class="w-full rounded border border-light-outline-variant bg-light-surface-container-lowest text-body-sm font-mono tabular-nums px-gutter-sm py-1.5 focus:border-light-primary focus:ring-0">
+          </div>
+        </div>
+        <div>
+          <label for="p-location" class="block text-label-md text-light-on-surface-variant mb-gutter-xs">Ubicación en tienda / almacén</label>
+          <input id="p-location" type="text" placeholder="Ej. Tienda recepción · Estantería dietas" class="w-full rounded border border-light-outline-variant bg-light-surface-container-lowest text-body-sm px-gutter-sm py-1.5 focus:border-light-primary focus:ring-0">
+        </div>
+        <div class="flex items-center justify-end gap-gutter-sm pt-gutter-md border-t border-light-outline-variant">
+          <button id="cancel-prod-modal-btn" type="button" class="px-gutter-md py-gutter-sm rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface font-label text-label-lg hover:bg-light-surface-container-low">Cancelar</button>
+          <button id="prod-submit-btn" type="submit" class="px-gutter-lg py-gutter-sm rounded bg-light-primary text-light-on-primary font-label text-label-lg hover:bg-light-primary-container">Guardar producto</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: CONFIGURAR CATEGORÍAS DE PRODUCTOS -->
+  <div id="cat-modal" hidden role="dialog" aria-modal="true" aria-labelledby="cat-modal-title" class="fixed inset-0 z-50 flex items-center justify-center bg-light-on-surface/40 p-gutter-lg">
+    <div class="bg-light-surface-container-lowest border border-light-outline-variant rounded-lg w-full max-w-md p-gutter-xl">
+      <div class="flex items-center justify-between pb-gutter-md mb-gutter-lg border-b border-light-outline-variant">
+        <div>
+          <h2 id="cat-modal-title" class="font-headline text-headline-md text-light-on-surface">Categorías de productos</h2>
+          <p class="text-body-sm text-light-on-surface-variant">Configura las familias disponibles en el catálogo</p>
+        </div>
+        <button id="close-cat-modal-btn" type="button" aria-label="Cerrar ventana" class="inline-flex items-center justify-center w-8 h-8 rounded text-light-on-surface-variant hover:bg-light-surface-container-low">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">close</span>
+        </button>
+      </div>
+
+      <div id="cat-list" class="flex flex-col divide-y divide-light-outline-variant border border-light-outline-variant rounded mb-gutter-lg">
+      </div>
+
+      <form id="cat-form" class="flex items-center gap-gutter-sm">
+        <label for="new-cat-name" class="sr-only">Nueva categoría</label>
+        <input id="new-cat-name" type="text" required placeholder="Ej. Suplementos, Laboratorio..." class="flex-1 rounded border border-light-outline-variant bg-light-surface-container-lowest text-body-sm px-gutter-sm py-1.5 focus:border-light-primary focus:ring-0">
+        <button type="submit" class="px-gutter-md py-1.5 rounded bg-light-primary text-light-on-primary font-label text-label-lg hover:bg-light-primary-container">Añadir</button>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const productsData = [
+        {
+          id: 'prod1',
+          name: 'Royal Canin Renal Canine',
+          format: 'Dieta clínica · Saco 7 kg',
+          category: 'Alimentación',
+          sku: 'RC-REN-7K',
+          ean: '3182550711043',
+          brand: 'Royal Canin',
+          cost: 41.20,
+          pvp: 64.90,
+          iva: '10%',
+          stock: 6,
+          minStock: 3,
+          status: 'Disponible',
+          location: 'Tienda recepción · Lineal dietas A1',
+          note: 'Dieta de prescripción veterinaria para soporte de la función renal en perro.'
+        },
+        {
+          id: 'prod2',
+          name: 'Hill’s Prescription Diet i/d Feline',
+          format: 'Dieta digestiva · Saco 3 kg',
+          category: 'Alimentación',
+          sku: 'HL-IDF-3K',
+          ean: '0052742018805',
+          brand: 'Hill’s Pet Nutrition',
+          cost: 27.50,
+          pvp: 42.50,
+          iva: '10%',
+          stock: 2,
+          minStock: 3,
+          status: 'Stock bajo',
+          location: 'Tienda recepción · Lineal dietas A2',
+          note: 'Alta digestibilidad. Reponer pedido semanal con distribuidor.'
+        },
+        {
+          id: 'prod3',
+          name: 'Advance Veterinary Diets Urinary',
+          format: 'Dieta urinaria · Saco 1,5 kg',
+          category: 'Alimentación',
+          sku: 'AD-URI-15',
+          ean: '8410650182210',
+          brand: 'Affinity Advance',
+          cost: 14.10,
+          pvp: 22.90,
+          iva: '10%',
+          stock: 9,
+          minStock: 4,
+          status: 'Disponible',
+          location: 'Tienda recepción · Lineal dietas B1',
+          note: 'Indicado para prevención de cálculos de estruvita en gato.'
+        },
+        {
+          id: 'prod4',
+          name: 'Fortiflora Canine Probiótico',
+          format: 'Suplemento · Caja 30 sobres',
+          category: 'Alimentación',
+          sku: 'PP-FF-30',
+          ean: '7613035059214',
+          brand: 'Purina Pro Plan',
+          cost: 19.80,
+          pvp: 31.50,
+          iva: '10%',
+          stock: 11,
+          minStock: 4,
+          status: 'Disponible',
+          location: 'Mostrador · Estantería suplementos',
+          note: 'Alta rotación tras consultas digestivas.'
+        },
+        {
+          id: 'prod5',
+          name: 'Douxo S3 Pyo Champú',
+          format: 'Clorhexidina 3% · Frasco 200 ml',
+          category: 'Higiene',
+          sku: 'DX-PYO-200',
+          ean: '3660176502110',
+          brand: 'Ceva Salud Animal',
+          cost: 12.40,
+          pvp: 21.80,
+          iva: '21%',
+          stock: 8,
+          minStock: 3,
+          status: 'Disponible',
+          location: 'Estantería dermatología · C1',
+          note: 'Champú antiséptico e hidratante para piodermas superficiales.'
+        },
+        {
+          id: 'prod6',
+          name: 'Otoclean Limpiador Ótico',
+          format: 'Solución ótica · 18 viales x 5 ml',
+          category: 'Higiene',
+          sku: 'OT-CLN-18',
+          ean: '8470001592831',
+          brand: 'Ecuphar',
+          cost: 9.60,
+          pvp: 16.90,
+          iva: '21%',
+          stock: 0,
+          minStock: 4,
+          status: 'Agotado',
+          location: 'Estantería higiene · C2',
+          note: 'Sin existencias en almacén. Pendiente de recepción en próximo albarán.'
+        },
+        {
+          id: 'prod7',
+          name: 'Collar Isabelino Acolchado M',
+          format: 'Postoperatorio · Cuello 28–34 cm',
+          category: 'Accesorios',
+          sku: 'AC-ISB-M',
+          ean: '8435192004129',
+          brand: 'Buster Kruuse',
+          cost: 6.80,
+          pvp: 14.50,
+          iva: '21%',
+          stock: 5,
+          minStock: 3,
+          status: 'Disponible',
+          location: 'Almacén quirófano · Cajón D1',
+          note: 'Uso en altas quirúrgicas y venta directa en recepción.'
+        },
+        {
+          id: 'prod8',
+          name: 'Body Postquirúrgico Talla S',
+          format: 'Algodón elástico · Gato / Perro mini',
+          category: 'Accesorios',
+          sku: 'AC-BDY-S',
+          ean: '8718868271042',
+          brand: 'Medical Pet Shirt',
+          cost: 13.50,
+          pvp: 24.90,
+          iva: '21%',
+          stock: 2,
+          minStock: 3,
+          status: 'Stock bajo',
+          location: 'Almacén quirófano · Cajón D2',
+          note: 'Alternativa cómoda al collar isabelino tras esterilizaciones.'
+        },
+        {
+          id: 'prod9',
+          name: 'Seresto Collar Perro > 8 kg',
+          format: 'Imidacloprid + Flumetrina · 70 cm',
+          category: 'Antiparasitarios',
+          sku: 'EL-SER-G',
+          ean: '4007221048321',
+          brand: 'Elanco',
+          cost: 24.90,
+          pvp: 39.95,
+          iva: '10%',
+          stock: 14,
+          minStock: 5,
+          status: 'Disponible',
+          location: 'Mostrador · Vitrina antiparasitarios',
+          note: 'Protección 7–8 meses frente a pulgas, garrapatas y flebótomos.'
+        },
+        {
+          id: 'prod10',
+          name: 'Advantix Pipetas 10–25 kg',
+          format: 'Caja 4 pipetas · 2,5 ml',
+          category: 'Antiparasitarios',
+          sku: 'EL-ADV-25',
+          ean: '4007221029184',
+          brand: 'Elanco',
+          cost: 18.20,
+          pvp: 29.90,
+          iva: '10%',
+          stock: 7,
+          minStock: 4,
+          status: 'Disponible',
+          location: 'Mostrador · Vitrina antiparasitarios',
+          note: 'Uso exclusivo en perro. Tóxico en gatos.'
+        },
+        {
+          id: 'prod11',
+          name: 'Gasas estériles 10×10 cm',
+          format: 'Material fungible · Caja 100 sobres',
+          category: 'Material clínico',
+          sku: 'MC-GAS-100',
+          ean: '8421004501129',
+          brand: 'B. Braun VetCare',
+          cost: 8.40,
+          pvp: 14.50,
+          iva: '21%',
+          stock: 18,
+          minStock: 6,
+          status: 'Disponible',
+          location: 'Almacén clínica · Armario fungibles A1',
+          note: 'Material fungible de uso general en curas, limpieza y quirófano; facturable en procedimientos.'
+        },
+        {
+          id: 'prod12',
+          name: 'Sutura Monosyn 3/0 HR26',
+          format: 'Absorbible sintética · Caja 36 sobres',
+          category: 'Material clínico',
+          sku: 'MC-SUT-30',
+          ean: '4039234189201',
+          brand: 'B. Braun VetCare',
+          cost: 58.00,
+          pvp: 89.00,
+          iva: '21%',
+          stock: 4,
+          minStock: 3,
+          status: 'Disponible',
+          location: 'Quirófano 1 · Cajón suturas',
+          note: 'Sutura monofilamento absorbible; imputable en factura de cirugía o cura.'
+        },
+        {
+          id: 'prod13',
+          name: 'Vendas cohesivas 7,5 cm',
+          format: 'Autoadherente · Pack 12 rollos',
+          category: 'Material clínico',
+          sku: 'MC-VND-75',
+          ean: '5705940081123',
+          brand: 'Buster Kruuse',
+          cost: 12.10,
+          pvp: 21.60,
+          iva: '21%',
+          stock: 9,
+          minStock: 4,
+          status: 'Disponible',
+          location: 'Consulta 1 · Cajón curas',
+          note: 'Vendaje elástico para inmovilización y protección de apósitos.'
+        }
+      ];
+
+      const categoriesData = [
+        'Alimentación',
+        'Higiene',
+        'Accesorios',
+        'Antiparasitarios',
+        'Material clínico'
+      ];
+
+      const CAT_STYLES = {
+        'Alimentación': 'bg-status-scheduled-bg text-status-scheduled-fg',
+        'Higiene': 'bg-status-consulting-bg text-status-consulting-fg',
+        'Accesorios': 'bg-light-surface-container-low text-light-on-surface-variant',
+        'Antiparasitarios': 'bg-status-confirmed-bg text-status-confirmed-fg',
+        'Material clínico': 'bg-light-secondary-container text-light-on-secondary-container'
+      };
+
+      const STATUS_STYLES = {
+        'Disponible': 'bg-status-confirmed-bg text-status-confirmed-fg',
+        'Stock bajo': 'bg-status-waiting-bg text-status-waiting-fg',
+        'Agotado': 'bg-status-cancelled-bg text-status-cancelled-fg'
+      };
+
+      let selectedProdId = 'prod1';
+      let activeProdTab = 'all';
+      let currentPage = 1;
+      const PAGE_SIZE = 6;
+
+      const prodsList = document.getElementById('prods-list');
+      const prodsCount = document.getElementById('prods-count');
+      const prodsPagination = document.getElementById('prods-pagination');
+      const prodTabs = document.getElementById('prod-tabs');
+      const detailPanel = document.getElementById('prod-detail-panel');
+      const searchInput = document.getElementById('prod-search-input');
+      const stockFilter = document.getElementById('prod-stock-filter');
+
+      const sidebar = document.getElementById('app-sidebar');
+      const toggleBtn = document.getElementById('toggle-sidebar-btn');
+      const toggleIcon = document.getElementById('toggle-sidebar-icon');
+      toggleBtn.addEventListener('click', function () {
+        const collapsed = sidebar.classList.toggle('sidebar-collapsed');
+        sidebar.classList.toggle('w-56', !collapsed);
+        sidebar.classList.toggle('w-16', collapsed);
+        toggleIcon.textContent = collapsed ? 'left_panel_open' : 'left_panel_close';
+        toggleBtn.setAttribute('aria-label', collapsed ? 'Expandir menú lateral' : 'Contraer menú lateral');
+      });
+
+      function formatEur(val) {
+        return Number(val).toFixed(2).replace('.', ',') + ' €';
+      }
+
+      function computeStatus(stock, minStock) {
+        if (stock <= 0) return 'Agotado';
+        if (stock <= minStock) return 'Stock bajo';
+        return 'Disponible';
+      }
+
+      function syncCategorySelect() {
+        const sel = document.getElementById('p-category');
+        const current = sel.value;
+        sel.innerHTML = categoriesData.map(cat => `<option value="${cat}">${cat}</option>`).join('');
+        if (categoriesData.includes(current)) sel.value = current;
+      }
+
+      function renderCategoryTabs() {
+        const tabs = [{ key: 'all', label: 'Todos', count: productsData.length }]
+          .concat(categoriesData.map(cat => ({
+            key: cat,
+            label: cat,
+            count: productsData.filter(p => p.category === cat).length
+          })));
+
+        prodTabs.innerHTML = tabs.map(t => {
+          const active = t.key === activeProdTab;
+          return `<button type="button" role="tab" aria-selected="${active}" data-prod-tab="${t.key}" class="prod-tab-btn pb-gutter-sm border-b-2 ${active ? 'border-light-primary text-light-primary' : 'border-transparent text-light-on-surface-variant hover:text-light-on-surface'} font-label text-label-lg">${t.label} (${t.count})</button>`;
+        }).join('');
+
+        prodTabs.querySelectorAll('.prod-tab-btn').forEach(btn => {
+          btn.addEventListener('click', function () {
+            activeProdTab = btn.dataset.prodTab;
+            currentPage = 1;
+            renderCategoryTabs();
+            renderProducts();
+          });
+        });
+      }
+
+      function renderProducts() {
+        renderCategoryTabs();
+        const q = searchInput.value.trim().toLowerCase();
+        const sf = stockFilter.value;
+
+        const filtered = productsData.filter(p => {
+          const matchTab = activeProdTab === 'all' || p.category === activeProdTab;
+          const matchQ = !q ||
+            p.name.toLowerCase().includes(q) ||
+            p.sku.toLowerCase().includes(q) ||
+            p.brand.toLowerCase().includes(q);
+          const matchStock = sf === 'all' ||
+            (sf === 'available' && p.status === 'Disponible') ||
+            (sf === 'low' && p.status === 'Stock bajo') ||
+            (sf === 'out' && p.status === 'Agotado');
+          return matchTab && matchQ && matchStock;
+        });
+
+        const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
+        if (currentPage > totalPages) currentPage = totalPages;
+        const startIdx = (currentPage - 1) * PAGE_SIZE;
+        const pageItems = filtered.slice(startIdx, startIdx + PAGE_SIZE);
+
+        prodsCount.textContent = `${filtered.length} ${filtered.length === 1 ? 'producto' : 'productos'}`;
+        prodsList.innerHTML = '';
+
+        pageItems.forEach(p => {
+          const active = p.id === selectedProdId;
+          const catClass = CAT_STYLES[p.category] || CAT_STYLES['Accesorios'];
+          const statusClass = STATUS_STYLES[p.status] || STATUS_STYLES['Disponible'];
+
+          const row = document.createElement('button');
+          row.type = 'button';
+          row.className = `w-full text-left grid grid-cols-1 xl:grid-cols-[minmax(0,2.2fr)_112px_90px_minmax(0,0.9fr)_68px_54px_86px] gap-gutter-sm items-center px-gutter-md py-gutter-sm transition-colors duration-state-change ${active ? 'bg-light-secondary-container/60' : 'hover:bg-light-surface-container-low'}`;
+
+          row.innerHTML = `
+            <div class="min-w-0">
+              <p class="font-title text-title-md text-light-on-surface">${p.name}</p>
+              <p class="text-label-md text-light-on-surface-variant">${p.format}</p>
+            </div>
+            <div>
+              <span class="inline-flex px-gutter-sm py-0.5 rounded-sm text-label-md font-semibold ${catClass}">${p.category}</span>
+            </div>
+            <div class="font-mono text-mono-md text-light-on-surface tabular-nums">${p.sku}</div>
+            <div class="min-w-0 text-body-sm text-light-on-surface">${p.brand}</div>
+            <div class="text-right font-mono text-mono-md text-light-on-surface tabular-nums">${formatEur(p.pvp)}</div>
+            <div class="text-right font-mono text-mono-md text-light-on-surface tabular-nums">${p.stock} ud.</div>
+            <div>
+              <span class="inline-flex px-gutter-sm py-0.5 rounded-sm text-label-md font-semibold ${statusClass}">${p.status}</span>
+            </div>
+          `;
+
+          row.addEventListener('click', function () {
+            selectedProdId = p.id;
+            renderProducts();
+            renderDetail();
+          });
+          prodsList.appendChild(row);
+        });
+
+        const showStart = filtered.length === 0 ? 0 : startIdx + 1;
+        const showEnd = startIdx + pageItems.length;
+        let pagesHtml = '';
+        for (let i = 1; i <= totalPages; i++) {
+          const isCur = i === currentPage;
+          pagesHtml += `<button type="button" data-page="${i}" class="prod-page-btn w-7 h-7 rounded border text-label-md font-mono tabular-nums ${isCur ? 'border-light-primary bg-light-primary text-light-on-primary' : 'border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface hover:bg-light-surface-container-low'}">${i}</button>`;
+        }
+
+        prodsPagination.innerHTML = `
+          <span class="tabular-nums">Mostrando ${showStart}–${showEnd} de ${filtered.length} productos</span>
+          <div class="flex items-center gap-gutter-xs">
+            <button id="prod-prev-page" type="button" ${currentPage === 1 ? 'disabled' : ''} class="px-gutter-sm py-1 rounded border border-light-outline-variant bg-light-surface-container-lowest text-label-md text-light-on-surface hover:bg-light-surface-container-low disabled:opacity-40">Anterior</button>
+            ${pagesHtml}
+            <button id="prod-next-page" type="button" ${currentPage === totalPages ? 'disabled' : ''} class="px-gutter-sm py-1 rounded border border-light-outline-variant bg-light-surface-container-lowest text-label-md text-light-on-surface hover:bg-light-surface-container-low disabled:opacity-40">Siguiente</button>
+          </div>
+        `;
+
+        prodsPagination.querySelectorAll('.prod-page-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            currentPage = Number(btn.dataset.page);
+            renderProducts();
+          });
+        });
+        const prevBtn = document.getElementById('prod-prev-page');
+        const nextBtn = document.getElementById('prod-next-page');
+        if (prevBtn) prevBtn.addEventListener('click', () => { if (currentPage > 1) { currentPage--; renderProducts(); } });
+        if (nextBtn) nextBtn.addEventListener('click', () => { if (currentPage < totalPages) { currentPage++; renderProducts(); } });
+      }
+
+      function renderDetail() {
+        const p = productsData.find(x => x.id === selectedProdId) || productsData[0];
+        if (!p) return;
+
+        const catClass = CAT_STYLES[p.category] || CAT_STYLES['Accesorios'];
+        const statusClass = STATUS_STYLES[p.status] || STATUS_STYLES['Disponible'];
+
+        detailPanel.innerHTML = `
+          <div class="flex items-start justify-between gap-gutter-md pb-gutter-md border-b border-light-outline-variant">
+            <div class="min-w-0">
+              <h2 class="font-headline text-headline-md text-light-on-surface">${p.name}</h2>
+              <p class="text-body-sm text-light-on-surface-variant mt-gutter-xs">${p.format}</p>
+              <div class="flex items-center gap-gutter-xs mt-gutter-sm flex-wrap">
+                <span class="px-gutter-sm py-0.5 rounded-sm text-label-md font-semibold ${catClass}">${p.category}</span>
+                <span class="px-gutter-sm py-0.5 rounded-sm text-label-md font-semibold ${statusClass}">${p.status}</span>
+              </div>
+            </div>
+            <button id="edit-prod-btn" type="button" class="shrink-0 inline-flex items-center gap-1 px-gutter-sm py-1 rounded border border-light-outline-variant bg-light-surface-container-lowest text-label-md text-light-on-surface hover:bg-light-surface-container-low">
+              <span class="material-symbols-outlined text-[15px]" aria-hidden="true">edit</span>
+              <span>Editar</span>
+            </button>
+          </div>
+
+          <div class="grid grid-cols-2 gap-gutter-sm text-body-sm">
+            <div class="p-gutter-sm rounded bg-light-surface-container-low">
+              <span class="block text-label-md text-light-on-surface-variant">SKU</span>
+              <span class="font-mono text-mono-md text-light-on-surface tabular-nums">${p.sku}</span>
+            </div>
+            <div class="p-gutter-sm rounded bg-light-surface-container-low">
+              <span class="block text-label-md text-light-on-surface-variant">Código EAN</span>
+              <span class="font-mono text-mono-md text-light-on-surface tabular-nums">${p.ean || '—'}</span>
+            </div>
+            <div class="p-gutter-sm rounded bg-light-surface-container-low">
+              <span class="block text-label-md text-light-on-surface-variant">Marca / Proveedor</span>
+              <span class="font-semibold text-light-on-surface">${p.brand}</span>
+            </div>
+            <div class="p-gutter-sm rounded bg-light-surface-container-low">
+              <span class="block text-label-md text-light-on-surface-variant">Tipo de IVA</span>
+              <span class="font-medium text-light-on-surface">${p.iva}</span>
+            </div>
+            <div class="p-gutter-sm rounded bg-light-surface-container-low">
+              <span class="block text-label-md text-light-on-surface-variant">Precio coste</span>
+              <span class="font-mono text-mono-md text-light-on-surface tabular-nums">${formatEur(p.cost)}</span>
+            </div>
+            <div class="p-gutter-sm rounded bg-light-surface-container-low">
+              <span class="block text-label-md text-light-on-surface-variant">PVP (IVA inc.)</span>
+              <span class="font-mono text-mono-md text-light-primary font-semibold tabular-nums">${formatEur(p.pvp)}</span>
+            </div>
+          </div>
+
+          <div class="text-body-sm flex flex-col gap-gutter-xs">
+            <span class="text-label-md text-light-on-surface-variant">Ubicación en tienda / almacén</span>
+            <span class="font-medium text-light-on-surface">${p.location}</span>
+          </div>
+
+          <div class="p-gutter-md rounded border border-light-outline-variant bg-light-surface-container-low text-light-on-surface-variant text-body-sm">
+            <p class="font-semibold text-light-on-surface mb-gutter-xs">Notas de mostrador</p>
+            <p>${p.note}</p>
+          </div>
+
+          <!-- Ajuste rápido de stock -->
+          <div class="p-gutter-md rounded bg-light-surface-container-low border border-light-outline-variant flex items-center justify-between gap-gutter-md">
+            <div>
+              <span class="block text-label-md text-light-on-surface-variant">Stock disponible</span>
+              <span class="font-mono text-headline-md text-light-on-surface tabular-nums">${p.stock} ud.</span>
+            </div>
+            <div class="flex items-center gap-gutter-xs">
+              <button id="prod-stock-minus-btn" type="button" aria-label="Restar una unidad" class="w-8 h-8 rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface hover:bg-light-surface-container-low font-mono font-semibold">-</button>
+              <button id="prod-stock-plus-btn" type="button" aria-label="Sumar una unidad" class="w-8 h-8 rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface hover:bg-light-surface-container-low font-mono font-semibold">+</button>
+            </div>
+          </div>
+
+          <!-- Actualización rápida de PVP -->
+          <form id="quick-price-form" class="flex flex-col gap-gutter-sm pt-gutter-sm border-t border-light-outline-variant">
+            <h3 class="font-title text-title-md text-light-on-surface">Actualizar PVP</h3>
+            <div class="flex items-center gap-gutter-xs">
+              <input id="upd-pvp" type="number" step="0.01" min="0" required value="${p.pvp.toFixed(2)}" aria-label="Nuevo PVP en euros" class="flex-1 rounded border border-light-outline-variant bg-light-surface-container-low text-body-sm font-mono tabular-nums px-gutter-sm py-1 focus:border-light-primary focus:ring-0">
+              <button type="submit" class="px-gutter-md py-1 rounded border border-light-outline-variant bg-light-surface-container-lowest text-label-lg text-light-primary hover:bg-light-surface-container-low">Guardar PVP</button>
+            </div>
+          </form>
+        `;
+
+        document.getElementById('edit-prod-btn').addEventListener('click', function () {
+          openProdModal(p);
+        });
+
+        document.getElementById('prod-stock-minus-btn').addEventListener('click', function () {
+          if (p.stock > 0) {
+            p.stock--;
+            p.status = computeStatus(p.stock, p.minStock);
+            renderProducts();
+            renderDetail();
+          }
+        });
+
+        document.getElementById('prod-stock-plus-btn').addEventListener('click', function () {
+          p.stock++;
+          p.status = computeStatus(p.stock, p.minStock);
+          renderProducts();
+          renderDetail();
+        });
+
+        document.getElementById('quick-price-form').addEventListener('submit', function (e) {
+          e.preventDefault();
+          const newPvp = Number(document.getElementById('upd-pvp').value);
+          if (!Number.isNaN(newPvp) && newPvp >= 0) {
+            p.pvp = newPvp;
+            renderProducts();
+            renderDetail();
+          }
+        });
+      }
+
+      searchInput.addEventListener('input', () => { currentPage = 1; renderProducts(); });
+      stockFilter.addEventListener('change', () => { currentPage = 1; renderProducts(); });
+
+      const prodModal = document.getElementById('prod-modal');
+      const prodForm = document.getElementById('prod-form');
+      const prodModalTitle = document.getElementById('prod-modal-title');
+      const prodSubmitBtn = document.getElementById('prod-submit-btn');
+      let editingProdId = null;
+
+      function openProdModal(prodToEdit) {
+        syncCategorySelect();
+        prodForm.reset();
+        if (prodToEdit) {
+          editingProdId = prodToEdit.id;
+          prodModalTitle.textContent = 'Editar producto';
+          prodSubmitBtn.textContent = 'Guardar cambios';
+          document.getElementById('p-name').value = prodToEdit.name;
+          document.getElementById('p-sku').value = prodToEdit.sku;
+          document.getElementById('p-format').value = prodToEdit.format;
+          document.getElementById('p-category').value = prodToEdit.category;
+          document.getElementById('p-brand').value = prodToEdit.brand;
+          document.getElementById('p-ean').value = prodToEdit.ean || '';
+          document.getElementById('p-pvp').value = prodToEdit.pvp.toFixed(2);
+          document.getElementById('p-iva').value = prodToEdit.iva;
+          document.getElementById('p-stock').value = prodToEdit.stock;
+          document.getElementById('p-location').value = prodToEdit.location;
+        } else {
+          editingProdId = null;
+          prodModalTitle.textContent = 'Nuevo producto';
+          prodSubmitBtn.textContent = 'Guardar producto';
+        }
+        prodModal.hidden = false;
+      }
+
+      document.getElementById('new-prod-btn').addEventListener('click', () => openProdModal(null));
+      document.getElementById('close-prod-modal-btn').addEventListener('click', () => { prodModal.hidden = true; });
+      document.getElementById('cancel-prod-modal-btn').addEventListener('click', () => { prodModal.hidden = true; });
+
+      prodForm.addEventListener('submit', function (e) {
+        e.preventDefault();
+        const pvpVal = Number(document.getElementById('p-pvp').value);
+        const stockVal = Number(document.getElementById('p-stock').value);
+        const locVal = document.getElementById('p-location').value.trim() || 'Tienda recepción';
+
+        if (editingProdId) {
+          const target = productsData.find(x => x.id === editingProdId);
+          if (target) {
+            target.name = document.getElementById('p-name').value.trim();
+            target.sku = document.getElementById('p-sku').value.trim();
+            target.format = document.getElementById('p-format').value.trim();
+            target.category = document.getElementById('p-category').value;
+            target.brand = document.getElementById('p-brand').value.trim();
+            target.ean = document.getElementById('p-ean').value.trim();
+            target.pvp = pvpVal;
+            target.iva = document.getElementById('p-iva').value;
+            target.stock = stockVal;
+            target.location = locVal;
+            target.status = computeStatus(stockVal, target.minStock);
+          }
+        } else {
+          const newProd = {
+            id: 'prod-' + Date.now(),
+            name: document.getElementById('p-name').value.trim(),
+            format: document.getElementById('p-format').value.trim(),
+            category: document.getElementById('p-category').value,
+            sku: document.getElementById('p-sku').value.trim(),
+            ean: document.getElementById('p-ean').value.trim(),
+            brand: document.getElementById('p-brand').value.trim(),
+            cost: Number((pvpVal * 0.62).toFixed(2)),
+            pvp: pvpVal,
+            iva: document.getElementById('p-iva').value,
+            stock: stockVal,
+            minStock: 3,
+            status: computeStatus(stockVal, 3),
+            location: locVal,
+            note: 'Producto dado de alta en catálogo de tienda.'
+          };
+          productsData.unshift(newProd);
+          selectedProdId = newProd.id;
+        }
+
+        editingProdId = null;
+        prodForm.reset();
+        prodModal.hidden = true;
+        renderProducts();
+        renderDetail();
+      });
+
+      const catModal = document.getElementById('cat-modal');
+      const catList = document.getElementById('cat-list');
+      const catForm = document.getElementById('cat-form');
+
+      function renderCatModalList() {
+        catList.innerHTML = categoriesData.map(cat => {
+          const count = productsData.filter(p => p.category === cat).length;
+          return `
+            <div class="px-gutter-md py-gutter-sm flex items-center justify-between text-body-sm">
+              <span class="font-medium text-light-on-surface">${cat}</span>
+              <span class="text-label-md text-light-on-surface-variant tabular-nums">${count} ${count === 1 ? 'producto' : 'productos'}</span>
+            </div>
+          `;
+        }).join('');
+      }
+
+      document.getElementById('add-cat-btn').addEventListener('click', function () {
+        renderCatModalList();
+        catModal.hidden = false;
+      });
+      document.getElementById('close-cat-modal-btn').addEventListener('click', function () {
+        catModal.hidden = true;
+      });
+      catForm.addEventListener('submit', function (e) {
+        e.preventDefault();
+        const name = document.getElementById('new-cat-name').value.trim();
+        if (name && !categoriesData.includes(name)) {
+          categoriesData.push(name);
+          CAT_STYLES[name] = 'bg-light-surface-container-low text-light-on-surface-variant';
+          syncCategorySelect();
+          renderCategoryTabs();
+          renderCatModalList();
+        }
+        catForm.reset();
+      });
+
+      syncCategorySelect();
+      renderProducts();
+      renderDetail();
+    })();
+  </script>
+</body>
+</html>
