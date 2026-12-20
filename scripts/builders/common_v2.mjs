@@ -22,6 +22,8 @@ export const CANONICAL_SEED = {
     website: "https://www.vetelrocho.es",
     iban: "ES21 2100 0418 4002 0009 8412",
     invoicePrefix: "F-2026-",
+    rectifyingPrefix: "R-2026-",
+    recapPrefix: "REC-2026-",
     quotePrefix: "P-2026-",
     invoiceFooter: "Titular: Marta Gómez Navarro (NIF 45109283G) · Colegiada nº 28/4109. Conforme al RGPD (UE) 2016/679, los datos se tratan para la prestación de servicios veterinarios y gestión fiscal.",
     logoDataUrl: "",
@@ -3604,6 +3606,14 @@ export function renderCoreRuntimeJs() {
               }
               if (parsed.clinic && !parsed.clinic.seriesPeriodicity) {
                 parsed.clinic.seriesPeriodicity = 'annual';
+                dirty = true;
+              }
+              if (parsed.clinic && parsed.clinic.rectifyingPrefix === undefined) {
+                parsed.clinic.rectifyingPrefix = SEED_DATA.clinic.rectifyingPrefix;
+                dirty = true;
+              }
+              if (parsed.clinic && parsed.clinic.recapPrefix === undefined) {
+                parsed.clinic.recapPrefix = SEED_DATA.clinic.recapPrefix;
                 dirty = true;
               }
               if (dirty) saveState(parsed);

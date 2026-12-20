@@ -336,10 +336,18 @@ ${renderHeader()}
                           </div>
                         </div>
 
-                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md pt-gutter-xs border-t border-light-outline-variant">
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-gutter-sm pt-gutter-sm border-t border-light-outline-variant">
                           <div>
-                            <label for="cl-quote-prefix" class="block text-label-md text-light-on-surface mb-1">Serie de presupuestos</label>
-                            <input id="cl-quote-prefix" type="text" placeholder="P-2026-" class="w-full h-9 px-gutter-md rounded bg-light-surface-container-lowest border border-light-outline-variant font-mono text-body-sm text-light-on-surface uppercase" />
+                            <label for="cl-rect-prefix" class="block text-label-sm text-light-on-surface mb-1">Serie de facturas rectificativas</label>
+                            <input id="cl-rect-prefix" type="text" placeholder="R-2026-" class="w-full h-9 px-gutter-sm rounded bg-light-surface-container-lowest border border-light-outline-variant font-mono text-body-sm text-light-on-surface uppercase" />
+                          </div>
+                          <div>
+                            <label for="cl-recap-prefix" class="block text-label-sm text-light-on-surface mb-1">Serie de facturas recapitulativas</label>
+                            <input id="cl-recap-prefix" type="text" placeholder="REC-2026-" class="w-full h-9 px-gutter-sm rounded bg-light-surface-container-lowest border border-light-outline-variant font-mono text-body-sm text-light-on-surface uppercase" />
+                          </div>
+                          <div>
+                            <label for="cl-quote-prefix" class="block text-label-sm text-light-on-surface mb-1">Serie de presupuestos</label>
+                            <input id="cl-quote-prefix" type="text" placeholder="P-2026-" class="w-full h-9 px-gutter-sm rounded bg-light-surface-container-lowest border border-light-outline-variant font-mono text-body-sm text-light-on-surface uppercase" />
                           </div>
                         </div>
                       </div>
@@ -763,6 +771,7 @@ ${renderCoreRuntimeJs()}
           document.getElementById('cl-fiscal-notes').value = '';
           const perAnnual = document.getElementById('cl-series-period-annual');
           if (perAnnual) perAnnual.checked = true;
+          syncAllPrefixInputsToPeriodicity('annual');
         }
 
         updateLegalFormHint(legalForm);
@@ -918,10 +927,35 @@ ${renderCoreRuntimeJs()}
 
       function formatSeriesPrefix(prefix, periodicity) {
         const clean = String(prefix || 'F-2026-').trim().toUpperCase();
-        if (periodicity !== 'monthly') return clean;
-        if (/20[0-9]{2}-[0-9]{2}-?$/.test(clean)) return clean.endsWith('-') ? clean : clean + '-';
-        if (/20[0-9]{2}-?$/.test(clean)) return clean.replace(/(20[0-9]{2})-?$/, '$1-12-');
-        return (clean.endsWith('-') ? clean : clean + '-') + '2026-12-';
+        if (periodicity === 'monthly') {
+          if (/20[0-9]{2}-[0-9]{2}-?$/.test(clean)) return clean.endsWith('-') ? clean : clean + '-';
+          if (/20[0-9]{2}-?$/.test(clean)) return clean.replace(/(20[0-9]{2})-?$/, '$1-12-');
+          return (clean.endsWith('-') ? clean : clean + '-') + '2026-12-';
+        }
+        if (/20[0-9]{2}-[0-9]{2}-?$/.test(clean)) return clean.replace(/(20[0-9]{2})-[0-9]{2}-?$/, '$1-');
+        return clean;
+      }
+
+      const SERIES_INPUT_DEFAULTS = [
+        { id: 'cl-inv-prefix', base: 'F-2026-' },
+        { id: 'cl-series-vet', base: 'FV-2026-' },
+        { id: 'cl-series-shop', base: 'FT-2026-' },
+        { id: 'cl-series-grooming', base: 'FP-2026-' },
+        { id: 'cl-rect-prefix', base: 'R-2026-' },
+        { id: 'cl-recap-prefix', base: 'REC-2026-' },
+        { id: 'cl-quote-prefix', base: 'P-2026-' },
+      ];
+
+      function syncAllPrefixInputsToPeriodicity(periodicity) {
+        SERIES_INPUT_DEFAULTS.forEach(({ id, base }) => {
+          const inp = document.getElementById(id);
+          if (!inp) return;
+          inp.placeholder = formatSeriesPrefix(base, periodicity);
+          const curVal = inp.value.trim();
+          if (curVal) {
+            inp.value = formatSeriesPrefix(curVal, periodicity);
+          }
+        });
       }
 
       function populateFiscalForm() {
@@ -944,6 +978,8 @@ ${renderCoreRuntimeJs()}
         document.getElementById('cl-country').value = c.country || 'España';
         document.getElementById('cl-iban').value = c.iban || '';
         document.getElementById('cl-inv-prefix').value = c.invoicePrefix || 'F-2026-';
+        document.getElementById('cl-rect-prefix').value = c.rectifyingPrefix || 'R-2026-';
+        document.getElementById('cl-recap-prefix').value = c.recapPrefix || 'REC-2026-';
         document.getElementById('cl-quote-prefix').value = c.quotePrefix || 'P-2026-';
         document.getElementById('cl-footer').value = c.invoiceFooter || '';
         const legalForm = c.legalForm || LEGAL_FORM_FREELANCER;
@@ -960,6 +996,7 @@ ${renderCoreRuntimeJs()}
         document.getElementById('cl-fiscal-notes').value = c.fiscalNotes || '';
         updateLegalFormHint(legalForm);
         renderActivitiesEditor();
+        syncAllPrefixInputsToPeriodicity(periodicity);
         syncActivitiesUiState();
         syncLogoPreviewBox();
       }
@@ -977,6 +1014,15 @@ ${renderCoreRuntimeJs()}
         applyLegalFormDefaults({
           preserveEnabled: false,
           showToastMsg: 'Valores por defecto restaurados para ' + lf.split('(')[0].trim() + '.',
+        });
+      });
+
+      document.querySelectorAll('input[name="cl-series-periodicity"]').forEach(radio => {
+        radio.addEventListener('change', () => {
+          const periodicity = document.getElementById('cl-series-period-monthly')?.checked ? 'monthly' : 'annual';
+          syncAllPrefixInputsToPeriodicity(periodicity);
+          syncActivitiesUiState();
+          if (activeTab !== 'rooms') renderRightPanel();
         });
       });
 
@@ -1050,6 +1096,8 @@ ${renderCoreRuntimeJs()}
           address: composeClinicAddress(street, cp, city, province, country),
           iban: document.getElementById('cl-iban').value.trim().toUpperCase(),
           invoicePrefix: document.getElementById('cl-inv-prefix').value.trim().toUpperCase(),
+          rectifyingPrefix: document.getElementById('cl-rect-prefix').value.trim().toUpperCase(),
+          recapPrefix: document.getElementById('cl-recap-prefix').value.trim().toUpperCase(),
           quotePrefix: document.getElementById('cl-quote-prefix').value.trim().toUpperCase(),
           invoiceFooter: document.getElementById('cl-footer').value.trim(),
           logoDataUrl: draftLogoDataUrl,
@@ -1284,6 +1332,8 @@ ${renderCoreRuntimeJs()}
         const seriesText = (d.separateSeriesByActivity && activeActs.length)
           ? activeActs.map(a => formatSeriesPrefix(a.invoicePrefix || d.invoicePrefix || 'F-2026-', d.seriesPeriodicity)).join(' · ')
           : formatSeriesPrefix(d.invoicePrefix || 'F-2026-', d.seriesPeriodicity);
+        const rectText = formatSeriesPrefix(d.rectifyingPrefix || 'R-2026-', d.seriesPeriodicity);
+        const recapText = formatSeriesPrefix(d.recapPrefix || 'REC-2026-', d.seriesPeriodicity);
 
         card.innerHTML = \`
           <div class="flex items-center justify-between gap-2">
@@ -1294,7 +1344,8 @@ ${renderCoreRuntimeJs()}
           <div class="space-y-1.5 text-body-sm">
             <p class="flex justify-between gap-2"><span class="text-light-outline">Titularidad:</span><span class="text-light-on-surface text-right font-medium truncate">\${escHtml((d.legalForm || '').split('(')[0].trim() || '—')}</span></p>
             <p class="flex justify-between gap-2"><span class="text-light-outline">Modo series:</span><span class="text-light-on-surface text-right">\${d.separateSeriesByActivity ? 'Diferenciadas' : 'Serie única'} · \${periodicityLabel}</span></p>
-            <p class="flex justify-between gap-2"><span class="text-light-outline">Series facturas:</span><span class="font-mono text-label-sm text-light-on-surface text-right">\${escHtml(seriesText)}</span></p>
+            <p class="flex justify-between gap-2"><span class="text-light-outline">Facturas:</span><span class="font-mono text-label-sm text-light-on-surface text-right">\${escHtml(seriesText)}</span></p>
+            <p class="flex justify-between gap-2"><span class="text-light-outline">Rectif. / Recap.:</span><span class="font-mono text-label-sm text-light-on-surface text-right">\${escHtml(rectText + ' · ' + recapText)}</span></p>
             \${d.differentiatedSectors ? '<p class="flex justify-between gap-2"><span class="text-light-outline">Prorrata prov.:</span><span class="font-mono text-label-sm text-light-on-surface">' + escHtml(String(d.provisionalProrrata)) + ' %</span></p>' : ''}
           </div>
 
@@ -1333,6 +1384,8 @@ ${renderCoreRuntimeJs()}
           const invSeriesPreview = (d.separateSeriesByActivity && activeActs.length)
             ? activeActs.map(a => formatSeriesPrefix(a.invoicePrefix || d.invoicePrefix || 'F-2026-', d.seriesPeriodicity)).join(', ')
             : formatSeriesPrefix(d.invoicePrefix || 'F-2026-', d.seriesPeriodicity);
+          const rectSeriesPreview = formatSeriesPrefix(d.rectifyingPrefix || 'R-2026-', d.seriesPeriodicity);
+          const recapSeriesPreview = formatSeriesPrefix(d.recapPrefix || 'REC-2026-', d.seriesPeriodicity);
           const quoteSeriesPreview = formatSeriesPrefix(d.quotePrefix || 'P-2026-', d.seriesPeriodicity);
           const periodTag = d.seriesPeriodicity === 'monthly' ? 'Mensuales' : 'Anuales';
 
@@ -1359,7 +1412,8 @@ ${renderCoreRuntimeJs()}
               </div>
               <div class="pt-gutter-xs border-t border-light-outline-variant space-y-0.5 text-[11px] text-light-outline">
                 \${d.iban ? '<p class="font-mono truncate">IBAN: ' + escHtml(d.iban) + '</p>' : ''}
-                <p class="font-mono">Series (\${periodTag}): \${escHtml(invSeriesPreview)} / \${escHtml(quoteSeriesPreview)}</p>
+                <p class="font-mono">Series (\${periodTag}): \${escHtml(invSeriesPreview)}</p>
+                <p class="font-mono">Rectif.: \${escHtml(rectSeriesPreview)} · Recap.: \${escHtml(recapSeriesPreview)} · Presup.: \${escHtml(quoteSeriesPreview)}</p>
                 \${d.invoiceFooter ? '<p class="pt-1 leading-snug italic line-clamp-3">' + escHtml(d.invoiceFooter) + '</p>' : ''}
               </div>
             </div>
