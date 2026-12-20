@@ -223,3 +223,9 @@ El protocolo operativo paso a paso (con comandos exactos) está centralizado en 
 - Horario permite copiar el horario guardado de otro empleado al borrador del empleado seleccionado, con confirmación si se sustituyen tramos y guardado explícito posterior.
 - Las entradas anteriores de Vacaciones, Ausencias y Festivos se reúnen en `Equipo → Descanso`, con tres pestañas. Vacaciones y ausencias se vinculan al empleado y a un intervalo de fechas; los festivos son fechas de la clínica. Los registros admiten consulta, alta, edición y eliminación y se conservan en `state.restEvents`.
 - Los registros de descanso todavía no alteran automáticamente la disponibilidad en Agenda.
+
+## 15. Importación de festivos por municipio
+
+- `Equipo → Descanso → Festivos` permite buscar un municipio por nombre o código INE y seleccionar un año disponible en [festivos.io](https://festivos.io/api), fuente de datos CC BY 4.0 que agrega referencias al BOE y boletines autonómicos. Los datos se consultan desde el navegador y requieren conexión.
+- Antes de importar se muestran los festivos, su ámbito, los enlaces disponibles al boletín y advertencias de cobertura. Los festivos limitados a núcleos concretos quedan sin seleccionar; las fechas ya registradas no se duplican. Los registros importados conservan su procedencia y quedan pendientes hasta que el usuario los marque como verificados.
+- La cobertura y los años disponibles dependen del proveedor y no sustituyen la comprobación del calendario oficial correspondiente. Los festivos importados no modifican automáticamente la disponibilidad de Agenda.

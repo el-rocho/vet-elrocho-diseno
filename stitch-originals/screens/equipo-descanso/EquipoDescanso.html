@@ -353,12 +353,24 @@
             <section class="min-w-0 space-y-gutter-lg">
               <div><h1 class="font-headline text-headline-lg text-light-on-surface">Equipo · Descanso</h1><p class="text-body-sm text-light-outline">Organiza las vacaciones, ausencias y festivos de la clínica.</p></div>
               <div role="tablist" aria-label="Tipos de descanso" id="rest-tabs" class="flex flex-wrap gap-gutter-lg border-b border-light-outline-variant"></div>
-              <div class="flex flex-wrap items-center gap-gutter-sm"><input id="rest-search" type="search" aria-label="Buscar registros" placeholder="Buscar por empleado o descripción..." class="h-9 min-w-0 w-64 px-gutter-sm rounded border border-light-outline-variant bg-light-surface-container-lowest text-body-sm" /><select id="rest-staff-filter" aria-label="Filtrar por empleado" class="h-9 min-w-0 max-w-56 px-gutter-sm rounded border border-light-outline-variant bg-light-surface-container-lowest text-body-sm"></select><button type="button" id="rest-new" class="h-9 px-gutter-lg rounded bg-light-primary text-light-on-primary text-label-lg hover:bg-light-primary-container inline-flex items-center gap-1.5 ml-auto"><span class="material-symbols-outlined text-[18px]">add</span><span id="rest-new-label">Añadir</span></button></div>
+              <div class="flex flex-wrap items-center gap-gutter-sm"><input id="rest-search" type="search" aria-label="Buscar registros" placeholder="Buscar por empleado o descripción..." class="h-9 min-w-0 w-64 px-gutter-sm rounded border border-light-outline-variant bg-light-surface-container-lowest text-body-sm" /><select id="rest-staff-filter" aria-label="Filtrar por empleado" class="h-9 min-w-0 max-w-56 px-gutter-sm rounded border border-light-outline-variant bg-light-surface-container-lowest text-body-sm"></select><button type="button" id="holiday-import-open" hidden class="h-9 px-gutter-md rounded border border-light-outline-variant bg-light-surface-container-lowest text-label-md hover:bg-light-surface-container-low inline-flex items-center gap-1.5"><span class="material-symbols-outlined text-[18px]">download</span>Importar festivos</button><button type="button" id="rest-new" class="h-9 px-gutter-lg rounded bg-light-primary text-light-on-primary text-label-lg hover:bg-light-primary-container inline-flex items-center gap-1.5 ml-auto"><span class="material-symbols-outlined text-[18px]">add</span><span id="rest-new-label">Añadir</span></button></div>
               <div class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md overflow-hidden"><div class="hidden xl:grid xl:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)_120px] gap-gutter-sm px-gutter-md py-gutter-sm bg-light-surface-container-low border-b border-light-outline-variant text-label-sm uppercase text-light-outline"><span id="rest-list-heading">Empleado</span><span>Fechas</span><span>Detalle</span></div><div id="rest-list" class="divide-y divide-light-outline-variant"></div></div>
             </section>
             <aside id="rest-detail" class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-lg space-y-gutter-md"></aside>
           </div>
         </main>
+      </div>
+    </div>
+    <div id="holiday-import-modal" hidden class="modal-surface fixed inset-0 z-50 bg-light-on-surface/35 flex items-center justify-center p-gutter-lg">
+      <div role="dialog" aria-modal="true" aria-labelledby="holiday-import-title" class="w-full max-w-3xl max-h-[90vh] flex flex-col bg-light-surface-container-lowest border border-light-outline-variant rounded-md overflow-hidden">
+        <div class="px-gutter-lg py-gutter-md border-b border-light-outline-variant flex items-center justify-between"><div><h2 id="holiday-import-title" class="font-headline text-title-md">Importar festivos por localidad</h2><p class="text-label-sm text-light-outline">Selecciona el municipio y el año para revisar el calendario.</p></div><button type="button" id="holiday-import-close" aria-label="Cerrar" class="w-8 h-8 rounded border border-light-outline-variant"><span class="material-symbols-outlined text-[18px]">close</span></button></div>
+        <div class="p-gutter-lg overflow-y-auto space-y-gutter-md">
+          <div class="grid grid-cols-1 sm:grid-cols-[minmax(0,1fr)_140px] gap-gutter-sm"><div><label for="holiday-municipality" class="block text-label-md mb-1">Municipio</label><input id="holiday-municipality" type="search" autocomplete="off" placeholder="Buscar municipio o código INE" class="w-full h-9 px-gutter-sm rounded border border-light-outline-variant bg-light-surface-container-low text-body-sm" /><div id="holiday-municipality-results" class="mt-1 max-h-40 overflow-y-auto rounded border border-light-outline-variant bg-light-surface-container-lowest" hidden></div><p id="holiday-selected-place" class="text-label-sm text-light-outline mt-1"></p></div><div><label for="holiday-year" class="block text-label-md mb-1">Año</label><select id="holiday-year" class="w-full h-9 px-gutter-sm rounded border border-light-outline-variant bg-light-surface-container-low text-body-sm"></select></div></div>
+          <div class="flex flex-wrap items-center gap-2"><button type="button" id="holiday-load" class="h-9 px-gutter-md rounded border border-light-outline-variant text-label-md hover:bg-light-surface-container-low">Consultar festivos</button><span id="holiday-import-status" role="status" class="text-label-sm text-light-on-surface-variant"></span></div>
+          <div id="holiday-review" hidden class="space-y-gutter-sm"><p id="holiday-coverage" class="p-gutter-sm rounded border border-light-outline-variant bg-light-surface-container-low text-body-sm text-light-on-surface-variant"></p><p class="text-label-sm text-light-outline">Selecciona los días que corresponden a la clínica. Los festivos limitados a núcleos concretos se dejan sin seleccionar. Los ya existentes no se duplican.</p><div id="holiday-candidates" class="divide-y divide-light-outline-variant rounded border border-light-outline-variant"></div></div>
+          <p class="text-label-sm text-light-outline">Datos de <a href="https://festivos.io/api" target="_blank" rel="noopener noreferrer" class="text-light-primary underline">festivos.io</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer" class="text-light-primary underline">CC BY 4.0</a>. Contrasta los datos con el boletín oficial correspondiente.</p>
+        </div>
+        <div class="px-gutter-lg py-gutter-md border-t border-light-outline-variant flex flex-wrap items-center justify-end gap-2"><button type="button" id="holiday-import-cancel" class="h-9 px-gutter-md rounded border border-light-outline-variant text-label-lg">Cancelar</button><button type="button" id="holiday-import-confirm" disabled class="h-9 px-gutter-lg rounded bg-light-primary text-light-on-primary text-label-lg hover:bg-light-primary-container disabled:opacity-40">Importar seleccionados</button></div>
       </div>
     </div>
     <div id="rest-modal" hidden class="modal-surface fixed inset-0 z-50 bg-light-on-surface/35 flex items-center justify-center p-gutter-lg">
@@ -2469,6 +2481,7 @@
       function restStaffName(id) { return restStaff(id)?.name || 'Empleado no disponible'; }
       function restDate(date) { return formatIsoDateEs(date) || '—'; }
       function restDates(record) { return record.startDate === record.endDate ? restDate(record.startDate) : restDate(record.startDate) + ' – ' + restDate(record.endDate); }
+      function safeSourceUrl(value) { try { const url = new URL(String(value || '')); return url.protocol === 'https:' ? url.href : ''; } catch { return ''; } }
       function renderRestTabs() {
         const tabs = document.getElementById('rest-tabs');
         tabs.innerHTML = Object.entries(REST_TYPES).map(([id, type]) => '<button type="button" role="tab" aria-selected="' + (id === restType) + '" data-rest-tab="' + id + '" class="pb-gutter-sm font-headline text-title-md border-b-2 ' + (id === restType ? 'border-light-primary text-light-primary' : 'border-transparent text-light-outline hover:text-light-on-surface') + '">' + type.tab + '</button>').join('');
@@ -2478,6 +2491,7 @@
         const filter = document.getElementById('rest-staff-filter');
         const current = filter.value;
         filter.hidden = restType === 'holiday';
+        document.getElementById('holiday-import-open').hidden = restType !== 'holiday';
         filter.innerHTML = '<option value="">Todos los empleados</option>' + (state.staff || []).slice().sort((a,b) => a.name.localeCompare(b.name, 'es')).map(s => '<option value="' + escHtml(s.id) + '">' + escHtml(s.name) + (s.active === false ? ' · Baja' : '') + '</option>').join('');
         filter.value = [...filter.options].some(option => option.value === current) ? current : '';
       }
@@ -2491,14 +2505,17 @@
         if (!records.some(record => record.id === selectedRestId)) selectedRestId = records[0]?.id || null;
         document.getElementById('rest-list-heading').textContent = restType === 'holiday' ? 'Festivo' : 'Empleado';
         document.getElementById('rest-new-label').textContent = restType === 'vacation' ? 'Añadir vacaciones' : (restType === 'absence' ? 'Añadir ausencia' : 'Añadir festivo');
-        document.getElementById('rest-list').innerHTML = records.length ? records.map(record => `<button type="button" data-rest-id="${escHtml(record.id)}" class="w-full text-left grid grid-cols-1 xl:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)_120px] gap-gutter-sm px-gutter-md py-gutter-md items-center ${record.id === selectedRestId ? 'bg-light-secondary-container/35' : 'hover:bg-light-surface-container-low'}"><span class="min-w-0"><span class="block text-body-sm font-medium truncate">${escHtml(restType === 'holiday' ? record.title : restStaffName(record.staffId))}</span><span class="block text-label-sm text-light-outline">${restType === 'holiday' ? 'Clínica' : escHtml(restStaff(record.staffId)?.category || 'Personal')}</span></span><span class="text-body-sm text-light-on-surface-variant">${escHtml(restDates(record))}</span><span class="text-label-sm text-light-outline truncate">${escHtml(restType === 'holiday' ? 'Festivo' : (record.title || REST_TYPES[record.kind].tab))}</span></button>`).join('') : '<p class="p-gutter-lg text-body-sm text-light-outline">No hay registros que coincidan.</p>';
+        document.getElementById('rest-list').innerHTML = records.length ? records.map(record => `<button type="button" data-rest-id="${escHtml(record.id)}" class="w-full text-left grid grid-cols-1 xl:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)_120px] gap-gutter-sm px-gutter-md py-gutter-md items-center ${record.id === selectedRestId ? 'bg-light-secondary-container/35' : 'hover:bg-light-surface-container-low'}"><span class="min-w-0"><span class="block text-body-sm font-medium truncate">${escHtml(restType === 'holiday' ? record.title : restStaffName(record.staffId))}</span><span class="block text-label-sm text-light-outline">${restType === 'holiday' ? 'Clínica' : escHtml(restStaff(record.staffId)?.category || 'Personal')}</span></span><span class="text-body-sm text-light-on-surface-variant">${escHtml(restDates(record))}</span><span class="text-label-sm text-light-outline truncate">${escHtml(restType === 'holiday' ? (record.holidaySource ? (record.reviewed ? 'Verificado' : 'Revisar') : 'Festivo') : (record.title || REST_TYPES[record.kind].tab))}</span></button>`).join('') : '<p class="p-gutter-lg text-body-sm text-light-outline">No hay registros que coincidan.</p>';
         document.querySelectorAll('[data-rest-id]').forEach(button => button.addEventListener('click', () => { selectedRestId = button.dataset.restId; renderRestList(); renderRestDetail(); }));
       }
       function renderRestDetail() {
         const panel = document.getElementById('rest-detail');
         const record = restRecords().find(item => item.id === selectedRestId && item.kind === restType);
         if (!record) { panel.innerHTML = '<p class="text-label-sm uppercase text-light-outline">Detalle</p><p class="text-body-sm text-light-outline">Selecciona un registro para consultar sus fechas.</p>'; return; }
-        panel.innerHTML = `<div><p class="text-label-sm uppercase text-light-outline">${REST_TYPES[record.kind].tab}</p><h2 class="font-headline text-title-md text-light-on-surface">${escHtml(record.kind === 'holiday' ? record.title : restStaffName(record.staffId))}</h2><p class="text-body-sm text-light-outline">${record.kind === 'holiday' ? 'Festivo de la clínica' : escHtml(restStaff(record.staffId)?.category || 'Personal')}</p></div><div class="border-t border-light-outline-variant pt-gutter-md space-y-2 text-body-sm"><p><strong>Fechas:</strong> ${escHtml(restDates(record))}</p>${record.kind !== 'holiday' && record.title ? '<p><strong>Descripción:</strong> ' + escHtml(record.title) + '</p>' : ''}<p><strong>Notas:</strong> ${escHtml(record.notes || '—')}</p></div><div class="flex gap-2 border-t border-light-outline-variant pt-gutter-md"><button type="button" id="rest-edit" class="flex-1 h-9 rounded border border-light-outline-variant text-label-lg hover:bg-light-surface-container-low">Editar</button><button type="button" id="rest-delete" class="flex-1 h-9 rounded border border-light-outline-variant text-label-lg text-status-cancelled-fg hover:bg-light-surface-container-low">Eliminar</button></div>`;
+        const source = record.holidaySource;
+        const sourceUrl = safeSourceUrl(source?.url);
+        panel.innerHTML = `<div><p class="text-label-sm uppercase text-light-outline">${REST_TYPES[record.kind].tab}</p><h2 class="font-headline text-title-md text-light-on-surface">${escHtml(record.kind === 'holiday' ? record.title : restStaffName(record.staffId))}</h2><p class="text-body-sm text-light-outline">${record.kind === 'holiday' ? 'Festivo de la clínica' : escHtml(restStaff(record.staffId)?.category || 'Personal')}</p></div><div class="border-t border-light-outline-variant pt-gutter-md space-y-2 text-body-sm"><p><strong>Fechas:</strong> ${escHtml(restDates(record))}</p>${record.kind !== 'holiday' && record.title ? '<p><strong>Descripción:</strong> ' + escHtml(record.title) + '</p>' : ''}<p><strong>Notas:</strong> ${escHtml(record.notes || '—')}</p>${source ? '<p><strong>Localidad:</strong> ' + escHtml(source.municipality || '—') + '</p><p><strong>Revisión:</strong> ' + (record.reviewed ? 'Verificado' : 'Pendiente de revisión') + '</p><p><strong>Fuente:</strong> ' + (sourceUrl ? '<a href="' + escHtml(sourceUrl) + '" target="_blank" rel="noopener noreferrer" class="text-light-primary underline">' + escHtml(source.ref || 'Consultar boletín') + '</a>' : escHtml(source.ref || 'Referencia no disponible')) + '</p><p class="text-label-sm text-light-outline">Datos de <a href="https://festivos.io/api" target="_blank" rel="noopener noreferrer" class="text-light-primary underline">festivos.io</a> · CC BY 4.0</p>' : ''}</div>${source && !record.reviewed ? '<button type="button" id="rest-verify" class="w-full h-9 rounded border border-light-primary text-light-primary text-label-lg hover:bg-light-surface-container-low">Marcar como verificado</button>' : ''}<div class="flex gap-2 border-t border-light-outline-variant pt-gutter-md"><button type="button" id="rest-edit" class="flex-1 h-9 rounded border border-light-outline-variant text-label-lg hover:bg-light-surface-container-low">Editar</button><button type="button" id="rest-delete" class="flex-1 h-9 rounded border border-light-outline-variant text-label-lg text-status-cancelled-fg hover:bg-light-surface-container-low">Eliminar</button></div>`;
+        document.getElementById('rest-verify')?.addEventListener('click', () => { record.reviewed = true; saveState(state); renderRest(); if (window.showGlobalToast) window.showGlobalToast('Festivo marcado como verificado.'); });
         document.getElementById('rest-edit').addEventListener('click', () => openRestModal(record));
         document.getElementById('rest-delete').addEventListener('click', () => { if (!confirm('¿Eliminar este registro?')) return; state.restEvents = restRecords().filter(item => item.id !== record.id); saveState(state); selectedRestId = null; renderRest(); if (window.showGlobalToast) window.showGlobalToast('Registro eliminado.'); });
       }
@@ -2539,7 +2556,8 @@
         if (!holiday && (!staff || (staff.active === false && staff.id !== existing?.staffId))) { document.getElementById('rest-error').textContent = 'Selecciona un empleado activo.'; return; }
         if (!startDate || !endDate || endDate < startDate) { document.getElementById('rest-error').textContent = 'Comprueba que la fecha final no sea anterior a la inicial.'; return; }
         if (holiday && !title) { document.getElementById('rest-error').textContent = 'Indica el nombre del festivo.'; return; }
-        const record = { id: id || 'rest-' + Date.now() + '-' + Math.random().toString(36).slice(2, 8), kind: restType, staffId, startDate, endDate, title, notes: document.getElementById('rest-notes').value.trim() };
+        const record = { ...existing, id: id || 'rest-' + Date.now() + '-' + Math.random().toString(36).slice(2, 8), kind: restType, staffId, startDate, endDate, title, notes: document.getElementById('rest-notes').value.trim() };
+        if (existing?.holidaySource && (existing.startDate !== startDate || existing.title !== title)) record.reviewed = false;
         state.restEvents = restRecords().filter(item => item.id !== id);
         state.restEvents.push(record);
         selectedRestId = record.id;
@@ -2547,6 +2565,146 @@
         restModal.hidden = true;
         renderRest();
         if (window.showGlobalToast) window.showGlobalToast('Registro guardado.');
+      });
+      const holidayImportModal = document.getElementById('holiday-import-modal');
+      let holidayMunicipalities = null;
+      let holidayYears = null;
+      let holidaySelectedMunicipality = null;
+      let holidayCandidates = [];
+      let holidayRequest = 0;
+      function normalizeSearch(value) { return String(value || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLocaleLowerCase('es'); }
+      function clearHolidayPreview() {
+        holidayRequest++;
+        holidayCandidates = [];
+        document.getElementById('holiday-review').hidden = true;
+        document.getElementById('holiday-import-confirm').disabled = true;
+        document.getElementById('holiday-load').disabled = false;
+        document.getElementById('holiday-import-status').textContent = '';
+      }
+      async function fetchHolidayJson(url) {
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), 15000);
+        try {
+          const response = await fetch(url, { signal: controller.signal, credentials: 'omit' });
+          if (!response.ok) throw new Error('HTTP ' + response.status);
+          return await response.json();
+        } finally { clearTimeout(timer); }
+      }
+      function renderMunicipalitySuggestions() {
+        const result = document.getElementById('holiday-municipality-results');
+        const query = normalizeSearch(document.getElementById('holiday-municipality').value.trim());
+        if (!holidayMunicipalities || query.length < 2) { result.hidden = true; result.innerHTML = ''; return; }
+        const matches = holidayMunicipalities.filter(m => normalizeSearch(m.name + ' ' + m.province_name + ' ' + m.ine).includes(query)).slice(0, 30);
+        result.innerHTML = matches.length ? matches.map(m => '<button type="button" data-municipality="' + escHtml(m.ine) + '" class="block w-full text-left px-gutter-sm py-2 text-body-sm hover:bg-light-surface-container-low">' + escHtml(m.name) + ' <span class="text-light-outline">· ' + escHtml(m.province_name) + ' · ' + escHtml(m.ine) + '</span></button>').join('') : '<p class="p-gutter-sm text-body-sm text-light-outline">No se han encontrado municipios.</p>';
+        result.hidden = false;
+        result.querySelectorAll('[data-municipality]').forEach(button => button.addEventListener('click', () => {
+          holidaySelectedMunicipality = holidayMunicipalities.find(m => m.ine === button.dataset.municipality) || null;
+          if (!holidaySelectedMunicipality) return;
+          document.getElementById('holiday-municipality').value = holidaySelectedMunicipality.name;
+          document.getElementById('holiday-selected-place').textContent = holidaySelectedMunicipality.name + ' · ' + holidaySelectedMunicipality.province_name + ' · INE ' + holidaySelectedMunicipality.ine;
+          result.hidden = true;
+          clearHolidayPreview();
+        }));
+      }
+      async function openHolidayImport() {
+        holidayImportModal.hidden = false;
+        holidaySelectedMunicipality = null;
+        document.getElementById('holiday-municipality').value = state.clinic?.city || '';
+        document.getElementById('holiday-selected-place').textContent = 'Selecciona un municipio de la lista.';
+        document.getElementById('holiday-municipality-results').hidden = true;
+        clearHolidayPreview();
+        const status = document.getElementById('holiday-import-status');
+        status.textContent = 'Cargando municipios y años disponibles…';
+        document.getElementById('holiday-load').disabled = true;
+        const request = ++holidayRequest;
+        try {
+          const [municipalities, index] = await Promise.all([
+            holidayMunicipalities ? Promise.resolve({ municipalities: holidayMunicipalities }) : fetchHolidayJson('https://festivos.io/v1/ref/municipios.json'),
+            holidayYears ? Promise.resolve({ years: holidayYears }) : fetchHolidayJson('https://festivos.io/v1/index.json')
+          ]);
+          if (request !== holidayRequest || holidayImportModal.hidden) return;
+          if (!Array.isArray(municipalities.municipalities) || !Array.isArray(index.years)) throw new Error('Formato no disponible');
+          holidayMunicipalities = municipalities.municipalities.filter(m => /^[0-9]{5}$/.test(m.ine) && typeof m.name === 'string');
+          holidayYears = index.years.map(Number).filter(year => Number.isInteger(year) && year >= 1900 && year <= 2200).sort((a,b) => b - a);
+          if (!holidayYears.length) throw new Error('No hay años disponibles');
+          const select = document.getElementById('holiday-year');
+          const currentYear = new Date().getFullYear();
+          select.innerHTML = holidayYears.map(year => '<option value="' + year + '">' + year + '</option>').join('');
+          select.value = String(holidayYears.includes(currentYear) ? currentYear : holidayYears[0]);
+          status.textContent = 'Selecciona la localidad y consulta los festivos.';
+          document.getElementById('holiday-load').disabled = false;
+          renderMunicipalitySuggestions();
+        } catch (error) {
+          if (request !== holidayRequest || holidayImportModal.hidden) return;
+          status.textContent = 'No se pudieron cargar los datos. Comprueba la conexión e inténtalo de nuevo.';
+          document.getElementById('holiday-load').disabled = false;
+        }
+      }
+      function holidayName(item) { return typeof item.name === 'string' ? item.name : (item.name?.es || Object.values(item.name || {})[0] || 'Festivo'); }
+      function holidayExists(date) { return restRecords().some(record => record.kind === 'holiday' && record.startDate <= date && (record.endDate || record.startDate) >= date); }
+      function prepareHolidayCandidates(data, year, ine) {
+        if (!Array.isArray(data.holidays) || Number(data.year) !== year || data.municipality?.ine !== ine) throw new Error('Respuesta inesperada');
+        return data.holidays.filter(item => typeof item.date === 'string' && /^[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(item.date) && item.date.startsWith(String(year) + '-')).map(item => ({ date: item.date, title: String(holidayName(item)), level: String(item.level || ''), ref: String(item.source?.ref || ''), url: safeSourceUrl(item.source?.url), localities: Array.isArray(item.localities) ? item.localities.map(String) : [], territory: String(item.territory || '') })).sort((a,b) => a.date.localeCompare(b.date));
+      }
+      function updateHolidayConfirm() { document.getElementById('holiday-import-confirm').disabled = !document.querySelector('#holiday-candidates input[data-holiday-index]:checked'); }
+      async function loadHolidayCandidates() {
+        const status = document.getElementById('holiday-import-status');
+        const place = holidaySelectedMunicipality;
+        const year = Number(document.getElementById('holiday-year').value);
+        if (!place || !holidayYears?.includes(year)) { status.textContent = 'Selecciona un municipio de la lista y un año disponible.'; return; }
+        clearHolidayPreview();
+        const request = ++holidayRequest;
+        status.textContent = 'Consultando el calendario…';
+        document.getElementById('holiday-load').disabled = true;
+        try {
+          const data = await fetchHolidayJson('https://festivos.io/v1/' + year + '/municipio/' + encodeURIComponent(place.ine) + '.json');
+          if (request !== holidayRequest || holidayImportModal.hidden) return;
+          holidayCandidates = prepareHolidayCandidates(data, year, place.ine);
+          const localCount = holidayCandidates.filter(item => item.level === 'local').length;
+          const partial = data.local_status === 'pending' ? 'Los festivos locales de esta comunidad están pendientes de incorporación. ' : (!localCount ? 'La fuente no contiene festivos locales para este municipio y año. ' : 'La cobertura local puede estar incompleta. ');
+          document.getElementById('holiday-coverage').textContent = place.name + ' (' + place.province_name + ') · ' + year + '. ' + partial + 'Comprueba siempre el boletín oficial y las localidades indicadas.';
+          const scopeNames = { national: 'Nacional', regional: 'Autonómico', local: 'Local' };
+          document.getElementById('holiday-candidates').innerHTML = holidayCandidates.length ? holidayCandidates.map((item, index) => {
+            const duplicate = holidayExists(item.date);
+            const scope = (scopeNames[item.level] || 'Festivo') + (item.territory ? ' · ' + item.territory : '');
+            const source = item.url ? '<a href="' + escHtml(item.url) + '" target="_blank" rel="noopener noreferrer" class="text-light-primary underline">' + escHtml(item.ref || 'Ver boletín') + '</a>' : escHtml(item.ref || 'Referencia no disponible');
+            return '<div class="p-gutter-sm flex items-start gap-2"><input type="checkbox" data-holiday-index="' + index + '" class="mt-1" ' + (duplicate ? 'disabled' : (item.localities.length ? '' : 'checked')) + ' aria-label="Seleccionar ' + escHtml(item.title) + '" /><div class="min-w-0 text-body-sm"><p><strong>' + escHtml(restDate(item.date)) + '</strong> · ' + escHtml(item.title) + (duplicate ? ' <span class="text-light-outline">· Ya existe</span>' : '') + '</p><p class="text-label-sm text-light-outline">' + escHtml(scope) + (item.localities.length ? ' · Solo: ' + escHtml(item.localities.join(', ')) : '') + '</p><p class="text-label-sm">' + source + '</p></div></div>';
+          }).join('') : '<p class="p-gutter-sm text-body-sm text-light-outline">No hay festivos disponibles para esta localidad y año.</p>';
+          document.getElementById('holiday-review').hidden = false;
+          document.querySelectorAll('#holiday-candidates input[data-holiday-index]').forEach(input => input.addEventListener('change', updateHolidayConfirm));
+          updateHolidayConfirm();
+          status.textContent = holidayCandidates.length + (holidayCandidates.length === 1 ? ' festivo encontrado.' : ' festivos encontrados.');
+        } catch (error) {
+          if (request !== holidayRequest || holidayImportModal.hidden) return;
+          status.textContent = 'No se pudo consultar este calendario. Comprueba la conexión o prueba otro año.';
+        } finally { if (request === holidayRequest) document.getElementById('holiday-load').disabled = false; }
+      }
+      document.getElementById('holiday-import-open').addEventListener('click', openHolidayImport);
+      const closeHolidayImport = () => { holidayImportModal.hidden = true; clearHolidayPreview(); };
+      document.getElementById('holiday-import-close').addEventListener('click', closeHolidayImport);
+      document.getElementById('holiday-import-cancel').addEventListener('click', closeHolidayImport);
+      document.getElementById('holiday-municipality').addEventListener('input', () => { holidaySelectedMunicipality = null; document.getElementById('holiday-selected-place').textContent = 'Selecciona un municipio de la lista.'; clearHolidayPreview(); renderMunicipalitySuggestions(); });
+      document.getElementById('holiday-year').addEventListener('change', clearHolidayPreview);
+      document.getElementById('holiday-load').addEventListener('click', () => { if (!holidayMunicipalities || !holidayYears) openHolidayImport(); else loadHolidayCandidates(); });
+      document.getElementById('holiday-import-confirm').addEventListener('click', () => {
+        if (!holidaySelectedMunicipality) return;
+        const selected = [...document.querySelectorAll('#holiday-candidates input[data-holiday-index]:checked')].map(input => holidayCandidates[Number(input.dataset.holidayIndex)]).filter(Boolean);
+        const existingDates = new Set(restRecords().filter(record => record.kind === 'holiday').map(record => record.startDate));
+        const added = [];
+        selected.forEach((item, index) => {
+          if (existingDates.has(item.date) || holidayExists(item.date)) return;
+          existingDates.add(item.date);
+          added.push({ id: 'rest-import-' + Date.now() + '-' + index + '-' + Math.random().toString(36).slice(2, 8), kind: 'holiday', staffId: '', startDate: item.date, endDate: item.date, title: item.title, notes: item.localities.length ? 'Ámbito: ' + item.localities.join(', ') : '', reviewed: false, holidaySource: { provider: 'festivos.io', municipality: holidaySelectedMunicipality.name + ' · ' + holidaySelectedMunicipality.province_name, ine: holidaySelectedMunicipality.ine, ref: item.ref, url: item.url, level: item.level, localities: item.localities } });
+        });
+        if (!added.length) { document.getElementById('holiday-import-status').textContent = 'No hay festivos nuevos que importar.'; return; }
+        state.restEvents = [...restRecords(), ...added];
+        saveState(state);
+        selectedRestId = added[0].id;
+        document.getElementById('rest-search').value = '';
+        closeHolidayImport();
+        renderRest();
+        const skipped = selected.length - added.length;
+        if (window.showGlobalToast) window.showGlobalToast(added.length + (added.length === 1 ? ' festivo importado.' : ' festivos importados.') + (skipped ? ' ' + skipped + ' con fecha repetida omitidos.' : '') + ' Pendientes de revisión.');
       });
       function renderRest() { renderRestTabs(); renderRestFilter(); renderRestList(); renderRestDetail(); }
       document.getElementById('rest-new').addEventListener('click', () => openRestModal(null));

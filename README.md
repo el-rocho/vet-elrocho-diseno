@@ -35,7 +35,7 @@ Prototipo web navegable del diseño de **VetElRocho**, una aplicación de gesti�
     18. `Configuración · Clínica` (datos fiscales, actividades, facturación y salas)
     19. `Configuración · Usuarios` (administrador principal permanente, acceso de empleados y configuración simulada de contraseña y doble factor)
     20. `Equipo · Horario` (horarios semanales y tramos de trabajo por empleado)
-    21. `Equipo · Descanso` (vacaciones, ausencias y festivos en una vista con tres pestañas)
+    21. `Equipo · Descanso` (vacaciones, ausencias y festivos; importación municipal con revisión y fuentes oficiales)
   - `prototype/server.mjs` — Servidor HTTP local sin dependencias externas.
 - `stitch-originals/` — Copias descargadas directamente desde Google Stitch:
   - `stitch-originals/v1-inicial/` — Copia histórica intacta de las pantallas iniciales.
