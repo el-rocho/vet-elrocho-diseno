@@ -2531,6 +2531,9 @@ export function renderSidebar(activeKey) {
   ];
 
   const renderNavEntry = (item, indent = "            ") => {
+    if (item.divider) {
+      return `${indent}<div role="separator" class="my-gutter-sm border-t border-light-outline-variant"></div>`;
+    }
     if (item.disabled) {
       return `${indent}<span aria-disabled="true" class="nav-item w-full flex items-center gap-gutter-md px-gutter-md py-gutter-sm rounded text-light-on-surface-variant opacity-45 cursor-not-allowed select-none text-label-lg">
 ${indent}  <span class="material-symbols-outlined text-[20px] shrink-0">${item.icon}</span>
@@ -2552,8 +2555,8 @@ ${indent}</a>`;
 
   const isEquipoOpen = activeKey === "personal" || activeKey === "horario" || activeKey === "descanso";
   const isAlmacenOpen = activeKey === "proveedores" || activeKey === "medicamentos" || activeKey === "productos" || activeKey === "stock";
-  const isConfigOpen = activeKey === "clinica" || activeKey === "razas" || activeKey === "usuarios";
-  const isMoreOpen = activeKey === "lote" || activeKey === "servicios" || isEquipoOpen || isAlmacenOpen || isConfigOpen;
+  const isConfigOpen = activeKey === "clinica" || activeKey === "servicios" || activeKey === "razas" || activeKey === "usuarios";
+  const isMoreOpen = activeKey === "lote" || isEquipoOpen || isAlmacenOpen || isConfigOpen;
 
   const renderSubmenuAccordion = ({ idPrefix, label, icon, items: subItems, open = false, muted = false }) => {
     const subHtml = subItems.map((item) => renderNavEntry(item, "                    ")).join("\n");
@@ -2590,15 +2593,17 @@ ${subHtml}
 
   const configItems = [
     { key: "clinica", label: "Clínica", icon: "storefront", href: "../configuracion-clinica/ConfiguracionClinica.html" },
+    { key: "servicios", label: "Servicios", icon: "medical_services", href: "../servicios/Servicios.html" },
+    { key: "razas", label: "Razas", icon: "cruelty_free", href: "../configuracion-razas/ConfiguracionRazas.html" },
+    { divider: true },
     { key: "usuarios", label: "Usuarios", icon: "manage_accounts", href: "../configuracion-usuarios/ConfiguracionUsuarios.html" },
     { key: "avisos", label: "Avisos", icon: "notifications_active", disabled: true },
-    { key: "razas", label: "Razas", icon: "cruelty_free", href: "../configuracion-razas/ConfiguracionRazas.html" },
+    { key: "base-datos", label: "Base de datos", icon: "database", disabled: true },
   ];
 
   const moreNavHtml = [
     renderNavEntry({ key: "informes", label: "Informes", icon: "bar_chart", disabled: true }, "                "),
     renderNavEntry({ key: "lote", label: "Tareas en lote", icon: "layers", href: "../operacion-lote/OperacionLote.html" }, "                "),
-    renderNavEntry({ key: "servicios", label: "Servicios", icon: "medical_services", href: "../servicios/Servicios.html" }, "                "),
     renderSubmenuAccordion({ idPrefix: "almacen-options", label: "Almacén", icon: "warehouse", items: almacenItems, open: isAlmacenOpen, muted: false }),
     renderSubmenuAccordion({ idPrefix: "equipo-options", label: "Equipo", icon: "badge", items: equipoItems, open: isEquipoOpen, muted: false }),
     renderSubmenuAccordion({ idPrefix: "config-options", label: "Configuración", icon: "tune", items: configItems, open: isConfigOpen, muted: false }),

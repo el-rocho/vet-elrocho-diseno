@@ -256,3 +256,8 @@ El protocolo operativo paso a paso (con comandos exactos) está centralizado en 
 - Cuatro tarjetas-resumen clicables arriba (**`Agotados`**, **`Stock bajo`**, **`Disponibles`** y **`Todos`**) que filtran por estado; filtro de tipo **`Todos · Medicamentos · Productos`**, subfiltro por clasificación (medicamentos) o categoría (productos) junto al buscador, y buscador por nombre o ubicación.
 - Lista paginada (12 por página, agotados primero, con indicador de página `X/Y` entre Anterior y Siguiente) con punto de color, nombre, tipo, ubicación, estado y cifra grande de stock con su mínimo.
 - Panel derecho (380 px) con el detalle y **una sola acción**: ajustar existencias con `−` / `+` y guardar, más enlace a la ficha completa (Medicamentos/Productos). Los cambios se reflejan en esas pantallas.
+
+## 20. Reorganización del menú lateral
+
+- **`Más opciones`** reordenado: `Informes`, `Tareas en lote`, `Almacén`, `Equipo`, `Configuración`.
+- **`Configuración`** reordenado y con separador entre dos grupos: **`Clínica`**, **`Servicios`** (reubicado desde `Más opciones`), **`Razas`** (gestión de la clínica) y, tras un separador, **`Usuarios`**, **`Avisos`** (pendiente) y **`Base de datos`** (nueva, pendiente) (funcionamiento técnico de la aplicación).
