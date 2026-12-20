@@ -16,6 +16,11 @@ assert.ok(municipalities.municipalities.some(m => m.ine === '28079' && m.name ==
 assert.ok(index.years.includes(2026));
 const calendar = await getJson('https://festivos.io/v1/2026/municipio/28079.json');
 const html = fs.readFileSync(new URL('../prototype/screens/equipo-descanso/EquipoDescanso.html', import.meta.url), 'utf8');
+const searchStart = html.indexOf('      function normalizeSearch(value)');
+const searchEnd = html.indexOf('      function clearHolidayPreview()', searchStart);
+assert.ok(searchStart >= 0 && searchEnd > searchStart);
+const { findMunicipalityMatches } = new Function(html.slice(searchStart, searchEnd) + '\nreturn { findMunicipalityMatches };')();
+assert.equal(findMunicipalityMatches(municipalities.municipalities, 'Cuenca')[0]?.ine, '16078', 'Cuenca capital debe aparecer primero');
 const start = html.indexOf('      function holidayName(item)');
 const end = html.indexOf('      function updateHolidayConfirm()', start);
 assert.ok(start >= 0 && end > start);

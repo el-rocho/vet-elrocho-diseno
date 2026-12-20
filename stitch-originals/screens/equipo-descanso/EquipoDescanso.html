@@ -2573,6 +2573,25 @@
       let holidayCandidates = [];
       let holidayRequest = 0;
       function normalizeSearch(value) { return String(value || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLocaleLowerCase('es'); }
+      function municipalitySearchRank(municipality, query) {
+        const name = normalizeSearch(municipality.name);
+        const province = normalizeSearch(municipality.province_name);
+        const code = String(municipality.ine || '');
+        if (name === query || code === query) return 0;
+        if (name.startsWith(query) || code.startsWith(query)) return 1;
+        if (name.includes(query)) return 2;
+        if (province === query) return 3;
+        if (province.startsWith(query)) return 4;
+        if (province.includes(query)) return 5;
+        return normalizeSearch(municipality.name + ' ' + municipality.province_name + ' ' + code).includes(query) ? 6 : -1;
+      }
+      function findMunicipalityMatches(municipalities, query) {
+        const normalized = normalizeSearch(query.trim());
+        if (normalized.length < 2) return [];
+        return municipalities.map(m => ({ municipality: m, rank: municipalitySearchRank(m, normalized) })).filter(item => item.rank >= 0)
+          .sort((a,b) => a.rank - b.rank || a.municipality.name.localeCompare(b.municipality.name, 'es') || String(a.municipality.province_name || '').localeCompare(String(b.municipality.province_name || ''), 'es'))
+          .slice(0, 30).map(item => item.municipality);
+      }
       function clearHolidayPreview() {
         holidayRequest++;
         holidayCandidates = [];
@@ -2594,7 +2613,7 @@
         const result = document.getElementById('holiday-municipality-results');
         const query = normalizeSearch(document.getElementById('holiday-municipality').value.trim());
         if (!holidayMunicipalities || query.length < 2) { result.hidden = true; result.innerHTML = ''; return; }
-        const matches = holidayMunicipalities.filter(m => normalizeSearch(m.name + ' ' + m.province_name + ' ' + m.ine).includes(query)).slice(0, 30);
+        const matches = findMunicipalityMatches(holidayMunicipalities, query);
         result.innerHTML = matches.length ? matches.map(m => '<button type="button" data-municipality="' + escHtml(m.ine) + '" class="block w-full text-left px-gutter-sm py-2 text-body-sm hover:bg-light-surface-container-low">' + escHtml(m.name) + ' <span class="text-light-outline">· ' + escHtml(m.province_name) + ' · ' + escHtml(m.ine) + '</span></button>').join('') : '<p class="p-gutter-sm text-body-sm text-light-outline">No se han encontrado municipios.</p>';
         result.hidden = false;
         result.querySelectorAll('[data-municipality]').forEach(button => button.addEventListener('click', () => {

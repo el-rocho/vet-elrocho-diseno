@@ -37,4 +37,18 @@ assert.equal(candidates[1].url, 'https://example.org/oficial');
 assert.equal(holidayExists('2027-01-01'), true);
 assert.equal(holidayExists('2027-05-15'), false);
 assert.throws(() => prepareHolidayCandidates(data, 2027, '11111'), /inesperada/);
+const searchStart = html.indexOf('      function normalizeSearch(value)');
+const searchEnd = html.indexOf('      function clearHolidayPreview()', searchStart);
+assert.ok(searchStart >= 0 && searchEnd > searchStart, 'No se encontró el buscador municipal');
+const { findMunicipalityMatches } = new Function(html.slice(searchStart, searchEnd) + '\nreturn { findMunicipalityMatches };')();
+const municipalities = [
+  ...Array.from({ length: 40 }, (_, i) => ({ ine: String(16001 + i), name: 'Municipio ' + i, province_name: 'Cuenca' })),
+  { ine: '16078', name: 'Cuenca', province_name: 'Cuenca' },
+  { ine: '47059', name: 'Cuenca de Campos', province_name: 'Valladolid' },
+  { ine: '02003', name: 'Alcalá del Júcar', province_name: 'Albacete' },
+];
+assert.equal(findMunicipalityMatches(municipalities, 'cuenca')[0].ine, '16078');
+assert.equal(findMunicipalityMatches(municipalities, '16078')[0].ine, '16078');
+assert.equal(findMunicipalityMatches(municipalities, 'alcala')[0].ine, '02003');
+assert.equal(findMunicipalityMatches(municipalities, 'cuenca').length, 30);
 console.log('Descanso: pestañas, filtros y orden de fechas correctos.');
