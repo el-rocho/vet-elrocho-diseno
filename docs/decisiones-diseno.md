@@ -261,3 +261,8 @@ El protocolo operativo paso a paso (con comandos exactos) está centralizado en 
 
 - **`Más opciones`** reordenado: `Informes`, `Tareas en lote`, `Almacén`, `Equipo`, `Configuración`.
 - **`Configuración`** reordenado y con separador entre dos grupos: **`Clínica`**, **`Servicios`** (reubicado desde `Más opciones`), **`Razas`** (gestión de la clínica) y, tras un separador, **`Usuarios`**, **`Avisos`** (pendiente) y **`Base de datos`** (nueva, pendiente) (funcionamiento técnico de la aplicación).
+
+## 21. Equipo · Descanso — visualización en calendario
+
+- Cada pestaña incluye un **mini-calendario de tres meses** (navegable) encima de la tabla: los días se colorean por empleado (vacaciones y ausencias, con leyenda) o se resaltan en ámbar (festivos).
+- Botón **`Ver año completo`** que abre un modal con el **calendario anual** (12 meses en rejilla, navegación de año) con las mismas marcas.

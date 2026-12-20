@@ -358,7 +358,8 @@
             <section class="min-w-0 space-y-gutter-lg">
               <div><h1 class="font-headline text-headline-lg text-light-on-surface">Equipo · Descanso</h1><p class="text-body-sm text-light-outline">Organiza las vacaciones, ausencias y festivos de la clínica.</p></div>
               <div role="tablist" aria-label="Tipos de descanso" id="rest-tabs" class="flex flex-wrap gap-gutter-lg border-b border-light-outline-variant"></div>
-              <div class="flex flex-wrap items-center gap-gutter-sm"><input id="rest-search" type="search" aria-label="Buscar registros" placeholder="Buscar por empleado o descripción..." class="h-9 min-w-0 w-64 px-gutter-sm rounded border border-light-outline-variant bg-light-surface-container-lowest text-body-sm" /><select id="rest-staff-filter" aria-label="Filtrar por empleado" class="h-9 min-w-0 max-w-56 px-gutter-sm rounded border border-light-outline-variant bg-light-surface-container-lowest text-body-sm"></select><button type="button" id="holiday-import-open" hidden class="h-9 px-gutter-md rounded border border-light-outline-variant bg-light-surface-container-lowest text-label-md hover:bg-light-surface-container-low inline-flex items-center gap-1.5"><span class="material-symbols-outlined text-[18px]">download</span>Importar festivos</button><button type="button" id="rest-new" class="h-9 px-gutter-lg rounded bg-light-primary text-light-on-primary text-label-lg hover:bg-light-primary-container inline-flex items-center gap-1.5 ml-auto"><span class="material-symbols-outlined text-[18px]">add</span><span id="rest-new-label">Añadir</span></button></div>
+              <div class="flex flex-wrap items-center gap-gutter-sm"><input id="rest-search" type="search" aria-label="Buscar registros" placeholder="Buscar por empleado o descripción..." class="h-9 min-w-0 w-64 px-gutter-sm rounded border border-light-outline-variant bg-light-surface-container-lowest text-body-sm" /><select id="rest-staff-filter" aria-label="Filtrar por empleado" class="h-9 min-w-0 max-w-56 px-gutter-sm rounded border border-light-outline-variant bg-light-surface-container-lowest text-body-sm"></select><button type="button" id="holiday-import-open" hidden class="h-9 px-gutter-md rounded border border-light-outline-variant bg-light-surface-container-lowest text-label-md hover:bg-light-surface-container-low inline-flex items-center gap-1.5"><span class="material-symbols-outlined text-[18px]">download</span>Importar festivos</button><button type="button" id="rest-calendar-open" class="h-9 px-gutter-md rounded border border-light-outline-variant bg-light-surface-container-lowest text-label-md hover:bg-light-surface-container-low inline-flex items-center gap-1.5"><span class="material-symbols-outlined text-[18px]">calendar_month</span>Ver año completo</button><button type="button" id="rest-new" class="h-9 px-gutter-lg rounded bg-light-primary text-light-on-primary text-label-lg hover:bg-light-primary-container inline-flex items-center gap-1.5 ml-auto"><span class="material-symbols-outlined text-[18px]">add</span><span id="rest-new-label">Añadir</span></button></div>
+              <div id="rest-minical" class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-md"></div>
               <div class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md overflow-hidden"><div id="rest-list-header" class="hidden xl:grid xl:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)_120px] gap-gutter-sm px-gutter-md py-gutter-sm bg-light-surface-container-low border-b border-light-outline-variant text-label-sm uppercase text-light-outline"></div><div id="rest-list" class="divide-y divide-light-outline-variant"></div></div>
             </section>
             <aside id="rest-detail" class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-lg space-y-gutter-md"></aside>
@@ -389,6 +390,12 @@
           <div><label for="rest-notes" class="block text-label-md mb-1">Notas</label><textarea id="rest-notes" rows="3" maxlength="1000" class="w-full p-gutter-sm rounded border border-light-outline-variant bg-light-surface-container-low text-body-sm"></textarea></div>
           <p id="rest-error" role="status" class="text-label-sm text-status-urgent-fg"></p><div class="flex justify-end gap-2 border-t border-light-outline-variant pt-gutter-md"><button type="button" id="rest-cancel" class="h-9 px-gutter-md rounded border border-light-outline-variant text-label-lg">Cancelar</button><button type="submit" class="h-9 px-gutter-lg rounded bg-light-primary text-light-on-primary text-label-lg hover:bg-light-primary-container">Guardar</button></div>
         </form>
+      </div>
+    </div>
+    <div id="rest-year-modal" hidden class="modal-surface fixed inset-0 z-50 bg-light-on-surface/35 flex items-center justify-center p-gutter-lg">
+      <div role="dialog" aria-modal="true" aria-labelledby="rest-year-title" class="w-full max-w-5xl max-h-[90vh] flex flex-col bg-light-surface-container-lowest border border-light-outline-variant rounded-md overflow-hidden">
+        <div class="px-gutter-lg py-gutter-md border-b border-light-outline-variant flex items-center justify-between gap-2"><div><h2 id="rest-year-title" class="font-headline text-title-md"></h2></div><div class="flex items-center gap-2"><button type="button" id="rest-year-prev" aria-label="Año anterior" class="w-8 h-8 rounded border border-light-outline-variant hover:bg-light-surface-container-low inline-flex items-center justify-center"><span class="material-symbols-outlined text-[18px]">chevron_left</span></button><button type="button" id="rest-year-next" aria-label="Año siguiente" class="w-8 h-8 rounded border border-light-outline-variant hover:bg-light-surface-container-low inline-flex items-center justify-center"><span class="material-symbols-outlined text-[18px]">chevron_right</span></button><button type="button" id="rest-year-close" aria-label="Cerrar" class="w-8 h-8 rounded border border-light-outline-variant hover:bg-light-surface-container-low inline-flex items-center justify-center"><span class="material-symbols-outlined text-[18px]">close</span></button></div></div>
+        <div class="p-gutter-lg overflow-y-auto"><div id="rest-year-legend" class="mb-gutter-md"></div><div id="rest-year-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-gutter-md"></div></div>
       </div>
     </div>
     <script>
@@ -2481,6 +2488,8 @@
       const REST_TYPES = { vacation: { tab: 'Vacaciones', singular: 'vacaciones' }, absence: { tab: 'Ausencias', singular: 'ausencia' }, holiday: { tab: 'Festivos', singular: 'festivo' } };
       let restType = 'vacation';
       let selectedRestId = null;
+      let restCalBase = null;
+      let restYear = new Date().getFullYear();
       const restModal = document.getElementById('rest-modal');
       function restRecords() { return Array.isArray(state.restEvents) ? state.restEvents : []; }
       function restStaff(id) { return (state.staff || []).find(s => s.id === id); }
@@ -2488,10 +2497,77 @@
       function restDate(date) { return formatIsoDateEs(date) || '—'; }
       function restDates(record) { return record.startDate === record.endDate ? restDate(record.startDate) : restDate(record.startDate) + ' – ' + restDate(record.endDate); }
       function safeSourceUrl(value) { try { const url = new URL(String(value || '')); return url.protocol === 'https:' ? url.href : ''; } catch { return ''; } }
+      const MESES = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
+      const DIAS_SEMANA = ['L', 'M', 'X', 'J', 'V', 'S', 'D'];
+      const STAFF_PALETTE = [
+        { bg: '#CCF1EC', fg: '#005C55' },
+        { bg: '#FFE3C7', fg: '#92400E' },
+        { bg: '#D7E9FF', fg: '#075985' },
+        { bg: '#FBDCEA', fg: '#AD1457' },
+        { bg: '#E4DCF7', fg: '#4527A0' },
+        { bg: '#FFF3B0', fg: '#6D6A00' },
+      ];
+      function tabEvents() { return restRecords().filter(record => record.kind === restType && record.startDate); }
+      function staffColorMap() {
+        const ids = [...new Set(tabEvents().filter(e => e.staffId).map(e => e.staffId))].sort((a, b) => restStaffName(a).localeCompare(restStaffName(b), 'es'));
+        const map = {};
+        ids.forEach((id, i) => { map[id] = STAFF_PALETTE[i % STAFF_PALETTE.length]; });
+        return map;
+      }
+      function eventsOn(dateStr) { return tabEvents().filter(e => e.startDate <= dateStr && dateStr <= (e.endDate || e.startDate)); }
+      function dayCell(year, month, day) {
+        const dateStr = year + '-' + String(month + 1).padStart(2, '0') + '-' + String(day).padStart(2, '0');
+        const evs = eventsOn(dateStr);
+        let style = '';
+        let title = '';
+        if (evs.length) {
+          if (restType === 'holiday') {
+            style = 'background:#FEF3C7;color:#92400E;font-weight:600';
+            title = evs.map(e => e.title).join(' · ');
+          } else {
+            const color = staffColorMap()[evs[0].staffId] || { bg: '#EBEFED', fg: '#434847' };
+            style = 'background:' + color.bg + ';color:' + color.fg + ';font-weight:600';
+            title = evs.map(e => restStaffName(e.staffId) + (e.title ? ' · ' + e.title : '')).join(' · ');
+          }
+        }
+        return '<span class="h-7 rounded flex items-center justify-center text-[11px] text-light-on-surface-variant"' + (style ? ' style="' + style + '"' : '') + (title ? ' title="' + escHtml(title) + '"' : '') + '>' + day + '</span>';
+      }
+      function renderMonth(year, month) {
+        const first = new Date(year, month, 1);
+        const daysInMonth = new Date(year, month + 1, 0).getDate();
+        const lead = (first.getDay() + 6) % 7;
+        let cells = '';
+        for (let i = 0; i < lead; i++) cells += '<span></span>';
+        for (let d = 1; d <= daysInMonth; d++) cells += dayCell(year, month, d);
+        return '<div class="min-w-0"><p class="text-label-sm uppercase text-light-outline mb-1">' + MESES[month] + ' ' + year + '</p><div class="grid grid-cols-7 gap-px text-center">' + DIAS_SEMANA.map(d => '<span class="text-[10px] text-light-outline py-0.5">' + d + '</span>').join('') + cells + '</div></div>';
+      }
+      function renderLegend() {
+        if (restType === 'holiday') {
+          return '<div class="flex flex-wrap items-center gap-gutter-md mt-gutter-sm text-label-sm text-light-on-surface-variant"><span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-sm" style="background:#FEF3C7;border:1px solid #92400E"></span>Festivo</span></div>';
+        }
+        const colors = staffColorMap();
+        const ids = Object.keys(colors);
+        if (!ids.length) return '<p class="text-label-sm text-light-outline mt-gutter-sm">Sin registros en el periodo mostrado.</p>';
+        return '<div class="flex flex-wrap items-center gap-gutter-md mt-gutter-sm text-label-sm text-light-on-surface-variant">' + ids.map(id => '<span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-sm" style="background:' + colors[id].bg + ';border:1px solid ' + colors[id].fg + '"></span>' + escHtml(restStaffName(id)) + '</span>').join('') + '</div>';
+      }
+      function renderMiniCalendar() {
+        const container = document.getElementById('rest-minical');
+        if (!restCalBase) { const now = new Date(); restCalBase = new Date(now.getFullYear(), now.getMonth(), 1); }
+        const months = [0, 1, 2].map(i => new Date(restCalBase.getFullYear(), restCalBase.getMonth() + i, 1));
+        const rangeLabel = MESES[months[0].getMonth()] + ' ' + months[0].getFullYear() + ' – ' + MESES[months[2].getMonth()] + ' ' + months[2].getFullYear();
+        container.innerHTML = '<div class="flex items-center justify-between gap-2 mb-gutter-sm"><p class="text-label-md text-light-on-surface">' + rangeLabel + '</p><div class="flex items-center gap-2"><button type="button" id="rest-mini-prev" aria-label="Tres meses anteriores" class="w-8 h-8 rounded border border-light-outline-variant hover:bg-light-surface-container-low inline-flex items-center justify-center"><span class="material-symbols-outlined text-[18px]">chevron_left</span></button><button type="button" id="rest-mini-next" aria-label="Tres meses siguientes" class="w-8 h-8 rounded border border-light-outline-variant hover:bg-light-surface-container-low inline-flex items-center justify-center"><span class="material-symbols-outlined text-[18px]">chevron_right</span></button></div></div><div class="grid grid-cols-1 sm:grid-cols-3 gap-gutter-md">' + months.map(m => renderMonth(m.getFullYear(), m.getMonth())).join('') + '</div>' + renderLegend();
+        document.getElementById('rest-mini-prev').addEventListener('click', () => { restCalBase = new Date(restCalBase.getFullYear(), restCalBase.getMonth() - 3, 1); renderMiniCalendar(); });
+        document.getElementById('rest-mini-next').addEventListener('click', () => { restCalBase = new Date(restCalBase.getFullYear(), restCalBase.getMonth() + 3, 1); renderMiniCalendar(); });
+      }
+      function renderYearCalendar() {
+        document.getElementById('rest-year-title').textContent = REST_TYPES[restType].tab + ' · ' + restYear;
+        document.getElementById('rest-year-legend').innerHTML = renderLegend();
+        document.getElementById('rest-year-grid').innerHTML = Array.from({ length: 12 }, (_, i) => renderMonth(restYear, i)).join('');
+      }
       function renderRestTabs() {
         const tabs = document.getElementById('rest-tabs');
         tabs.innerHTML = Object.entries(REST_TYPES).map(([id, type]) => '<button type="button" role="tab" aria-selected="' + (id === restType) + '" data-rest-tab="' + id + '" class="pb-gutter-sm font-headline text-title-md border-b-2 ' + (id === restType ? 'border-light-primary text-light-primary' : 'border-transparent text-light-outline hover:text-light-on-surface') + '">' + type.tab + '</button>').join('');
-        tabs.querySelectorAll('[data-rest-tab]').forEach(button => button.addEventListener('click', () => { restType = button.dataset.restTab; selectedRestId = null; document.getElementById('rest-search').value = ''; renderRest(); }));
+        tabs.querySelectorAll('[data-rest-tab]').forEach(button => button.addEventListener('click', () => { restType = button.dataset.restTab; selectedRestId = null; restCalBase = null; document.getElementById('rest-search').value = ''; renderRest(); }));
       }
       function renderRestFilter() {
         const filter = document.getElementById('rest-staff-filter');
@@ -2742,12 +2818,16 @@
         const skipped = selected.length - added.length;
         if (window.showGlobalToast) window.showGlobalToast(added.length + (added.length === 1 ? ' festivo importado.' : ' festivos importados.') + (skipped ? ' ' + skipped + ' con fecha repetida omitidos.' : '') + ' Pendientes de revisión.');
       });
-      function renderRest() { renderRestTabs(); renderRestFilter(); renderRestList(); renderRestDetail(); }
+      function renderRest() { renderRestTabs(); renderRestFilter(); renderMiniCalendar(); renderRestList(); renderRestDetail(); }
       document.getElementById('rest-new').addEventListener('click', () => openRestModal(null));
       document.getElementById('rest-modal-close').addEventListener('click', () => { restModal.hidden = true; });
       document.getElementById('rest-cancel').addEventListener('click', () => { restModal.hidden = true; });
       document.getElementById('rest-search').addEventListener('input', () => { renderRestList(); renderRestDetail(); });
       document.getElementById('rest-staff-filter').addEventListener('change', () => { renderRestList(); renderRestDetail(); });
+      document.getElementById('rest-calendar-open').addEventListener('click', () => { restYear = new Date().getFullYear(); renderYearCalendar(); document.getElementById('rest-year-modal').hidden = false; });
+      document.getElementById('rest-year-close').addEventListener('click', () => { document.getElementById('rest-year-modal').hidden = true; });
+      document.getElementById('rest-year-prev').addEventListener('click', () => { restYear--; renderYearCalendar(); });
+      document.getElementById('rest-year-next').addEventListener('click', () => { restYear++; renderYearCalendar(); });
       let restLastClick = { id: null, time: 0 };
       document.getElementById('rest-list').addEventListener('click', event => {
         const button = event.target.closest('[data-rest-id]');
