@@ -244,7 +244,7 @@ El protocolo operativo paso a paso (con comandos exactos) está centralizado en 
 
 ## 18. Equipo · Horario — resumen compacto y controles de copia en una fila
 
-- Se elimina la tarjeta superior de resumen; en la tarjeta **`Personal`** se muestran **horas semanales** y **días con horario** en dos columnas alineadas a la derecha y sin títulos (formato `39 h` · `6/7 días`).
+- Se elimina la tarjeta superior de resumen; las **horas semanales** y los **días con horario** se muestran junto a cada empleado en la lista **`Personal`** (formato `39 h · 6/7 días`, o `Sin horario` cuando no hay tramos).
 - Los dos controles de copia quedan en una misma fila: primero **`Copiar horario de otro empleado`** (selector reducible) y a su derecha **`Copiar lunes a martes–viernes`**; se eliminan los textos informativos de ambos.
 - Se elimina el texto informativo inferior **`Cada tramo debe empezar y terminar el mismo día.`**.
 - Los botones de copia incorporan iconos (`content_copy` y `copy_all`), mayor separación entre ellos y un selector de empleado más ancho.

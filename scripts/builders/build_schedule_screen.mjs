@@ -19,7 +19,6 @@ ${renderHeader()}
             <aside class="space-y-gutter-md min-w-0">
               <div class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-lg space-y-gutter-md">
                 <div class="flex items-center justify-between gap-2"><h2 class="font-headline text-title-md text-light-on-surface">Personal</h2><a href="../equipo-personal/EquipoPersonal.html" class="text-label-md text-light-primary">Gestionar</a></div>
-                <div id="schedule-summary" class="grid grid-cols-2 gap-gutter-md"></div>
                 <input id="schedule-search" type="search" placeholder="Buscar empleado..." aria-label="Buscar empleado" class="w-full h-9 px-gutter-sm rounded border border-light-outline-variant bg-light-surface-container-low text-body-sm" />
                 <select id="schedule-status" aria-label="Filtrar personal" class="w-full h-9 px-gutter-sm rounded border border-light-outline-variant bg-light-surface-container-lowest text-body-sm"><option value="active">Personal activo</option><option value="all">Todo el personal</option></select>
                 <div id="schedule-staff-list" class="space-y-1"></div>
@@ -64,16 +63,8 @@ ${renderCoreRuntimeJs()}
         const query = document.getElementById('schedule-search').value.trim().toLocaleLowerCase('es');
         const all = document.getElementById('schedule-status').value === 'all';
         const employees = (state.staff || []).filter(s => (all || s.active !== false) && (s.name + ' ' + (s.category || '')).toLocaleLowerCase('es').includes(query)).sort((a,b) => a.name.localeCompare(b.name, 'es'));
-        document.getElementById('schedule-staff-list').innerHTML = employees.length ? employees.map(s => \`<button type="button" data-schedule-staff="\${escHtml(s.id)}" class="w-full text-left flex items-center justify-between gap-2 px-gutter-sm py-gutter-sm rounded \${s.id === scheduleSelectedId ? 'bg-light-secondary-container text-light-on-secondary-container' : 'hover:bg-light-surface-container-low'}"><span class="min-w-0"><span class="block text-body-sm font-medium truncate">\${escHtml(s.name)}</span><span class="block text-label-sm text-light-outline truncate">\${escHtml(s.category || 'Personal')}\${s.active === false ? ' · Baja' : ''}</span></span>\${isDirty(s.id) ? '<span class="text-[11px] text-light-primary shrink-0">Sin guardar</span>' : ''}</button>\`).join('') : '<p class="text-body-sm text-light-outline">No hay empleados que coincidan.</p>';
+        document.getElementById('schedule-staff-list').innerHTML = employees.length ? employees.map(s => { const week = draftWeek(s.id); const days = week.filter(day => day.length).length; return \`<button type="button" data-schedule-staff="\${escHtml(s.id)}" class="w-full text-left flex items-center justify-between gap-2 px-gutter-sm py-gutter-sm rounded \${s.id === scheduleSelectedId ? 'bg-light-secondary-container text-light-on-secondary-container' : 'hover:bg-light-surface-container-low'}"><span class="min-w-0"><span class="block text-body-sm font-medium truncate">\${escHtml(s.name)}</span><span class="block text-label-sm text-light-outline truncate">\${escHtml(s.category || 'Personal')}\${s.active === false ? ' · Baja' : ''}</span></span><span class="shrink-0 flex items-center gap-gutter-sm">\${isDirty(s.id) ? '<span class="text-[11px] text-light-primary shrink-0">Sin guardar</span>' : ''}<span class="font-mono text-body-sm text-light-on-surface-variant">\${days ? durationText(weekMinutes(week)) + ' · ' + days + '/7 días' : 'Sin horario'}</span></span></button>\`; }).join('') : '<p class="text-body-sm text-light-outline">No hay empleados que coincidan.</p>';
         document.querySelectorAll('[data-schedule-staff]').forEach(button => button.addEventListener('click', () => { scheduleSelectedId = button.dataset.scheduleStaff; renderSchedule(); }));
-      }
-      function renderScheduleSummary() {
-        const employee = currentEmployee();
-        const summary = document.getElementById('schedule-summary');
-        if (!employee) { summary.innerHTML = ''; return; }
-        const week = draftWeek(employee.id);
-        const days = week.filter(day => day.length).length;
-        summary.innerHTML = \`<div class="text-right"><span class="font-headline text-title-md text-light-on-surface">\${durationText(weekMinutes(week))}</span></div><div class="text-right"><span class="font-headline text-title-md text-light-on-surface">\${days}/7 días</span></div>\`;
       }
       function renderScheduleEditor() {
         const employee = currentEmployee();
@@ -92,7 +83,7 @@ ${renderCoreRuntimeJs()}
           editor.querySelector('[data-day-total="' + day + '"]').textContent = durationText(weekMinutes([week[day]]));
           document.getElementById('schedule-total').textContent = durationText(weekMinutes(week)) + ' / semana';
           document.getElementById('schedule-error').textContent = '';
-          renderScheduleSummary();
+          renderScheduleStaff();
         }));
         editor.querySelectorAll('[data-add-day]').forEach(button => button.addEventListener('click', () => { week[Number(button.dataset.addDay)].push({ start: '', end: '' }); renderSchedule(); }));
         editor.querySelectorAll('[data-remove-day]').forEach(button => button.addEventListener('click', () => { week[Number(button.dataset.removeDay)].splice(Number(button.dataset.removeSlot), 1); renderSchedule(); }));
@@ -123,7 +114,7 @@ ${renderCoreRuntimeJs()}
           if (window.showGlobalToast) window.showGlobalToast('Horario de ' + employee.name + ' guardado.');
         });
       }
-      function renderSchedule() { renderScheduleStaff(); renderScheduleEditor(); renderScheduleSummary(); }
+      function renderSchedule() { renderScheduleStaff(); renderScheduleEditor(); }
       document.getElementById('schedule-search').addEventListener('input', renderScheduleStaff);
       document.getElementById('schedule-status').addEventListener('change', renderScheduleStaff);
       renderSchedule();
