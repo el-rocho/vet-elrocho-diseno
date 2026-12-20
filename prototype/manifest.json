@@ -3,7 +3,7 @@
     "id": "16590354596508879268",
     "title": "Gestión Clínica Veterinaria"
   },
-  "syncedAt": "2026-12-20T18:43:20.013Z",
+  "syncedAt": "2026-12-20T18:57:35.656Z",
   "screens": [
     {
       "index": 1,
@@ -181,9 +181,9 @@
       "title": "Equipo Horario",
       "id": "node_14395479941624239541",
       "file": "screens/equipo-horario/EquipoHorario.html",
-      "etag": "\"91a166cd14d281fc580dfcd552d1f589846ec533339d348b152b633c23779840\"",
-      "updateTime": "2026-12-20T16:00:31.097173Z",
-      "sizeBytes": 256189
+      "etag": "\"27caf51949c6fe7880d3d4392de78600fca03db952759ba9612768a0f2363292\"",
+      "updateTime": "2026-12-20T18:57:26.537806Z",
+      "sizeBytes": 254920
     },
     {
       "index": 21,

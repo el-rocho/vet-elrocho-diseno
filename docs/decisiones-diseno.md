@@ -241,3 +241,9 @@ El protocolo operativo paso a paso (con comandos exactos) está centralizado en 
 
 - **Equipo · Descanso:** los iconos de borrado de las filas de `Vacaciones` y `Ausencias` quedan alineados a la derecha de su columna.
 - **Equipo · Personal:** en la tarjeta resumen derecha se eliminan el texto informativo inferior sobre actividad registrada y el botón **`Usar como sesión actual`**.
+
+## 18. Equipo · Horario — resumen compacto y controles de copia en una fila
+
+- Se elimina la tarjeta superior de resumen; en la tarjeta **`Personal`** se muestran **horas semanales** y **días con horario** en dos columnas alineadas a la derecha y sin títulos (formato `39 h` · `6/7 días`).
+- Los dos controles de copia quedan en una misma fila: primero **`Copiar horario de otro empleado`** (selector reducible) y a su derecha **`Copiar lunes a martes–viernes`**; se eliminan los textos informativos de ambos.
+- Se elimina el texto informativo inferior **`Cada tramo debe empezar y terminar el mismo día.`**.
