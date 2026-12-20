@@ -14,8 +14,8 @@ ${renderHeader()}
           <div class="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_380px] gap-gutter-xl items-start">
             <section class="min-w-0 space-y-gutter-lg">
               <div><h1 class="font-headline text-headline-lg text-light-on-surface">Almacén · Stock</h1><p class="text-body-sm text-light-outline">Existencias de medicamentos y productos, de un vistazo.</p></div>
-              <div id="stock-summary" class="grid grid-cols-3 gap-gutter-sm"></div>
-              <div class="flex flex-wrap items-center gap-gutter-sm"><div id="stock-type-filter" class="flex flex-wrap gap-gutter-sm"></div><input id="stock-search" type="search" aria-label="Buscar artículos" placeholder="Buscar por nombre o ubicación..." class="h-9 min-w-0 w-64 px-gutter-sm rounded border border-light-outline-variant bg-light-surface-container-lowest text-body-sm ml-auto" /></div>
+              <div id="stock-summary" class="grid grid-cols-2 sm:grid-cols-4 gap-gutter-sm"></div>
+              <div class="flex flex-wrap items-center gap-gutter-sm"><div id="stock-type-filter" class="flex flex-wrap gap-gutter-sm"></div><select id="stock-subfilter" hidden aria-label="Filtrar por tipo o categoría" class="h-9 min-w-0 max-w-52 px-gutter-sm rounded border border-light-outline-variant bg-light-surface-container-lowest text-body-sm"></select><input id="stock-search" type="search" aria-label="Buscar artículos" placeholder="Buscar por nombre o ubicación..." class="h-9 min-w-0 w-64 px-gutter-sm rounded border border-light-outline-variant bg-light-surface-container-lowest text-body-sm ml-auto" /></div>
               <div class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md overflow-hidden">
                 <div id="stock-list-header" class="hidden xl:grid xl:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)_120px_130px] gap-gutter-sm px-gutter-md py-gutter-sm bg-light-surface-container-low border-b border-light-outline-variant text-label-sm uppercase text-light-outline"></div>
                 <div id="stock-list" class="divide-y divide-light-outline-variant"></div>
@@ -36,11 +36,12 @@ ${renderCoreRuntimeJs()}
       let stockSelectedId = null;
       let stockPage = 1;
       let stockAdjust = 0;
+      let stockSubtype = '';
 
       function inventory() {
         return [
-          ...(state.medications || []).map(m => ({ id: m.id, kind: 'Medicamento', name: m.name, sub: m.presentation || '', location: m.location || '', stock: Number(m.stock) || 0, minStock: Number(m.minStock) || 0, ref: m, href: '../medicamentos/Medicamentos.html' })),
-          ...(state.products || []).map(p => ({ id: p.id, kind: 'Producto', name: p.name, sub: p.format || '', location: p.location || '', stock: Number(p.stock) || 0, minStock: Number(p.minStock) || 0, ref: p, href: '../productos/Productos.html' })),
+          ...(state.medications || []).map(m => ({ id: m.id, kind: 'Medicamento', name: m.name, sub: m.presentation || '', type: m.type || '', location: m.location || '', stock: Number(m.stock) || 0, minStock: Number(m.minStock) || 0, ref: m, href: '../medicamentos/Medicamentos.html' })),
+          ...(state.products || []).map(p => ({ id: p.id, kind: 'Producto', name: p.name, sub: p.format || '', category: p.category || '', location: p.location || '', stock: Number(p.stock) || 0, minStock: Number(p.minStock) || 0, ref: p, href: '../productos/Productos.html' })),
         ];
       }
       function itemStatus(item) {
@@ -66,6 +67,8 @@ ${renderCoreRuntimeJs()}
         const query = document.getElementById('stock-search').value.trim().toLocaleLowerCase('es');
         return inventory().filter(item => {
           if (stockType !== 'all' && item.kind.toLocaleLowerCase('es') !== stockType) return false;
+          if (stockType === 'medicamento' && stockSubtype && item.type !== stockSubtype) return false;
+          if (stockType === 'producto' && stockSubtype && item.category !== stockSubtype) return false;
           if (stockFilter === 'agotado' && itemStatus(item) !== 'Agotado') return false;
           if (stockFilter === 'bajo' && itemStatus(item) !== 'Stock bajo') return false;
           if (stockFilter === 'disponible' && itemStatus(item) !== 'Disponible') return false;
@@ -79,6 +82,7 @@ ${renderCoreRuntimeJs()}
           { key: 'agotado', label: 'Agotados', value: c.agotado, num: 'text-status-cancelled-fg' },
           { key: 'bajo', label: 'Stock bajo', value: c.bajo, num: 'text-status-waiting-fg' },
           { key: 'disponible', label: 'Disponibles', value: c.disponible, num: 'text-status-confirmed-fg' },
+          { key: 'all', label: 'Todos', value: c.agotado + c.bajo + c.disponible, num: 'text-light-on-surface' },
         ];
         document.getElementById('stock-summary').innerHTML = cards.map(card => {
           const active = stockFilter === card.key;
@@ -92,6 +96,21 @@ ${renderCoreRuntimeJs()}
           { key: 'producto', label: 'Productos' },
         ];
         document.getElementById('stock-type-filter').innerHTML = opts.map(o => \`<button type="button" data-stock-type="\${o.key}" aria-pressed="\${stockType === o.key}" class="h-9 px-gutter-md rounded border \${stockType === o.key ? 'border-light-primary text-light-primary' : 'border-light-outline-variant text-light-on-surface-variant'} bg-light-surface-container-lowest text-label-md hover:border-light-primary transition-colors duration-state-change">\${o.label}</button>\`).join('');
+      }
+      function renderSubfilter() {
+        const sel = document.getElementById('stock-subfilter');
+        sel.hidden = stockType === 'all';
+        if (stockType === 'medicamento') {
+          const types = [...new Set((state.medications || []).map(m => m.type).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'es'));
+          sel.innerHTML = '<option value="">Todos los tipos</option>' + types.map(t => '<option value="' + escHtml(t) + '">' + escHtml(t) + '</option>').join('');
+        } else if (stockType === 'producto') {
+          const cats = (state.productCategories || []).slice();
+          sel.innerHTML = '<option value="">Todas las categorías</option>' + cats.map(c => '<option value="' + escHtml(c) + '">' + escHtml(c) + '</option>').join('');
+        } else {
+          sel.innerHTML = '';
+        }
+        if (![...sel.options].some(o => o.value === stockSubtype)) stockSubtype = '';
+        sel.value = stockSubtype;
       }
       function renderList() {
         const rows = visibleItems();
@@ -113,7 +132,7 @@ ${renderCoreRuntimeJs()}
         const start = rows.length ? (stockPage - 1) * PAGE_SIZE + 1 : 0;
         const end = Math.min(rows.length, stockPage * PAGE_SIZE);
         const pag = document.getElementById('stock-pagination');
-        pag.innerHTML = \`<span>Mostrando \${start}–\${end} de \${rows.length}</span><div class="flex gap-2"><button type="button" id="stock-prev" \${stockPage <= 1 ? 'disabled' : ''} class="h-7 px-2 rounded border border-light-outline-variant bg-light-surface-container-lowest disabled:opacity-40">Anterior</button><button type="button" id="stock-next" \${stockPage >= totalPages ? 'disabled' : ''} class="h-7 px-2 rounded border border-light-outline-variant bg-light-surface-container-lowest disabled:opacity-40">Siguiente</button></div>\`;
+        pag.innerHTML = \`<span>Mostrando \${start}–\${end} de \${rows.length}</span><div class="flex items-center gap-2"><button type="button" id="stock-prev" \${stockPage <= 1 ? 'disabled' : ''} class="h-7 px-2 rounded border border-light-outline-variant bg-light-surface-container-lowest disabled:opacity-40">Anterior</button><span class="font-mono text-label-md text-light-on-surface-variant">\${stockPage}/\${totalPages}</span><button type="button" id="stock-next" \${stockPage >= totalPages ? 'disabled' : ''} class="h-7 px-2 rounded border border-light-outline-variant bg-light-surface-container-lowest disabled:opacity-40">Siguiente</button></div>\`;
         document.getElementById('stock-prev')?.addEventListener('click', () => { if (stockPage > 1) { stockPage--; renderList(); renderPagination(); renderDetail(); } });
         document.getElementById('stock-next')?.addEventListener('click', () => { if (stockPage < totalPages) { stockPage++; renderList(); renderPagination(); renderDetail(); } });
       }
@@ -136,7 +155,7 @@ ${renderCoreRuntimeJs()}
           if (window.showGlobalToast) window.showGlobalToast('Existencias de ' + current.name + ' actualizadas.');
         });
       }
-      function renderStock() { renderSummary(); renderTypeFilter(); renderList(); renderPagination(); renderDetail(); }
+      function renderStock() { renderSummary(); renderTypeFilter(); renderSubfilter(); renderList(); renderPagination(); renderDetail(); }
 
       document.getElementById('stock-search').addEventListener('input', () => { stockPage = 1; renderList(); renderPagination(); renderDetail(); });
       document.getElementById('stock-summary').addEventListener('click', event => {
@@ -150,8 +169,14 @@ ${renderCoreRuntimeJs()}
         const btn = event.target.closest('[data-stock-type]');
         if (!btn) return;
         stockType = btn.dataset.stockType;
+        stockSubtype = '';
         stockPage = 1;
         renderStock();
+      });
+      document.getElementById('stock-subfilter').addEventListener('change', event => {
+        stockSubtype = event.target.value;
+        stockPage = 1;
+        renderList(); renderPagination(); renderDetail();
       });
       document.getElementById('stock-list').addEventListener('click', event => {
         const btn = event.target.closest('[data-stock-id]');

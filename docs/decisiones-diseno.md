@@ -253,6 +253,6 @@ El protocolo operativo paso a paso (con comandos exactos) está centralizado en 
 
 - Nueva pantalla **`Stock.html`** (22ª), bajo `Más opciones → Almacén → Stock`: vista única consolidada de medicamentos y productos centrada en las existencias.
 - Tres estados de color (los ya usados en la app): **`Agotado`** (rojo, 0 ud.), **`Stock bajo`** (ámbar, ≤ mínimo) y **`Disponible`** (verde).
-- Tres tarjetas-resumen clicables arriba que filtran por estado; filtro de tipo **`Todos · Medicamentos · Productos`** y buscador por nombre o ubicación.
-- Lista paginada (12 por página, agotados primero) con punto de color, nombre, tipo, ubicación, estado y cifra grande de stock con su mínimo.
+- Cuatro tarjetas-resumen clicables arriba (**`Agotados`**, **`Stock bajo`**, **`Disponibles`** y **`Todos`**) que filtran por estado; filtro de tipo **`Todos · Medicamentos · Productos`**, subfiltro por clasificación (medicamentos) o categoría (productos) junto al buscador, y buscador por nombre o ubicación.
+- Lista paginada (12 por página, agotados primero, con indicador de página `X/Y` entre Anterior y Siguiente) con punto de color, nombre, tipo, ubicación, estado y cifra grande de stock con su mínimo.
 - Panel derecho (380 px) con el detalle y **una sola acción**: ajustar existencias con `−` / `+` y guardar, más enlace a la ficha completa (Medicamentos/Productos). Los cambios se reflejan en esas pantallas.
