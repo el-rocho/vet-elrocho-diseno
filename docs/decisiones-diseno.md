@@ -231,3 +231,8 @@ El protocolo operativo paso a paso (con comandos exactos) está centralizado en 
 - La cobertura y los años disponibles dependen del proveedor y no sustituyen la comprobación del calendario oficial correspondiente. Los festivos importados no modifican automáticamente la disponibilidad de Agenda.
 - El buscador prioriza coincidencias exactas y parciales del nombre o código del municipio antes que las de provincia, evitando que el límite de resultados oculte localidades como Cuenca capital.
 - En Ausencias el motivo se elige entre `Asuntos propios`, `Ausencia justificada`, `Formación`, `Baja médica` y `Otro`; al editar se conservan los motivos anteriores. La tabla de Festivos muestra las notas y permite alternar `Revisar` / `Verificado` y eliminar desde cada fila.
+
+## 16. Equipo · Descanso — columna Notas, borrado en fila y edición por doble clic
+
+- Las pestañas **Vacaciones** y **Ausencias** añaden en la tabla una columna **`Notas`** y un icono de **borrado** (`delete`, con confirmación) al extremo derecho de cada fila. El clic sencillo sobre la fila sigue seleccionándola y mantiene actualizada la tarjeta de detalle de la derecha.
+- En las tres pestañas (**Vacaciones**, **Ausencias** y **Festivos**) un **doble clic sobre la fila** abre el modal de edición del registro correspondiente; el clic sencillo continúa seleccionando la fila.
