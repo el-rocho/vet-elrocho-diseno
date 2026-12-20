@@ -28,7 +28,7 @@
 | `scripts/builders/build_services_screen.mjs` | `Servicios.html` (`Servicios`: catálogo de actos clínicos en tipos editables, PVP/IVA/base imponible, tarifa protectora y conexión con Consulta, Lotes y Hospitalización). |
 | `scripts/builders/build_suppliers_screen.mjs` | `Proveedores.html` (`Almacén → Proveedores`: directorio en tipos editables multi-etiqueta, ficha en 3 pestañas con CIF/VAT y condiciones de compras/gastos, conectado con Medicamentos y Productos). |
 | `scripts/builders/build_config_clinic_screen.mjs` | `ConfiguracionClinica.html` (`Configuración → Clínica`: 4 pestañas — `Datos fiscales y centro`, `Actividades económicas`, `Facturación` con sectores diferenciados/series/textos legales y vista previa documental, y `Salas y zonas` con tipos de espacio editables sincronizada con Citas y Personal). |
-| `scripts/builders/build_config_users_screen.mjs` | `ConfiguracionUsuarios.html` (`Configuración → Usuarios`: autorización simulada y nivel por empleado; permisos pendientes de definir). |
+| `scripts/builders/build_config_users_screen.mjs` | `ConfiguracionUsuarios.html` (`Configuración → Usuarios`: administrador principal permanente y autorización simulada por empleado; permisos pendientes de definir). |
 | `prototype/index.html` | Portada/lanzador con Open Graph (`og-preview.png`) y botón de reinicio de datos. |
 | `docs/decisiones-diseno.md` | Registro histórico de decisiones aprobadas y limitaciones. |
 
@@ -45,6 +45,7 @@
 7. **Facturación, Ventas y Cobros:** `Guardar borrador`, `Generar factura` y `Cobrar ahora` son independientes; un único **Modal de Cobro y Deudas** (con buscador alfabético de **cliente pagador distinto al propietario**). `Ventas` usa vista completa multi-línea con solo 2 estados (`Borrador` y `Facturada`). Borradores y presupuestos admiten `Imprimir / PDF` y eliminación.
 8. **Medicamentos vs Productos:** La clínica no vende medicamentos en mostrador; `Medicamentos` (CIMAVet, IVA 10%, clasificación `Ordinario`, `Antibiótico`, `Estupefaciente`, `Psicótropo`, `Otros controles especiales`) se aplican en `Consulta / Visita` y lotes. `Productos` alimenta `Ventas`.
 9. **Decisiones mayores:** No realizar cambios funcionales importantes sin confirmar antes con el usuario; cuando se añadan o cambien pantallas en Stitch, comprobar coherencia antes de dar por cerrado el cambio.
+10. **Usuarios:** Existe un administrador principal permanente, independiente del personal, que no puede eliminarse, desactivarse ni cambiar de nivel; los demás accesos corresponden a empleados.
 
 ## 4. Protocolo obligatorio tras CADA implementación
 

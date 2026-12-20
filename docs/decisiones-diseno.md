@@ -202,3 +202,8 @@ El protocolo operativo paso a paso (con comandos exactos) está centralizado en 
 
 - `Configuración → Usuarios` muestra empleados existentes, permite configurar acceso simulado y asignar uno de cuatro niveles: administrador, veterinario, auxiliar veterinario o administrativo. El personal de baja no figura como autorizado. Los permisos concretos y el inicio de sesión real quedan pendientes.
 - Los prefijos de las series de facturación y presupuestos admiten solo letras ASCII y números; los prefijos guardados se normalizan sin modificar documentos ya emitidos.
+
+## 11. Administrador principal permanente
+
+- Existe un administrador principal permanente, autorizado y con nivel Administrador, independiente de la tabla de empleados. No puede eliminarse, desactivarse ni cambiar de nivel, por lo que las bajas y eliminaciones de empleados no le afectan.
+- La cuenta es una representación del prototipo; las credenciales y el inicio de sesión se definirán en la aplicación real. Los demás accesos siguen vinculados a empleados.

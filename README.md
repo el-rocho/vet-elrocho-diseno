@@ -33,7 +33,7 @@ Prototipo web navegable del diseño de **VetElRocho**, una aplicación de gesti�
     16. `Servicios` (catálogo de actos clínicos y tarifas)
     17. `Almacén · Proveedores` (directorio y condiciones de compra)
     18. `Configuración · Clínica` (datos fiscales, actividades, facturación y salas)
-    19. `Configuración · Usuarios` (acceso simulado de empleados y niveles pendientes de permisos)
+    19. `Configuración · Usuarios` (administrador principal permanente y acceso simulado de empleados, con permisos pendientes de definir)
   - `prototype/server.mjs` — Servidor HTTP local sin dependencias externas.
 - `stitch-originals/` — Copias descargadas directamente desde Google Stitch:
   - `stitch-originals/v1-inicial/` — Copia histórica intacta de las pantallas iniciales.

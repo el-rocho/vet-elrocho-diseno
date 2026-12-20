@@ -361,12 +361,13 @@
             <section class="min-w-0 space-y-gutter-lg">
               <div class="flex flex-wrap items-center justify-between gap-gutter-md">
                 <div><h1 class="font-headline text-headline-lg text-light-on-surface">Configuración · Usuarios</h1>
-                  <p class="text-body-sm text-light-outline">Gestiona el acceso del personal dado de alta en la clínica.</p></div>
+                  <p class="text-body-sm text-light-outline">Gestiona el administrador principal y el acceso del personal de la clínica.</p></div>
                 <input id="users-search" type="search" placeholder="Buscar empleado..." aria-label="Buscar empleado" class="h-9 w-56 px-gutter-md rounded border border-light-outline-variant bg-light-surface-container-lowest text-body-sm" />
               </div>
               <div class="p-gutter-md rounded border border-light-outline-variant bg-light-surface-container-low text-body-sm text-light-on-surface-variant">Los niveles de acceso están disponibles para su diseño; los permisos concretos de cada nivel están pendientes de definir.</div>
               <div class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md overflow-hidden">
-                <div class="hidden xl:grid xl:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)_140px] gap-gutter-sm px-gutter-md py-gutter-sm bg-light-surface-container-low border-b border-light-outline-variant text-label-sm uppercase text-light-outline"><span>Empleado</span><span>Nivel de acceso</span><span>Acceso</span></div>
+                <div class="hidden xl:grid xl:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)_140px] gap-gutter-sm px-gutter-md py-gutter-sm bg-light-surface-container-low border-b border-light-outline-variant text-label-sm uppercase text-light-outline"><span>Usuario</span><span>Nivel de acceso</span><span>Acceso</span></div>
+                <button type="button" id="principal-admin-row" class="w-full text-left grid grid-cols-1 xl:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)_140px] gap-gutter-sm px-gutter-md py-gutter-md items-center border-b border-light-outline-variant hover:bg-light-surface-container-low"><span><span class="block font-medium text-body-sm">Administrador principal</span><span class="block text-label-sm text-light-outline">Cuenta independiente del personal</span></span><span class="text-body-sm">Administrador</span><span class="text-label-sm text-light-on-surface-variant">Autorizado · Permanente</span></button>
                 <div id="users-list" class="divide-y divide-light-outline-variant"></div>
               </div>
               <a href="../equipo-personal/EquipoPersonal.html" class="inline-flex items-center gap-1 text-label-lg text-light-primary"><span class="material-symbols-outlined text-[18px]">badge</span>Gestionar personal</a>
@@ -2464,23 +2465,32 @@
   
       initShell();
       const accessLevels = ['Administrador', 'Veterinario', 'Auxiliar veterinario', 'Administrativo'];
-      let selectedUserId = '';
+      let selectedUserId = null;
       function accessFor(id) { return (state.userAccess && state.userAccess[id]) || {}; }
       function isAuthorized(staff) { return staff.active !== false && accessFor(staff.id).enabled === true; }
       function renderUsers() {
         const query = document.getElementById('users-search').value.trim().toLocaleLowerCase('es');
         const employees = (state.staff || []).filter(s => (s.name + ' ' + (s.category || '')).toLocaleLowerCase('es').includes(query)).sort((a,b) => a.name.localeCompare(b.name, 'es'));
-        if (!employees.some(s => s.id === selectedUserId)) selectedUserId = employees[0]?.id || '';
+        const principalRow = document.getElementById('principal-admin-row');
+        const showPrincipal = !query || 'administrador principal cuenta independiente del personal'.includes(query);
+        principalRow.hidden = !showPrincipal;
+        if (selectedUserId !== null && !employees.some(s => s.id === selectedUserId)) selectedUserId = showPrincipal ? null : (employees[0]?.id || null);
+        if (selectedUserId === null && !showPrincipal && employees.length) selectedUserId = employees[0].id;
+        principalRow.classList.toggle('bg-light-secondary-container/35', selectedUserId === null);
         document.getElementById('users-list').innerHTML = employees.length ? employees.map(s => {
           const access = accessFor(s.id);
           const status = s.active === false ? 'Empleado de baja' : (isAuthorized(s) ? 'Autorizado' : 'Sin acceso');
           return `<button type="button" data-user-id="${escHtml(s.id)}" class="w-full text-left grid grid-cols-1 xl:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)_140px] gap-gutter-sm px-gutter-md py-gutter-md items-center ${s.id === selectedUserId ? 'bg-light-secondary-container/35' : 'hover:bg-light-surface-container-low'}"><span class="min-w-0"><span class="block font-medium text-body-sm truncate">${escHtml(s.name)}</span><span class="block text-label-sm text-light-outline">${escHtml(s.category || 'Personal')}</span></span><span class="text-body-sm">${escHtml(access.level || 'Sin asignar')}</span><span class="text-label-sm text-light-on-surface-variant">${status}</span></button>`;
-        }).join('') : '<p class="p-gutter-lg text-body-sm text-light-outline">No hay empleados que coincidan con la búsqueda.</p>';
+        }).join('') : (showPrincipal ? '' : '<p class="p-gutter-lg text-body-sm text-light-outline">No hay usuarios que coincidan con la búsqueda.</p>');
         document.querySelectorAll('[data-user-id]').forEach(button => button.addEventListener('click', () => { selectedUserId = button.dataset.userId; renderUsers(); }));
         renderUserDetail();
       }
       function renderUserDetail() {
         const panel = document.getElementById('users-detail');
+        if (selectedUserId === null && !document.getElementById('principal-admin-row').hidden) {
+          panel.innerHTML = '<div><p class="text-label-sm uppercase text-light-outline">Cuenta permanente</p><h2 class="font-headline text-title-md text-light-on-surface">Administrador principal</h2><p class="text-body-sm text-light-outline">Independiente de la tabla de empleados</p></div><div class="border-t border-light-outline-variant pt-gutter-md space-y-gutter-sm text-body-sm"><p><strong>Nivel:</strong> Administrador</p><p><strong>Acceso:</strong> Autorizado</p><p class="text-light-on-surface-variant">Esta cuenta permanece activa y no se puede eliminar ni cambiar de nivel. Las bajas y eliminaciones de empleados no la afectan.</p><p class="text-label-sm text-light-outline">El inicio de sesión y las credenciales se definirán en la aplicación real.</p></div>';
+          return;
+        }
         const employee = (state.staff || []).find(s => s.id === selectedUserId);
         if (!employee) { panel.innerHTML = '<p class="text-body-sm text-light-outline">Selecciona un empleado para configurar su acceso.</p>'; return; }
         const access = accessFor(employee.id);
@@ -2508,6 +2518,7 @@
           if (window.showGlobalToast) window.showGlobalToast('Acceso actualizado.');
         });
       }
+      document.getElementById('principal-admin-row').addEventListener('click', () => { selectedUserId = null; renderUsers(); });
       document.getElementById('users-search').addEventListener('input', renderUsers);
       renderUsers();
     </script>
