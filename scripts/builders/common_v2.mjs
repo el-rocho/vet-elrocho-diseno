@@ -5,8 +5,8 @@ export const CANONICAL_SEED = {
   clinic: {
     software: "VetElRocho",
     name: "Clínica veterinaria El Rocho",
-    legalName: "Clínica Veterinaria El Rocho S.L.P.",
-    cif: "B87654323",
+    legalName: "Marta Gómez Navarro",
+    cif: "45109283G",
     sanitaryRegistry: "CAM-28/0419",
     nimaCode: "2800914201",
     streetAddress: "Av. de la Veterinaria 14",
@@ -23,13 +23,13 @@ export const CANONICAL_SEED = {
     iban: "ES21 2100 0418 4002 0009 8412",
     invoicePrefix: "F-2026-",
     quotePrefix: "P-2026-",
-    invoiceFooter: "Inscrita en el Registro Mercantil de Madrid, Tomo 41208, Folio 94, Hoja M-730412. Conforme al RGPD (UE) 2016/679, los datos se tratan para la prestación de servicios veterinarios y gestión fiscal.",
+    invoiceFooter: "Titular: Marta Gómez Navarro (NIF 45109283G) · Colegiada nº 28/4109. Conforme al RGPD (UE) 2016/679, los datos se tratan para la prestación de servicios veterinarios y gestión fiscal.",
     logoDataUrl: "",
-    legalForm: "Sociedad mercantil / S.L. / S.L.P. (Impuesto sobre Sociedades)",
-    differentiatedSectors: false,
+    legalForm: "Autónomo / Persona física (IRPF)",
+    differentiatedSectors: true,
     commonExpensesRule: "Imputación directa por sector + prorrata general en comunes",
     provisionalProrrata: 100,
-    separateSeriesByActivity: false,
+    separateSeriesByActivity: true,
     fiscalNotes: "",
     economicActivities: [
       {
@@ -40,12 +40,12 @@ export const CANONICAL_SEED = {
         isPrimary: true,
         cnae: "7500",
         cnaeLabel: "Actividades veterinarias",
-        iae: "945",
-        iaeSection: "Sección 1ª (Empresarial)",
+        iae: "013",
+        iaeSection: "Sección 2ª (Profesional)",
         ivaRegime: "Régimen general",
         defaultIva: "21 % (General)",
-        directTaxRegime: "Impuesto sobre Sociedades (IS)",
-        irpfWithholding: "No aplica (0 %)",
+        directTaxRegime: "IRPF · Estimación directa simplificada",
+        irpfWithholding: "15 % (Profesional general)",
         invoicePrefix: "FV-2026-",
         startDate: "2020-03-01",
       },
@@ -59,9 +59,9 @@ export const CANONICAL_SEED = {
         cnaeLabel: "Comercio al por menor de animales de compañía y artículos",
         iae: "659.7",
         iaeSection: "Sección 1ª (Empresarial)",
-        ivaRegime: "Régimen general",
+        ivaRegime: "Recargo de equivalencia",
         defaultIva: "Mixto (10 % / 21 %)",
-        directTaxRegime: "Impuesto sobre Sociedades (IS)",
+        directTaxRegime: "IRPF · Estimación directa simplificada",
         irpfWithholding: "No aplica (0 %)",
         invoicePrefix: "FT-2026-",
         startDate: "2020-03-01",
@@ -78,7 +78,7 @@ export const CANONICAL_SEED = {
         iaeSection: "Sección 1ª (Empresarial)",
         ivaRegime: "Régimen general",
         defaultIva: "21 % (General)",
-        directTaxRegime: "Impuesto sobre Sociedades (IS)",
+        directTaxRegime: "IRPF · Estimación directa simplificada",
         irpfWithholding: "No aplica (0 %)",
         invoicePrefix: "FP-2026-",
         startDate: "2021-06-01",
@@ -124,7 +124,7 @@ export const CANONICAL_SEED = {
       category: "Veterinario",
       role: "Traumatología / General",
       collegiateNumber: "Col. 28/4109",
-      dni: "45109283K",
+      dni: "45109283G",
       phone: "619 204 810",
       email: "marta.gomez@vetelrocho.es",
       room: "Consulta 1",
@@ -3585,6 +3585,20 @@ export function renderCoreRuntimeJs() {
                   parsed.clinic.economicActivities = clone(sc.economicActivities);
                 }
                 parsed._clinicActivitiesV1Migrated = true;
+                dirty = true;
+              }
+              if (!parsed._clinicFreelancerDefaultV1Migrated) {
+                const sc = SEED_DATA.clinic;
+                if (parsed.clinic && (parsed.clinic.cif === 'B87654323' || parsed.clinic.legalName === 'Clínica Veterinaria El Rocho S.L.P.')) {
+                  parsed.clinic.legalName = sc.legalName;
+                  parsed.clinic.cif = sc.cif;
+                  parsed.clinic.invoiceFooter = sc.invoiceFooter;
+                  parsed.clinic.legalForm = sc.legalForm;
+                  parsed.clinic.differentiatedSectors = sc.differentiatedSectors;
+                  parsed.clinic.separateSeriesByActivity = sc.separateSeriesByActivity;
+                  parsed.clinic.economicActivities = clone(sc.economicActivities);
+                }
+                parsed._clinicFreelancerDefaultV1Migrated = true;
                 dirty = true;
               }
               if (dirty) saveState(parsed);

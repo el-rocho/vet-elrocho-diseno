@@ -20,7 +20,7 @@ function writeScreen(relPath, html) {
 }
 
 // ============================================================================
-// 18. CONFIGURACIÓN · CLÍNICA (3 pestañas: Datos fiscales y centro | Actividades económicas | Salas y zonas · 380px panel derecho)
+// 18. CONFIGURACIÓN · CLÍNICA (4 pestañas: Datos fiscales y centro | Actividades económicas | Facturación | Salas y zonas · 380px panel derecho)
 // ============================================================================
 const configClinicaHtml = `${renderHead("Configuración · Clínica")}
   <body class="bg-light-surface text-light-on-surface font-body antialiased">
@@ -41,6 +41,9 @@ ${renderHeader()}
                     <span>Actividades económicas</span>
                     <span id="activities-count-pill" class="px-1.5 py-0.5 rounded-sm bg-light-surface-container text-light-on-surface-variant font-mono text-label-sm">0</span>
                   </button>
+                  <button type="button" role="tab" id="clinic-tab-billing" data-cltab="billing" aria-selected="false" class="cl-tab-btn pb-2.5 border-b-2 border-transparent font-headline text-title-md text-light-on-surface-variant hover:text-light-on-surface inline-flex items-center gap-1.5">
+                    <span>Facturación</span>
+                  </button>
                   <button type="button" role="tab" id="clinic-tab-rooms" data-cltab="rooms" aria-selected="false" class="cl-tab-btn pb-2.5 border-b-2 border-transparent font-headline text-title-md text-light-on-surface-variant hover:text-light-on-surface inline-flex items-center gap-1.5">
                     <span>Salas y zonas</span>
                     <span id="rooms-count-pill" class="px-1.5 py-0.5 rounded-sm bg-light-surface-container text-light-on-surface-variant font-mono text-label-sm">0</span>
@@ -58,7 +61,7 @@ ${renderHeader()}
                 </div>
               </div>
 
-              <!-- Formulario unificado de Datos fiscales + Actividades económicas -->
+              <!-- Formulario unificado de Datos fiscales + Actividades económicas + Facturación -->
               <form id="clinic-fiscal-form" novalidate class="space-y-gutter-lg">
                 <!-- PESTAÑA 1: Datos fiscales, identidad y logotipo -->
                 <div id="clinic-panel-fiscal" role="tabpanel" aria-labelledby="clinic-tab-fiscal" class="space-y-gutter-lg">
@@ -175,20 +178,17 @@ ${renderHeader()}
                   </div>
                 </div>
 
-                <!-- PESTAÑA 2: Forma jurídica, actividades económicas, sectores diferenciados y facturación -->
+                <!-- PESTAÑA 2: Forma jurídica y actividades económicas -->
                 <div id="clinic-panel-activities" role="tabpanel" aria-labelledby="clinic-tab-activities" hidden class="space-y-gutter-lg">
                   <!-- Bloque 1: Forma jurídica (condiciona regímenes fiscales y opciones disponibles) -->
                   <div class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-lg space-y-gutter-md">
-                    <div>
-                      <h2 class="font-headline text-title-md text-light-on-surface">Forma jurídica y titularidad fiscal</h2>
-                      <p class="text-[12px] leading-[16px] font-normal text-light-outline mt-0.5">Selecciona cómo opera jurídicamente la clínica. Al cambiarla, se adaptan automáticamente los regímenes de IRPF / Sociedades, recargo de equivalencia y retenciones disponibles.</p>
-                    </div>
+                    <h2 class="font-headline text-title-md text-light-on-surface">Forma jurídica y titularidad fiscal</h2>
                     <div class="space-y-gutter-sm">
                       <div>
                         <label for="cl-legal-form" class="block text-label-md text-light-on-surface mb-1">Forma jurídica de la clínica</label>
                         <select id="cl-legal-form" class="w-full h-9 px-gutter-md rounded bg-light-surface-container-low border border-light-outline-variant text-body-sm text-light-on-surface">
-                          <option value="Sociedad mercantil / S.L. / S.L.P. (Impuesto sobre Sociedades)">Sociedad mercantil / S.L. / S.L.P. (Impuesto sobre Sociedades)</option>
                           <option value="Autónomo / Persona física (IRPF)">Autónomo / Persona física (IRPF)</option>
+                          <option value="Sociedad mercantil / S.L. / S.L.P. (Impuesto sobre Sociedades)">Sociedad mercantil / S.L. / S.L.P. (Impuesto sobre Sociedades)</option>
                           <option value="Comunidad de bienes / Sociedad civil (Atribución de rentas)">Comunidad de bienes / Sociedad civil (Atribución de rentas)</option>
                         </select>
                       </div>
@@ -198,11 +198,8 @@ ${renderHeader()}
 
                   <!-- Bloque 2: Actividades económicas activables (Veterinaria, Tienda de mascotas, Peluquería de mascotas) -->
                   <div class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-lg space-y-gutter-md">
-                    <div class="flex flex-wrap items-start justify-between gap-2">
-                      <div>
-                        <h2 class="font-headline text-title-md text-light-on-surface">Actividades económicas del centro</h2>
-                        <p class="text-[12px] leading-[16px] font-normal text-light-outline mt-0.5">Activa o desactiva las actividades dadas de alta en Hacienda (Modelo 036/037) y configura su código CNAE, epígrafe IAE y régimen fiscal.</p>
-                      </div>
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                      <h2 class="font-headline text-title-md text-light-on-surface">Actividades económicas del centro</h2>
                       <div class="flex flex-wrap items-center gap-gutter-sm shrink-0">
                         <span id="cl-activities-active-pill" class="px-2 py-0.5 rounded-sm bg-light-secondary-container text-light-on-secondary-container font-mono text-label-sm">3 de 3 activas</span>
                         <button type="button" id="cl-reset-activities-btn" class="h-8 px-gutter-md rounded border border-light-outline-variant bg-light-surface-container-lowest text-label-md text-light-on-surface hover:bg-light-surface-container-low inline-flex items-center gap-1">
@@ -213,14 +210,22 @@ ${renderHeader()}
                     </div>
 
                     <div id="cl-activities-list" class="space-y-gutter-md"></div>
-                  </div>
 
-                  <!-- Bloque 3: Sectores diferenciados de IVA -->
-                  <div class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-lg space-y-gutter-md">
-                    <div>
-                      <h2 class="font-headline text-title-md text-light-on-surface">Sectores diferenciados de IVA</h2>
-                      <p class="text-[12px] leading-[16px] font-normal text-light-outline mt-0.5">Indica si las actividades activas pertenecen a sectores diferenciados a efectos de deducción y liquidación de IVA.</p>
+                    <div class="flex flex-wrap items-center justify-between gap-gutter-sm pt-gutter-sm border-t border-light-outline-variant">
+                      <span class="cl-form-feedback text-label-sm text-status-urgent-fg"></span>
+                      <button type="submit" class="h-9 px-gutter-xl rounded bg-light-primary text-light-on-primary text-label-lg hover:bg-light-primary-container inline-flex items-center gap-1.5 ml-auto">
+                        <span class="material-symbols-outlined text-[18px]">save</span>
+                        <span>Guardar actividades económicas</span>
+                      </button>
                     </div>
+                  </div>
+                </div>
+
+                <!-- PESTAÑA 3: Facturación (Sectores diferenciados de IVA + Series + Textos legales) -->
+                <div id="clinic-panel-billing" role="tabpanel" aria-labelledby="clinic-tab-billing" hidden class="space-y-gutter-lg">
+                  <!-- Bloque 1: Sectores diferenciados de IVA -->
+                  <div class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-lg space-y-gutter-md">
+                    <h2 class="font-headline text-title-md text-light-on-surface">Sectores diferenciados de IVA</h2>
 
                     <div class="grid grid-cols-1 gap-gutter-md">
                       <label for="cl-diff-sectors" class="flex items-start gap-2.5 p-gutter-md rounded border border-light-outline-variant bg-light-surface-container-low/50 cursor-pointer">
@@ -248,13 +253,30 @@ ${renderHeader()}
                             <input id="cl-prorrata" type="number" min="0" max="100" step="1" class="w-full h-9 px-gutter-md rounded bg-light-surface-container-lowest border border-light-outline-variant font-mono text-body-sm text-light-on-surface" />
                           </div>
                         </div>
+
                         <label for="cl-sep-series" class="flex items-start gap-2.5 cursor-pointer">
                           <input id="cl-sep-series" type="checkbox" class="mt-0.5 rounded border-light-outline-variant text-light-primary focus:ring-light-primary/30" />
                           <span>
                             <span class="block text-body-sm font-medium text-light-on-surface">Utilizar series de facturación diferenciadas por actividad</span>
-                            <span class="block text-[11px] leading-[15px] font-normal text-light-outline">Usa la serie específica de cada actividad (FV-, FT-, FP-) en lugar de la serie general única de la clínica.</span>
+                            <span class="block text-[11px] leading-[15px] font-normal text-light-outline">Define una serie propia para cada actividad activa en lugar de utilizar la serie general única de la clínica.</span>
                           </span>
                         </label>
+
+                        <div id="cl-activity-series-panel" hidden class="grid grid-cols-1 sm:grid-cols-3 gap-gutter-sm pt-1">
+                          <div>
+                            <label for="cl-series-vet" class="block text-label-sm text-light-on-surface mb-1">Serie Veterinaria</label>
+                            <input id="cl-series-vet" type="text" placeholder="FV-2026-" class="w-full h-9 px-gutter-sm rounded bg-light-surface-container-lowest border border-light-outline-variant font-mono text-body-sm text-light-on-surface uppercase" />
+                          </div>
+                          <div>
+                            <label for="cl-series-shop" class="block text-label-sm text-light-on-surface mb-1">Serie Tienda de mascotas</label>
+                            <input id="cl-series-shop" type="text" placeholder="FT-2026-" class="w-full h-9 px-gutter-sm rounded bg-light-surface-container-lowest border border-light-outline-variant font-mono text-body-sm text-light-on-surface uppercase" />
+                          </div>
+                          <div>
+                            <label for="cl-series-grooming" class="block text-label-sm text-light-on-surface mb-1">Serie Peluquería</label>
+                            <input id="cl-series-grooming" type="text" placeholder="FP-2026-" class="w-full h-9 px-gutter-sm rounded bg-light-surface-container-lowest border border-light-outline-variant font-mono text-body-sm text-light-on-surface uppercase" />
+                          </div>
+                        </div>
+
                         <div>
                           <label for="cl-fiscal-notes" class="block text-label-md text-light-on-surface mb-1">Notas fiscales / criterios de asesoría</label>
                           <textarea id="cl-fiscal-notes" rows="2" placeholder="Ej. Compras de tienda en recargo de equivalencia no deducibles; alquiler y suministros prorrateados..." class="w-full p-gutter-sm rounded bg-light-surface-container-lowest border border-light-outline-variant text-body-sm text-light-on-surface"></textarea>
@@ -263,7 +285,7 @@ ${renderHeader()}
                     </div>
                   </div>
 
-                  <!-- Bloque 4: Facturación y textos legales -->
+                  <!-- Bloque 2: Facturación y textos legales -->
                   <div class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-lg space-y-gutter-md">
                     <div>
                       <h2 class="font-headline text-title-md text-light-on-surface">Facturación y textos legales</h2>
@@ -292,14 +314,14 @@ ${renderHeader()}
                       <span class="cl-form-feedback text-label-sm text-status-urgent-fg"></span>
                       <button type="submit" class="h-9 px-gutter-xl rounded bg-light-primary text-light-on-primary text-label-lg hover:bg-light-primary-container inline-flex items-center gap-1.5 ml-auto">
                         <span class="material-symbols-outlined text-[18px]">save</span>
-                        <span>Guardar actividades y facturación</span>
+                        <span>Guardar facturación</span>
                       </button>
                     </div>
                   </div>
                 </div>
               </form>
 
-              <!-- PESTAÑA 3: Salas y zonas del centro -->
+              <!-- PESTAÑA 4: Salas y zonas del centro -->
               <div id="clinic-panel-rooms" role="tabpanel" aria-labelledby="clinic-tab-rooms" hidden class="space-y-gutter-md">
                 <div class="flex flex-wrap items-center justify-between gap-gutter-sm">
                   <div class="flex flex-wrap items-center gap-gutter-sm">
@@ -332,7 +354,7 @@ ${renderHeader()}
               </div>
             </section>
 
-            <!-- Panel derecho (380px): Vista previa documental (Pestañas 1-2) + Resumen fiscal (Pestaña 2) / Detalle de sala + Tipos de espacio (Pestaña 3) -->
+            <!-- Panel derecho (380px): Vista previa documental (Pestañas 1-3) + Resumen fiscal (Pestañas 2-3) / Detalle de sala + Tipos de espacio (Pestaña 4) -->
             <aside class="space-y-gutter-lg">
               <div id="clinic-right-panel" class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-lg space-y-gutter-md"></div>
 
@@ -427,13 +449,13 @@ ${renderCoreRuntimeJs()}
       initPreviewModal();
 
       const tabParam = urlParams.get('tab');
-      let activeTab = tabParam === 'salas' ? 'rooms' : (tabParam === 'actividades' ? 'activities' : 'fiscal');
+      let activeTab = tabParam === 'salas' ? 'rooms' : (tabParam === 'facturacion' ? 'billing' : (tabParam === 'actividades' ? 'activities' : 'fiscal'));
       let activeRoomTypeFilter = 'all';
       let selectedRoomId = (state.rooms && state.rooms[0] ? state.rooms[0].id : null);
       let draftLogoDataUrl = (state.clinic && state.clinic.logoDataUrl) || '';
 
-      const LEGAL_FORM_COMPANY = 'Sociedad mercantil / S.L. / S.L.P. (Impuesto sobre Sociedades)';
       const LEGAL_FORM_FREELANCER = 'Autónomo / Persona física (IRPF)';
+      const LEGAL_FORM_COMPANY = 'Sociedad mercantil / S.L. / S.L.P. (Impuesto sobre Sociedades)';
       const LEGAL_FORM_CB = 'Comunidad de bienes / Sociedad civil (Atribución de rentas)';
 
       const ACTIVITY_META = {
@@ -491,16 +513,16 @@ ${renderCoreRuntimeJs()}
       }
 
       function getDefaultsForLegalForm(legalForm) {
-        if (legalForm === LEGAL_FORM_FREELANCER) {
+        if (legalForm === LEGAL_FORM_COMPANY) {
           return {
-            differentiatedSectors: true,
+            differentiatedSectors: false,
             commonExpensesRule: 'Imputación directa por sector + prorrata general en comunes',
             provisionalProrrata: 100,
-            separateSeriesByActivity: true,
+            separateSeriesByActivity: false,
             activities: [
-              { id: 'vet', name: 'Veterinaria', icon: 'stethoscope', enabled: true, isPrimary: true, cnae: '7500', cnaeLabel: 'Actividades veterinarias', iae: '013', iaeSection: 'Sección 2ª (Profesional)', ivaRegime: 'Régimen general', defaultIva: '21 % (General)', directTaxRegime: 'IRPF · Estimación directa simplificada', irpfWithholding: '15 % (Profesional general)', invoicePrefix: 'FV-2026-', startDate: '2020-03-01' },
-              { id: 'shop', name: 'Tienda de mascotas', icon: 'shopping_bag', enabled: true, isPrimary: false, cnae: '4776', cnaeLabel: 'Comercio al por menor de animales de compañía y artículos', iae: '659.7', iaeSection: 'Sección 1ª (Empresarial)', ivaRegime: 'Recargo de equivalencia', defaultIva: 'Mixto (10 % / 21 %)', directTaxRegime: 'IRPF · Estimación directa simplificada', irpfWithholding: 'No aplica (0 %)', invoicePrefix: 'FT-2026-', startDate: '2020-03-01' },
-              { id: 'grooming', name: 'Peluquería de mascotas', icon: 'content_cut', enabled: true, isPrimary: false, cnae: '9699', cnaeLabel: 'Otros servicios personales n.c.o.p.', iae: '979.4', iaeSection: 'Sección 1ª (Empresarial)', ivaRegime: 'Régimen general', defaultIva: '21 % (General)', directTaxRegime: 'IRPF · Estimación directa simplificada', irpfWithholding: 'No aplica (0 %)', invoicePrefix: 'FP-2026-', startDate: '2021-06-01' },
+              { id: 'vet', name: 'Veterinaria', icon: 'stethoscope', enabled: true, isPrimary: true, cnae: '7500', cnaeLabel: 'Actividades veterinarias', iae: '945', iaeSection: 'Sección 1ª (Empresarial)', ivaRegime: 'Régimen general', defaultIva: '21 % (General)', directTaxRegime: 'Impuesto sobre Sociedades (IS)', irpfWithholding: 'No aplica (0 %)', invoicePrefix: 'FV-2026-', startDate: '2020-03-01' },
+              { id: 'shop', name: 'Tienda de mascotas', icon: 'shopping_bag', enabled: true, isPrimary: false, cnae: '4776', cnaeLabel: 'Comercio al por menor de animales de compañía y artículos', iae: '659.7', iaeSection: 'Sección 1ª (Empresarial)', ivaRegime: 'Régimen general', defaultIva: 'Mixto (10 % / 21 %)', directTaxRegime: 'Impuesto sobre Sociedades (IS)', irpfWithholding: 'No aplica (0 %)', invoicePrefix: 'FT-2026-', startDate: '2020-03-01' },
+              { id: 'grooming', name: 'Peluquería de mascotas', icon: 'content_cut', enabled: true, isPrimary: false, cnae: '9699', cnaeLabel: 'Otros servicios personales n.c.o.p.', iae: '979.4', iaeSection: 'Sección 1ª (Empresarial)', ivaRegime: 'Régimen general', defaultIva: '21 % (General)', directTaxRegime: 'Impuesto sobre Sociedades (IS)', irpfWithholding: 'No aplica (0 %)', invoicePrefix: 'FP-2026-', startDate: '2021-06-01' },
             ],
           };
         }
@@ -518,10 +540,10 @@ ${renderCoreRuntimeJs()}
           };
         }
         return {
-          differentiatedSectors: false,
+          differentiatedSectors: true,
           commonExpensesRule: 'Imputación directa por sector + prorrata general en comunes',
           provisionalProrrata: 100,
-          separateSeriesByActivity: false,
+          separateSeriesByActivity: true,
           activities: clone(SEED_DATA.clinic.economicActivities),
         };
       }
@@ -553,8 +575,16 @@ ${renderCoreRuntimeJs()}
         }
       }
 
+      function populateBillingSeriesInputs(list) {
+        ['vet', 'shop', 'grooming'].forEach(id => {
+          const inp = document.getElementById('cl-series-' + id);
+          const act = (list || []).find(a => a.id === id);
+          if (inp && act) inp.value = act.invoicePrefix || '';
+        });
+      }
+
       function renderActivitiesEditor(customList) {
-        const legalForm = document.getElementById('cl-legal-form')?.value || (state.clinic && state.clinic.legalForm) || LEGAL_FORM_COMPANY;
+        const legalForm = document.getElementById('cl-legal-form')?.value || (state.clinic && state.clinic.legalForm) || LEGAL_FORM_FREELANCER;
         const companyMode = isCompanyLegalForm(legalForm);
         const ivaOptions = companyMode ? IVA_REGIMES_COMPANY : IVA_REGIMES_ALL;
         const directTaxOptions = companyMode ? DIRECT_TAX_COMPANY : DIRECT_TAX_IRPF;
@@ -596,7 +626,7 @@ ${renderCoreRuntimeJs()}
                 </div>
                 <div>
                   <label for="act-\${act.id}-iae" class="block text-label-sm text-light-on-surface mb-1">Epígrafe IAE</label>
-                  <input id="act-\${act.id}-iae" type="text" value="\${escHtml(act.iae || '')}" placeholder="Ej. 945" class="w-full h-9 px-gutter-sm rounded bg-light-surface-container-low border border-light-outline-variant font-mono text-body-sm text-light-on-surface uppercase" />
+                  <input id="act-\${act.id}-iae" type="text" value="\${escHtml(act.iae || '')}" placeholder="Ej. 013" class="w-full h-9 px-gutter-sm rounded bg-light-surface-container-low border border-light-outline-variant font-mono text-body-sm text-light-on-surface uppercase" />
                 </div>
                 <div>
                   <label for="act-\${act.id}-iae-section" class="block text-label-sm text-light-on-surface mb-1">Sección IAE</label>
@@ -629,10 +659,6 @@ ${renderCoreRuntimeJs()}
                   </select>
                 </div>
                 <div>
-                  <label for="act-\${act.id}-series" class="block text-label-sm text-light-on-surface mb-1">Serie específica (opcional)</label>
-                  <input id="act-\${act.id}-series" type="text" value="\${escHtml(act.invoicePrefix || '')}" placeholder="Ej. FV-2026-" class="w-full h-9 px-gutter-sm rounded bg-light-surface-container-low border border-light-outline-variant font-mono text-body-sm text-light-on-surface uppercase" />
-                </div>
-                <div>
                   <label for="act-\${act.id}-start-date" class="block text-label-sm text-light-on-surface mb-1">Alta censal (Mod. 036/037)</label>
                   <input id="act-\${act.id}-start-date" type="date" value="\${escHtml(act.startDate || '')}" class="w-full h-9 px-gutter-sm rounded bg-light-surface-container-low border border-light-outline-variant font-mono text-body-sm text-light-on-surface" />
                 </div>
@@ -640,6 +666,8 @@ ${renderCoreRuntimeJs()}
             </div>
           \`;
         }).join('');
+
+        populateBillingSeriesInputs(list);
 
         container.querySelectorAll('[data-act-toggle]').forEach(cb => {
           cb.addEventListener('change', () => {
@@ -661,6 +689,7 @@ ${renderCoreRuntimeJs()}
             enabled: cur ? cur.enabled : defAct.enabled,
             isPrimary: cur ? cur.isPrimary : defAct.isPrimary,
             startDate: (cur && cur.startDate) ? cur.startDate : defAct.startDate,
+            invoicePrefix: (cur && cur.invoicePrefix) ? cur.invoicePrefix : defAct.invoicePrefix,
           };
         });
 
@@ -680,13 +709,14 @@ ${renderCoreRuntimeJs()}
       }
 
       function readActivitiesFromForm() {
-        const legalForm = document.getElementById('cl-legal-form')?.value || LEGAL_FORM_COMPANY;
+        const legalForm = document.getElementById('cl-legal-form')?.value || LEGAL_FORM_FREELANCER;
         const companyMode = isCompanyLegalForm(legalForm);
         const primaryRadio = document.querySelector('input[name="cl-primary-activity"]:checked');
         const primaryId = primaryRadio ? primaryRadio.value : '';
         return ['vet', 'shop', 'grooming'].map(id => {
           const meta = ACTIVITY_META[id];
           const enabled = !!document.getElementById('act-' + id + '-enabled')?.checked;
+          const seedAct = SEED_DATA.clinic.economicActivities.find(x => x.id === id) || {};
           return {
             id,
             name: meta.name,
@@ -694,14 +724,14 @@ ${renderCoreRuntimeJs()}
             enabled,
             isPrimary: enabled && primaryId === id,
             cnae: (document.getElementById('act-' + id + '-cnae')?.value || '').trim().toUpperCase(),
-            cnaeLabel: (SEED_DATA.clinic.economicActivities.find(x => x.id === id) || {}).cnaeLabel || '',
+            cnaeLabel: seedAct.cnaeLabel || '',
             iae: (document.getElementById('act-' + id + '-iae')?.value || '').trim().toUpperCase(),
             iaeSection: document.getElementById('act-' + id + '-iae-section')?.value || IAE_SECTIONS[0],
             ivaRegime: document.getElementById('act-' + id + '-iva-regime')?.value || IVA_REGIMES_ALL[0],
             defaultIva: document.getElementById('act-' + id + '-default-iva')?.value || DEFAULT_IVA_OPTIONS[0],
             directTaxRegime: document.getElementById('act-' + id + '-direct-tax')?.value || (companyMode ? DIRECT_TAX_COMPANY[0] : DIRECT_TAX_IRPF[0]),
             irpfWithholding: companyMode ? 'No aplica (0 %)' : (document.getElementById('act-' + id + '-irpf')?.value || IRPF_WITHHOLDINGS[0]),
-            invoicePrefix: (document.getElementById('act-' + id + '-series')?.value || '').trim().toUpperCase(),
+            invoicePrefix: (document.getElementById('cl-series-' + id)?.value || seedAct.invoicePrefix || '').trim().toUpperCase(),
             startDate: document.getElementById('act-' + id + '-start-date')?.value || '',
           };
         });
@@ -716,10 +746,15 @@ ${renderCoreRuntimeJs()}
           const badge = document.getElementById('act-' + id + '-status-badge');
           const radio = document.getElementById('act-' + id + '-primary');
           const card = document.querySelector('[data-act-card="' + id + '"]');
+          const seriesInp = document.getElementById('cl-series-' + id);
           if (!cb || !body) return;
           const on = cb.checked;
           if (on) activeIds.push(id);
           body.hidden = !on;
+          if (seriesInp) {
+            seriesInp.disabled = !on;
+            seriesInp.classList.toggle('opacity-50', !on);
+          }
           if (badge) {
             badge.textContent = on ? 'Activa' : 'Inactiva';
             badge.className = 'px-1.5 py-0.5 rounded-sm text-[10px] font-semibold ' + (on ? 'bg-status-confirmed-bg text-status-confirmed-fg' : 'bg-light-surface-container-high text-light-outline');
@@ -749,6 +784,10 @@ ${renderCoreRuntimeJs()}
         const diffCb = document.getElementById('cl-diff-sectors');
         const diffPanel = document.getElementById('cl-diff-sectors-panel');
         if (diffCb && diffPanel) diffPanel.hidden = !diffCb.checked;
+
+        const sepSeriesCb = document.getElementById('cl-sep-series');
+        const seriesPanel = document.getElementById('cl-activity-series-panel');
+        if (sepSeriesCb && seriesPanel) seriesPanel.hidden = !sepSeriesCb.checked;
 
         const hintEl = document.getElementById('cl-sectors-hint');
         if (hintEl) {
@@ -813,12 +852,12 @@ ${renderCoreRuntimeJs()}
         document.getElementById('cl-inv-prefix').value = c.invoicePrefix || 'F-2026-';
         document.getElementById('cl-quote-prefix').value = c.quotePrefix || 'P-2026-';
         document.getElementById('cl-footer').value = c.invoiceFooter || '';
-        const legalForm = c.legalForm || LEGAL_FORM_COMPANY;
+        const legalForm = c.legalForm || LEGAL_FORM_FREELANCER;
         document.getElementById('cl-legal-form').value = legalForm;
-        document.getElementById('cl-diff-sectors').checked = !!c.differentiatedSectors;
+        document.getElementById('cl-diff-sectors').checked = c.differentiatedSectors !== undefined ? !!c.differentiatedSectors : true;
         document.getElementById('cl-common-expenses').value = c.commonExpensesRule || 'Imputación directa por sector + prorrata general en comunes';
         document.getElementById('cl-prorrata').value = c.provisionalProrrata !== undefined ? String(c.provisionalProrrata) : '100';
-        document.getElementById('cl-sep-series').checked = !!c.separateSeriesByActivity;
+        document.getElementById('cl-sep-series').checked = c.separateSeriesByActivity !== undefined ? !!c.separateSeriesByActivity : true;
         document.getElementById('cl-fiscal-notes').value = c.fiscalNotes || '';
         updateLegalFormHint(legalForm);
         renderActivitiesEditor();
@@ -968,7 +1007,10 @@ ${renderCoreRuntimeJs()}
         saveState(state);
         syncHeaderActiveUser();
         renderRightPanel();
-        if (window.showGlobalToast) window.showGlobalToast(activeTab === 'activities' ? 'Actividades económicas y facturación guardadas.' : 'Datos fiscales y logotipo de la clínica guardados.');
+        const toastMsg = activeTab === 'billing'
+          ? 'Configuración de facturación y sectores guardada.'
+          : (activeTab === 'activities' ? 'Actividades económicas guardadas.' : 'Datos fiscales y logotipo de la clínica guardados.');
+        if (window.showGlobalToast) window.showGlobalToast(toastMsg);
       });
 
       // --- Gestión de Salas y zonas + Tipos de espacio ---
@@ -1133,8 +1175,9 @@ ${renderCoreRuntimeJs()}
 
       function renderActivitiesSummaryCard(d) {
         const card = document.getElementById('activities-summary-card');
-        card.hidden = activeTab !== 'activities';
-        if (activeTab !== 'activities') return;
+        const showSummary = activeTab === 'activities' || activeTab === 'billing';
+        card.hidden = !showSummary;
+        if (!showSummary) return;
 
         const activeActs = (d.economicActivities || []).filter(a => a.enabled);
         const seriesText = (d.differentiatedSectors && d.separateSeriesByActivity)
@@ -1181,7 +1224,7 @@ ${renderCoreRuntimeJs()}
         const panel = document.getElementById('clinic-right-panel');
         document.getElementById('room-types-card').hidden = activeTab !== 'rooms';
 
-        if (activeTab === 'fiscal' || activeTab === 'activities') {
+        if (activeTab === 'fiscal' || activeTab === 'activities' || activeTab === 'billing') {
           const d = readDraftClinicFromForm();
           const regLine = formatRegistryLine(d.sanitaryRegistry, d.nimaCode);
           const activeActs = (d.economicActivities || []).filter(a => a.enabled);
@@ -1200,7 +1243,7 @@ ${renderCoreRuntimeJs()}
                 \${d.logoDataUrl ? '<img src="' + d.logoDataUrl + '" alt="Logo" class="h-10 max-w-[100px] object-contain rounded shrink-0" />' : '<div class="w-9 h-9 rounded bg-light-primary text-light-on-primary flex items-center justify-center shrink-0"><span class="material-symbols-outlined text-[20px]">storefront</span></div>'}
                 <div class="min-w-0">
                   <p class="font-headline text-title-md text-light-on-surface leading-tight">\${escHtml(d.name || 'Nombre de la clínica')}</p>
-                  <p class="text-label-sm text-light-on-surface-variant truncate">\${escHtml(d.legalName || 'Razón social')}</p>
+                  <p class="text-label-sm text-light-on-surface-variant truncate">\${escHtml(d.legalName || 'Titular fiscal')}</p>
                   <p class="text-label-sm font-mono text-light-outline">CIF/NIF: \${escHtml(d.cif || '—')}</p>
                 </div>
               </div>
@@ -1229,7 +1272,7 @@ ${renderCoreRuntimeJs()}
             state.clinic.logoDataUrl = cur.logoDataUrl;
             openPreviewModal({
               title: 'Factura de muestra · ' + (cur.invoicePrefix || 'F-2026-') + '1043',
-              subtitle: cur.legalName + ' · CIF ' + cur.cif + ' · ' + cur.address,
+              subtitle: cur.legalName + ' · NIF/CIF ' + cur.cif + ' · ' + cur.address,
               html: \`
                 <div class="grid grid-cols-2 gap-gutter-md p-gutter-md rounded bg-light-surface-container-low border border-light-outline-variant text-body-sm">
                   <div class="space-y-0.5">
@@ -1257,7 +1300,7 @@ ${renderCoreRuntimeJs()}
 
         document.getElementById('activities-summary-card').hidden = true;
 
-        // Panel derecho en Pestaña 3: Detalle de sala / zona
+        // Panel derecho en Pestaña 4: Detalle de sala / zona
         const r = (state.rooms || []).find(x => x.id === selectedRoomId) || (state.rooms || [])[0];
         if (!r) {
           panel.innerHTML = '<p class="text-body-sm text-light-outline">Añade la primera sala o zona del centro.</p>';
@@ -1490,7 +1533,7 @@ ${renderCoreRuntimeJs()}
       });
 
       function setClinicTab(tab) {
-        activeTab = (tab === 'rooms' || tab === 'activities') ? tab : 'fiscal';
+        activeTab = (tab === 'rooms' || tab === 'activities' || tab === 'billing') ? tab : 'fiscal';
         document.querySelectorAll('.cl-tab-btn').forEach(btn => {
           const on = btn.dataset.cltab === activeTab;
           btn.setAttribute('aria-selected', on ? 'true' : 'false');
@@ -1499,6 +1542,7 @@ ${renderCoreRuntimeJs()}
         });
         document.getElementById('clinic-panel-fiscal').hidden = activeTab !== 'fiscal';
         document.getElementById('clinic-panel-activities').hidden = activeTab !== 'activities';
+        document.getElementById('clinic-panel-billing').hidden = activeTab !== 'billing';
         document.getElementById('clinic-panel-rooms').hidden = activeTab !== 'rooms';
         document.getElementById('rooms-top-actions').hidden = activeTab !== 'rooms';
         renderRoomsSection();

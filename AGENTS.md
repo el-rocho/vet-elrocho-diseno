@@ -27,7 +27,7 @@
 | `scripts/builders/build_staff_screen.mjs` | `EquipoPersonal.html` (`Equipo → Personal`: alta/edición/baja de empleados, colegiado, agenda clínica y sesión activa sincronizados con todos los selectores). |
 | `scripts/builders/build_services_screen.mjs` | `Servicios.html` (`Servicios`: catálogo de actos clínicos en tipos editables, PVP/IVA/base imponible, tarifa protectora y conexión con Consulta, Lotes y Hospitalización). |
 | `scripts/builders/build_suppliers_screen.mjs` | `Proveedores.html` (`Almacén → Proveedores`: directorio en tipos editables multi-etiqueta, ficha en 3 pestañas con CIF/VAT y condiciones de compras/gastos, conectado con Medicamentos y Productos). |
-| `scripts/builders/build_config_clinic_screen.mjs` | `ConfiguracionClinica.html` (`Configuración → Clínica`: 3 pestañas — `Datos fiscales y centro`, `Actividades económicas` con facturación/textos legales y vista previa documental, y `Salas y zonas` con tipos de espacio editables sincronizada con Citas y Personal). |
+| `scripts/builders/build_config_clinic_screen.mjs` | `ConfiguracionClinica.html` (`Configuración → Clínica`: 4 pestañas — `Datos fiscales y centro`, `Actividades económicas`, `Facturación` con sectores diferenciados/series/textos legales y vista previa documental, y `Salas y zonas` con tipos de espacio editables sincronizada con Citas y Personal). |
 | `prototype/index.html` | Portada/lanzador con Open Graph (`og-preview.png`) y botón de reinicio de datos. |
 | `docs/decisiones-diseno.md` | Registro histórico de decisiones aprobadas y limitaciones. |
 
