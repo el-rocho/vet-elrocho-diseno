@@ -3,7 +3,7 @@
     "id": "16590354596508879268",
     "title": "Gestión Clínica Veterinaria"
   },
-  "syncedAt": "2026-12-20T17:59:56.583Z",
+  "syncedAt": "2026-12-20T18:32:12.150Z",
   "screens": [
     {
       "index": 1,
@@ -190,9 +190,9 @@
       "title": "Equipo Descanso",
       "id": "node_12984697039245942380",
       "file": "screens/equipo-descanso/EquipoDescanso.html",
-      "etag": "\"9a715737b74bc4adab25905fcb05b2f3df98d173e0dd29c765d9281859a7cb6b\"",
-      "updateTime": "2026-12-20T17:59:43.648176Z",
-      "sizeBytes": 280810
+      "etag": "\"e276731112ddde0e8fa0c5e5e8523eff4888170fa1623ab2860ac5a257fea469\"",
+      "updateTime": "2026-12-20T18:32:01.166694Z",
+      "sizeBytes": 282150
     }
   ],
   "designSystem": [
