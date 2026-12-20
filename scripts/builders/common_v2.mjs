@@ -7,7 +7,8 @@ export const CANONICAL_SEED = {
     name: "Clínica veterinaria El Rocho",
     legalName: "Clínica Veterinaria El Rocho S.L.P.",
     cif: "B87654323",
-    collegiateRegistry: "Reg. Centros Vet. CAM-28/0419 · NIMA 2800914201",
+    sanitaryRegistry: "CAM-28/0419",
+    nimaCode: "2800914201",
     streetAddress: "Av. de la Veterinaria 14",
     postalCode: "28009",
     city: "Madrid",
@@ -24,6 +25,65 @@ export const CANONICAL_SEED = {
     quotePrefix: "P-2026-",
     invoiceFooter: "Inscrita en el Registro Mercantil de Madrid, Tomo 41208, Folio 94, Hoja M-730412. Conforme al RGPD (UE) 2016/679, los datos se tratan para la prestación de servicios veterinarios y gestión fiscal.",
     logoDataUrl: "",
+    legalForm: "Sociedad mercantil / S.L. / S.L.P. (Impuesto sobre Sociedades)",
+    differentiatedSectors: false,
+    commonExpensesRule: "Imputación directa por sector + prorrata general en comunes",
+    provisionalProrrata: 100,
+    separateSeriesByActivity: false,
+    fiscalNotes: "",
+    economicActivities: [
+      {
+        id: "vet",
+        name: "Veterinaria",
+        icon: "stethoscope",
+        enabled: true,
+        isPrimary: true,
+        cnae: "7500",
+        cnaeLabel: "Actividades veterinarias",
+        iae: "945",
+        iaeSection: "Sección 1ª (Empresarial)",
+        ivaRegime: "Régimen general",
+        defaultIva: "21 % (General)",
+        directTaxRegime: "Impuesto sobre Sociedades (IS)",
+        irpfWithholding: "No aplica (0 %)",
+        invoicePrefix: "FV-2026-",
+        startDate: "2020-03-01",
+      },
+      {
+        id: "shop",
+        name: "Tienda de mascotas",
+        icon: "shopping_bag",
+        enabled: true,
+        isPrimary: false,
+        cnae: "4776",
+        cnaeLabel: "Comercio al por menor de animales de compañía y artículos",
+        iae: "659.7",
+        iaeSection: "Sección 1ª (Empresarial)",
+        ivaRegime: "Régimen general",
+        defaultIva: "Mixto (10 % / 21 %)",
+        directTaxRegime: "Impuesto sobre Sociedades (IS)",
+        irpfWithholding: "No aplica (0 %)",
+        invoicePrefix: "FT-2026-",
+        startDate: "2020-03-01",
+      },
+      {
+        id: "grooming",
+        name: "Peluquería de mascotas",
+        icon: "content_cut",
+        enabled: true,
+        isPrimary: false,
+        cnae: "9699",
+        cnaeLabel: "Otros servicios personales n.c.o.p.",
+        iae: "979.4",
+        iaeSection: "Sección 1ª (Empresarial)",
+        ivaRegime: "Régimen general",
+        defaultIva: "21 % (General)",
+        directTaxRegime: "Impuesto sobre Sociedades (IS)",
+        irpfWithholding: "No aplica (0 %)",
+        invoicePrefix: "FP-2026-",
+        startDate: "2021-06-01",
+      },
+    ],
     activeUser: {
       staffId: "vet1",
       initials: "MG",
@@ -3437,7 +3497,8 @@ export function renderCoreRuntimeJs() {
                 const sc = SEED_DATA.clinic;
                 if (parsed.clinic.cif === 'B-87654321') parsed.clinic.cif = sc.cif;
                 if (parsed.clinic.legalName === undefined) parsed.clinic.legalName = sc.legalName;
-                if (parsed.clinic.collegiateRegistry === undefined) parsed.clinic.collegiateRegistry = sc.collegiateRegistry;
+                if (parsed.clinic.sanitaryRegistry === undefined) parsed.clinic.sanitaryRegistry = sc.sanitaryRegistry;
+                if (parsed.clinic.nimaCode === undefined) parsed.clinic.nimaCode = sc.nimaCode;
                 if (parsed.clinic.streetAddress === undefined) parsed.clinic.streetAddress = sc.streetAddress;
                 if (parsed.clinic.postalCode === undefined) parsed.clinic.postalCode = sc.postalCode;
                 if (parsed.clinic.city === undefined) parsed.clinic.city = sc.city;
@@ -3502,6 +3563,28 @@ export function renderCoreRuntimeJs() {
                 });
                 parsed.roomTypes = nextTypes;
                 parsed._roomTypesV2Migrated = true;
+                dirty = true;
+              }
+              if (!parsed._clinicActivitiesV1Migrated) {
+                parsed.clinic = parsed.clinic || clone(SEED_DATA.clinic);
+                const sc = SEED_DATA.clinic;
+                if (parsed.clinic.sanitaryRegistry === undefined) {
+                  parsed.clinic.sanitaryRegistry = sc.sanitaryRegistry;
+                }
+                if (parsed.clinic.nimaCode === undefined) {
+                  parsed.clinic.nimaCode = sc.nimaCode;
+                }
+                delete parsed.clinic.collegiateRegistry;
+                if (parsed.clinic.legalForm === undefined) parsed.clinic.legalForm = sc.legalForm;
+                if (parsed.clinic.differentiatedSectors === undefined) parsed.clinic.differentiatedSectors = !!sc.differentiatedSectors;
+                if (parsed.clinic.commonExpensesRule === undefined) parsed.clinic.commonExpensesRule = sc.commonExpensesRule;
+                if (parsed.clinic.provisionalProrrata === undefined) parsed.clinic.provisionalProrrata = sc.provisionalProrrata;
+                if (parsed.clinic.separateSeriesByActivity === undefined) parsed.clinic.separateSeriesByActivity = !!sc.separateSeriesByActivity;
+                if (parsed.clinic.fiscalNotes === undefined) parsed.clinic.fiscalNotes = sc.fiscalNotes || '';
+                if (!Array.isArray(parsed.clinic.economicActivities) || !parsed.clinic.economicActivities.length) {
+                  parsed.clinic.economicActivities = clone(sc.economicActivities);
+                }
+                parsed._clinicActivitiesV1Migrated = true;
                 dirty = true;
               }
               if (dirty) saveState(parsed);
