@@ -196,7 +196,7 @@ El protocolo operativo paso a paso (con comandos exactos) está centralizado en 
 
 - Al activar sectores diferenciados, se fija el criterio general de deducción por sector y prorrata general para bienes y servicios comunes; se informa de la posible autorización administrativa de un régimen común para determinados sectores.
 - Con series diferenciadas se configuran también prefijos de facturas rectificativas y recapitulativas por actividad, con periodicidad anual o mensual y conservación de las series generales para el modo de serie única. Son opciones de diseño del prototipo, sin emisión ni lógica fiscal real.
-- En aquella revisión el README enumeraba las 18 pantallas operativas; actualmente son 21.
+- En aquella revisión el README enumeraba las 18 pantallas operativas; actualmente son 22.
 
 ## 10. Usuarios y prefijos alfanuméricos
 
@@ -248,3 +248,11 @@ El protocolo operativo paso a paso (con comandos exactos) está centralizado en 
 - Los dos controles de copia quedan en una misma fila: primero **`Copiar horario de otro empleado`** (selector reducible) y a su derecha **`Copiar lunes a martes–viernes`**; se eliminan los textos informativos de ambos.
 - Se elimina el texto informativo inferior **`Cada tramo debe empezar y terminar el mismo día.`**.
 - Los botones de copia incorporan iconos (`content_copy` y `copy_all`), mayor separación entre ellos y un selector de empleado más ancho.
+
+## 19. Almacén · Stock — vista de existencias
+
+- Nueva pantalla **`Stock.html`** (22ª), bajo `Más opciones → Almacén → Stock`: vista única consolidada de medicamentos y productos centrada en las existencias.
+- Tres estados de color (los ya usados en la app): **`Agotado`** (rojo, 0 ud.), **`Stock bajo`** (ámbar, ≤ mínimo) y **`Disponible`** (verde).
+- Tres tarjetas-resumen clicables arriba que filtran por estado; filtro de tipo **`Todos · Medicamentos · Productos`** y buscador por nombre o ubicación.
+- Lista paginada (12 por página, agotados primero) con punto de color, nombre, tipo, ubicación, estado y cifra grande de stock con su mínimo.
+- Panel derecho (380 px) con el detalle y **una sola acción**: ajustar existencias con `−` / `+` y guardar, más enlace a la ficha completa (Medicamentos/Productos). Los cambios se reflejan en esas pantallas.

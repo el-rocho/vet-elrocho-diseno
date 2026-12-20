@@ -13,8 +13,8 @@ Prototipo web navegable del diseño de **VetElRocho**, una aplicación de gesti�
 ## Estructura del proyecto
 
 - `prototype/` — Prototipo web navegable (publicado automáticamente en GitHub Pages):
-  - `prototype/index.html` — Lanzador con acceso directo a las 21 pantallas operativas y botón para reiniciar los datos de prueba.
-  - `prototype/screens/` — Las 21 pantallas interactivas con estado compartido en `localStorage`:
+  - `prototype/index.html` — Lanzador con acceso directo a las 22 pantallas operativas y botón para reiniciar los datos de prueba.
+  - `prototype/screens/` — Las 22 pantallas interactivas con estado compartido en `localStorage`:
     1. `Agenda` (pestañas `Citas` y `Tareas`, vencidas y reprogramación rápida, botón global `Nueva tarea`)
     2. `Cita` (creación, edición, control de cita e inicio de lote)
     3. `Consulta / Visita` (guardado automático, recetas, adjuntos y conceptos multi-IVA)
@@ -36,13 +36,14 @@ Prototipo web navegable del diseño de **VetElRocho**, una aplicación de gesti�
     19. `Configuración · Usuarios` (administrador principal permanente, acceso de empleados y configuración simulada de contraseña y doble factor)
     20. `Equipo · Horario` (horarios semanales y tramos de trabajo por empleado)
     21. `Equipo · Descanso` (vacaciones, ausencias y festivos; importación municipal con revisión y fuentes oficiales)
+    22. `Almacén · Stock` (existencias consolidadas de medicamentos y productos con estados de color, filtros y ajuste rápido)
   - `prototype/server.mjs` — Servidor HTTP local sin dependencias externas.
 - `stitch-originals/` — Copias descargadas directamente desde Google Stitch:
   - `stitch-originals/v1-inicial/` — Copia histórica intacta de las pantallas iniciales.
-  - `stitch-originals/screens/` — Las 21 pantallas actuales sincronizadas.
+  - `stitch-originals/screens/` — Las 22 pantallas actuales sincronizadas.
   - `stitch-originals/manifest.json` — Registro de nodos, `etag` y fecha de sincronización.
 - `scripts/` — Generadores, validación y sincronización con Google Stitch:
-  - `scripts/builders/` — Fuentes modulares (`common_v2.mjs` y generadores de las 21 pantallas).
+  - `scripts/builders/` — Fuentes modulares (`common_v2.mjs` y generadores de las 22 pantallas).
   - `scripts/build-all.mjs` — Regenera todas las pantallas en `prototype/` y ejecuta `scripts/validate.mjs`.
   - `scripts/push-stitch.mjs` — Sube pantallas específicas (`<ruta>`) o todas (`--all`) a Google Stitch.
   - `scripts/sync-stitch.mjs` — Re-sincroniza desde Google Stitch, actualiza `stitch-originals/` y `prototype/`, y ejecuta el chequeo de coherencia.

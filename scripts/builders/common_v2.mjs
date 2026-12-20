@@ -2551,7 +2551,7 @@ ${indent}</a>`;
   const navHtml = items.map((item) => renderNavEntry(item, "            ")).join("\n");
 
   const isEquipoOpen = activeKey === "personal" || activeKey === "horario" || activeKey === "descanso";
-  const isAlmacenOpen = activeKey === "proveedores" || activeKey === "medicamentos" || activeKey === "productos";
+  const isAlmacenOpen = activeKey === "proveedores" || activeKey === "medicamentos" || activeKey === "productos" || activeKey === "stock";
   const isConfigOpen = activeKey === "clinica" || activeKey === "razas" || activeKey === "usuarios";
   const isMoreOpen = activeKey === "lote" || activeKey === "servicios" || isEquipoOpen || isAlmacenOpen || isConfigOpen;
 
@@ -2584,7 +2584,7 @@ ${subHtml}
     { key: "proveedores", label: "Proveedores", icon: "local_shipping", href: "../proveedores/Proveedores.html" },
     { key: "medicamentos", label: "Medicamentos", icon: "medication", href: "../medicamentos/Medicamentos.html" },
     { key: "productos", label: "Productos", icon: "inventory_2", href: "../productos/Productos.html" },
-    { key: "stock", label: "Stock", icon: "inventory", disabled: true },
+    { key: "stock", label: "Stock", icon: "inventory", href: "../stock/Stock.html" },
     { key: "gastos", label: "Gastos", icon: "request_quote", disabled: true },
   ];
 

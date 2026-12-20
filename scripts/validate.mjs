@@ -28,6 +28,7 @@ const screens = [
   { file: "screens/proveedores/Proveedores.html", expectedActive: "Proveedores", expectedRail: "380px" },
   { file: "screens/configuracion-clinica/ConfiguracionClinica.html", expectedActive: "Clínica", expectedRail: "380px" },
   { file: "screens/configuracion-usuarios/ConfiguracionUsuarios.html", expectedActive: "Usuarios", expectedRail: "380px" },
+  { file: "screens/stock/Stock.html", expectedActive: "Stock", expectedRail: "380px" },
 ];
 
 let errors = 0;
@@ -98,6 +99,7 @@ for (const s of screens) {
     "../configuracion-clinica/ConfiguracionClinica.html",
     "../configuracion-usuarios/ConfiguracionUsuarios.html",
     "../configuracion-razas/ConfiguracionRazas.html",
+    "../stock/Stock.html",
   ];
   for (const h of expectedHrefs) {
     if (!aside.includes(`href="${h}"`)) fail(s.file, `Sidebar missing link ${h}`);
