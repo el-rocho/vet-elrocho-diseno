@@ -2596,11 +2596,11 @@ ${subHtml}
   ];
 
   const moreNavHtml = [
-    renderSubmenuAccordion({ idPrefix: "equipo-options", label: "Equipo", icon: "badge", items: equipoItems, open: isEquipoOpen, muted: false }),
-    renderNavEntry({ key: "servicios", label: "Servicios", icon: "medical_services", href: "../servicios/Servicios.html" }, "                "),
-    renderNavEntry({ key: "lote", label: "Tareas en lote", icon: "layers", href: "../operacion-lote/OperacionLote.html" }, "                "),
-    renderSubmenuAccordion({ idPrefix: "almacen-options", label: "Almacén", icon: "warehouse", items: almacenItems, open: isAlmacenOpen, muted: false }),
     renderNavEntry({ key: "informes", label: "Informes", icon: "bar_chart", disabled: true }, "                "),
+    renderNavEntry({ key: "lote", label: "Tareas en lote", icon: "layers", href: "../operacion-lote/OperacionLote.html" }, "                "),
+    renderNavEntry({ key: "servicios", label: "Servicios", icon: "medical_services", href: "../servicios/Servicios.html" }, "                "),
+    renderSubmenuAccordion({ idPrefix: "almacen-options", label: "Almacén", icon: "warehouse", items: almacenItems, open: isAlmacenOpen, muted: false }),
+    renderSubmenuAccordion({ idPrefix: "equipo-options", label: "Equipo", icon: "badge", items: equipoItems, open: isEquipoOpen, muted: false }),
     renderSubmenuAccordion({ idPrefix: "config-options", label: "Configuración", icon: "tune", items: configItems, open: isConfigOpen, muted: false }),
   ].join("\n");
 
