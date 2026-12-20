@@ -212,3 +212,8 @@ El protocolo operativo paso a paso (con comandos exactos) está centralizado en 
 
 - El administrador principal tiene por defecto el nombre `administrador`, editable y persistente, manteniendo su carácter permanente.
 - Los usuarios autorizados pueden configurar la contraseña (mínimo 12 caracteres y confirmación) y el doble factor desde una interfaz presentada como aplicación final. En el prototipo se acepta cualquier código de seis dígitos, se representan el QR y los códigos de recuperación sin crear claves reales y solo se guardan indicadores en `localStorage`, nunca contraseñas ni secretos; no existe autenticación real.
+
+## 13. Equipo · Horario
+
+- Horario semanal por empleado registrado: siete días, varios tramos, días libres, copia del lunes a martes–viernes y resumen de horas. Se validan horas completas, ordenadas y sin solapamientos; cada tramo comienza y termina el mismo día.
+- Los cambios se guardan por identificador de empleado en `state.staffSchedules`. El horario de un empleado de baja se conserva en consulta. Esta configuración no modifica todavía la disponibilidad de citas ni gestiona excepciones, vacaciones o ausencias.
