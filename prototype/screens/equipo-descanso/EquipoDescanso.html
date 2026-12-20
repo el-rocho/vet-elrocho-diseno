@@ -2507,7 +2507,10 @@
         { bg: '#E4DCF7', fg: '#4527A0' },
         { bg: '#FFF3B0', fg: '#6D6A00' },
       ];
-      function tabEvents() { return restRecords().filter(record => record.kind === restType && record.startDate); }
+      function tabEvents() {
+        const staffId = document.getElementById('rest-staff-filter').value;
+        return restRecords().filter(record => record.kind === restType && record.startDate && (restType === 'holiday' || !staffId || record.staffId === staffId));
+      }
       function staffColorMap() {
         const ids = [...new Set(tabEvents().filter(e => e.staffId).map(e => e.staffId))].sort((a, b) => restStaffName(a).localeCompare(restStaffName(b), 'es'));
         const map = {};
@@ -2517,18 +2520,26 @@
       function eventsOn(dateStr) { return tabEvents().filter(e => e.startDate <= dateStr && dateStr <= (e.endDate || e.startDate)); }
       function dayCell(year, month, day) {
         const dateStr = year + '-' + String(month + 1).padStart(2, '0') + '-' + String(day).padStart(2, '0');
+        const wd = new Date(year, month, day).getDay();
+        const isWeekend = wd === 0 || wd === 6;
         const evs = eventsOn(dateStr);
         let style = '';
         let title = '';
         if (evs.length) {
+          const staffIds = new Set(evs.map(e => e.staffId).filter(Boolean));
           if (restType === 'holiday') {
             style = 'background:#FEF3C7;color:#92400E;font-weight:600';
             title = evs.map(e => e.title).join(' · ');
+          } else if (staffIds.size > 1) {
+            style = 'background:#D9DEDC;color:#334155;font-weight:600';
+            title = evs.map(e => restStaffName(e.staffId) + (e.title ? ' · ' + e.title : '')).join(' · ');
           } else {
             const color = staffColorMap()[evs[0].staffId] || { bg: '#EBEFED', fg: '#434847' };
             style = 'background:' + color.bg + ';color:' + color.fg + ';font-weight:600';
             title = evs.map(e => restStaffName(e.staffId) + (e.title ? ' · ' + e.title : '')).join(' · ');
           }
+        } else if (isWeekend) {
+          style = 'background:#EEF1EF';
         }
         return '<span class="h-7 rounded flex items-center justify-center text-[11px] text-light-on-surface-variant"' + (style ? ' style="' + style + '"' : '') + (title ? ' title="' + escHtml(title) + '"' : '') + '>' + day + '</span>';
       }
@@ -2539,7 +2550,7 @@
         let cells = '';
         for (let i = 0; i < lead; i++) cells += '<span></span>';
         for (let d = 1; d <= daysInMonth; d++) cells += dayCell(year, month, d);
-        return '<div class="min-w-0"><p class="text-label-sm uppercase text-light-outline mb-1">' + MESES[month] + ' ' + year + '</p><div class="grid grid-cols-7 gap-px text-center">' + DIAS_SEMANA.map(d => '<span class="text-[10px] text-light-outline py-0.5">' + d + '</span>').join('') + cells + '</div></div>';
+        return '<div class="min-w-0"><p class="text-label-sm uppercase text-light-outline mb-1">' + MESES[month] + ' ' + year + '</p><div class="grid grid-cols-7 gap-px text-center">' + DIAS_SEMANA.map((d, i) => '<span class="text-[10px] py-0.5 bg-light-surface-container-low ' + (i >= 5 ? 'text-light-on-surface-variant font-semibold' : 'text-light-outline') + '">' + d + '</span>').join('') + cells + '</div></div>';
       }
       function renderLegend() {
         if (restType === 'holiday') {
@@ -2823,7 +2834,7 @@
       document.getElementById('rest-modal-close').addEventListener('click', () => { restModal.hidden = true; });
       document.getElementById('rest-cancel').addEventListener('click', () => { restModal.hidden = true; });
       document.getElementById('rest-search').addEventListener('input', () => { renderRestList(); renderRestDetail(); });
-      document.getElementById('rest-staff-filter').addEventListener('change', () => { renderRestList(); renderRestDetail(); });
+      document.getElementById('rest-staff-filter').addEventListener('change', () => { renderMiniCalendar(); renderRestList(); renderRestDetail(); });
       document.getElementById('rest-calendar-open').addEventListener('click', () => { restYear = new Date().getFullYear(); renderYearCalendar(); document.getElementById('rest-year-modal').hidden = false; });
       document.getElementById('rest-year-close').addEventListener('click', () => { document.getElementById('rest-year-modal').hidden = true; });
       document.getElementById('rest-year-prev').addEventListener('click', () => { restYear--; renderYearCalendar(); });
