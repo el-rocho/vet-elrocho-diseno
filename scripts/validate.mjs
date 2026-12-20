@@ -25,6 +25,7 @@ const screens = [
   { file: "screens/servicios/Servicios.html", expectedActive: "Servicios", expectedRail: "380px" },
   { file: "screens/proveedores/Proveedores.html", expectedActive: "Proveedores", expectedRail: "380px" },
   { file: "screens/configuracion-clinica/ConfiguracionClinica.html", expectedActive: "Clínica", expectedRail: "380px" },
+  { file: "screens/configuracion-usuarios/ConfiguracionUsuarios.html", expectedActive: "Usuarios", expectedRail: "380px" },
 ];
 
 let errors = 0;
@@ -91,6 +92,7 @@ for (const s of screens) {
     "../equipo-personal/EquipoPersonal.html",
     "../servicios/Servicios.html",
     "../configuracion-clinica/ConfiguracionClinica.html",
+    "../configuracion-usuarios/ConfiguracionUsuarios.html",
     "../configuracion-razas/ConfiguracionRazas.html",
   ];
   for (const h of expectedHrefs) {

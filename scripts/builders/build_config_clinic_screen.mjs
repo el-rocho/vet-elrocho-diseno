@@ -300,14 +300,14 @@ ${renderHeader()}
                             <input id="cl-series-period-annual" name="cl-series-periodicity" type="radio" value="annual" class="mt-0.5 text-light-primary border-light-outline-variant focus:ring-light-primary/30" />
                             <span>
                               <span class="block text-body-sm font-medium text-light-on-surface">Series anuales</span>
-                              <span class="block text-[11px] leading-[15px] font-normal text-light-outline mt-0.5">Numeración anual continua por ejercicio (ej. <span class="font-mono">F-2026-0001</span>).</span>
+                              <span class="block text-[11px] leading-[15px] font-normal text-light-outline mt-0.5">Numeración anual continua por ejercicio (ej. <span class="font-mono">F20260001</span>).</span>
                             </span>
                           </label>
                           <label for="cl-series-period-monthly" id="cl-series-period-monthly-card" class="flex items-start gap-2.5 p-gutter-md rounded border border-light-outline-variant bg-light-surface-container-low/40 cursor-pointer transition-colors">
                             <input id="cl-series-period-monthly" name="cl-series-periodicity" type="radio" value="monthly" class="mt-0.5 text-light-primary border-light-outline-variant focus:ring-light-primary/30" />
                             <span>
                               <span class="block text-body-sm font-medium text-light-on-surface">Series mensuales</span>
-                              <span class="block text-[11px] leading-[15px] font-normal text-light-outline mt-0.5">Numeración por año y mes con reinicio mensual (ej. <span class="font-mono">F-2026-12-0001</span>).</span>
+                              <span class="block text-[11px] leading-[15px] font-normal text-light-outline mt-0.5">Numeración por año y mes con reinicio mensual (ej. <span class="font-mono">F2026120001</span>).</span>
                             </span>
                           </label>
                         </div>
@@ -318,40 +318,40 @@ ${renderHeader()}
                         <div id="cl-single-series-panel" class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
                           <div>
                             <label for="cl-inv-prefix" class="block text-label-md text-light-on-surface mb-1">Serie general de facturas</label>
-                            <input id="cl-inv-prefix" type="text" placeholder="F-2026-" class="w-full h-9 px-gutter-md rounded bg-light-surface-container-lowest border border-light-outline-variant font-mono text-body-sm text-light-on-surface uppercase" />
+                            <input id="cl-inv-prefix" type="text" placeholder="F2026" class="w-full h-9 px-gutter-md rounded bg-light-surface-container-lowest border border-light-outline-variant font-mono text-body-sm text-light-on-surface uppercase" />
                           </div>
                         </div>
 
                         <div id="cl-activity-series-panel" hidden class="grid grid-cols-1 sm:grid-cols-3 gap-gutter-sm">
                           <div>
                             <label for="cl-series-vet" class="block text-label-sm text-light-on-surface mb-1">Serie Veterinaria</label>
-                            <input id="cl-series-vet" type="text" placeholder="FV-2026-" class="w-full h-9 px-gutter-sm rounded bg-light-surface-container-lowest border border-light-outline-variant font-mono text-body-sm text-light-on-surface uppercase" />
+                            <input id="cl-series-vet" type="text" placeholder="FV2026" class="w-full h-9 px-gutter-sm rounded bg-light-surface-container-lowest border border-light-outline-variant font-mono text-body-sm text-light-on-surface uppercase" />
                           </div>
                           <div>
                             <label for="cl-series-shop" class="block text-label-sm text-light-on-surface mb-1">Serie Tienda de mascotas</label>
-                            <input id="cl-series-shop" type="text" placeholder="FT-2026-" class="w-full h-9 px-gutter-sm rounded bg-light-surface-container-lowest border border-light-outline-variant font-mono text-body-sm text-light-on-surface uppercase" />
+                            <input id="cl-series-shop" type="text" placeholder="FT2026" class="w-full h-9 px-gutter-sm rounded bg-light-surface-container-lowest border border-light-outline-variant font-mono text-body-sm text-light-on-surface uppercase" />
                           </div>
                           <div>
                             <label for="cl-series-grooming" class="block text-label-sm text-light-on-surface mb-1">Serie Peluquería</label>
-                            <input id="cl-series-grooming" type="text" placeholder="FP-2026-" class="w-full h-9 px-gutter-sm rounded bg-light-surface-container-lowest border border-light-outline-variant font-mono text-body-sm text-light-on-surface uppercase" />
+                            <input id="cl-series-grooming" type="text" placeholder="FP2026" class="w-full h-9 px-gutter-sm rounded bg-light-surface-container-lowest border border-light-outline-variant font-mono text-body-sm text-light-on-surface uppercase" />
                           </div>
                         </div>
 
                         <div id="cl-special-single-panel" class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-sm pt-gutter-sm border-t border-light-outline-variant">
                           <div>
                             <label for="cl-rect-prefix" class="block text-label-sm text-light-on-surface mb-1">Serie de facturas rectificativas</label>
-                            <input id="cl-rect-prefix" type="text" placeholder="R-2026-" class="w-full h-9 px-gutter-sm rounded bg-light-surface-container-lowest border border-light-outline-variant font-mono text-body-sm text-light-on-surface uppercase" />
+                            <input id="cl-rect-prefix" type="text" placeholder="R2026" class="w-full h-9 px-gutter-sm rounded bg-light-surface-container-lowest border border-light-outline-variant font-mono text-body-sm text-light-on-surface uppercase" />
                           </div>
                           <div>
                             <label for="cl-recap-prefix" class="block text-label-sm text-light-on-surface mb-1">Serie de facturas recapitulativas</label>
-                            <input id="cl-recap-prefix" type="text" placeholder="REC-2026-" class="w-full h-9 px-gutter-sm rounded bg-light-surface-container-lowest border border-light-outline-variant font-mono text-body-sm text-light-on-surface uppercase" />
+                            <input id="cl-recap-prefix" type="text" placeholder="REC2026" class="w-full h-9 px-gutter-sm rounded bg-light-surface-container-lowest border border-light-outline-variant font-mono text-body-sm text-light-on-surface uppercase" />
                           </div>
                         </div>
                         <div id="cl-special-activity-panel" hidden class="space-y-gutter-sm pt-gutter-sm border-t border-light-outline-variant"></div>
                         <div class="grid grid-cols-1 sm:grid-cols-3 gap-gutter-sm pt-gutter-sm border-t border-light-outline-variant">
                           <div>
                             <label for="cl-quote-prefix" class="block text-label-sm text-light-on-surface mb-1">Serie de presupuestos</label>
-                            <input id="cl-quote-prefix" type="text" placeholder="P-2026-" class="w-full h-9 px-gutter-sm rounded bg-light-surface-container-lowest border border-light-outline-variant font-mono text-body-sm text-light-on-surface uppercase" />
+                            <input id="cl-quote-prefix" type="text" placeholder="P2026" class="w-full h-9 px-gutter-sm rounded bg-light-surface-container-lowest border border-light-outline-variant font-mono text-body-sm text-light-on-surface uppercase" />
                           </div>
                         </div>
                       </div>
@@ -585,9 +585,9 @@ ${renderCoreRuntimeJs()}
             provisionalProrrata: 100,
             separateSeriesByActivity: false,
             activities: [
-              { id: 'vet', name: 'Veterinaria', icon: 'stethoscope', enabled: true, isPrimary: true, cnae: '7500', cnaeLabel: 'Actividades veterinarias', iae: '945', iaeSection: 'Sección 1ª (Empresarial)', ivaRegime: 'Régimen general', defaultIva: '21 % (General)', directTaxRegime: 'Impuesto sobre Sociedades (IS)', irpfWithholding: 'No aplica (0 %)', invoicePrefix: 'FV-2026-', startDate: '2020-03-01' },
-              { id: 'shop', name: 'Tienda de mascotas', icon: 'shopping_bag', enabled: true, isPrimary: false, cnae: '4776', cnaeLabel: 'Comercio al por menor de animales de compañía y artículos', iae: '659.7', iaeSection: 'Sección 1ª (Empresarial)', ivaRegime: 'Régimen general', defaultIva: 'Mixto (10 % / 21 %)', directTaxRegime: 'Impuesto sobre Sociedades (IS)', irpfWithholding: 'No aplica (0 %)', invoicePrefix: 'FT-2026-', startDate: '2020-03-01' },
-              { id: 'grooming', name: 'Peluquería de mascotas', icon: 'content_cut', enabled: true, isPrimary: false, cnae: '9699', cnaeLabel: 'Otros servicios personales n.c.o.p.', iae: '979.4', iaeSection: 'Sección 1ª (Empresarial)', ivaRegime: 'Régimen general', defaultIva: '21 % (General)', directTaxRegime: 'Impuesto sobre Sociedades (IS)', irpfWithholding: 'No aplica (0 %)', invoicePrefix: 'FP-2026-', startDate: '2021-06-01' },
+              { id: 'vet', name: 'Veterinaria', icon: 'stethoscope', enabled: true, isPrimary: true, cnae: '7500', cnaeLabel: 'Actividades veterinarias', iae: '945', iaeSection: 'Sección 1ª (Empresarial)', ivaRegime: 'Régimen general', defaultIva: '21 % (General)', directTaxRegime: 'Impuesto sobre Sociedades (IS)', irpfWithholding: 'No aplica (0 %)', invoicePrefix: 'FV2026', startDate: '2020-03-01' },
+              { id: 'shop', name: 'Tienda de mascotas', icon: 'shopping_bag', enabled: true, isPrimary: false, cnae: '4776', cnaeLabel: 'Comercio al por menor de animales de compañía y artículos', iae: '659.7', iaeSection: 'Sección 1ª (Empresarial)', ivaRegime: 'Régimen general', defaultIva: 'Mixto (10 % / 21 %)', directTaxRegime: 'Impuesto sobre Sociedades (IS)', irpfWithholding: 'No aplica (0 %)', invoicePrefix: 'FT2026', startDate: '2020-03-01' },
+              { id: 'grooming', name: 'Peluquería de mascotas', icon: 'content_cut', enabled: true, isPrimary: false, cnae: '9699', cnaeLabel: 'Otros servicios personales n.c.o.p.', iae: '979.4', iaeSection: 'Sección 1ª (Empresarial)', ivaRegime: 'Régimen general', defaultIva: '21 % (General)', directTaxRegime: 'Impuesto sobre Sociedades (IS)', irpfWithholding: 'No aplica (0 %)', invoicePrefix: 'FP2026', startDate: '2021-06-01' },
             ],
           };
         }
@@ -598,9 +598,9 @@ ${renderCoreRuntimeJs()}
             provisionalProrrata: 100,
             separateSeriesByActivity: true,
             activities: [
-              { id: 'vet', name: 'Veterinaria', icon: 'stethoscope', enabled: true, isPrimary: true, cnae: '7500', cnaeLabel: 'Actividades veterinarias', iae: '945', iaeSection: 'Sección 1ª (Empresarial)', ivaRegime: 'Régimen general', defaultIva: '21 % (General)', directTaxRegime: 'IRPF · Estimación directa simplificada', irpfWithholding: 'No aplica (0 %)', invoicePrefix: 'FV-2026-', startDate: '2020-03-01' },
-              { id: 'shop', name: 'Tienda de mascotas', icon: 'shopping_bag', enabled: true, isPrimary: false, cnae: '4776', cnaeLabel: 'Comercio al por menor de animales de compañía y artículos', iae: '659.7', iaeSection: 'Sección 1ª (Empresarial)', ivaRegime: 'Recargo de equivalencia', defaultIva: 'Mixto (10 % / 21 %)', directTaxRegime: 'IRPF · Estimación directa simplificada', irpfWithholding: 'No aplica (0 %)', invoicePrefix: 'FT-2026-', startDate: '2020-03-01' },
-              { id: 'grooming', name: 'Peluquería de mascotas', icon: 'content_cut', enabled: true, isPrimary: false, cnae: '9699', cnaeLabel: 'Otros servicios personales n.c.o.p.', iae: '979.4', iaeSection: 'Sección 1ª (Empresarial)', ivaRegime: 'Régimen general', defaultIva: '21 % (General)', directTaxRegime: 'IRPF · Estimación directa simplificada', irpfWithholding: 'No aplica (0 %)', invoicePrefix: 'FP-2026-', startDate: '2021-06-01' },
+              { id: 'vet', name: 'Veterinaria', icon: 'stethoscope', enabled: true, isPrimary: true, cnae: '7500', cnaeLabel: 'Actividades veterinarias', iae: '945', iaeSection: 'Sección 1ª (Empresarial)', ivaRegime: 'Régimen general', defaultIva: '21 % (General)', directTaxRegime: 'IRPF · Estimación directa simplificada', irpfWithholding: 'No aplica (0 %)', invoicePrefix: 'FV2026', startDate: '2020-03-01' },
+              { id: 'shop', name: 'Tienda de mascotas', icon: 'shopping_bag', enabled: true, isPrimary: false, cnae: '4776', cnaeLabel: 'Comercio al por menor de animales de compañía y artículos', iae: '659.7', iaeSection: 'Sección 1ª (Empresarial)', ivaRegime: 'Recargo de equivalencia', defaultIva: 'Mixto (10 % / 21 %)', directTaxRegime: 'IRPF · Estimación directa simplificada', irpfWithholding: 'No aplica (0 %)', invoicePrefix: 'FT2026', startDate: '2020-03-01' },
+              { id: 'grooming', name: 'Peluquería de mascotas', icon: 'content_cut', enabled: true, isPrimary: false, cnae: '9699', cnaeLabel: 'Otros servicios personales n.c.o.p.', iae: '979.4', iaeSection: 'Sección 1ª (Empresarial)', ivaRegime: 'Régimen general', defaultIva: '21 % (General)', directTaxRegime: 'IRPF · Estimación directa simplificada', irpfWithholding: 'No aplica (0 %)', invoicePrefix: 'FP2026', startDate: '2021-06-01' },
             ],
           };
         }
@@ -662,7 +662,7 @@ ${renderCoreRuntimeJs()}
       }
 
       function defaultActivityPrefix(kind, id) {
-        return (kind === 'rectifying' ? 'R' : 'REC') + '-' + ({ vet: 'V', shop: 'T', grooming: 'P' }[id] || id.toUpperCase()) + '-2026-';
+        return (kind === 'rectifying' ? 'R' : 'REC') + ({ vet: 'V', shop: 'T', grooming: 'P' }[id] || id.toUpperCase()) + '2026';
       }
 
       function renderActivitiesEditor(customList) {
@@ -915,7 +915,7 @@ ${renderCoreRuntimeJs()}
         if (exBadge) {
           const periodicity = isMonthly ? 'monthly' : 'annual';
           const actsNow = readActivitiesFromForm().filter(a => a.enabled);
-          const baseInv = (document.getElementById('cl-inv-prefix')?.value || 'F-2026-').trim().toUpperCase();
+          const baseInv = (document.getElementById('cl-inv-prefix')?.value || 'F2026').trim().toUpperCase();
           const samplePrefix = sepSeriesOn && actsNow.length ? (actsNow[0].invoicePrefix || baseInv) : baseInv;
           exBadge.textContent = 'Ej. ' + formatSeriesPrefix(samplePrefix, periodicity) + '0001';
         }
@@ -962,24 +962,24 @@ ${renderCoreRuntimeJs()}
       }
 
       function formatSeriesPrefix(prefix, periodicity) {
-        const clean = String(prefix || 'F-2026-').trim().toUpperCase();
+        const clean = String(prefix || 'F2026').toUpperCase().replace(/[^A-Z0-9]/g, '');
         if (periodicity === 'monthly') {
-          if (/20[0-9]{2}-[0-9]{2}-?$/.test(clean)) return clean.endsWith('-') ? clean : clean + '-';
-          if (/20[0-9]{2}-?$/.test(clean)) return clean.replace(/(20[0-9]{2})-?$/, '$1-12-');
-          return (clean.endsWith('-') ? clean : clean + '-') + '2026-12-';
+          if (/20[0-9]{2}[0-9]{2}$/.test(clean)) return clean;
+          if (/20[0-9]{2}$/.test(clean)) return clean + '12';
+          return clean + '202612';
         }
-        if (/20[0-9]{2}-[0-9]{2}-?$/.test(clean)) return clean.replace(/(20[0-9]{2})-[0-9]{2}-?$/, '$1-');
+        if (/20[0-9]{2}[0-9]{2}$/.test(clean)) return clean.replace(/(20[0-9]{2})[0-9]{2}$/, '$1');
         return clean;
       }
 
       const SERIES_INPUT_DEFAULTS = [
-        { id: 'cl-inv-prefix', base: 'F-2026-' },
-        { id: 'cl-series-vet', base: 'FV-2026-' },
-        { id: 'cl-series-shop', base: 'FT-2026-' },
-        { id: 'cl-series-grooming', base: 'FP-2026-' },
-        { id: 'cl-rect-prefix', base: 'R-2026-' },
-        { id: 'cl-recap-prefix', base: 'REC-2026-' },
-        { id: 'cl-quote-prefix', base: 'P-2026-' },
+        { id: 'cl-inv-prefix', base: 'F2026' },
+        { id: 'cl-series-vet', base: 'FV2026' },
+        { id: 'cl-series-shop', base: 'FT2026' },
+        { id: 'cl-series-grooming', base: 'FP2026' },
+        { id: 'cl-rect-prefix', base: 'R2026' },
+        { id: 'cl-recap-prefix', base: 'REC2026' },
+        { id: 'cl-quote-prefix', base: 'P2026' },
         ...['vet', 'shop', 'grooming'].flatMap(id => ['rectifying', 'recap'].map(kind => ({ id: 'cl-' + kind + '-' + id, base: defaultActivityPrefix(kind, id) }))),
       ];
 
@@ -1014,10 +1014,10 @@ ${renderCoreRuntimeJs()}
         document.getElementById('cl-province').value = c.province || '';
         document.getElementById('cl-country').value = c.country || 'España';
         document.getElementById('cl-iban').value = c.iban || '';
-        document.getElementById('cl-inv-prefix').value = c.invoicePrefix || 'F-2026-';
-        document.getElementById('cl-rect-prefix').value = c.rectifyingPrefix || 'R-2026-';
-        document.getElementById('cl-recap-prefix').value = c.recapPrefix || 'REC-2026-';
-        document.getElementById('cl-quote-prefix').value = c.quotePrefix || 'P-2026-';
+        document.getElementById('cl-inv-prefix').value = c.invoicePrefix || 'F2026';
+        document.getElementById('cl-rect-prefix').value = c.rectifyingPrefix || 'R2026';
+        document.getElementById('cl-recap-prefix').value = c.recapPrefix || 'REC2026';
+        document.getElementById('cl-quote-prefix').value = c.quotePrefix || 'P2026';
         document.getElementById('cl-footer').value = c.invoiceFooter || '';
         const legalForm = c.legalForm || LEGAL_FORM_FREELANCER;
         document.getElementById('cl-legal-form').value = legalForm;
@@ -1151,6 +1151,9 @@ ${renderCoreRuntimeJs()}
 
       const handleFormChange = (e) => {
         if (e && e.target && e.target.id === 'cl-legal-form') return;
+        if (e?.target && SERIES_INPUT_DEFAULTS.some(item => item.id === e.target.id)) {
+          e.target.value = e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, '');
+        }
         document.getElementById('cl-cif-error').hidden = true;
         document.getElementById('cl-cif').setAttribute('aria-invalid', 'false');
         setFormFeedback('');
@@ -1367,10 +1370,10 @@ ${renderCoreRuntimeJs()}
         const activeActs = (d.economicActivities || []).filter(a => a.enabled);
         const periodicityLabel = d.seriesPeriodicity === 'monthly' ? 'Mensuales' : 'Anuales';
         const seriesText = (d.separateSeriesByActivity && activeActs.length)
-          ? activeActs.map(a => formatSeriesPrefix(a.invoicePrefix || d.invoicePrefix || 'F-2026-', d.seriesPeriodicity)).join(' · ')
-          : formatSeriesPrefix(d.invoicePrefix || 'F-2026-', d.seriesPeriodicity);
-        const rectText = d.separateSeriesByActivity ? activeActs.map(a => formatSeriesPrefix(a.rectifyingPrefix, d.seriesPeriodicity)).join(' · ') : formatSeriesPrefix(d.rectifyingPrefix || 'R-2026-', d.seriesPeriodicity);
-        const recapText = d.separateSeriesByActivity ? activeActs.map(a => formatSeriesPrefix(a.recapPrefix, d.seriesPeriodicity)).join(' · ') : formatSeriesPrefix(d.recapPrefix || 'REC-2026-', d.seriesPeriodicity);
+          ? activeActs.map(a => formatSeriesPrefix(a.invoicePrefix || d.invoicePrefix || 'F2026', d.seriesPeriodicity)).join(' · ')
+          : formatSeriesPrefix(d.invoicePrefix || 'F2026', d.seriesPeriodicity);
+        const rectText = d.separateSeriesByActivity ? activeActs.map(a => formatSeriesPrefix(a.rectifyingPrefix, d.seriesPeriodicity)).join(' · ') : formatSeriesPrefix(d.rectifyingPrefix || 'R2026', d.seriesPeriodicity);
+        const recapText = d.separateSeriesByActivity ? activeActs.map(a => formatSeriesPrefix(a.recapPrefix, d.seriesPeriodicity)).join(' · ') : formatSeriesPrefix(d.recapPrefix || 'REC2026', d.seriesPeriodicity);
 
         card.innerHTML = \`
           <div class="flex items-center justify-between gap-2">
@@ -1419,11 +1422,11 @@ ${renderCoreRuntimeJs()}
           const regLine = formatRegistryLine(d.sanitaryRegistry, d.nimaCode);
           const activeActs = (d.economicActivities || []).filter(a => a.enabled);
           const invSeriesPreview = (d.separateSeriesByActivity && activeActs.length)
-            ? activeActs.map(a => formatSeriesPrefix(a.invoicePrefix || d.invoicePrefix || 'F-2026-', d.seriesPeriodicity)).join(', ')
-            : formatSeriesPrefix(d.invoicePrefix || 'F-2026-', d.seriesPeriodicity);
-          const rectSeriesPreview = d.separateSeriesByActivity ? activeActs.map(a => formatSeriesPrefix(a.rectifyingPrefix, d.seriesPeriodicity)).join(', ') : formatSeriesPrefix(d.rectifyingPrefix || 'R-2026-', d.seriesPeriodicity);
-          const recapSeriesPreview = d.separateSeriesByActivity ? activeActs.map(a => formatSeriesPrefix(a.recapPrefix, d.seriesPeriodicity)).join(', ') : formatSeriesPrefix(d.recapPrefix || 'REC-2026-', d.seriesPeriodicity);
-          const quoteSeriesPreview = formatSeriesPrefix(d.quotePrefix || 'P-2026-', d.seriesPeriodicity);
+            ? activeActs.map(a => formatSeriesPrefix(a.invoicePrefix || d.invoicePrefix || 'F2026', d.seriesPeriodicity)).join(', ')
+            : formatSeriesPrefix(d.invoicePrefix || 'F2026', d.seriesPeriodicity);
+          const rectSeriesPreview = d.separateSeriesByActivity ? activeActs.map(a => formatSeriesPrefix(a.rectifyingPrefix, d.seriesPeriodicity)).join(', ') : formatSeriesPrefix(d.rectifyingPrefix || 'R2026', d.seriesPeriodicity);
+          const recapSeriesPreview = d.separateSeriesByActivity ? activeActs.map(a => formatSeriesPrefix(a.recapPrefix, d.seriesPeriodicity)).join(', ') : formatSeriesPrefix(d.recapPrefix || 'REC2026', d.seriesPeriodicity);
+          const quoteSeriesPreview = formatSeriesPrefix(d.quotePrefix || 'P2026', d.seriesPeriodicity);
           const periodTag = d.seriesPeriodicity === 'monthly' ? 'Mensuales' : 'Anuales';
 
           panel.innerHTML = \`
@@ -1466,7 +1469,7 @@ ${renderCoreRuntimeJs()}
             const prevLogo = state.clinic.logoDataUrl;
             state.clinic.logoDataUrl = cur.logoDataUrl;
             const sampleActs = (cur.economicActivities || []).filter(a => a.enabled);
-            const samplePrefixRaw = (cur.separateSeriesByActivity && sampleActs.length) ? (sampleActs[0].invoicePrefix || cur.invoicePrefix || 'F-2026-') : (cur.invoicePrefix || 'F-2026-');
+            const samplePrefixRaw = (cur.separateSeriesByActivity && sampleActs.length) ? (sampleActs[0].invoicePrefix || cur.invoicePrefix || 'F2026') : (cur.invoicePrefix || 'F2026');
             openPreviewModal({
               title: 'Factura de muestra · ' + formatSeriesPrefix(samplePrefixRaw, cur.seriesPeriodicity) + '1043',
               subtitle: cur.legalName + ' · NIF/CIF ' + cur.cif + ' · ' + cur.address,

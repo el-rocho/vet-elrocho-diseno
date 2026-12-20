@@ -21,10 +21,10 @@ export const CANONICAL_SEED = {
     billingEmail: "facturacion@vetelrocho.es",
     website: "https://www.vetelrocho.es",
     iban: "ES21 2100 0418 4002 0009 8412",
-    invoicePrefix: "F-2026-",
-    rectifyingPrefix: "R-2026-",
-    recapPrefix: "REC-2026-",
-    quotePrefix: "P-2026-",
+    invoicePrefix: "F2026",
+    rectifyingPrefix: "R2026",
+    recapPrefix: "REC2026",
+    quotePrefix: "P2026",
     invoiceFooter: "Titular: Marta Gómez Navarro (NIF 45109283G) · Colegiada nº 28/4109. Conforme al RGPD (UE) 2016/679, los datos se tratan para la prestación de servicios veterinarios y gestión fiscal.",
     logoDataUrl: "",
     legalForm: "Autónomo / Persona física (IRPF)",
@@ -49,7 +49,7 @@ export const CANONICAL_SEED = {
         defaultIva: "21 % (General)",
         directTaxRegime: "IRPF · Estimación directa simplificada",
         irpfWithholding: "15 % (Profesional general)",
-        invoicePrefix: "FV-2026-",
+        invoicePrefix: "FV2026",
         startDate: "2020-03-01",
       },
       {
@@ -66,7 +66,7 @@ export const CANONICAL_SEED = {
         defaultIva: "Mixto (10 % / 21 %)",
         directTaxRegime: "IRPF · Estimación directa simplificada",
         irpfWithholding: "No aplica (0 %)",
-        invoicePrefix: "FT-2026-",
+        invoicePrefix: "FT2026",
         startDate: "2020-03-01",
       },
       {
@@ -83,7 +83,7 @@ export const CANONICAL_SEED = {
         defaultIva: "21 % (General)",
         directTaxRegime: "IRPF · Estimación directa simplificada",
         irpfWithholding: "No aplica (0 %)",
-        invoicePrefix: "FP-2026-",
+        invoicePrefix: "FP2026",
         startDate: "2021-06-01",
       },
     ],
@@ -2552,7 +2552,7 @@ ${indent}</a>`;
 
   const isEquipoOpen = activeKey === "personal";
   const isAlmacenOpen = activeKey === "proveedores" || activeKey === "medicamentos" || activeKey === "productos";
-  const isConfigOpen = activeKey === "clinica" || activeKey === "razas";
+  const isConfigOpen = activeKey === "clinica" || activeKey === "razas" || activeKey === "usuarios";
   const isMoreOpen = activeKey === "lote" || activeKey === "servicios" || isEquipoOpen || isAlmacenOpen || isConfigOpen;
 
   const renderSubmenuAccordion = ({ idPrefix, label, icon, items: subItems, open = false, muted = false }) => {
@@ -2592,7 +2592,7 @@ ${subHtml}
 
   const configItems = [
     { key: "clinica", label: "Clínica", icon: "storefront", href: "../configuracion-clinica/ConfiguracionClinica.html" },
-    { key: "usuarios", label: "Usuarios", icon: "manage_accounts", disabled: true },
+    { key: "usuarios", label: "Usuarios", icon: "manage_accounts", href: "../configuracion-usuarios/ConfiguracionUsuarios.html" },
     { key: "avisos", label: "Avisos", icon: "notifications_active", disabled: true },
     { key: "razas", label: "Razas", icon: "cruelty_free", href: "../configuracion-razas/ConfiguracionRazas.html" },
   ];
@@ -3265,6 +3265,17 @@ export function renderCoreRuntimeJs() {
             const parsed = JSON.parse(raw);
             if (parsed && parsed.clients && parsed.pets && parsed.invoices) {
               let dirty = false;
+              if (parsed.clinic) {
+                const normalizePrefixes = obj => {
+                  ['invoicePrefix', 'rectifyingPrefix', 'recapPrefix', 'quotePrefix'].forEach(key => {
+                    if (typeof obj[key] !== 'string') return;
+                    const value = obj[key].toUpperCase().replace(/[^A-Z0-9]/g, '');
+                    if (value !== obj[key]) { obj[key] = value; dirty = true; }
+                  });
+                };
+                normalizePrefixes(parsed.clinic);
+                (parsed.clinic.economicActivities || []).forEach(normalizePrefixes);
+              }
               const v413 = (parsed.visits || []).find(v => v.id === 'V-2026-0413');
               if (v413 && !v413.appointmentId) { v413.appointmentId = 'C-2026-1142'; dirty = true; }
               if (ensureShelterPets(parsed)) dirty = true;

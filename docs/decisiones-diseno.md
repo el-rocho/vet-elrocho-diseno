@@ -197,3 +197,8 @@ El protocolo operativo paso a paso (con comandos exactos) está centralizado en 
 - Al activar sectores diferenciados, se fija el criterio general de deducción por sector y prorrata general para bienes y servicios comunes; se informa de la posible autorización administrativa de un régimen común para determinados sectores.
 - Con series diferenciadas se configuran también prefijos de facturas rectificativas y recapitulativas por actividad, con periodicidad anual o mensual y conservación de las series generales para el modo de serie única. Son opciones de diseño del prototipo, sin emisión ni lógica fiscal real.
 - El README enumera las 18 pantallas operativas.
+
+## 10. Usuarios y prefijos alfanuméricos
+
+- `Configuración → Usuarios` muestra empleados existentes, permite configurar acceso simulado y asignar uno de cuatro niveles: administrador, veterinario, auxiliar veterinario o administrativo. El personal de baja no figura como autorizado. Los permisos concretos y el inicio de sesión real quedan pendientes.
+- Los prefijos de las series de facturación y presupuestos admiten solo letras ASCII y números; los prefijos guardados se normalizan sin modificar documentos ya emitidos.

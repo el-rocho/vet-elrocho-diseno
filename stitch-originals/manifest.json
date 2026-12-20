@@ -3,169 +3,178 @@
     "id": "16590354596508879268",
     "title": "Gestión Clínica Veterinaria"
   },
-  "syncedAt": "2026-12-20T12:59:50.868Z",
+  "syncedAt": "2026-12-20T13:14:37.839Z",
   "screens": [
     {
       "index": 1,
       "title": "Agenda Principal — VetElRocho",
       "id": "node_6471811514623382294",
       "file": "screens/agenda-principal/AgendaPrincipal.html",
-      "etag": "\"2ec04b66ebb8b5c43f3bdfb82b85af7d8716a55a57029e3c8005f23d475b3acb\"",
-      "updateTime": "2026-12-20T12:17:39.688034Z",
-      "sizeBytes": 296031
+      "etag": "\"72c5ba03df9ff701d493c945002f624d4a218c102e480b73e2b697e447443fff\"",
+      "updateTime": "2026-12-20T13:13:38.867938Z",
+      "sizeBytes": 296720
     },
     {
       "index": 2,
       "title": "Clientes — VetElRocho",
       "id": "node_4933572550528546891",
       "file": "screens/clientes/Clientes.html",
-      "etag": "\"401fc7039228692c425ec89824ea2cf776ca8d98ffc1b010e5cf244999f3c97a\"",
-      "updateTime": "2026-12-20T12:17:42.077988Z",
-      "sizeBytes": 331247
+      "etag": "\"b90502884e2d6abfa7606f978fd53c111c9665a553f575abfb18fabafef031b7\"",
+      "updateTime": "2026-12-20T13:13:41.423243Z",
+      "sizeBytes": 331936
     },
     {
       "index": 3,
       "title": "Facturación — VetElRocho",
       "id": "node_6304396508135639289",
       "file": "screens/facturacion/Facturacion.html",
-      "etag": "\"d4e57732cedbbc905fe73a605fa57e638604858e6831fb6a921fef485f82d4ea\"",
-      "updateTime": "2026-12-20T12:17:45.019310Z",
-      "sizeBytes": 300645
+      "etag": "\"0efc3d36f1e66a01af34c99d6418f5cacb0cb295f88abd597abbfb6b59e53fac\"",
+      "updateTime": "2026-12-20T13:13:44.541170Z",
+      "sizeBytes": 301334
     },
     {
       "index": 4,
       "title": "Medicamentos — VetElRocho",
       "id": "node_2433590865279768613",
       "file": "screens/medicamentos/Medicamentos.html",
-      "etag": "\"c21724eee2854111631601e280b744fb1b27914bdb2825e5349b3999ffe0b152\"",
-      "updateTime": "2026-12-20T12:17:47.537370Z",
-      "sizeBytes": 291595
+      "etag": "\"4e79edec35d6b79d9eea99ab2ffaacae750ba2e017047e9c4440cb46eec219ab\"",
+      "updateTime": "2026-12-20T13:13:47.087497Z",
+      "sizeBytes": 292284
     },
     {
       "index": 5,
       "title": "Productos — VetElRocho",
       "id": "node_12767263607774403769",
       "file": "screens/productos/Productos.html",
-      "etag": "\"e78bee8cbc9c7b47eef7b3632fa42fab9d6e6a6bd9d86f72605b3f120d448375\"",
-      "updateTime": "2026-12-20T12:17:49.902516Z",
-      "sizeBytes": 266298
+      "etag": "\"04c6993fbeabe63a8aff8b082b57fbbf3bca206eb1954f4fb6cbdde33f815c57\"",
+      "updateTime": "2026-12-20T13:13:50.252388Z",
+      "sizeBytes": 266987
     },
     {
       "index": 6,
       "title": "Mascotas — VetElRocho",
       "id": "node_394107370991146812",
       "file": "screens/mascotas/Mascotas.html",
-      "etag": "\"48b35149f940b385247d93c87b8539e81f9eb26b6a320f8880e7d42e046067fb\"",
-      "updateTime": "2026-12-20T12:17:52.248260Z",
-      "sizeBytes": 284360
+      "etag": "\"7d9dec71d6bfa2302d46c948217255d851f4ca2c5c548f030505d8bcd2973efb\"",
+      "updateTime": "2026-12-20T13:13:52.706674Z",
+      "sizeBytes": 285049
     },
     {
       "index": 7,
       "title": "Ventas — VetElRocho",
       "id": "node_7500900841984800813",
       "file": "screens/ventas/Ventas.html",
-      "etag": "\"476b0ec1f693fbbbbe61c51f70575fe8b3a4d684e596bdb2a3a465ddbfb46345\"",
-      "updateTime": "2026-12-20T12:17:54.651340Z",
-      "sizeBytes": 304904
+      "etag": "\"2d8d1de3633bf8922f53345c8dfe407d10a42652750f7dbea1ce479623ee2593\"",
+      "updateTime": "2026-12-20T13:13:55.073582Z",
+      "sizeBytes": 305593
     },
     {
       "index": 8,
       "title": "Consulta / Visita — VetElRocho",
       "id": "node_16354281538831858184",
       "file": "screens/consulta-visita/ConsultaVisita.html",
-      "etag": "\"fe0fcfa2fb9df0ee6ccc00541f842f76af310583b31745fe424f095d40235203\"",
-      "updateTime": "2026-12-20T12:17:57.049399Z",
-      "sizeBytes": 312246
+      "etag": "\"0a2b22fa08593d769af1ab82b09ab5381385986f3261de58441c726d3d423f63\"",
+      "updateTime": "2026-12-20T13:13:58.239188Z",
+      "sizeBytes": 312935
     },
     {
       "index": 9,
       "title": "Cita — VetElRocho",
       "id": "node_3840617540620812030",
       "file": "screens/cita/Cita.html",
-      "etag": "\"eb26918b87634e6f8a012a1b06d0f716305b773e371fe6399688b0bf56ae11b0\"",
-      "updateTime": "2026-12-20T12:17:59.393831Z",
-      "sizeBytes": 268560
+      "etag": "\"c9e9a93f73d702ea4bd599d29515831cfa3e5b863177a2fba05fbcd47b1181a0\"",
+      "updateTime": "2026-12-20T13:14:01.542427Z",
+      "sizeBytes": 269249
     },
     {
       "index": 10,
       "title": "Historial Clínico — VetElRocho",
       "id": "node_13569194266756355039",
       "file": "screens/historial-clinico/HistorialClinico.html",
-      "etag": "\"1de5f25be9f4a5de90a52ba495946675a3adf9feb81038b87a5cf55fa9e6b1d7\"",
-      "updateTime": "2026-12-20T12:18:02.709548Z",
-      "sizeBytes": 295904
+      "etag": "\"7d64f9bc24bf243b36654ef982f795403436b7eef7b50e331b1a9b4fbd416997\"",
+      "updateTime": "2026-12-20T13:14:04.791490Z",
+      "sizeBytes": 296593
     },
     {
       "index": 11,
       "title": "Operaciones en lote — VetElRocho",
       "id": "node_16101962197908585524",
       "file": "screens/operacion-lote/OperacionLote.html",
-      "etag": "\"c520ac94b83803570c5070a4dbcedc16c533f8bc6ccde62edb1e03ad630cfb71\"",
-      "updateTime": "2026-12-20T12:18:06.123076Z",
-      "sizeBytes": 353819
+      "etag": "\"cb893af47951386d8f67cb7fa85d0bcbc8b7e1b4478b50db82fda1ea06c6a6c7\"",
+      "updateTime": "2026-12-20T13:14:08.211266Z",
+      "sizeBytes": 354508
     },
     {
       "index": 12,
       "title": "Configuración · Razas — VetElRocho",
       "id": "node_10465373533722100844",
       "file": "screens/configuracion-razas/ConfiguracionRazas.html",
-      "etag": "\"5db67392932a8f2e825cfa92710d8fada02ad2861ea1b9e2a5a9ce4ae94320f9\"",
-      "updateTime": "2026-12-20T12:18:08.553416Z",
-      "sizeBytes": 270633
+      "etag": "\"4f4f4af65e8c9029f3f56e37dc244f1dbb010fc03f72e99e45cef229a329fa5b\"",
+      "updateTime": "2026-12-20T13:14:10.686146Z",
+      "sizeBytes": 271322
     },
     {
       "index": 13,
       "title": "Hospitalización — VetElRocho",
       "id": "node_11658406509480700564",
       "file": "screens/hospitalizacion/Hospitalizacion.html",
-      "etag": "\"9b80f4f80723bf971a204d54650dcbaf9702d6e6b63e7b2ab48881f76c9377c4\"",
-      "updateTime": "2026-12-20T12:18:11.043700Z",
-      "sizeBytes": 351944
+      "etag": "\"10c80b3f8b02bc2ec7c403058dbc328de3c43859f34436cc83b74351a188d817\"",
+      "updateTime": "2026-12-20T13:14:13.134094Z",
+      "sizeBytes": 352633
     },
     {
       "index": 14,
       "title": "Caja — VetElRocho",
       "id": "node_4409579278709740268",
       "file": "screens/caja/Caja.html",
-      "etag": "\"8e4263fd3c325cf6a9155101d9f8f96c4e7e9c59f74b3267050386156374089e\"",
-      "updateTime": "2026-12-20T12:18:13.444653Z",
-      "sizeBytes": 298718
+      "etag": "\"a7267bcb8303b9e8387ebbf0e4d0ad40b277f421f7b754bfc196c641c9c3103a\"",
+      "updateTime": "2026-12-20T13:14:16.244580Z",
+      "sizeBytes": 299407
     },
     {
       "index": 15,
       "title": "Equipo · Personal — VetElRocho",
       "id": "node_3079381678561822194",
       "file": "screens/equipo-personal/EquipoPersonal.html",
-      "etag": "\"dfc4e149e315ccb4c94997e7b29c9708e835baa974ce3f396ee4c53f73dc03ff\"",
-      "updateTime": "2026-12-20T12:18:15.925109Z",
-      "sizeBytes": 275778
+      "etag": "\"6e25c0c23eeaee3b64c2f031625fb36fce893dcd1eef8a5fbad28a6296e9df1f\"",
+      "updateTime": "2026-12-20T13:14:18.870077Z",
+      "sizeBytes": 276467
     },
     {
       "index": 16,
       "title": "Servicios — VetElRocho",
       "id": "node_15141990388761942962",
       "file": "screens/servicios/Servicios.html",
-      "etag": "\"7d598204027c8cf8867f857083c5cbaf293eb592bf0e967ab6a1ad46efada94f\"",
-      "updateTime": "2026-12-20T12:18:19.272435Z",
-      "sizeBytes": 286430
+      "etag": "\"bbd0a32b893f29cec2e655b0911691eeddf3829a2179da328e79043f03582eb8\"",
+      "updateTime": "2026-12-20T13:14:22.052524Z",
+      "sizeBytes": 287119
     },
     {
       "index": 17,
       "title": "Proveedores — VetElRocho",
       "id": "node_9090115715033007078",
       "file": "screens/proveedores/Proveedores.html",
-      "etag": "\"ca368c92efb57413f0305a03d919d6de412f421d5b513ab9459c3f34dfd75e18\"",
-      "updateTime": "2026-12-20T12:18:22.671975Z",
-      "sizeBytes": 302118
+      "etag": "\"bc230cd2ab411564bcb2fcab110f799b7abf98114d10b544f723a9e634439055\"",
+      "updateTime": "2026-12-20T13:14:25.309255Z",
+      "sizeBytes": 302807
     },
     {
       "index": 18,
       "title": "Configuración · Clínica — VetElRocho",
       "id": "node_11728400458871861483",
       "file": "screens/configuracion-clinica/ConfiguracionClinica.html",
-      "etag": "\"8587ff4c40095aab4953edab95db61d8ff0f028d24b86cf9b4a84abf05873883\"",
-      "updateTime": "2026-12-20T12:59:40.168157Z",
-      "sizeBytes": 367673
+      "etag": "\"e525ab0050e16bf2bd14c232abcd9f3a84244106b5d1c53bfd37ec1e0323fd26\"",
+      "updateTime": "2026-12-20T13:14:27.931908Z",
+      "sizeBytes": 368357
+    },
+    {
+      "index": 19,
+      "title": "Configuración Usuarios",
+      "id": "node_16245524306492870814",
+      "file": "screens/configuracion-usuarios/ConfiguracionUsuarios.html",
+      "etag": "\"11ab3b8126725a02211c9619cbdde6f21d026eb9a5239d2d805380b4dc563693\"",
+      "updateTime": "2026-12-20T13:13:20.481514Z",
+      "sizeBytes": 248028
     }
   ],
   "designSystem": [
