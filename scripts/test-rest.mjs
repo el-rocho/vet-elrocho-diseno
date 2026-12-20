@@ -51,4 +51,50 @@ assert.equal(findMunicipalityMatches(municipalities, 'cuenca')[0].ine, '16078');
 assert.equal(findMunicipalityMatches(municipalities, '16078')[0].ine, '16078');
 assert.equal(findMunicipalityMatches(municipalities, 'alcala')[0].ine, '02003');
 assert.equal(findMunicipalityMatches(municipalities, 'cuenca').length, 30);
+const listStart = html.indexOf('      function renderRestList()');
+const listEnd = html.indexOf('      function renderRestDetail()', listStart);
+assert.ok(listStart >= 0 && listEnd > listStart);
+const dom = { 'rest-list-header': {}, 'rest-new-label': {}, 'rest-list': {} };
+const buttons = {
+  '[data-rest-id]': { dataset: { restId: 'h1' } },
+  '[data-rest-review]': { dataset: { restReview: 'h1' } },
+  '[data-rest-delete]': { dataset: { restDelete: 'h1' } },
+};
+Object.values(buttons).forEach(button => { button.addEventListener = (_, handler) => { button.click = handler; }; });
+const documentMock = { getElementById: id => dom[id], querySelectorAll: selector => buttons[selector] ? [buttons[selector]] : [] };
+const imported = { id: 'h1', kind: 'holiday', title: 'Festivo', startDate: '2027-01-01', endDate: '2027-01-01', notes: 'Nota visible', holidaySource: { ref: 'BOE' }, reviewed: false };
+const mockState = { restEvents: [imported, { id: 'h2', kind: 'holiday' }] };
+let writes = 0;
+let allowDelete = false;
+const listApi = new Function('document', 'state', 'saveState', 'confirm', 'window', 'escHtml', 'restDates', 'restStaffName', 'restStaff', 'REST_TYPES', 'renderRestDetail', 'renderRest',
+  'let restType = "holiday", selectedRestId = null; const restRecords = () => state.restEvents; const visibleRestRecords = () => state.restEvents.filter(x => x.id === "h1");\n' + html.slice(listStart, listEnd) + '\nreturn { renderRestList };'
+)(documentMock, mockState, () => { writes++; }, () => allowDelete, {}, value => String(value ?? ''), record => record.startDate, () => '', () => null, {}, () => {}, () => {});
+listApi.renderRestList();
+assert.match(dom['rest-list-header'].innerHTML, /Notas/);
+assert.match(dom['rest-list'].innerHTML, /Nota visible/);
+buttons['[data-rest-review]'].click();
+assert.equal(imported.reviewed, true);
+buttons['[data-rest-review]'].click();
+assert.equal(imported.reviewed, false);
+assert.equal(writes, 2);
+buttons['[data-rest-delete]'].click();
+assert.equal(mockState.restEvents.length, 2);
+allowDelete = true;
+buttons['[data-rest-delete]'].click();
+assert.deepEqual(mockState.restEvents.map(record => record.id), ['h2']);
+const modalStart = html.indexOf('      function openRestModal(record)');
+const modalEnd = html.indexOf("      document.getElementById('rest-form').addEventListener('submit'", modalStart);
+assert.ok(modalStart >= 0 && modalEnd > modalStart);
+const modalElements = Object.create(null);
+const modalDocument = { getElementById: id => modalElements[id] || (modalElements[id] = {}) };
+const modal = { hidden: true };
+const openModal = new Function('document', 'state', 'restModal', 'escHtml', 'REST_TYPES',
+  'let restType = "absence";\n' + html.slice(modalStart, modalEnd) + '\nreturn openRestModal;'
+)(modalDocument, { staff: [{ id: 's1', name: 'Ana', active: true }] }, modal, value => String(value ?? ''), { absence: { singular: 'ausencia' } });
+openModal({ id: 'old', staffId: 's1', title: 'Motivo anterior', startDate: '2027-01-01', endDate: '2027-01-01' });
+assert.equal(modalElements['rest-reason'].value, 'Motivo anterior');
+assert.match(modalElements['rest-reason'].innerHTML, /Motivo anterior \(valor anterior\)/);
+for (const reason of ['Asuntos propios', 'Ausencia justificada', 'Formación', 'Baja médica', 'Otro']) assert.ok(modalElements['rest-reason'].innerHTML.includes(reason));
+assert.equal(modalElements['rest-reason-field'].hidden, false);
+assert.equal(modalElements['rest-title-field'].hidden, true);
 console.log('Descanso: pestañas, filtros y orden de fechas correctos.');
