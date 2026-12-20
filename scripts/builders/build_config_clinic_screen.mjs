@@ -247,6 +247,7 @@ ${renderHeader()}
                               <option value="Prorrata general única">Prorrata general única</option>
                               <option value="Prorrata especial">Prorrata especial</option>
                             </select>
+                            <p class="text-[11px] leading-[16px] text-light-outline mt-1">Regla general: deducción por sector y prorrata general para bienes y servicios comunes. La AEAT puede autorizar un régimen común para determinados sectores.</p>
                           </div>
                           <div>
                             <label for="cl-prorrata" class="block text-label-md text-light-on-surface mb-1">Prorrata provisional (%)</label>
@@ -278,7 +279,7 @@ ${renderHeader()}
                             <input id="cl-series-mode-single" name="cl-series-mode" type="radio" value="single" class="mt-0.5 text-light-primary border-light-outline-variant focus:ring-light-primary/30" />
                             <span>
                               <span class="block text-body-sm font-medium text-light-on-surface">Utilizar serie única</span>
-                              <span class="block text-[11px] leading-[15px] font-normal text-light-outline mt-0.5">Todas las facturas emitidas comparten una única serie general de la clínica.</span>
+                              <span class="block text-[11px] leading-[15px] font-normal text-light-outline mt-0.5">Una serie general por tipo de documento para toda la clínica.</span>
                             </span>
                           </label>
                           <label for="cl-series-mode-activity" id="cl-series-mode-activity-card" class="flex items-start gap-2.5 p-gutter-md rounded border border-light-outline-variant bg-light-surface-container-low/40 cursor-pointer transition-colors">
@@ -336,7 +337,7 @@ ${renderHeader()}
                           </div>
                         </div>
 
-                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-gutter-sm pt-gutter-sm border-t border-light-outline-variant">
+                        <div id="cl-special-single-panel" class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-sm pt-gutter-sm border-t border-light-outline-variant">
                           <div>
                             <label for="cl-rect-prefix" class="block text-label-sm text-light-on-surface mb-1">Serie de facturas rectificativas</label>
                             <input id="cl-rect-prefix" type="text" placeholder="R-2026-" class="w-full h-9 px-gutter-sm rounded bg-light-surface-container-lowest border border-light-outline-variant font-mono text-body-sm text-light-on-surface uppercase" />
@@ -345,6 +346,9 @@ ${renderHeader()}
                             <label for="cl-recap-prefix" class="block text-label-sm text-light-on-surface mb-1">Serie de facturas recapitulativas</label>
                             <input id="cl-recap-prefix" type="text" placeholder="REC-2026-" class="w-full h-9 px-gutter-sm rounded bg-light-surface-container-lowest border border-light-outline-variant font-mono text-body-sm text-light-on-surface uppercase" />
                           </div>
+                        </div>
+                        <div id="cl-special-activity-panel" hidden class="space-y-gutter-sm pt-gutter-sm border-t border-light-outline-variant"></div>
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-gutter-sm pt-gutter-sm border-t border-light-outline-variant">
                           <div>
                             <label for="cl-quote-prefix" class="block text-label-sm text-light-on-surface mb-1">Serie de presupuestos</label>
                             <input id="cl-quote-prefix" type="text" placeholder="P-2026-" class="w-full h-9 px-gutter-sm rounded bg-light-surface-container-lowest border border-light-outline-variant font-mono text-body-sm text-light-on-surface uppercase" />
@@ -637,11 +641,28 @@ ${renderCoreRuntimeJs()}
       }
 
       function populateBillingSeriesInputs(list) {
+        const specialPanel = document.getElementById('cl-special-activity-panel');
+        if (!specialPanel.children.length) {
+          specialPanel.innerHTML = ['rectifying', 'recap'].map(kind =>
+            '<div><p class="text-label-md text-light-on-surface mb-1">Series de facturas ' + (kind === 'rectifying' ? 'rectificativas' : 'recapitulativas') + ' por actividad</p><div class="grid grid-cols-1 sm:grid-cols-3 gap-gutter-sm">' +
+            [['vet', 'Veterinaria'], ['shop', 'Tienda de mascotas'], ['grooming', 'Peluquería']].map(([id, name]) =>
+              '<div><label for="cl-' + kind + '-' + id + '" class="block text-label-sm text-light-on-surface mb-1">' + name + '</label><input id="cl-' + kind + '-' + id + '" type="text" class="w-full h-9 px-gutter-sm rounded bg-light-surface-container-lowest border border-light-outline-variant font-mono text-body-sm text-light-on-surface uppercase" /></div>'
+            ).join('') + '</div></div>'
+          ).join('');
+        }
         ['vet', 'shop', 'grooming'].forEach(id => {
           const inp = document.getElementById('cl-series-' + id);
           const act = (list || []).find(a => a.id === id);
           if (inp && act) inp.value = act.invoicePrefix || '';
+          ['rectifying', 'recap'].forEach(kind => {
+            const special = document.getElementById('cl-' + kind + '-' + id);
+            if (special && act) special.value = act[kind + 'Prefix'] || defaultActivityPrefix(kind, id);
+          });
         });
+      }
+
+      function defaultActivityPrefix(kind, id) {
+        return (kind === 'rectifying' ? 'R' : 'REC') + '-' + ({ vet: 'V', shop: 'T', grooming: 'P' }[id] || id.toUpperCase()) + '-2026-';
       }
 
       function renderActivitiesEditor(customList) {
@@ -751,6 +772,8 @@ ${renderCoreRuntimeJs()}
             isPrimary: cur ? cur.isPrimary : defAct.isPrimary,
             startDate: (cur && cur.startDate) ? cur.startDate : defAct.startDate,
             invoicePrefix: (cur && cur.invoicePrefix) ? cur.invoicePrefix : defAct.invoicePrefix,
+            rectifyingPrefix: cur?.rectifyingPrefix || defAct.rectifyingPrefix,
+            recapPrefix: cur?.recapPrefix || defAct.recapPrefix,
           };
         });
 
@@ -804,6 +827,8 @@ ${renderCoreRuntimeJs()}
             directTaxRegime: document.getElementById('act-' + id + '-direct-tax')?.value || (companyMode ? DIRECT_TAX_COMPANY[0] : DIRECT_TAX_IRPF[0]),
             irpfWithholding: companyMode ? 'No aplica (0 %)' : (document.getElementById('act-' + id + '-irpf')?.value || IRPF_WITHHOLDINGS[0]),
             invoicePrefix: (document.getElementById('cl-series-' + id)?.value || seedAct.invoicePrefix || '').trim().toUpperCase(),
+            rectifyingPrefix: (document.getElementById('cl-rectifying-' + id)?.value || defaultActivityPrefix('rectifying', id)).trim().toUpperCase(),
+            recapPrefix: (document.getElementById('cl-recap-' + id)?.value || defaultActivityPrefix('recap', id)).trim().toUpperCase(),
             startDate: document.getElementById('act-' + id + '-start-date')?.value || '',
           };
         });
@@ -827,6 +852,10 @@ ${renderCoreRuntimeJs()}
             seriesInp.disabled = !on;
             seriesInp.classList.toggle('opacity-50', !on);
           }
+          ['rectifying', 'recap'].forEach(kind => {
+            const inp = document.getElementById('cl-' + kind + '-' + id);
+            if (inp) { inp.disabled = !on; inp.classList.toggle('opacity-50', !on); }
+          });
           if (badge) {
             badge.textContent = on ? 'Activa' : 'Inactiva';
             badge.className = 'px-1.5 py-0.5 rounded-sm text-[10px] font-semibold ' + (on ? 'bg-status-confirmed-bg text-status-confirmed-fg' : 'bg-light-surface-container-high text-light-outline');
@@ -856,6 +885,11 @@ ${renderCoreRuntimeJs()}
         const diffCb = document.getElementById('cl-diff-sectors');
         const diffPanel = document.getElementById('cl-diff-sectors-panel');
         if (diffCb && diffPanel) diffPanel.hidden = !diffCb.checked;
+        const expensesRule = document.getElementById('cl-common-expenses');
+        if (expensesRule) {
+          if (diffCb?.checked) expensesRule.value = 'Imputación directa por sector + prorrata general en comunes';
+          expensesRule.disabled = !!diffCb?.checked;
+        }
 
         const sepSeriesOn = !!document.getElementById('cl-series-mode-activity')?.checked;
         const isMonthly = !!document.getElementById('cl-series-period-monthly')?.checked;
@@ -863,6 +897,8 @@ ${renderCoreRuntimeJs()}
         const activityPanel = document.getElementById('cl-activity-series-panel');
         if (singlePanel) singlePanel.hidden = sepSeriesOn;
         if (activityPanel) activityPanel.hidden = !sepSeriesOn;
+        document.getElementById('cl-special-single-panel').hidden = sepSeriesOn;
+        document.getElementById('cl-special-activity-panel').hidden = !sepSeriesOn;
 
         const styleRadioCard = (id, active) => {
           const el = document.getElementById(id);
@@ -944,6 +980,7 @@ ${renderCoreRuntimeJs()}
         { id: 'cl-rect-prefix', base: 'R-2026-' },
         { id: 'cl-recap-prefix', base: 'REC-2026-' },
         { id: 'cl-quote-prefix', base: 'P-2026-' },
+        ...['vet', 'shop', 'grooming'].flatMap(id => ['rectifying', 'recap'].map(kind => ({ id: 'cl-' + kind + '-' + id, base: defaultActivityPrefix(kind, id) }))),
       ];
 
       function syncAllPrefixInputsToPeriodicity(periodicity) {
@@ -1332,8 +1369,8 @@ ${renderCoreRuntimeJs()}
         const seriesText = (d.separateSeriesByActivity && activeActs.length)
           ? activeActs.map(a => formatSeriesPrefix(a.invoicePrefix || d.invoicePrefix || 'F-2026-', d.seriesPeriodicity)).join(' · ')
           : formatSeriesPrefix(d.invoicePrefix || 'F-2026-', d.seriesPeriodicity);
-        const rectText = formatSeriesPrefix(d.rectifyingPrefix || 'R-2026-', d.seriesPeriodicity);
-        const recapText = formatSeriesPrefix(d.recapPrefix || 'REC-2026-', d.seriesPeriodicity);
+        const rectText = d.separateSeriesByActivity ? activeActs.map(a => formatSeriesPrefix(a.rectifyingPrefix, d.seriesPeriodicity)).join(' · ') : formatSeriesPrefix(d.rectifyingPrefix || 'R-2026-', d.seriesPeriodicity);
+        const recapText = d.separateSeriesByActivity ? activeActs.map(a => formatSeriesPrefix(a.recapPrefix, d.seriesPeriodicity)).join(' · ') : formatSeriesPrefix(d.recapPrefix || 'REC-2026-', d.seriesPeriodicity);
 
         card.innerHTML = \`
           <div class="flex items-center justify-between gap-2">
@@ -1384,8 +1421,8 @@ ${renderCoreRuntimeJs()}
           const invSeriesPreview = (d.separateSeriesByActivity && activeActs.length)
             ? activeActs.map(a => formatSeriesPrefix(a.invoicePrefix || d.invoicePrefix || 'F-2026-', d.seriesPeriodicity)).join(', ')
             : formatSeriesPrefix(d.invoicePrefix || 'F-2026-', d.seriesPeriodicity);
-          const rectSeriesPreview = formatSeriesPrefix(d.rectifyingPrefix || 'R-2026-', d.seriesPeriodicity);
-          const recapSeriesPreview = formatSeriesPrefix(d.recapPrefix || 'REC-2026-', d.seriesPeriodicity);
+          const rectSeriesPreview = d.separateSeriesByActivity ? activeActs.map(a => formatSeriesPrefix(a.rectifyingPrefix, d.seriesPeriodicity)).join(', ') : formatSeriesPrefix(d.rectifyingPrefix || 'R-2026-', d.seriesPeriodicity);
+          const recapSeriesPreview = d.separateSeriesByActivity ? activeActs.map(a => formatSeriesPrefix(a.recapPrefix, d.seriesPeriodicity)).join(', ') : formatSeriesPrefix(d.recapPrefix || 'REC-2026-', d.seriesPeriodicity);
           const quoteSeriesPreview = formatSeriesPrefix(d.quotePrefix || 'P-2026-', d.seriesPeriodicity);
           const periodTag = d.seriesPeriodicity === 'monthly' ? 'Mensuales' : 'Anuales';
 

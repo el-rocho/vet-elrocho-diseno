@@ -191,3 +191,9 @@ El protocolo operativo paso a paso (con comandos exactos) está centralizado en 
 3. Re-sincronizar los originales intactos y validar coherencia mediante `node scripts/sync-stitch.mjs` (`0` conflictos).
 4. Verificar visualmente en `http://localhost:4173` a `1440×900` (`0` errores de consola) y documentar la decisión aquí.
 5. Hacer `git commit` y `git push origin main`, comprobando que `.github/workflows/pages.yml` completa en verde la publicación en `https://el-rocho.github.io/vet-elrocho-diseno/`.
+
+## 9. Facturación por sectores y series por actividad
+
+- Al activar sectores diferenciados, se fija el criterio general de deducción por sector y prorrata general para bienes y servicios comunes; se informa de la posible autorización administrativa de un régimen común para determinados sectores.
+- Con series diferenciadas se configuran también prefijos de facturas rectificativas y recapitulativas por actividad, con periodicidad anual o mensual y conservación de las series generales para el modo de serie única. Son opciones de diseño del prototipo, sin emisión ni lógica fiscal real.
+- El README enumera las 18 pantallas operativas.

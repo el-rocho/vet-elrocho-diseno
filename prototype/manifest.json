@@ -3,7 +3,7 @@
     "id": "16590354596508879268",
     "title": "Gestión Clínica Veterinaria"
   },
-  "syncedAt": "2026-12-20T12:18:31.214Z",
+  "syncedAt": "2026-12-20T12:59:50.868Z",
   "screens": [
     {
       "index": 1,
@@ -163,9 +163,9 @@
       "title": "Configuración · Clínica — VetElRocho",
       "id": "node_11728400458871861483",
       "file": "screens/configuracion-clinica/ConfiguracionClinica.html",
-      "etag": "\"0df5d1e318960f4e54cd81039714e865809fbcc63149d8529e0f00340ed07cff\"",
-      "updateTime": "2026-12-20T12:18:25.353363Z",
-      "sizeBytes": 363897
+      "etag": "\"8587ff4c40095aab4953edab95db61d8ff0f028d24b86cf9b4a84abf05873883\"",
+      "updateTime": "2026-12-20T12:59:40.168157Z",
+      "sizeBytes": 367673
     }
   ],
   "designSystem": [
