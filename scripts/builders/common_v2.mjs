@@ -31,11 +31,25 @@ export const CANONICAL_SEED = {
       role: "Traumatología / General · Consulta 1",
     },
   },
+  roomTypes: [
+    { id: "rt-con", name: "Consulta" },
+    { id: "rt-qui", name: "Quirófano" },
+    { id: "rt-cur", name: "Curas / Diagnóstico" },
+    { id: "rt-img", name: "Laboratorio / Rayos X" },
+    { id: "rt-fis", name: "Fisioterapia / Rehabilitación" },
+    { id: "rt-hos", name: "Hospitalización" },
+    { id: "rt-rec", name: "Recepción / Administración" },
+    { id: "rt-pel", name: "Peluquería / Bienestar" },
+    { id: "rt-otr", name: "Otra zona" },
+  ],
   rooms: [
     { id: "room-1", name: "Consulta 1", type: "Consulta", bookableInAgenda: true, active: true, notes: "Consulta general, traumatología y exploración física." },
-    { id: "room-2", name: "Consulta 2", type: "Consulta", bookableInAgenda: true, active: true, notes: "Medicina interna, consulta felina y ecografía." },
+    { id: "room-2", name: "Consulta 2", type: "Consulta", bookableInAgenda: true, active: true, notes: "Medicina interna y seguimiento clínico." },
+    { id: "room-8", name: "Consulta felinos", type: "Consulta", bookableInAgenda: true, active: true, notes: "Consulta cat-friendly libre de estrés con feromonas y báscula felina." },
     { id: "room-3", name: "Quirófano", type: "Quirófano", bookableInAgenda: true, active: true, notes: "Cirugía, odontología y anestesia inhalatoria con monitorización." },
     { id: "room-4", name: "Sala de Curas", type: "Curas / Diagnóstico", bookableInAgenda: true, active: true, notes: "Curas, retirada de puntos, extracciones, vacunas y laboratorio interno." },
+    { id: "room-9", name: "Rayos X e imagen", type: "Laboratorio / Rayos X", bookableInAgenda: true, active: true, notes: "Radiografía digital directa, ecografía abdominal y ecocardiografía." },
+    { id: "room-10", name: "Fisioterapia", type: "Fisioterapia / Rehabilitación", bookableInAgenda: true, active: true, notes: "Láser terapéutico, hidroterapia, ejercicios asistidos y rehabilitación funcional." },
     { id: "room-5", name: "Hospitalización", type: "Hospitalización", bookableInAgenda: false, active: true, notes: "Área de jaulas, fluidoterapia y vigilancia clínica." },
     { id: "room-6", name: "Recepción", type: "Recepción / Administración", bookableInAgenda: false, active: true, notes: "Atención al cliente, mostrador de ventas, caja y archivo." },
     { id: "room-7", name: "Peluquería", type: "Peluquería / Bienestar", bookableInAgenda: true, active: true, notes: "Baños terapéuticos, higiene y estética canina y felina." },
@@ -2512,7 +2526,6 @@ ${subHtml}
 
   const configItems = [
     { key: "clinica", label: "Clínica", icon: "storefront", href: "../configuracion-clinica/ConfiguracionClinica.html" },
-    { key: "actividades", label: "Actividades", icon: "list_alt", disabled: true },
     { key: "usuarios", label: "Usuarios", icon: "manage_accounts", disabled: true },
     { key: "avisos", label: "Avisos", icon: "notifications_active", disabled: true },
     { key: "razas", label: "Razas", icon: "cruelty_free", href: "../configuracion-razas/ConfiguracionRazas.html" },
@@ -3438,8 +3451,22 @@ export function renderCoreRuntimeJs() {
                 parsed._clinicProfileV1Migrated = true;
                 dirty = true;
               }
+              if (!Array.isArray(parsed.roomTypes) || !parsed.roomTypes.length) {
+                parsed.roomTypes = clone(SEED_DATA.roomTypes);
+                dirty = true;
+              }
               if (!Array.isArray(parsed.rooms) || !parsed.rooms.length) {
                 parsed.rooms = clone(SEED_DATA.rooms);
+                dirty = true;
+              }
+              if (!parsed._roomsSeedV2Migrated) {
+                ['room-8', 'room-9', 'room-10'].forEach(rid => {
+                  const seedRoom = SEED_DATA.rooms.find(r => r.id === rid);
+                  if (seedRoom && !parsed.rooms.some(r => r.id === rid || r.name.toLowerCase() === seedRoom.name.toLowerCase())) {
+                    parsed.rooms.push(clone(seedRoom));
+                  }
+                });
+                parsed._roomsSeedV2Migrated = true;
                 dirty = true;
               }
               if (dirty) saveState(parsed);
@@ -3683,16 +3710,11 @@ export function renderCoreRuntimeJs() {
         return (state.suppliers || []).find(s => s.id === id) || null;
       }
 
-      const ROOM_TYPES = [
-        'Consulta',
-        'Quirófano',
-        'Curas / Diagnóstico',
-        'Hospitalización',
-        'Recepción / Administración',
-        'Peluquería / Bienestar',
-        'Laboratorio / Rayos X',
-        'Otra zona',
-      ];
+      function getRoomTypesCatalog() {
+        return Array.isArray(state.roomTypes) && state.roomTypes.length
+          ? state.roomTypes
+          : SEED_DATA.roomTypes;
+      }
 
       function getActiveRooms() {
         const all = Array.isArray(state.rooms) && state.rooms.length ? state.rooms : SEED_DATA.rooms;

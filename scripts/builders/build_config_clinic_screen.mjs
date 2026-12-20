@@ -20,7 +20,7 @@ function writeScreen(relPath, html) {
 }
 
 // ============================================================================
-// 18. CONFIGURACIÓN · CLÍNICA (Pestañas: Datos fiscales y centro | Salas y zonas · 380px panel derecho)
+// 18. CONFIGURACIÓN · CLÍNICA (3 pestañas: Datos fiscales y centro | Actividades económicas | Salas y zonas · 380px panel derecho)
 // ============================================================================
 const configClinicaHtml = `${renderHead("Configuración · Clínica")}
   <body class="bg-light-surface text-light-on-surface font-body antialiased">
@@ -33,26 +33,34 @@ ${renderHeader()}
             <section class="min-w-0 space-y-gutter-lg">
               <!-- Pestañas superiores unificadas -->
               <div class="flex flex-wrap items-center justify-between gap-gutter-md border-b border-light-outline-variant pb-0">
-                <div role="tablist" aria-label="Configuración de la clínica" class="flex items-center gap-gutter-xl">
+                <div role="tablist" aria-label="Configuración de la clínica" class="flex flex-wrap items-center gap-gutter-xl">
                   <button type="button" role="tab" id="clinic-tab-fiscal" data-cltab="fiscal" aria-selected="true" class="cl-tab-btn pb-2.5 border-b-2 border-light-primary font-headline text-title-md text-light-primary inline-flex items-center gap-1.5">
                     <span>Datos fiscales y centro</span>
+                  </button>
+                  <button type="button" role="tab" id="clinic-tab-activities" data-cltab="activities" aria-selected="false" class="cl-tab-btn pb-2.5 border-b-2 border-transparent font-headline text-title-md text-light-on-surface-variant hover:text-light-on-surface inline-flex items-center gap-1.5">
+                    <span>Actividades económicas</span>
                   </button>
                   <button type="button" role="tab" id="clinic-tab-rooms" data-cltab="rooms" aria-selected="false" class="cl-tab-btn pb-2.5 border-b-2 border-transparent font-headline text-title-md text-light-on-surface-variant hover:text-light-on-surface inline-flex items-center gap-1.5">
                     <span>Salas y zonas</span>
                     <span id="rooms-count-pill" class="px-1.5 py-0.5 rounded-sm bg-light-surface-container text-light-on-surface-variant font-mono text-label-sm">0</span>
                   </button>
                 </div>
-                <div class="flex items-center gap-gutter-sm pb-2">
-                  <button type="button" id="new-room-btn" hidden class="h-9 px-gutter-lg rounded bg-light-primary text-light-on-primary text-label-lg hover:bg-light-primary-container inline-flex items-center gap-1.5">
+                <div id="rooms-top-actions" hidden class="flex items-center gap-gutter-sm pb-2">
+                  <button type="button" id="new-room-type-btn" class="h-9 px-gutter-lg rounded bg-light-primary text-light-on-primary text-label-lg hover:bg-light-primary-container inline-flex items-center gap-1.5">
+                    <span class="material-symbols-outlined text-[18px]">add</span>
+                    <span>Nuevo tipo</span>
+                  </button>
+                  <button type="button" id="new-room-btn" class="h-9 px-gutter-lg rounded bg-light-primary text-light-on-primary text-label-lg hover:bg-light-primary-container inline-flex items-center gap-1.5">
                     <span class="material-symbols-outlined text-[18px]">add</span>
                     <span>Nueva sala / zona</span>
                   </button>
                 </div>
               </div>
 
-              <!-- PESTAÑA 1: Datos fiscales, identidad y logotipo -->
-              <div id="clinic-panel-fiscal" role="tabpanel" aria-labelledby="clinic-tab-fiscal">
-                <form id="clinic-fiscal-form" novalidate class="space-y-gutter-lg">
+              <!-- Formulario unificado de Datos fiscales + Actividades económicas -->
+              <form id="clinic-fiscal-form" novalidate class="space-y-gutter-lg">
+                <!-- PESTAÑA 1: Datos fiscales, identidad y logotipo -->
+                <div id="clinic-panel-fiscal" role="tabpanel" aria-labelledby="clinic-tab-fiscal" class="space-y-gutter-lg">
                   <!-- Bloque 1: Logotipo e identidad del centro -->
                   <div class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-lg space-y-gutter-md">
                     <div class="flex items-center justify-between gap-2">
@@ -149,11 +157,25 @@ ${renderHeader()}
                         <input id="cl-country" type="text" class="w-full h-9 px-gutter-md rounded bg-light-surface-container-low border border-light-outline-variant text-body-sm text-light-on-surface" />
                       </div>
                     </div>
+                    <div class="flex flex-wrap items-center justify-between gap-gutter-sm pt-gutter-sm border-t border-light-outline-variant">
+                      <span class="cl-form-feedback text-label-sm text-status-urgent-fg"></span>
+                      <button type="submit" class="h-9 px-gutter-xl rounded bg-light-primary text-light-on-primary text-label-lg hover:bg-light-primary-container inline-flex items-center gap-1.5 ml-auto">
+                        <span class="material-symbols-outlined text-[18px]">save</span>
+                        <span>Guardar datos de la clínica</span>
+                      </button>
+                    </div>
                   </div>
+                </div>
 
-                  <!-- Bloque 3: Facturación y pie legal -->
+                <!-- PESTAÑA 2: Actividades económicas (Facturación y textos legales + futuras opciones de actividades) -->
+                <div id="clinic-panel-activities" role="tabpanel" aria-labelledby="clinic-tab-activities" hidden class="space-y-gutter-lg">
                   <div class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-lg space-y-gutter-md">
-                    <h2 class="font-headline text-title-md text-light-on-surface">Facturación y textos legales</h2>
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                      <div>
+                        <h2 class="font-headline text-title-md text-light-on-surface">Facturación y textos legales</h2>
+                        <p class="text-[12px] leading-[16px] font-normal text-light-outline mt-0.5">Datos bancarios, series documentales y cláusulas legales asociadas a la actividad económica del centro.</p>
+                      </div>
+                    </div>
                     <div class="grid grid-cols-1 sm:grid-cols-3 gap-gutter-md">
                       <div class="sm:col-span-3">
                         <label for="cl-iban" class="block text-label-md text-light-on-surface mb-1">IBAN para transferencias (mostrado en facturas y presupuestos)</label>
@@ -169,24 +191,33 @@ ${renderHeader()}
                       </div>
                       <div class="sm:col-span-3">
                         <label for="cl-footer" class="block text-label-md text-light-on-surface mb-1">Pie legal y cláusula RGPD (facturas, presupuestos y recetas)</label>
-                        <textarea id="cl-footer" rows="3" class="w-full p-gutter-sm rounded bg-light-surface-container-low border border-light-outline-variant text-body-sm text-light-on-surface"></textarea>
+                        <textarea id="cl-footer" rows="4" class="w-full p-gutter-sm rounded bg-light-surface-container-low border border-light-outline-variant text-body-sm text-light-on-surface"></textarea>
                       </div>
                     </div>
+
+                    <div class="p-gutter-md rounded bg-light-surface-container-low/60 border border-dashed border-light-outline-variant text-[12px] leading-[17px] font-normal text-light-outline flex items-start gap-2">
+                      <span class="material-symbols-outlined text-[18px] text-light-primary shrink-0 mt-0.5">info</span>
+                      <span>Espacio preparado para ampliar con epígrafes IAE, regímenes fiscales de IVA y múltiples actividades económicas de la clínica en próximas iteraciones.</span>
+                    </div>
+
                     <div class="flex flex-wrap items-center justify-between gap-gutter-sm pt-gutter-sm border-t border-light-outline-variant">
-                      <span id="cl-form-feedback" class="text-label-sm text-status-urgent-fg"></span>
+                      <span class="cl-form-feedback text-label-sm text-status-urgent-fg"></span>
                       <button type="submit" class="h-9 px-gutter-xl rounded bg-light-primary text-light-on-primary text-label-lg hover:bg-light-primary-container inline-flex items-center gap-1.5 ml-auto">
                         <span class="material-symbols-outlined text-[18px]">save</span>
-                        <span>Guardar datos de la clínica</span>
+                        <span>Guardar actividades y facturación</span>
                       </button>
                     </div>
                   </div>
-                </form>
-              </div>
+                </div>
+              </form>
 
-              <!-- PESTAÑA 2: Salas y zonas del centro -->
+              <!-- PESTAÑA 3: Salas y zonas del centro -->
               <div id="clinic-panel-rooms" role="tabpanel" aria-labelledby="clinic-tab-rooms" hidden class="space-y-gutter-md">
                 <div class="flex flex-wrap items-center justify-between gap-gutter-sm">
-                  <p class="text-body-sm text-light-outline">Las salas y zonas definidas aquí alimentan automáticamente los selectores de <strong>Citas</strong> y <strong>Equipo → Personal</strong>.</p>
+                  <div class="flex flex-wrap items-center gap-gutter-sm">
+                    <p class="text-body-sm text-light-outline">Alimenta automáticamente los selectores de <strong>Citas</strong> y <strong>Equipo → Personal</strong>.</p>
+                    <span id="rooms-summary-badge" class="px-2 py-0.5 rounded-sm bg-light-surface-container text-light-on-surface-variant text-label-sm font-mono">0 tipos · 0 activas</span>
+                  </div>
                   <div class="flex flex-wrap items-center gap-gutter-sm">
                     <input id="room-search-input" type="search" placeholder="Buscar sala o zona..." class="h-9 w-52 px-gutter-md rounded bg-light-surface-container-lowest border border-light-outline-variant text-body-sm" />
                     <select id="room-status-filter" aria-label="Filtrar salas por estado" class="h-9 px-gutter-md rounded bg-light-surface-container-lowest border border-light-outline-variant text-body-sm text-light-on-surface">
@@ -198,9 +229,12 @@ ${renderHeader()}
                 </div>
 
                 <div class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md overflow-hidden">
-                  <div class="hidden xl:grid xl:grid-cols-[minmax(0,1.4fr)_150px_124px_86px_74px] gap-gutter-sm px-gutter-md py-gutter-sm bg-light-surface-container-low border-b border-light-outline-variant text-label-sm uppercase tracking-wide text-light-outline">
+                  <!-- Chips de filtro por tipo de espacio -->
+                  <div id="room-type-chips" class="flex flex-wrap items-center gap-1.5 px-gutter-md py-gutter-sm border-b border-light-outline-variant bg-light-surface-container-low/40"></div>
+
+                  <div class="hidden xl:grid xl:grid-cols-[minmax(0,1.4fr)_156px_118px_84px_74px] gap-gutter-sm px-gutter-md py-gutter-sm bg-light-surface-container-low border-b border-light-outline-variant text-label-sm uppercase tracking-wide text-light-outline">
                     <span>Sala / Zona</span>
-                    <span>Tipo</span>
+                    <span>Tipo de espacio</span>
                     <span>Agenda citas</span>
                     <span class="text-right">Uso</span>
                     <span class="text-right">Estado</span>
@@ -210,8 +244,18 @@ ${renderHeader()}
               </div>
             </section>
 
-            <!-- Panel derecho (380px): Vista previa documental (Pestaña 1) / Detalle de sala (Pestaña 2) -->
-            <aside id="clinic-right-panel" class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-lg space-y-gutter-md"></aside>
+            <!-- Panel derecho (380px): Vista previa documental (Pestañas 1-2) / Detalle de sala + Tipos de espacio (Pestaña 3) -->
+            <aside class="space-y-gutter-lg">
+              <div id="clinic-right-panel" class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-lg space-y-gutter-md"></div>
+
+              <div id="room-types-card" hidden class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-lg space-y-gutter-md">
+                <div class="flex items-center justify-between gap-2">
+                  <h2 class="font-headline text-title-md text-light-on-surface">Tipos de espacio</h2>
+                  <span id="room-types-count-badge" class="text-label-sm font-mono text-light-outline">0 tipos</span>
+                </div>
+                <div id="room-types-manage-list" class="divide-y divide-light-outline-variant border border-light-outline-variant rounded overflow-hidden"></div>
+              </div>
+            </aside>
           </div>
         </main>
       </div>
@@ -228,7 +272,7 @@ ${renderHeader()}
           <input type="hidden" id="rm-id" />
           <div>
             <label for="rm-name" class="block text-label-md text-light-on-surface mb-1">Nombre de la sala o zona <span class="text-status-urgent-fg">*</span></label>
-            <input id="rm-name" type="text" required placeholder="Ej. Consulta Felina, Sala Rayos X..." class="w-full h-9 px-gutter-md rounded bg-light-surface-container-low border border-light-outline-variant text-body-sm text-light-on-surface focus:bg-light-surface-container-lowest focus:border-light-primary" />
+            <input id="rm-name" type="text" required placeholder="Ej. Consulta Exóticos, Ecografía..." class="w-full h-9 px-gutter-md rounded bg-light-surface-container-low border border-light-outline-variant text-body-sm text-light-on-surface focus:bg-light-surface-container-lowest focus:border-light-primary" />
           </div>
           <div>
             <label for="rm-type" class="block text-label-md text-light-on-surface mb-1">Tipo de espacio <span class="text-status-urgent-fg">*</span></label>
@@ -263,6 +307,28 @@ ${renderHeader()}
       </div>
     </div>
 
+    <!-- Modal: Nuevo / Editar tipo de espacio -->
+    <div id="room-type-modal" hidden class="modal-surface fixed inset-0 z-50 bg-light-on-surface/35 flex items-center justify-center p-gutter-lg">
+      <div role="dialog" aria-modal="true" aria-labelledby="room-type-modal-title" class="w-full max-w-md bg-light-surface-container-lowest border border-light-outline-variant rounded-md overflow-hidden">
+        <div class="px-gutter-xl py-gutter-md border-b border-light-outline-variant flex items-center justify-between">
+          <h2 id="room-type-modal-title" class="font-headline text-headline-md text-light-on-surface">Nuevo tipo de espacio</h2>
+          <button type="button" id="close-room-type-modal-btn" aria-label="Cerrar" class="w-8 h-8 rounded border border-light-outline-variant flex items-center justify-center hover:bg-light-surface-container-low"><span class="material-symbols-outlined text-[18px]">close</span></button>
+        </div>
+        <form id="room-type-form" class="p-gutter-xl space-y-gutter-md">
+          <input type="hidden" id="rtm-id" />
+          <div>
+            <label for="rtm-name" class="block text-label-md text-light-on-surface mb-1">Nombre del tipo de espacio <span class="text-status-urgent-fg">*</span></label>
+            <input id="rtm-name" type="text" required placeholder="Ej. Aislamiento infecciosos, Exóticos, Almacén..." class="w-full h-9 px-gutter-md rounded bg-light-surface-container-low border border-light-outline-variant text-body-sm text-light-on-surface focus:bg-light-surface-container-lowest focus:border-light-primary" />
+          </div>
+          <p id="rtm-error" hidden class="text-label-sm text-status-urgent-fg"></p>
+          <div class="flex justify-end gap-gutter-sm pt-gutter-sm border-t border-light-outline-variant">
+            <button type="button" id="cancel-room-type-modal-btn" class="h-9 px-gutter-lg rounded border border-light-outline-variant text-label-lg">Cancelar</button>
+            <button type="submit" class="h-9 px-gutter-lg rounded bg-light-primary text-light-on-primary text-label-lg hover:bg-light-primary-container">Guardar tipo</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
 ${renderPreviewModalHtml()}
 
     <script>
@@ -270,7 +336,9 @@ ${renderCoreRuntimeJs()}
       initShell();
       initPreviewModal();
 
-      let activeTab = urlParams.get('tab') === 'salas' ? 'rooms' : 'fiscal';
+      const tabParam = urlParams.get('tab');
+      let activeTab = tabParam === 'salas' ? 'rooms' : (tabParam === 'actividades' ? 'activities' : 'fiscal');
+      let activeRoomTypeFilter = 'all';
       let selectedRoomId = (state.rooms && state.rooms[0] ? state.rooms[0].id : null);
       let draftLogoDataUrl = (state.clinic && state.clinic.logoDataUrl) || '';
 
@@ -283,6 +351,10 @@ ${renderCoreRuntimeJs()}
         + '<text x="68" y="50" font-family="sans-serif" font-size="10.5" fill="#B2DFDB">Clínica veterinaria</text>'
         + '</svg>'
       );
+
+      function setFormFeedback(msg) {
+        document.querySelectorAll('.cl-form-feedback').forEach(el => { el.textContent = msg || ''; });
+      }
 
       function composeClinicAddress(street, cp, city, province, country) {
         const cpCity = [cp, city].filter(Boolean).join(' ');
@@ -336,14 +408,14 @@ ${renderCoreRuntimeJs()}
         const file = e.target.files && e.target.files[0];
         if (!file) return;
         if (file.size > 1500000) {
-          document.getElementById('cl-form-feedback').textContent = 'La imagen supera 1,5 MB. Usa un logotipo más ligero.';
+          setFormFeedback('La imagen supera 1,5 MB. Usa un logotipo más ligero.');
           return;
         }
         const reader = new FileReader();
         reader.onload = () => {
           draftLogoDataUrl = String(reader.result || '');
           syncLogoPreviewBox();
-          if (activeTab === 'fiscal') renderRightPanel();
+          if (activeTab !== 'rooms') renderRightPanel();
         };
         reader.readAsDataURL(file);
         e.target.value = '';
@@ -351,12 +423,12 @@ ${renderCoreRuntimeJs()}
       document.getElementById('cl-sample-logo-btn').addEventListener('click', () => {
         draftLogoDataUrl = SAMPLE_LOGO_SVG;
         syncLogoPreviewBox();
-        if (activeTab === 'fiscal') renderRightPanel();
+        if (activeTab !== 'rooms') renderRightPanel();
       });
       document.getElementById('cl-remove-logo-btn').addEventListener('click', () => {
         draftLogoDataUrl = '';
         syncLogoPreviewBox();
-        if (activeTab === 'fiscal') renderRightPanel();
+        if (activeTab !== 'rooms') renderRightPanel();
       });
 
       function readDraftClinicFromForm() {
@@ -392,28 +464,29 @@ ${renderCoreRuntimeJs()}
       document.getElementById('clinic-fiscal-form').addEventListener('input', () => {
         document.getElementById('cl-cif-error').hidden = true;
         document.getElementById('cl-cif').setAttribute('aria-invalid', 'false');
-        document.getElementById('cl-form-feedback').textContent = '';
-        if (activeTab === 'fiscal') renderRightPanel();
+        setFormFeedback('');
+        if (activeTab !== 'rooms') renderRightPanel();
       });
 
       document.getElementById('clinic-fiscal-form').addEventListener('submit', (e) => {
         e.preventDefault();
-        const fb = document.getElementById('cl-form-feedback');
         const cifInp = document.getElementById('cl-cif');
         const cifErr = document.getElementById('cl-cif-error');
-        fb.textContent = '';
+        setFormFeedback('');
         cifErr.hidden = true;
         const draft = readDraftClinicFromForm();
         if (!draft.name || !draft.legalName) {
-          fb.textContent = 'Completa el nombre comercial y la razón social de la clínica.';
+          setClinicTab('fiscal');
+          setFormFeedback('Completa el nombre comercial y la razón social de la clínica.');
           return;
         }
         const cifCheck = validateSpanishTaxId(draft.cif);
         if (!cifCheck.valid) {
+          setClinicTab('fiscal');
           cifInp.setAttribute('aria-invalid', 'true');
           cifErr.textContent = cifCheck.message;
           cifErr.hidden = false;
-          fb.textContent = 'Revisa el CIF / NIF del centro.';
+          setFormFeedback('Revisa el CIF / NIF del centro.');
           cifInp.focus();
           return;
         }
@@ -421,34 +494,80 @@ ${renderCoreRuntimeJs()}
         saveState(state);
         syncHeaderActiveUser();
         renderRightPanel();
-        if (window.showGlobalToast) window.showGlobalToast('Datos fiscales y logotipo de la clínica guardados.');
+        if (window.showGlobalToast) window.showGlobalToast(activeTab === 'activities' ? 'Datos de actividades y facturación guardados.' : 'Datos fiscales y logotipo de la clínica guardados.');
       });
 
-      // --- Gestión de Salas y zonas ---
+      // --- Gestión de Salas y zonas + Tipos de espacio ---
       function getRoomUsageCounts(roomName) {
         const apts = (state.appointments || []).filter(a => a.room === roomName).length;
         const staff = (state.staff || []).filter(s => s.room === roomName).length;
         return { apts, staff, total: apts + staff };
       }
 
+      function countRoomsForType(typeName) {
+        return (state.rooms || []).filter(r => r.type === typeName).length;
+      }
+
+      function roomTypeShort(type) {
+        const map = {
+          'Consulta': 'Consulta',
+          'Quirófano': 'Quirófano',
+          'Curas / Diagnóstico': 'Curas',
+          'Laboratorio / Rayos X': 'Imagen / Lab.',
+          'Fisioterapia / Rehabilitación': 'Fisioterapia',
+          'Hospitalización': 'Hospitaliz.',
+          'Recepción / Administración': 'Recepción',
+          'Peluquería / Bienestar': 'Peluquería',
+          'Otra zona': 'Otras',
+        };
+        return map[type] || type;
+      }
+
       function roomTypeBadgeClass(type) {
         if (type === 'Consulta') return 'bg-light-secondary-container text-light-on-secondary-container';
         if (type === 'Quirófano') return 'bg-light-error-container text-light-on-error-container';
         if (type === 'Curas / Diagnóstico' || type === 'Laboratorio / Rayos X') return 'bg-status-consulting-bg text-status-consulting-fg';
+        if (type === 'Fisioterapia / Rehabilitación') return 'bg-status-confirmed-bg text-status-confirmed-fg';
         if (type === 'Hospitalización') return 'bg-status-waiting-bg text-status-waiting-fg';
         return 'bg-light-surface-container text-light-on-surface-variant';
       }
 
+      function renderRoomTypeChips() {
+        const stFilter = document.getElementById('room-status-filter').value;
+        const base = (state.rooms || []).filter(r => stFilter === 'all' ? true : (stFilter === 'active' ? r.active !== false : r.active === false));
+        const catalog = getRoomTypesCatalog();
+        const chips = [{ key: 'all', label: 'Todos' }, ...catalog.map(t => ({ key: t.name, label: roomTypeShort(t.name), full: t.name }))];
+        const bar = document.getElementById('room-type-chips');
+        bar.innerHTML = chips.map(ch => {
+          const cnt = ch.key === 'all' ? base.length : base.filter(r => r.type === ch.key).length;
+          const on = activeRoomTypeFilter === ch.key;
+          return \`<button type="button" data-rtype="\${escHtml(ch.key)}" title="\${escHtml(ch.full || ch.label)}" class="rm-type-chip h-7 px-2.5 rounded-sm border text-label-sm inline-flex items-center gap-1 transition-colors \${on ? 'border-light-primary bg-light-secondary-container text-light-on-secondary-container' : 'border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface-variant hover:border-light-primary/50'}">
+            <span>\${escHtml(ch.label)}</span>
+            <span class="font-mono text-[11px] opacity-80">\${cnt}</span>
+          </button>\`;
+        }).join('');
+        bar.querySelectorAll('.rm-type-chip').forEach(btn => {
+          btn.addEventListener('click', () => {
+            activeRoomTypeFilter = btn.dataset.rtype;
+            renderRoomsSection();
+          });
+        });
+      }
+
       function renderRoomsList() {
         const all = state.rooms || [];
+        const typesCount = getRoomTypesCatalog().length;
         const activeCnt = all.filter(r => r.active !== false).length;
+        const inactCnt = all.length - activeCnt;
         document.getElementById('rooms-count-pill').textContent = String(activeCnt);
+        document.getElementById('rooms-summary-badge').textContent = typesCount + (typesCount === 1 ? ' tipo' : ' tipos') + ' · ' + activeCnt + (activeCnt === 1 ? ' activa' : ' activas') + (inactCnt ? ' · ' + inactCnt + ' inact.' : '');
 
         const q = document.getElementById('room-search-input').value.trim().toLowerCase();
         const stFilter = document.getElementById('room-status-filter').value;
         const filtered = all.filter(r => {
           if (stFilter === 'active' && r.active === false) return false;
           if (stFilter === 'inactive' && r.active !== false) return false;
+          if (activeRoomTypeFilter !== 'all' && r.type !== activeRoomTypeFilter) return false;
           if (!q) return true;
           return [r.name, r.type, r.notes].some(v => String(v || '').toLowerCase().includes(q));
         });
@@ -467,13 +586,13 @@ ${renderCoreRuntimeJs()}
           const sel = r.id === selectedRoomId;
           const isActive = r.active !== false;
           const u = getRoomUsageCounts(r.name);
-          return \`<button type="button" data-room-id="\${escHtml(r.id)}" class="room-row-btn w-full text-left grid grid-cols-1 xl:grid-cols-[minmax(0,1.4fr)_150px_124px_86px_74px] gap-gutter-sm px-gutter-md py-gutter-sm items-center transition-colors \${sel ? 'bg-light-secondary-container/35' : 'hover:bg-light-surface-container-low/60'} \${isActive ? '' : 'opacity-65'}">
+          return \`<button type="button" data-room-id="\${escHtml(r.id)}" class="room-row-btn w-full text-left grid grid-cols-1 xl:grid-cols-[minmax(0,1.4fr)_156px_118px_84px_74px] gap-gutter-sm px-gutter-md py-gutter-sm items-center transition-colors \${sel ? 'bg-light-secondary-container/35' : 'hover:bg-light-surface-container-low/60'} \${isActive ? '' : 'opacity-65'}">
             <div class="min-w-0">
               <p class="text-body-md font-medium text-light-on-surface truncate">\${escHtml(r.name)}</p>
               <p class="text-label-sm text-light-outline truncate">\${escHtml(r.notes || 'Sin notas')}</p>
             </div>
             <div class="min-w-0">
-              <span class="inline-flex px-2 py-0.5 rounded-sm text-[11px] font-medium truncate max-w-full \${roomTypeBadgeClass(r.type)}">\${escHtml(r.type)}</span>
+              <span title="\${escHtml(r.type)}" class="inline-flex px-2 py-0.5 rounded-sm text-[11px] font-medium truncate max-w-full \${roomTypeBadgeClass(r.type)}">\${escHtml(r.type)}</span>
             </div>
             <div>
               <span class="inline-flex px-2 py-0.5 rounded-sm text-[11px] font-medium \${r.bookableInAgenda !== false ? 'bg-status-confirmed-bg/70 text-status-confirmed-fg' : 'bg-light-surface-container text-light-outline'}">\${r.bookableInAgenda !== false ? 'Con citas' : 'Solo interna'}</span>
@@ -494,10 +613,52 @@ ${renderCoreRuntimeJs()}
         });
       }
 
+      function renderRoomTypesManageList() {
+        const catalog = getRoomTypesCatalog();
+        document.getElementById('room-types-count-badge').textContent = catalog.length + (catalog.length === 1 ? ' tipo' : ' tipos');
+        const el = document.getElementById('room-types-manage-list');
+        el.innerHTML = catalog.map(t => {
+          const cnt = countRoomsForType(t.name);
+          return \`<div class="px-gutter-md py-2 flex items-center justify-between gap-2 text-body-sm bg-light-surface-container-lowest">
+            <div class="min-w-0">
+              <p class="font-medium text-light-on-surface truncate">\${escHtml(t.name)}</p>
+              <p class="text-label-sm text-light-outline">\${cnt} \${cnt === 1 ? 'sala / zona' : 'salas / zonas'}</p>
+            </div>
+            <div class="flex items-center gap-1 shrink-0">
+              <button type="button" data-edit-rt="\${escHtml(t.id)}" aria-label="Editar tipo de espacio" title="Editar tipo" class="rt-edit-btn w-7 h-7 rounded border border-light-outline-variant hover:bg-light-surface-container-low flex items-center justify-center text-light-on-surface-variant">
+                <span class="material-symbols-outlined text-[15px]">edit</span>
+              </button>
+              <button type="button" data-del-rt="\${escHtml(t.id)}" \${cnt > 0 ? 'disabled title="Tiene salas asociadas"' : 'title="Eliminar tipo"'} aria-label="Eliminar tipo de espacio" class="rt-del-btn w-7 h-7 rounded border border-light-outline-variant hover:bg-status-cancelled-bg text-status-cancelled-fg disabled:opacity-35 disabled:cursor-not-allowed flex items-center justify-center">
+                <span class="material-symbols-outlined text-[15px]">delete</span>
+              </button>
+            </div>
+          </div>\`;
+        }).join('');
+
+        el.querySelectorAll('.rt-edit-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const t = getRoomTypesCatalog().find(x => x.id === btn.dataset.editRt);
+            if (t) openRoomTypeModal(t);
+          });
+        });
+        el.querySelectorAll('.rt-del-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const t = getRoomTypesCatalog().find(x => x.id === btn.dataset.delRt);
+            if (!t || countRoomsForType(t.name) > 0) return;
+            state.roomTypes = getRoomTypesCatalog().filter(x => x.id !== t.id);
+            if (activeRoomTypeFilter === t.name) activeRoomTypeFilter = 'all';
+            saveState(state);
+            renderRoomsSection();
+            if (window.showGlobalToast) window.showGlobalToast('Tipo de espacio eliminado: ' + t.name + '.');
+          });
+        });
+      }
+
       function renderRightPanel() {
         const panel = document.getElementById('clinic-right-panel');
+        document.getElementById('room-types-card').hidden = activeTab !== 'rooms';
 
-        if (activeTab === 'fiscal') {
+        if (activeTab === 'fiscal' || activeTab === 'activities') {
           const d = readDraftClinicFromForm();
           panel.innerHTML = \`
             <div class="space-y-0.5">
@@ -563,7 +724,7 @@ ${renderCoreRuntimeJs()}
           return;
         }
 
-        // Panel derecho en Pestaña 2: Detalle de sala / zona
+        // Panel derecho en Pestaña 3: Detalle de sala / zona
         const r = (state.rooms || []).find(x => x.id === selectedRoomId) || (state.rooms || [])[0];
         if (!r) {
           panel.innerHTML = '<p class="text-body-sm text-light-outline">Añade la primera sala o zona del centro.</p>';
@@ -628,8 +789,7 @@ ${renderCoreRuntimeJs()}
           }
           r.active = r.active === false;
           saveState(state);
-          renderRoomsList();
-          renderRightPanel();
+          renderRoomsSection();
           if (window.showGlobalToast) window.showGlobalToast(r.active ? ('Sala «' + r.name + '» activada.') : ('Sala «' + r.name + '» desactivada.'));
         });
         document.getElementById('rp-del-room-btn')?.addEventListener('click', () => {
@@ -638,10 +798,16 @@ ${renderCoreRuntimeJs()}
           state.rooms = (state.rooms || []).filter(x => x.id !== r.id);
           selectedRoomId = state.rooms[0]?.id || null;
           saveState(state);
-          renderRoomsList();
-          renderRightPanel();
+          renderRoomsSection();
           if (window.showGlobalToast) window.showGlobalToast('Sala / zona eliminada.');
         });
+      }
+
+      function renderRoomsSection() {
+        renderRoomTypeChips();
+        renderRoomsList();
+        renderRoomTypesManageList();
+        renderRightPanel();
       }
 
       // Modal Nueva / Editar sala
@@ -651,7 +817,14 @@ ${renderCoreRuntimeJs()}
       const rmErr = document.getElementById('rm-error');
       let isCreatingRoom = true;
 
-      rmTypeSel.innerHTML = ROOM_TYPES.map(t => \`<option value="\${escHtml(t)}">\${escHtml(t)}</option>\`).join('');
+      function populateRoomTypeSelect(selectedType) {
+        const catalog = getRoomTypesCatalog();
+        const names = catalog.map(t => t.name);
+        if (selectedType && !names.includes(selectedType)) names.push(selectedType);
+        rmTypeSel.innerHTML = names.map(n => \`<option value="\${escHtml(n)}">\${escHtml(n)}</option>\`).join('');
+        rmTypeSel.value = selectedType && names.includes(selectedType) ? selectedType : (names[0] || 'Consulta');
+      }
+
       rmTypeSel.addEventListener('change', () => {
         if (isCreatingRoom) {
           rmBookableCb.checked = !['Hospitalización', 'Recepción / Administración'].includes(rmTypeSel.value);
@@ -663,11 +836,13 @@ ${renderCoreRuntimeJs()}
         isCreatingRoom = !r;
         rmErr.hidden = true;
         rmErr.textContent = '';
+        const catalog = getRoomTypesCatalog();
+        const defaultType = r ? r.type : (activeRoomTypeFilter !== 'all' ? activeRoomTypeFilter : (catalog[0]?.name || 'Consulta'));
         document.getElementById('room-modal-title').textContent = r ? ('Editar sala · ' + r.name) : 'Nueva sala / zona';
         document.getElementById('rm-id').value = r ? r.id : '';
         document.getElementById('rm-name').value = r ? r.name : '';
-        rmTypeSel.value = r ? (r.type || ROOM_TYPES[0]) : ROOM_TYPES[0];
-        rmBookableCb.checked = r ? (r.bookableInAgenda !== false) : true;
+        populateRoomTypeSelect(defaultType);
+        rmBookableCb.checked = r ? (r.bookableInAgenda !== false) : !['Hospitalización', 'Recepción / Administración'].includes(rmTypeSel.value);
         document.getElementById('rm-active').checked = r ? (r.active !== false) : true;
         document.getElementById('rm-notes').value = r ? (r.notes || '') : '';
         roomModal.hidden = false;
@@ -721,13 +896,68 @@ ${renderCoreRuntimeJs()}
         }
         saveState(state);
         closeRoomModal();
-        renderRoomsList();
-        renderRightPanel();
+        renderRoomsSection();
         if (window.showGlobalToast) window.showGlobalToast(id ? ('Sala actualizada: ' + name + '.') : ('Sala / zona añadida: ' + name + '.'));
       });
 
+      // Modal Nuevo / Editar tipo de espacio
+      const rtModal = document.getElementById('room-type-modal');
+      const rtmNameInp = document.getElementById('rtm-name');
+      const rtmErr = document.getElementById('rtm-error');
+
+      function openRoomTypeModal(existingType) {
+        const t = existingType || null;
+        rtmErr.hidden = true;
+        rtmErr.textContent = '';
+        document.getElementById('room-type-modal-title').textContent = t ? ('Editar tipo · ' + t.name) : 'Nuevo tipo de espacio';
+        document.getElementById('rtm-id').value = t ? t.id : '';
+        rtmNameInp.value = t ? t.name : '';
+        rtModal.hidden = false;
+        setTimeout(() => rtmNameInp.focus(), 20);
+      }
+
+      const closeRtModal = () => { rtModal.hidden = true; };
+      document.getElementById('new-room-type-btn').addEventListener('click', () => openRoomTypeModal(null));
+      document.getElementById('close-room-type-modal-btn').addEventListener('click', closeRtModal);
+      document.getElementById('cancel-room-type-modal-btn').addEventListener('click', closeRtModal);
+
+      document.getElementById('room-type-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        rtmErr.hidden = true;
+        const id = document.getElementById('rtm-id').value;
+        const name = rtmNameInp.value.trim();
+        if (!name) {
+          rtmErr.textContent = 'Indica un nombre para el tipo de espacio.';
+          rtmErr.hidden = false;
+          return;
+        }
+        state.roomTypes = getRoomTypesCatalog();
+        const dup = state.roomTypes.some(x => x.id !== id && x.name.trim().toLowerCase() === name.toLowerCase());
+        if (dup) {
+          rtmErr.textContent = 'Ya existe un tipo de espacio con ese nombre.';
+          rtmErr.hidden = false;
+          return;
+        }
+        if (id) {
+          const ex = state.roomTypes.find(x => x.id === id);
+          if (ex) {
+            const oldName = ex.name;
+            ex.name = name;
+            (state.rooms || []).forEach(r => { if (r.type === oldName) r.type = name; });
+            if (activeRoomTypeFilter === oldName) activeRoomTypeFilter = name;
+          }
+        } else {
+          state.roomTypes.push({ id: 'rt-' + Date.now(), name });
+          activeRoomTypeFilter = name;
+        }
+        saveState(state);
+        closeRtModal();
+        renderRoomsSection();
+        if (window.showGlobalToast) window.showGlobalToast(id ? ('Tipo de espacio actualizado: ' + name + '.') : ('Tipo de espacio añadido: ' + name + '.'));
+      });
+
       function setClinicTab(tab) {
-        activeTab = tab === 'rooms' ? 'rooms' : 'fiscal';
+        activeTab = (tab === 'rooms' || tab === 'activities') ? tab : 'fiscal';
         document.querySelectorAll('.cl-tab-btn').forEach(btn => {
           const on = btn.dataset.cltab === activeTab;
           btn.setAttribute('aria-selected', on ? 'true' : 'false');
@@ -735,15 +965,15 @@ ${renderCoreRuntimeJs()}
             + (on ? 'border-light-primary text-light-primary' : 'border-transparent text-light-on-surface-variant hover:text-light-on-surface');
         });
         document.getElementById('clinic-panel-fiscal').hidden = activeTab !== 'fiscal';
+        document.getElementById('clinic-panel-activities').hidden = activeTab !== 'activities';
         document.getElementById('clinic-panel-rooms').hidden = activeTab !== 'rooms';
-        document.getElementById('new-room-btn').hidden = activeTab !== 'rooms';
-        renderRoomsList();
-        renderRightPanel();
+        document.getElementById('rooms-top-actions').hidden = activeTab !== 'rooms';
+        renderRoomsSection();
       }
       document.querySelectorAll('.cl-tab-btn').forEach(b => b.addEventListener('click', () => setClinicTab(b.dataset.cltab)));
 
       document.getElementById('room-search-input').addEventListener('input', renderRoomsList);
-      document.getElementById('room-status-filter').addEventListener('change', renderRoomsList);
+      document.getElementById('room-status-filter').addEventListener('change', renderRoomsSection);
 
       populateFiscalForm();
       setClinicTab(activeTab);
