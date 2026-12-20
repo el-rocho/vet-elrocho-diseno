@@ -211,4 +211,4 @@ El protocolo operativo paso a paso (con comandos exactos) está centralizado en 
 ## 12. Nombre y seguridad simulada de usuarios
 
 - El administrador principal tiene por defecto el nombre `administrador`, editable y persistente, manteniendo su carácter permanente.
-- Los usuarios autorizados pueden simular configuración de contraseña (mínimo 12 caracteres y confirmación) y activación o desactivación de doble factor con el código de prueba `123456`; se ilustra el QR y los códigos de recuperación sin crear claves reales. Solo se guardan indicadores simulados en `localStorage`, nunca contraseñas ni secretos; no existe autenticación real.
+- Los usuarios autorizados pueden configurar la contraseña (mínimo 12 caracteres y confirmación) y el doble factor desde una interfaz presentada como aplicación final. En el prototipo se acepta cualquier código de seis dígitos, se representan el QR y los códigos de recuperación sin crear claves reales y solo se guardan indicadores en `localStorage`, nunca contraseñas ni secretos; no existe autenticación real.

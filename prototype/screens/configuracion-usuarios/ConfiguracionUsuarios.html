@@ -364,7 +364,7 @@
                   <p class="text-body-sm text-light-outline">Gestiona el administrador principal y el acceso del personal de la clínica.</p></div>
                 <input id="users-search" type="search" placeholder="Buscar usuario..." aria-label="Buscar usuario" class="h-9 w-56 px-gutter-md rounded border border-light-outline-variant bg-light-surface-container-lowest text-body-sm" />
               </div>
-              <div class="p-gutter-md rounded border border-light-outline-variant bg-light-surface-container-low text-body-sm text-light-on-surface-variant">Los niveles de acceso están disponibles para su diseño; los permisos concretos de cada nivel están pendientes de definir.</div>
+              <div class="p-gutter-md rounded border border-light-outline-variant bg-light-surface-container-low text-body-sm text-light-on-surface-variant">Configura el nivel y las opciones de seguridad de cada usuario autorizado.</div>
               <div class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md overflow-hidden">
                 <div class="hidden xl:grid xl:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)_140px] gap-gutter-sm px-gutter-md py-gutter-sm bg-light-surface-container-low border-b border-light-outline-variant text-label-sm uppercase text-light-outline"><span>Usuario</span><span>Nivel de acceso</span><span>Acceso</span></div>
                 <button type="button" id="principal-admin-row" class="w-full text-left grid grid-cols-1 xl:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)_140px] gap-gutter-sm px-gutter-md py-gutter-md items-center border-b border-light-outline-variant hover:bg-light-surface-container-low"><span><span id="principal-admin-name" class="block font-medium text-body-sm">administrador</span><span class="block text-label-sm text-light-outline">Administrador principal · Cuenta independiente del personal</span></span><span class="text-body-sm">Administrador</span><span class="text-label-sm text-light-on-surface-variant">Autorizado · Permanente</span></button>
@@ -2517,7 +2517,6 @@
             <label for="user-level" class="block text-label-md text-light-on-surface">Nivel de acceso</label>
             <select id="user-level" class="w-full h-9 px-gutter-sm rounded border border-light-outline-variant bg-light-surface-container-low text-body-sm"><option value="">Seleccionar nivel</option>${accessLevels.map(level => '<option value="' + escHtml(level) + '"' + (access.level === level ? ' selected' : '') + '>' + escHtml(level) + '</option>').join('')}</select>
             <label class="flex items-center gap-2 text-body-sm"><input id="user-enabled" type="checkbox" ${access.enabled && active ? 'checked' : ''} ${active ? '' : 'disabled'} /> Autorizar acceso</label>
-            <p class="text-label-sm text-light-outline">Permisos por nivel pendientes de definir. Esta configuración es una simulación sin inicio de sesión real.</p>
             <p id="user-feedback" class="text-label-sm text-status-urgent-fg" role="status"></p>
             <button type="submit" class="w-full h-9 rounded bg-light-primary text-light-on-primary text-label-lg hover:bg-light-primary-container">Guardar acceso</button>
           </form><div id="user-security"></div>`;
@@ -2547,28 +2546,26 @@
         };
         container.innerHTML = `<div class="border-t border-light-outline-variant pt-gutter-md space-y-gutter-sm">
           <h3 class="font-headline text-title-sm">Contraseña y doble factor</h3>
-          <p class="text-label-sm text-light-outline">Simulación: no guardes contraseñas reales. No se realiza ninguna autenticación ni se almacenan contraseñas o claves.</p>
           ${!available ? '<p class="text-label-sm text-light-outline">Autoriza primero el acceso del empleado para configurar estas opciones.</p>' : ''}
-          <div class="flex items-center justify-between gap-2 text-body-sm"><span>Contraseña: <strong>${security.passwordConfigured ? 'configurada (simulación)' : 'sin configurar'}</strong></span><button type="button" id="security-password-toggle" ${available ? '' : 'disabled'} class="text-label-md text-light-primary disabled:opacity-40">${security.passwordConfigured ? 'Cambiar' : 'Configurar'}</button></div>
+          <div class="flex items-center justify-between gap-2 text-body-sm"><span>Contraseña: <strong>${security.passwordConfigured ? 'configurada' : 'sin configurar'}</strong></span><button type="button" id="security-password-toggle" ${available ? '' : 'disabled'} class="text-label-md text-light-primary disabled:opacity-40">${security.passwordConfigured ? 'Cambiar' : 'Configurar'}</button></div>
           <form id="security-password-form" hidden class="space-y-2 p-gutter-sm rounded bg-light-surface-container-low">
-            ${security.passwordConfigured ? '<label for="security-current" class="block text-label-sm">Contraseña actual (simulada)</label><input id="security-current" type="password" autocomplete="off" required class="w-full h-9 px-gutter-sm rounded border border-light-outline-variant text-body-sm" />' : ''}
+            ${security.passwordConfigured ? '<label for="security-current" class="block text-label-sm">Contraseña actual</label><input id="security-current" type="password" autocomplete="off" required class="w-full h-9 px-gutter-sm rounded border border-light-outline-variant text-body-sm" />' : ''}
             <label for="security-new" class="block text-label-sm">Nueva contraseña</label><input id="security-new" type="password" autocomplete="off" required minlength="12" class="w-full h-9 px-gutter-sm rounded border border-light-outline-variant text-body-sm" />
             <label for="security-confirm" class="block text-label-sm">Confirmar nueva contraseña</label><input id="security-confirm" type="password" autocomplete="off" required minlength="12" class="w-full h-9 px-gutter-sm rounded border border-light-outline-variant text-body-sm" />
             <label class="flex items-center gap-2 text-label-sm"><input id="security-show" type="checkbox" /> Mostrar contraseñas</label>
-            <p class="text-label-sm text-light-outline">Mínimo 12 caracteres. La contraseña actual es solo un campo de muestra y no se verifica.</p>
+            <p class="text-label-sm text-light-outline">Utiliza al menos 12 caracteres.</p>
             <p id="security-password-error" role="status" class="text-label-sm text-status-urgent-fg"></p>
             <div class="flex gap-2"><button type="submit" class="h-9 px-gutter-md rounded bg-light-primary text-light-on-primary text-label-md">Guardar</button><button type="button" id="security-password-cancel" class="h-9 px-gutter-md rounded border border-light-outline-variant text-label-md">Cancelar</button></div>
           </form>
-          <div class="flex items-center justify-between gap-2 text-body-sm"><span>Doble factor: <strong>${security.twoFactorEnabled ? 'activado (simulación)' : 'desactivado'}</strong></span><button type="button" id="security-factor-toggle" ${available ? '' : 'disabled'} class="text-label-md text-light-primary disabled:opacity-40">${security.twoFactorEnabled ? 'Desactivar' : 'Configurar'}</button></div>
+          <div class="flex items-center justify-between gap-2 text-body-sm"><span>Doble factor: <strong>${security.twoFactorEnabled ? 'activado' : 'desactivado'}</strong></span><button type="button" id="security-factor-toggle" ${available ? '' : 'disabled'} class="text-label-md text-light-primary disabled:opacity-40">${security.twoFactorEnabled ? 'Desactivar' : 'Configurar'}</button></div>
           <form id="security-factor-form" hidden class="space-y-2 p-gutter-sm rounded bg-light-surface-container-low">
-            <p class="text-label-sm text-light-on-surface-variant">${security.twoFactorEnabled ? 'Para simular la desactivación, introduce el código de prueba.' : 'En la aplicación real se vincularía una aplicación autenticadora mediante un código QR o una clave. Aquí no se genera ninguna clave.'}</p>
-            ${security.twoFactorEnabled ? '' : '<div class="flex items-center gap-2 text-light-outline"><span class="material-symbols-outlined text-[34px]" aria-hidden="true">qr_code_2</span><span class="text-label-sm">Vista de ejemplo: QR no escaneable y sin clave real</span></div>'}
+            <p class="text-label-sm text-light-on-surface-variant">${security.twoFactorEnabled ? 'Introduce el código de tu aplicación autenticadora para desactivar el doble factor.' : 'Escanea el código QR con tu aplicación autenticadora y escribe el código de seis dígitos.'}</p>
+            ${security.twoFactorEnabled ? '' : '<div class="flex items-center gap-2 text-light-on-surface-variant"><span class="material-symbols-outlined text-[64px]" aria-label="Código QR">qr_code_2</span><span class="text-label-sm">Añadir cuenta a la aplicación autenticadora</span></div>'}
             <label for="security-code" class="block text-label-sm">Código de 6 dígitos</label><input id="security-code" type="text" inputmode="numeric" autocomplete="off" maxlength="6" pattern="[0-9]{6}" required class="w-full h-9 px-gutter-sm rounded border border-light-outline-variant font-mono text-body-sm" />
-            <p class="text-label-sm text-light-outline">Código de demostración: <strong>123456</strong>. No protege ninguna cuenta real.</p>
             <p id="security-factor-error" role="status" class="text-label-sm text-status-urgent-fg"></p>
             <div class="flex gap-2"><button type="submit" class="h-9 px-gutter-md rounded bg-light-primary text-light-on-primary text-label-md">${security.twoFactorEnabled ? 'Confirmar desactivación' : 'Activar doble factor'}</button><button type="button" id="security-factor-cancel" class="h-9 px-gutter-md rounded border border-light-outline-variant text-label-md">Cancelar</button></div>
           </form>
-          ${security.twoFactorEnabled ? '<details class="text-label-sm text-light-on-surface-variant"><summary class="cursor-pointer text-light-primary">Códigos de recuperación (ejemplo)</summary><p class="mt-1">La aplicación real proporcionará códigos de un solo uso. Estos textos son ilustrativos y no permiten recuperar el acceso.</p><p class="font-mono mt-1">DEMO-0001 · DEMO-0002 · DEMO-0003</p></details>' : ''}
+          ${security.twoFactorEnabled ? '<details class="text-label-sm text-light-on-surface-variant"><summary class="cursor-pointer text-light-primary">Códigos de recuperación</summary><p class="mt-1">Guarda estos códigos en un lugar seguro. Cada código puede utilizarse una sola vez.</p><p class="font-mono mt-1">R8KQ-4M2T · X7FA-6N3P · C9VD-2H5L</p></details>' : ''}
           </div>`;
         const passwordForm = document.getElementById('security-password-form');
         const factorForm = document.getElementById('security-factor-form');
@@ -2584,17 +2581,17 @@
           storeSecurity({ passwordConfigured: true });
           passwordForm.reset();
           renderSecurity(staffId, available);
-          if (window.showGlobalToast) window.showGlobalToast('Contraseña configurada en la simulación.');
+          if (window.showGlobalToast) window.showGlobalToast('Contraseña actualizada.');
         });
         document.getElementById('security-factor-toggle').addEventListener('click', () => { factorForm.hidden = !factorForm.hidden; resetPasswordForm(); passwordForm.hidden = true; factorForm.reset(); document.getElementById('security-factor-error').textContent = ''; });
         document.getElementById('security-factor-cancel').addEventListener('click', () => { factorForm.reset(); factorForm.hidden = true; document.getElementById('security-factor-error').textContent = ''; });
         factorForm.addEventListener('submit', event => {
           event.preventDefault();
-          if (document.getElementById('security-code').value !== '123456') { document.getElementById('security-factor-error').textContent = 'Código de prueba incorrecto.'; return; }
+          if (!/^[0-9]{6}$/.test(document.getElementById('security-code').value)) { document.getElementById('security-factor-error').textContent = 'Introduce un código de seis dígitos.'; return; }
           storeSecurity({ twoFactorEnabled: !security.twoFactorEnabled });
           factorForm.reset();
           renderSecurity(staffId, available);
-          if (window.showGlobalToast) window.showGlobalToast('Doble factor actualizado en la simulación.');
+          if (window.showGlobalToast) window.showGlobalToast('Configuración de doble factor actualizada.');
         });
       }
       document.getElementById('principal-admin-row').addEventListener('click', () => { selectedUserId = null; renderUsers(); });
