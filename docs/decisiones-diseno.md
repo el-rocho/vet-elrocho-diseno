@@ -207,3 +207,8 @@ El protocolo operativo paso a paso (con comandos exactos) está centralizado en 
 
 - Existe un administrador principal permanente, autorizado y con nivel Administrador, independiente de la tabla de empleados. No puede eliminarse, desactivarse ni cambiar de nivel, por lo que las bajas y eliminaciones de empleados no le afectan.
 - La cuenta es una representación del prototipo; las credenciales y el inicio de sesión se definirán en la aplicación real. Los demás accesos siguen vinculados a empleados.
+
+## 12. Nombre y seguridad simulada de usuarios
+
+- El administrador principal tiene por defecto el nombre `administrador`, editable y persistente, manteniendo su carácter permanente.
+- Los usuarios autorizados pueden simular configuración de contraseña (mínimo 12 caracteres y confirmación) y activación o desactivación de doble factor con el código de prueba `123456`; se ilustra el QR y los códigos de recuperación sin crear claves reales. Solo se guardan indicadores simulados en `localStorage`, nunca contraseñas ni secretos; no existe autenticación real.
