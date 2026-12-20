@@ -179,7 +179,7 @@ Especificación aprobada e incorporada al prototipo (`screens/operacion-lote/Ope
 ## 7. Limitaciones del prototipo inicial y evolución futura
 
 - **Limitaciones intencionadas en Fase 2:** Sin backend, base de datos persistente en servidor, autenticación/roles, validación fiscal real (VeriFactu/facturación electrónica), ni conexión real a CIMAVet o PRESVET.
-- **Evolución futura (reservada en `Más opciones`):** Configuración de datos de la clínica, gestión de equipo/salas, proveedores y albaranes de compra, libro oficial de estupefacientes y reportes de caja.
+- **Evolución futura:** Albaranes de compra, libro oficial de estupefacientes, informes y conexión efectiva de horarios y descansos con la disponibilidad de Agenda. Clínica, personal, salas, proveedores y caja ya tienen vistas de diseño.
 
 ---
 
@@ -196,7 +196,7 @@ El protocolo operativo paso a paso (con comandos exactos) está centralizado en 
 
 - Al activar sectores diferenciados, se fija el criterio general de deducción por sector y prorrata general para bienes y servicios comunes; se informa de la posible autorización administrativa de un régimen común para determinados sectores.
 - Con series diferenciadas se configuran también prefijos de facturas rectificativas y recapitulativas por actividad, con periodicidad anual o mensual y conservación de las series generales para el modo de serie única. Son opciones de diseño del prototipo, sin emisión ni lógica fiscal real.
-- El README enumera las 18 pantallas operativas.
+- En aquella revisión el README enumeraba las 18 pantallas operativas; actualmente son 21.
 
 ## 10. Usuarios y prefijos alfanuméricos
 

@@ -47,6 +47,7 @@ Prototipo web navegable del diseño de **VetElRocho**, una aplicación de gesti�
   - `scripts/push-stitch.mjs` — Sube pantallas específicas (`<ruta>`) o todas (`--all`) a Google Stitch.
   - `scripts/sync-stitch.mjs` — Re-sincroniza desde Google Stitch, actualiza `stitch-originals/` y `prototype/`, y ejecuta el chequeo de coherencia.
   - `scripts/check-coherence.mjs` — Validador automático de coherencia visual, terminológica, estructural y de sintaxis JS.
+  - `scripts/test-schedule.mjs` y `scripts/test-rest.mjs` — Pruebas de horarios, descansos, filtros e importación; `scripts/test-holiday-source.mjs` comprueba la fuente real y requiere conexión.
 - `.github/workflows/pages.yml` — Flujo de GitHub Actions que despliega automáticamente `prototype/` en GitHub Pages al hacer `push` a `main`.
 
 ## Flujo de trabajo tras cada cambio
@@ -67,6 +68,8 @@ node prototype/server.mjs
 ```
 
 Abre en el navegador: **http://localhost:4173/**
+
+Los horarios y descansos se guardan por separado y todavía no modifican la disponibilidad de Agenda. La importación de festivos consulta [festivos.io](https://festivos.io/api), requiere conexión y conserva referencias para revisión; la cobertura local puede estar incompleta. La configuración de usuarios es una referencia de interfaz y no implementa autenticación ni almacena contraseñas.
 
 ## Sincronizar cambios desde Google Stitch
 

@@ -48,6 +48,13 @@
 8. **Medicamentos vs Productos:** La clínica no vende medicamentos en mostrador; `Medicamentos` (CIMAVet, IVA 10%, clasificación `Ordinario`, `Antibiótico`, `Estupefaciente`, `Psicótropo`, `Otros controles especiales`) se aplican en `Consulta / Visita` y lotes. `Productos` alimenta `Ventas`.
 9. **Decisiones mayores:** No realizar cambios funcionales importantes sin confirmar antes con el usuario; cuando se añadan o cambien pantallas en Stitch, comprobar coherencia antes de dar por cerrado el cambio.
 10. **Usuarios:** Existe un administrador principal permanente, independiente del personal, que no puede eliminarse, desactivarse ni cambiar de nivel; los demás accesos corresponden a empleados.
+11. **Continuidad de Equipo:** `Horario` guarda semanas por empleado en `state.staffSchedules`, permite copiar un horario guardado y no modifica la disponibilidad de Agenda. `Descanso` reúne vacaciones, ausencias y festivos en `state.restEvents`; tampoco bloquea citas automáticamente. Los turnos terminan el mismo día. El motivo de ausencia es desplegable y conserva valores históricos.
+12. **Festivos:** Importación por municipio y año desde festivos.io (CC BY 4.0), con fuente oficial, revisión explícita y control de duplicados. La cobertura local puede ser incompleta y las fiestas de núcleos concretos se seleccionan manualmente. El buscador prioriza nombre y código municipal frente a provincia.
+13. **Presentación:** La interfaz debe servir como referencia de una aplicación real; no añadir textos que destaquen que es una simulación. La documentación técnica sí debe describir las limitaciones reales.
+
+**Estado y seguridad:** `state.principalAccount` guarda el nombre editable del administrador (por defecto `administrador`); `state.userAccess` contiene accesos de empleados. Contraseña y doble factor no son autenticación real: solo se guardan indicadores, nunca credenciales; los permisos por perfil siguen sin definir. No tratar estas pantallas como implementación segura.
+
+**Pruebas adicionales:** Tras regenerar, ejecutar `node scripts/test-schedule.mjs` y `node scripts/test-rest.mjs` cuando afecte a Equipo. `node scripts/test-holiday-source.mjs` consulta festivos.io por red y comprueba catálogo, búsqueda de Cuenca, fuentes y CORS. La validación estática no sustituye pruebas interactivas.
 
 ## 4. Protocolo obligatorio tras CADA implementación
 
@@ -70,12 +77,14 @@ Debe terminar con `ALL CHECKS PASSED WITH 0 ERRORS!`.
   ```powershell
   node scripts/push-stitch.mjs screens/agenda-principal/AgendaPrincipal.html
   ```
+Para una pantalla nueva, registrar su generador en `build-all.mjs`, añadirla a `validate.mjs` y `check-coherence.mjs`, guardarla en Stitch, añadir su nodo al lienzo y registrar el ID en `sync-stitch.mjs` antes de sincronizar. `--all` usa el manifiesto existente y no incluye una pantalla nueva hasta que esté registrada.
 
 ### Paso 3 — Re-sincronizar desde Stitch y auditar coherencia
 ```powershell
 node scripts/sync-stitch.mjs
 ```
 Actualiza `stitch-originals/` + `stitch-originals/manifest.json` + `prototype/` y ejecuta `scripts/check-coherence.mjs` (debe devolver `OK: 0 conflictos detectados.`).
+La sincronización sobrescribe los archivos generados; comprobar antes el estado de Git y preservar cualquier trabajo ajeno. No confundir la copia histórica `v1-inicial` con las pantallas actuales.
 
 ### Paso 4 — Verificar en navegador (`1440×900`)
 Con el servidor local activo (`node prototype/server.mjs` en `http://localhost:4173`), comprobar la pantalla modificada a `1440×900`:
@@ -100,4 +109,4 @@ Start-Sleep -Seconds 3
 $runId = (gh run list --repo el-rocho/vet-elrocho-diseno --limit 1 --json databaseId --jq '.[0].databaseId')
 gh run watch $runId --repo el-rocho/vet-elrocho-diseno --exit-status
 ```
-Solo cuando el despliegue en GitHub Pages termine en verde (`exit code 0`), informar al usuario de que el cambio está live.
+Comprobar que el `headSha` del workflow corresponde al commit publicado; solo cuando termine en verde (`exit code 0`), informar de que el cambio está live. El usuario permitió omitir la comprobación local en esta sesión; indicar expresamente cuando no se haya realizado.
