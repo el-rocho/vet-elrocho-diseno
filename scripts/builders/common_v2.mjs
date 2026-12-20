@@ -30,6 +30,7 @@ export const CANONICAL_SEED = {
     commonExpensesRule: "Imputación directa por sector + prorrata general en comunes",
     provisionalProrrata: 100,
     separateSeriesByActivity: true,
+    seriesPeriodicity: "annual",
     fiscalNotes: "",
     economicActivities: [
       {
@@ -3599,6 +3600,10 @@ export function renderCoreRuntimeJs() {
                   parsed.clinic.economicActivities = clone(sc.economicActivities);
                 }
                 parsed._clinicFreelancerDefaultV1Migrated = true;
+                dirty = true;
+              }
+              if (parsed.clinic && !parsed.clinic.seriesPeriodicity) {
+                parsed.clinic.seriesPeriodicity = 'annual';
                 dirty = true;
               }
               if (dirty) saveState(parsed);

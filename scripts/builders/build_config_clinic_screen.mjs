@@ -254,15 +254,74 @@ ${renderHeader()}
                           </div>
                         </div>
 
-                        <label for="cl-sep-series" class="flex items-start gap-2.5 cursor-pointer">
-                          <input id="cl-sep-series" type="checkbox" class="mt-0.5 rounded border-light-outline-variant text-light-primary focus:ring-light-primary/30" />
-                          <span>
-                            <span class="block text-body-sm font-medium text-light-on-surface">Utilizar series de facturación diferenciadas por actividad</span>
-                            <span class="block text-[11px] leading-[15px] font-normal text-light-outline">Define una serie propia para cada actividad activa en lugar de utilizar la serie general única de la clínica.</span>
-                          </span>
-                        </label>
+                        <div>
+                          <label for="cl-fiscal-notes" class="block text-label-md text-light-on-surface mb-1">Notas fiscales / criterios de asesoría</label>
+                          <textarea id="cl-fiscal-notes" rows="2" placeholder="Ej. Compras de tienda en recargo de equivalencia no deducibles; alquiler y suministros prorrateados..." class="w-full p-gutter-sm rounded bg-light-surface-container-lowest border border-light-outline-variant text-body-sm text-light-on-surface"></textarea>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
 
-                        <div id="cl-activity-series-panel" hidden class="grid grid-cols-1 sm:grid-cols-3 gap-gutter-sm pt-1">
+                  <!-- Bloque 2: Series de facturación -->
+                  <div class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-lg space-y-gutter-md">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                      <h2 class="font-headline text-title-md text-light-on-surface">Series de facturación</h2>
+                      <span id="cl-series-example-badge" class="px-2 py-0.5 rounded-sm bg-light-surface-container text-light-on-surface-variant font-mono text-label-sm"></span>
+                    </div>
+
+                    <div class="space-y-gutter-md">
+                      <!-- Tipo de series: Serie única vs Series diferenciadas -->
+                      <fieldset class="space-y-gutter-xs">
+                        <legend class="block text-label-md text-light-on-surface mb-1">Organización de series de facturas</legend>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-sm">
+                          <label for="cl-series-mode-single" id="cl-series-mode-single-card" class="flex items-start gap-2.5 p-gutter-md rounded border border-light-outline-variant bg-light-surface-container-low/40 cursor-pointer transition-colors">
+                            <input id="cl-series-mode-single" name="cl-series-mode" type="radio" value="single" class="mt-0.5 text-light-primary border-light-outline-variant focus:ring-light-primary/30" />
+                            <span>
+                              <span class="block text-body-sm font-medium text-light-on-surface">Utilizar serie única</span>
+                              <span class="block text-[11px] leading-[15px] font-normal text-light-outline mt-0.5">Todas las facturas emitidas comparten una única serie general de la clínica.</span>
+                            </span>
+                          </label>
+                          <label for="cl-series-mode-activity" id="cl-series-mode-activity-card" class="flex items-start gap-2.5 p-gutter-md rounded border border-light-outline-variant bg-light-surface-container-low/40 cursor-pointer transition-colors">
+                            <input id="cl-series-mode-activity" name="cl-series-mode" type="radio" value="by-activity" class="mt-0.5 text-light-primary border-light-outline-variant focus:ring-light-primary/30" />
+                            <span>
+                              <span class="block text-body-sm font-medium text-light-on-surface">Utilizar series diferenciadas</span>
+                              <span class="block text-[11px] leading-[15px] font-normal text-light-outline mt-0.5">Cada actividad económica activa utiliza su propia serie de facturación.</span>
+                            </span>
+                          </label>
+                        </div>
+                      </fieldset>
+
+                      <!-- Periodicidad: Anuales vs Mensuales -->
+                      <fieldset class="space-y-gutter-xs">
+                        <legend class="block text-label-md text-light-on-surface mb-1">Periodicidad de las series</legend>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-sm">
+                          <label for="cl-series-period-annual" id="cl-series-period-annual-card" class="flex items-start gap-2.5 p-gutter-md rounded border border-light-outline-variant bg-light-surface-container-low/40 cursor-pointer transition-colors">
+                            <input id="cl-series-period-annual" name="cl-series-periodicity" type="radio" value="annual" class="mt-0.5 text-light-primary border-light-outline-variant focus:ring-light-primary/30" />
+                            <span>
+                              <span class="block text-body-sm font-medium text-light-on-surface">Series anuales</span>
+                              <span class="block text-[11px] leading-[15px] font-normal text-light-outline mt-0.5">Numeración anual continua por ejercicio (ej. <span class="font-mono">F-2026-0001</span>).</span>
+                            </span>
+                          </label>
+                          <label for="cl-series-period-monthly" id="cl-series-period-monthly-card" class="flex items-start gap-2.5 p-gutter-md rounded border border-light-outline-variant bg-light-surface-container-low/40 cursor-pointer transition-colors">
+                            <input id="cl-series-period-monthly" name="cl-series-periodicity" type="radio" value="monthly" class="mt-0.5 text-light-primary border-light-outline-variant focus:ring-light-primary/30" />
+                            <span>
+                              <span class="block text-body-sm font-medium text-light-on-surface">Series mensuales</span>
+                              <span class="block text-[11px] leading-[15px] font-normal text-light-outline mt-0.5">Numeración por año y mes con reinicio mensual (ej. <span class="font-mono">F-2026-12-0001</span>).</span>
+                            </span>
+                          </label>
+                        </div>
+                      </fieldset>
+
+                      <!-- Prefijos según el modo elegido -->
+                      <div class="p-gutter-md rounded border border-light-outline-variant bg-light-surface-container-low/40 space-y-gutter-sm">
+                        <div id="cl-single-series-panel" class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
+                          <div>
+                            <label for="cl-inv-prefix" class="block text-label-md text-light-on-surface mb-1">Serie general de facturas</label>
+                            <input id="cl-inv-prefix" type="text" placeholder="F-2026-" class="w-full h-9 px-gutter-md rounded bg-light-surface-container-lowest border border-light-outline-variant font-mono text-body-sm text-light-on-surface uppercase" />
+                          </div>
+                        </div>
+
+                        <div id="cl-activity-series-panel" hidden class="grid grid-cols-1 sm:grid-cols-3 gap-gutter-sm">
                           <div>
                             <label for="cl-series-vet" class="block text-label-sm text-light-on-surface mb-1">Serie Veterinaria</label>
                             <input id="cl-series-vet" type="text" placeholder="FV-2026-" class="w-full h-9 px-gutter-sm rounded bg-light-surface-container-lowest border border-light-outline-variant font-mono text-body-sm text-light-on-surface uppercase" />
@@ -277,34 +336,28 @@ ${renderHeader()}
                           </div>
                         </div>
 
-                        <div>
-                          <label for="cl-fiscal-notes" class="block text-label-md text-light-on-surface mb-1">Notas fiscales / criterios de asesoría</label>
-                          <textarea id="cl-fiscal-notes" rows="2" placeholder="Ej. Compras de tienda en recargo de equivalencia no deducibles; alquiler y suministros prorrateados..." class="w-full p-gutter-sm rounded bg-light-surface-container-lowest border border-light-outline-variant text-body-sm text-light-on-surface"></textarea>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md pt-gutter-xs border-t border-light-outline-variant">
+                          <div>
+                            <label for="cl-quote-prefix" class="block text-label-md text-light-on-surface mb-1">Serie de presupuestos</label>
+                            <input id="cl-quote-prefix" type="text" placeholder="P-2026-" class="w-full h-9 px-gutter-md rounded bg-light-surface-container-lowest border border-light-outline-variant font-mono text-body-sm text-light-on-surface uppercase" />
+                          </div>
                         </div>
                       </div>
                     </div>
                   </div>
 
-                  <!-- Bloque 2: Facturación y textos legales -->
+                  <!-- Bloque 3: Datos bancarios y textos legales -->
                   <div class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-lg space-y-gutter-md">
                     <div>
-                      <h2 class="font-headline text-title-md text-light-on-surface">Facturación y textos legales</h2>
-                      <p class="text-[12px] leading-[16px] font-normal text-light-outline mt-0.5">Datos bancarios, series documentales por defecto y cláusulas legales de facturas, presupuestos y recetas.</p>
+                      <h2 class="font-headline text-title-md text-light-on-surface">Datos bancarios y textos legales</h2>
+                      <p class="text-[12px] leading-[16px] font-normal text-light-outline mt-0.5">Cuenta bancaria y cláusulas legales visibles en facturas, presupuestos y recetas.</p>
                     </div>
-                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-gutter-md">
-                      <div class="sm:col-span-3">
+                    <div class="grid grid-cols-1 gap-gutter-md">
+                      <div>
                         <label for="cl-iban" class="block text-label-md text-light-on-surface mb-1">IBAN para transferencias (mostrado en facturas y presupuestos)</label>
                         <input id="cl-iban" type="text" class="w-full h-9 px-gutter-md rounded bg-light-surface-container-low border border-light-outline-variant font-mono text-body-sm text-light-on-surface uppercase" />
                       </div>
                       <div>
-                        <label for="cl-inv-prefix" class="block text-label-md text-light-on-surface mb-1">Serie general de facturas</label>
-                        <input id="cl-inv-prefix" type="text" placeholder="F-2026-" class="w-full h-9 px-gutter-md rounded bg-light-surface-container-low border border-light-outline-variant font-mono text-body-sm text-light-on-surface uppercase" />
-                      </div>
-                      <div>
-                        <label for="cl-quote-prefix" class="block text-label-md text-light-on-surface mb-1">Serie de presupuestos</label>
-                        <input id="cl-quote-prefix" type="text" placeholder="P-2026-" class="w-full h-9 px-gutter-md rounded bg-light-surface-container-low border border-light-outline-variant font-mono text-body-sm text-light-on-surface uppercase" />
-                      </div>
-                      <div class="sm:col-span-3">
                         <label for="cl-footer" class="block text-label-md text-light-on-surface mb-1">Pie legal y cláusula RGPD (facturas, presupuestos y recetas)</label>
                         <textarea id="cl-footer" rows="3" class="w-full p-gutter-sm rounded bg-light-surface-container-low border border-light-outline-variant text-body-sm text-light-on-surface"></textarea>
                       </div>
@@ -699,8 +752,18 @@ ${renderCoreRuntimeJs()}
         document.getElementById('cl-diff-sectors').checked = preserveEnabled ? (preset.differentiatedSectors && hasMixedIva) : preset.differentiatedSectors;
         document.getElementById('cl-common-expenses').value = preset.commonExpensesRule;
         document.getElementById('cl-prorrata').value = String(preset.provisionalProrrata);
-        document.getElementById('cl-sep-series').checked = preserveEnabled ? (preset.separateSeriesByActivity && hasMixedIva) : preset.separateSeriesByActivity;
-        if (!preserveEnabled) document.getElementById('cl-fiscal-notes').value = '';
+        const useByActivity = preserveEnabled ? (preset.separateSeriesByActivity && hasMixedIva) : preset.separateSeriesByActivity;
+        const modeSingle = document.getElementById('cl-series-mode-single');
+        const modeActivity = document.getElementById('cl-series-mode-activity');
+        if (modeSingle && modeActivity) {
+          modeActivity.checked = !!useByActivity;
+          modeSingle.checked = !useByActivity;
+        }
+        if (!preserveEnabled) {
+          document.getElementById('cl-fiscal-notes').value = '';
+          const perAnnual = document.getElementById('cl-series-period-annual');
+          if (perAnnual) perAnnual.checked = true;
+        }
 
         updateLegalFormHint(legalForm);
         syncActivitiesUiState();
@@ -785,9 +848,32 @@ ${renderCoreRuntimeJs()}
         const diffPanel = document.getElementById('cl-diff-sectors-panel');
         if (diffCb && diffPanel) diffPanel.hidden = !diffCb.checked;
 
-        const sepSeriesCb = document.getElementById('cl-sep-series');
-        const seriesPanel = document.getElementById('cl-activity-series-panel');
-        if (sepSeriesCb && seriesPanel) seriesPanel.hidden = !sepSeriesCb.checked;
+        const sepSeriesOn = !!document.getElementById('cl-series-mode-activity')?.checked;
+        const isMonthly = !!document.getElementById('cl-series-period-monthly')?.checked;
+        const singlePanel = document.getElementById('cl-single-series-panel');
+        const activityPanel = document.getElementById('cl-activity-series-panel');
+        if (singlePanel) singlePanel.hidden = sepSeriesOn;
+        if (activityPanel) activityPanel.hidden = !sepSeriesOn;
+
+        const styleRadioCard = (id, active) => {
+          const el = document.getElementById(id);
+          if (!el) return;
+          el.className = 'flex items-start gap-2.5 p-gutter-md rounded border cursor-pointer transition-colors '
+            + (active ? 'border-light-primary bg-light-secondary-container/25' : 'border-light-outline-variant bg-light-surface-container-low/40 hover:border-light-primary/40');
+        };
+        styleRadioCard('cl-series-mode-single-card', !sepSeriesOn);
+        styleRadioCard('cl-series-mode-activity-card', sepSeriesOn);
+        styleRadioCard('cl-series-period-annual-card', !isMonthly);
+        styleRadioCard('cl-series-period-monthly-card', isMonthly);
+
+        const exBadge = document.getElementById('cl-series-example-badge');
+        if (exBadge) {
+          const periodicity = isMonthly ? 'monthly' : 'annual';
+          const actsNow = readActivitiesFromForm().filter(a => a.enabled);
+          const baseInv = (document.getElementById('cl-inv-prefix')?.value || 'F-2026-').trim().toUpperCase();
+          const samplePrefix = sepSeriesOn && actsNow.length ? (actsNow[0].invoicePrefix || baseInv) : baseInv;
+          exBadge.textContent = 'Ej. ' + formatSeriesPrefix(samplePrefix, periodicity) + '0001';
+        }
 
         const hintEl = document.getElementById('cl-sectors-hint');
         if (hintEl) {
@@ -830,6 +916,14 @@ ${renderCoreRuntimeJs()}
         return parts.join(' · ');
       }
 
+      function formatSeriesPrefix(prefix, periodicity) {
+        const clean = String(prefix || 'F-2026-').trim().toUpperCase();
+        if (periodicity !== 'monthly') return clean;
+        if (/20[0-9]{2}-[0-9]{2}-?$/.test(clean)) return clean.endsWith('-') ? clean : clean + '-';
+        if (/20[0-9]{2}-?$/.test(clean)) return clean.replace(/(20[0-9]{2})-?$/, '$1-12-');
+        return (clean.endsWith('-') ? clean : clean + '-') + '2026-12-';
+      }
+
       function populateFiscalForm() {
         const c = state.clinic || {};
         draftLogoDataUrl = c.logoDataUrl || '';
@@ -857,7 +951,12 @@ ${renderCoreRuntimeJs()}
         document.getElementById('cl-diff-sectors').checked = c.differentiatedSectors !== undefined ? !!c.differentiatedSectors : true;
         document.getElementById('cl-common-expenses').value = c.commonExpensesRule || 'Imputación directa por sector + prorrata general en comunes';
         document.getElementById('cl-prorrata').value = c.provisionalProrrata !== undefined ? String(c.provisionalProrrata) : '100';
-        document.getElementById('cl-sep-series').checked = c.separateSeriesByActivity !== undefined ? !!c.separateSeriesByActivity : true;
+        const useByActivity = c.separateSeriesByActivity !== undefined ? !!c.separateSeriesByActivity : true;
+        document.getElementById('cl-series-mode-activity').checked = useByActivity;
+        document.getElementById('cl-series-mode-single').checked = !useByActivity;
+        const periodicity = c.seriesPeriodicity === 'monthly' ? 'monthly' : 'annual';
+        document.getElementById('cl-series-period-monthly').checked = periodicity === 'monthly';
+        document.getElementById('cl-series-period-annual').checked = periodicity !== 'monthly';
         document.getElementById('cl-fiscal-notes').value = c.fiscalNotes || '';
         updateLegalFormHint(legalForm);
         renderActivitiesEditor();
@@ -958,7 +1057,8 @@ ${renderCoreRuntimeJs()}
           differentiatedSectors: !!document.getElementById('cl-diff-sectors').checked,
           commonExpensesRule: document.getElementById('cl-common-expenses').value,
           provisionalProrrata: Number.isFinite(prorrataRaw) ? Math.max(0, Math.min(100, prorrataRaw)) : 100,
-          separateSeriesByActivity: !!document.getElementById('cl-sep-series').checked,
+          separateSeriesByActivity: !!document.getElementById('cl-series-mode-activity')?.checked,
+          seriesPeriodicity: document.getElementById('cl-series-period-monthly')?.checked ? 'monthly' : 'annual',
           fiscalNotes: document.getElementById('cl-fiscal-notes').value.trim(),
           economicActivities: readActivitiesFromForm(),
         };
@@ -1180,9 +1280,10 @@ ${renderCoreRuntimeJs()}
         if (!showSummary) return;
 
         const activeActs = (d.economicActivities || []).filter(a => a.enabled);
-        const seriesText = (d.differentiatedSectors && d.separateSeriesByActivity)
-          ? (activeActs.map(a => a.invoicePrefix || d.invoicePrefix || 'F-').join(' · ') || '—')
-          : (d.invoicePrefix || 'F-2026-');
+        const periodicityLabel = d.seriesPeriodicity === 'monthly' ? 'Mensuales' : 'Anuales';
+        const seriesText = (d.separateSeriesByActivity && activeActs.length)
+          ? activeActs.map(a => formatSeriesPrefix(a.invoicePrefix || d.invoicePrefix || 'F-2026-', d.seriesPeriodicity)).join(' · ')
+          : formatSeriesPrefix(d.invoicePrefix || 'F-2026-', d.seriesPeriodicity);
 
         card.innerHTML = \`
           <div class="flex items-center justify-between gap-2">
@@ -1192,6 +1293,7 @@ ${renderCoreRuntimeJs()}
 
           <div class="space-y-1.5 text-body-sm">
             <p class="flex justify-between gap-2"><span class="text-light-outline">Titularidad:</span><span class="text-light-on-surface text-right font-medium truncate">\${escHtml((d.legalForm || '').split('(')[0].trim() || '—')}</span></p>
+            <p class="flex justify-between gap-2"><span class="text-light-outline">Modo series:</span><span class="text-light-on-surface text-right">\${d.separateSeriesByActivity ? 'Diferenciadas' : 'Serie única'} · \${periodicityLabel}</span></p>
             <p class="flex justify-between gap-2"><span class="text-light-outline">Series facturas:</span><span class="font-mono text-label-sm text-light-on-surface text-right">\${escHtml(seriesText)}</span></p>
             \${d.differentiatedSectors ? '<p class="flex justify-between gap-2"><span class="text-light-outline">Prorrata prov.:</span><span class="font-mono text-label-sm text-light-on-surface">' + escHtml(String(d.provisionalProrrata)) + ' %</span></p>' : ''}
           </div>
@@ -1228,9 +1330,11 @@ ${renderCoreRuntimeJs()}
           const d = readDraftClinicFromForm();
           const regLine = formatRegistryLine(d.sanitaryRegistry, d.nimaCode);
           const activeActs = (d.economicActivities || []).filter(a => a.enabled);
-          const invSeriesPreview = (d.differentiatedSectors && d.separateSeriesByActivity && activeActs.length)
-            ? activeActs.map(a => a.invoicePrefix || d.invoicePrefix || 'F-').join(', ')
-            : (d.invoicePrefix || 'F-');
+          const invSeriesPreview = (d.separateSeriesByActivity && activeActs.length)
+            ? activeActs.map(a => formatSeriesPrefix(a.invoicePrefix || d.invoicePrefix || 'F-2026-', d.seriesPeriodicity)).join(', ')
+            : formatSeriesPrefix(d.invoicePrefix || 'F-2026-', d.seriesPeriodicity);
+          const quoteSeriesPreview = formatSeriesPrefix(d.quotePrefix || 'P-2026-', d.seriesPeriodicity);
+          const periodTag = d.seriesPeriodicity === 'monthly' ? 'Mensuales' : 'Anuales';
 
           panel.innerHTML = \`
             <div class="space-y-0.5">
@@ -1255,7 +1359,7 @@ ${renderCoreRuntimeJs()}
               </div>
               <div class="pt-gutter-xs border-t border-light-outline-variant space-y-0.5 text-[11px] text-light-outline">
                 \${d.iban ? '<p class="font-mono truncate">IBAN: ' + escHtml(d.iban) + '</p>' : ''}
-                <p class="font-mono">Series: \${escHtml(invSeriesPreview)} / \${escHtml(d.quotePrefix || 'P-')}</p>
+                <p class="font-mono">Series (\${periodTag}): \${escHtml(invSeriesPreview)} / \${escHtml(quoteSeriesPreview)}</p>
                 \${d.invoiceFooter ? '<p class="pt-1 leading-snug italic line-clamp-3">' + escHtml(d.invoiceFooter) + '</p>' : ''}
               </div>
             </div>
@@ -1270,8 +1374,10 @@ ${renderCoreRuntimeJs()}
             const curRegLine = formatRegistryLine(cur.sanitaryRegistry, cur.nimaCode);
             const prevLogo = state.clinic.logoDataUrl;
             state.clinic.logoDataUrl = cur.logoDataUrl;
+            const sampleActs = (cur.economicActivities || []).filter(a => a.enabled);
+            const samplePrefixRaw = (cur.separateSeriesByActivity && sampleActs.length) ? (sampleActs[0].invoicePrefix || cur.invoicePrefix || 'F-2026-') : (cur.invoicePrefix || 'F-2026-');
             openPreviewModal({
-              title: 'Factura de muestra · ' + (cur.invoicePrefix || 'F-2026-') + '1043',
+              title: 'Factura de muestra · ' + formatSeriesPrefix(samplePrefixRaw, cur.seriesPeriodicity) + '1043',
               subtitle: cur.legalName + ' · NIF/CIF ' + cur.cif + ' · ' + cur.address,
               html: \`
                 <div class="grid grid-cols-2 gap-gutter-md p-gutter-md rounded bg-light-surface-container-low border border-light-outline-variant text-body-sm">
