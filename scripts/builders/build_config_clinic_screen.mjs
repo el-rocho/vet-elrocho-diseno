@@ -512,11 +512,14 @@ ${renderCoreRuntimeJs()}
         const map = {
           'Consulta': 'Consulta',
           'Quirófano': 'Quirófano',
-          'Curas / Diagnóstico': 'Curas',
-          'Laboratorio / Rayos X': 'Imagen / Lab.',
+          'Enfermería / Curas': 'Enfermería',
+          'Laboratorio': 'Laboratorio',
+          'Rayos X': 'Rayos X',
+          'Ecografías': 'Ecografías',
           'Fisioterapia / Rehabilitación': 'Fisioterapia',
           'Hospitalización': 'Hospitaliz.',
-          'Recepción / Administración': 'Recepción',
+          'Recepción': 'Recepción',
+          'Administración': 'Admin.',
           'Peluquería / Bienestar': 'Peluquería',
           'Otra zona': 'Otras',
         };
@@ -526,7 +529,7 @@ ${renderCoreRuntimeJs()}
       function roomTypeBadgeClass(type) {
         if (type === 'Consulta') return 'bg-light-secondary-container text-light-on-secondary-container';
         if (type === 'Quirófano') return 'bg-light-error-container text-light-on-error-container';
-        if (type === 'Curas / Diagnóstico' || type === 'Laboratorio / Rayos X') return 'bg-status-consulting-bg text-status-consulting-fg';
+        if (type === 'Enfermería / Curas' || type === 'Laboratorio' || type === 'Rayos X' || type === 'Ecografías') return 'bg-status-consulting-bg text-status-consulting-fg';
         if (type === 'Fisioterapia / Rehabilitación') return 'bg-status-confirmed-bg text-status-confirmed-fg';
         if (type === 'Hospitalización') return 'bg-status-waiting-bg text-status-waiting-fg';
         return 'bg-light-surface-container text-light-on-surface-variant';

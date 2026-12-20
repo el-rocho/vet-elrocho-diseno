@@ -34,11 +34,14 @@ export const CANONICAL_SEED = {
   roomTypes: [
     { id: "rt-con", name: "Consulta" },
     { id: "rt-qui", name: "Quirófano" },
-    { id: "rt-cur", name: "Curas / Diagnóstico" },
-    { id: "rt-img", name: "Laboratorio / Rayos X" },
+    { id: "rt-cur", name: "Enfermería / Curas" },
+    { id: "rt-lab", name: "Laboratorio" },
+    { id: "rt-rx", name: "Rayos X" },
+    { id: "rt-eco", name: "Ecografías" },
     { id: "rt-fis", name: "Fisioterapia / Rehabilitación" },
     { id: "rt-hos", name: "Hospitalización" },
-    { id: "rt-rec", name: "Recepción / Administración" },
+    { id: "rt-rec", name: "Recepción" },
+    { id: "rt-adm", name: "Administración" },
     { id: "rt-pel", name: "Peluquería / Bienestar" },
     { id: "rt-otr", name: "Otra zona" },
   ],
@@ -47,11 +50,11 @@ export const CANONICAL_SEED = {
     { id: "room-2", name: "Consulta 2", type: "Consulta", bookableInAgenda: true, active: true, notes: "Medicina interna y seguimiento clínico." },
     { id: "room-8", name: "Consulta felinos", type: "Consulta", bookableInAgenda: true, active: true, notes: "Consulta cat-friendly libre de estrés con feromonas y báscula felina." },
     { id: "room-3", name: "Quirófano", type: "Quirófano", bookableInAgenda: true, active: true, notes: "Cirugía, odontología y anestesia inhalatoria con monitorización." },
-    { id: "room-4", name: "Sala de Curas", type: "Curas / Diagnóstico", bookableInAgenda: true, active: true, notes: "Curas, retirada de puntos, extracciones, vacunas y laboratorio interno." },
-    { id: "room-9", name: "Rayos X e imagen", type: "Laboratorio / Rayos X", bookableInAgenda: true, active: true, notes: "Radiografía digital directa, ecografía abdominal y ecocardiografía." },
+    { id: "room-4", name: "Sala de Curas", type: "Enfermería / Curas", bookableInAgenda: true, active: true, notes: "Curas, retirada de puntos, extracciones, vacunas y preparación clínica." },
+    { id: "room-9", name: "Rayos X e imagen", type: "Rayos X", bookableInAgenda: true, active: true, notes: "Radiografía digital directa, ecografía abdominal y ecocardiografía." },
     { id: "room-10", name: "Fisioterapia", type: "Fisioterapia / Rehabilitación", bookableInAgenda: true, active: true, notes: "Láser terapéutico, hidroterapia, ejercicios asistidos y rehabilitación funcional." },
     { id: "room-5", name: "Hospitalización", type: "Hospitalización", bookableInAgenda: false, active: true, notes: "Área de jaulas, fluidoterapia y vigilancia clínica." },
-    { id: "room-6", name: "Recepción", type: "Recepción / Administración", bookableInAgenda: false, active: true, notes: "Atención al cliente, mostrador de ventas, caja y archivo." },
+    { id: "room-6", name: "Recepción", type: "Recepción", bookableInAgenda: false, active: true, notes: "Atención al cliente, mostrador de ventas, caja y citas." },
     { id: "room-7", name: "Peluquería", type: "Peluquería / Bienestar", bookableInAgenda: true, active: true, notes: "Baños terapéuticos, higiene y estética canina y felina." },
   ],
   staff: [
@@ -3467,6 +3470,38 @@ export function renderCoreRuntimeJs() {
                   }
                 });
                 parsed._roomsSeedV2Migrated = true;
+                dirty = true;
+              }
+              if (!parsed._roomTypesV2Migrated) {
+                (parsed.rooms || []).forEach(r => {
+                  if (r.type === 'Curas / Diagnóstico') r.type = 'Enfermería / Curas';
+                  else if (r.type === 'Laboratorio / Rayos X') r.type = /lab/i.test(r.name || '') ? 'Laboratorio' : 'Rayos X';
+                  else if (r.type === 'Recepción / Administración') r.type = /admin|despacho|oficina/i.test(r.name || '') ? 'Administración' : 'Recepción';
+                });
+                const nextTypes = [];
+                const pushUnique = (item) => {
+                  if (!nextTypes.some(x => x.name.toLowerCase() === item.name.toLowerCase())) nextTypes.push(item);
+                };
+                (parsed.roomTypes || []).forEach(t => {
+                  if (t.name === 'Curas / Diagnóstico') {
+                    pushUnique({ id: t.id || 'rt-cur', name: 'Enfermería / Curas' });
+                  } else if (t.name === 'Laboratorio / Rayos X') {
+                    pushUnique({ id: 'rt-lab', name: 'Laboratorio' });
+                    pushUnique({ id: 'rt-rx', name: 'Rayos X' });
+                    pushUnique({ id: 'rt-eco', name: 'Ecografías' });
+                  } else if (t.name === 'Recepción / Administración') {
+                    pushUnique({ id: 'rt-rec', name: 'Recepción' });
+                    pushUnique({ id: 'rt-adm', name: 'Administración' });
+                  } else {
+                    pushUnique(t);
+                  }
+                });
+                ['Enfermería / Curas', 'Laboratorio', 'Rayos X', 'Ecografías', 'Recepción', 'Administración'].forEach(reqName => {
+                  const seedT = SEED_DATA.roomTypes.find(x => x.name === reqName);
+                  if (seedT) pushUnique(clone(seedT));
+                });
+                parsed.roomTypes = nextTypes;
+                parsed._roomTypesV2Migrated = true;
                 dirty = true;
               }
               if (dirty) saveState(parsed);
