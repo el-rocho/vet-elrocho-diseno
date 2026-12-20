@@ -2550,7 +2550,7 @@ ${indent}</a>`;
 
   const navHtml = items.map((item) => renderNavEntry(item, "            ")).join("\n");
 
-  const isEquipoOpen = activeKey === "personal" || activeKey === "horario";
+  const isEquipoOpen = activeKey === "personal" || activeKey === "horario" || activeKey === "descanso";
   const isAlmacenOpen = activeKey === "proveedores" || activeKey === "medicamentos" || activeKey === "productos";
   const isConfigOpen = activeKey === "clinica" || activeKey === "razas" || activeKey === "usuarios";
   const isMoreOpen = activeKey === "lote" || activeKey === "servicios" || isEquipoOpen || isAlmacenOpen || isConfigOpen;
@@ -2577,9 +2577,7 @@ ${subHtml}
   const equipoItems = [
     { key: "personal", label: "Personal", icon: "person", href: "../equipo-personal/EquipoPersonal.html" },
     { key: "horario", label: "Horario", icon: "schedule", href: "../equipo-horario/EquipoHorario.html" },
-    { key: "vacaciones", label: "Vacaciones", icon: "beach_access", disabled: true },
-    { key: "ausencias", label: "Ausencias", icon: "event_busy", disabled: true },
-    { key: "festivos", label: "Festivos", icon: "celebration", disabled: true },
+    { key: "descanso", label: "Descanso", icon: "event_available", href: "../equipo-descanso/EquipoDescanso.html" },
   ];
 
   const almacenItems = [

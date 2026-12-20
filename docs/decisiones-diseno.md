@@ -217,3 +217,9 @@ El protocolo operativo paso a paso (con comandos exactos) está centralizado en 
 
 - Horario semanal por empleado registrado: siete días, varios tramos, días libres, copia del lunes a martes–viernes y resumen de horas. Se validan horas completas, ordenadas y sin solapamientos; cada tramo comienza y termina el mismo día.
 - Los cambios se guardan por identificador de empleado en `state.staffSchedules`. El horario de un empleado de baja se conserva en consulta. Esta configuración no modifica todavía la disponibilidad de citas ni gestiona excepciones, vacaciones o ausencias.
+
+## 14. Copia de horarios y Equipo · Descanso
+
+- Horario permite copiar el horario guardado de otro empleado al borrador del empleado seleccionado, con confirmación si se sustituyen tramos y guardado explícito posterior.
+- Las entradas anteriores de Vacaciones, Ausencias y Festivos se reúnen en `Equipo → Descanso`, con tres pestañas. Vacaciones y ausencias se vinculan al empleado y a un intervalo de fechas; los festivos son fechas de la clínica. Los registros admiten consulta, alta, edición y eliminación y se conservan en `state.restEvents`.
+- Los registros de descanso todavía no alteran automáticamente la disponibilidad en Agenda.

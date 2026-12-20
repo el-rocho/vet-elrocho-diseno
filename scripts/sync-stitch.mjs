@@ -47,6 +47,7 @@ const knownMap = {
   node_4409579278709740268: "screens/caja/Caja.html",
   node_3079381678561822194: "screens/equipo-personal/EquipoPersonal.html",
   node_14395479941624239541: "screens/equipo-horario/EquipoHorario.html",
+  node_12984697039245942380: "screens/equipo-descanso/EquipoDescanso.html",
   node_15141990388761942962: "screens/servicios/Servicios.html",
   node_9090115715033007078: "screens/proveedores/Proveedores.html",
   node_11728400458871861483: "screens/configuracion-clinica/ConfiguracionClinica.html",
