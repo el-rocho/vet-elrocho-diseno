@@ -175,38 +175,54 @@ ${renderHeader()}
                   </div>
                 </div>
 
-                <!-- PESTAÑA 2: Actividades económicas, sectores diferenciados y facturación -->
+                <!-- PESTAÑA 2: Forma jurídica, actividades económicas, sectores diferenciados y facturación -->
                 <div id="clinic-panel-activities" role="tabpanel" aria-labelledby="clinic-tab-activities" hidden class="space-y-gutter-lg">
-                  <!-- Bloque A: Actividades económicas activables (Veterinaria, Tienda de mascotas, Peluquería de mascotas) -->
-                  <div class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-lg space-y-gutter-md">
-                    <div class="flex flex-wrap items-start justify-between gap-2">
-                      <div>
-                        <h2 class="font-headline text-title-md text-light-on-surface">Actividades económicas del centro</h2>
-                        <p class="text-[12px] leading-[16px] font-normal text-light-outline mt-0.5">Activa o desactiva las actividades dadas de alta en Hacienda (Modelo 036/037) y define su código CNAE, epígrafe IAE y régimen fiscal.</p>
-                      </div>
-                      <span id="cl-activities-active-pill" class="px-2 py-0.5 rounded-sm bg-light-secondary-container text-light-on-secondary-container font-mono text-label-sm shrink-0">3 de 3 activas</span>
-                    </div>
-
-                    <div id="cl-activities-list" class="space-y-gutter-md"></div>
-                  </div>
-
-                  <!-- Bloque B: Sectores diferenciados de IVA y encuadre fiscal -->
+                  <!-- Bloque 1: Forma jurídica (condiciona regímenes fiscales y opciones disponibles) -->
                   <div class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-lg space-y-gutter-md">
                     <div>
-                      <h2 class="font-headline text-title-md text-light-on-surface">Sectores diferenciados de IVA y régimen general</h2>
-                      <p class="text-[12px] leading-[16px] font-normal text-light-outline mt-0.5">Configura la titularidad fiscal y si las actividades activas tributan como sectores diferenciados a efectos de IVA.</p>
+                      <h2 class="font-headline text-title-md text-light-on-surface">Forma jurídica y titularidad fiscal</h2>
+                      <p class="text-[12px] leading-[16px] font-normal text-light-outline mt-0.5">Selecciona cómo opera jurídicamente la clínica. Al cambiarla, se adaptan automáticamente los regímenes de IRPF / Sociedades, recargo de equivalencia y retenciones disponibles.</p>
                     </div>
-
-                    <div class="grid grid-cols-1 gap-gutter-md">
+                    <div class="space-y-gutter-sm">
                       <div>
-                        <label for="cl-legal-form" class="block text-label-md text-light-on-surface mb-1">Forma jurídica / Titularidad fiscal</label>
+                        <label for="cl-legal-form" class="block text-label-md text-light-on-surface mb-1">Forma jurídica de la clínica</label>
                         <select id="cl-legal-form" class="w-full h-9 px-gutter-md rounded bg-light-surface-container-low border border-light-outline-variant text-body-sm text-light-on-surface">
                           <option value="Sociedad mercantil / S.L. / S.L.P. (Impuesto sobre Sociedades)">Sociedad mercantil / S.L. / S.L.P. (Impuesto sobre Sociedades)</option>
                           <option value="Autónomo / Persona física (IRPF)">Autónomo / Persona física (IRPF)</option>
                           <option value="Comunidad de bienes / Sociedad civil (Atribución de rentas)">Comunidad de bienes / Sociedad civil (Atribución de rentas)</option>
                         </select>
                       </div>
+                      <div id="cl-legal-form-hint" class="p-gutter-sm rounded border border-light-outline-variant bg-light-surface-container-low/50 text-[12px] leading-[17px] font-normal text-light-on-surface-variant flex items-start gap-2"></div>
+                    </div>
+                  </div>
 
+                  <!-- Bloque 2: Actividades económicas activables (Veterinaria, Tienda de mascotas, Peluquería de mascotas) -->
+                  <div class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-lg space-y-gutter-md">
+                    <div class="flex flex-wrap items-start justify-between gap-2">
+                      <div>
+                        <h2 class="font-headline text-title-md text-light-on-surface">Actividades económicas del centro</h2>
+                        <p class="text-[12px] leading-[16px] font-normal text-light-outline mt-0.5">Activa o desactiva las actividades dadas de alta en Hacienda (Modelo 036/037) y configura su código CNAE, epígrafe IAE y régimen fiscal.</p>
+                      </div>
+                      <div class="flex flex-wrap items-center gap-gutter-sm shrink-0">
+                        <span id="cl-activities-active-pill" class="px-2 py-0.5 rounded-sm bg-light-secondary-container text-light-on-secondary-container font-mono text-label-sm">3 de 3 activas</span>
+                        <button type="button" id="cl-reset-activities-btn" class="h-8 px-gutter-md rounded border border-light-outline-variant bg-light-surface-container-lowest text-label-md text-light-on-surface hover:bg-light-surface-container-low inline-flex items-center gap-1">
+                          <span class="material-symbols-outlined text-[16px]">restart_alt</span>
+                          <span>Restaurar valores por defecto</span>
+                        </button>
+                      </div>
+                    </div>
+
+                    <div id="cl-activities-list" class="space-y-gutter-md"></div>
+                  </div>
+
+                  <!-- Bloque 3: Sectores diferenciados de IVA -->
+                  <div class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-lg space-y-gutter-md">
+                    <div>
+                      <h2 class="font-headline text-title-md text-light-on-surface">Sectores diferenciados de IVA</h2>
+                      <p class="text-[12px] leading-[16px] font-normal text-light-outline mt-0.5">Indica si las actividades activas pertenecen a sectores diferenciados a efectos de deducción y liquidación de IVA.</p>
+                    </div>
+
+                    <div class="grid grid-cols-1 gap-gutter-md">
                       <label for="cl-diff-sectors" class="flex items-start gap-2.5 p-gutter-md rounded border border-light-outline-variant bg-light-surface-container-low/50 cursor-pointer">
                         <input id="cl-diff-sectors" type="checkbox" class="mt-0.5 rounded border-light-outline-variant text-light-primary focus:ring-light-primary/30" />
                         <span>
@@ -247,7 +263,7 @@ ${renderHeader()}
                     </div>
                   </div>
 
-                  <!-- Bloque C: Facturación y textos legales -->
+                  <!-- Bloque 4: Facturación y textos legales -->
                   <div class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-lg space-y-gutter-md">
                     <div>
                       <h2 class="font-headline text-title-md text-light-on-surface">Facturación y textos legales</h2>
@@ -416,6 +432,10 @@ ${renderCoreRuntimeJs()}
       let selectedRoomId = (state.rooms && state.rooms[0] ? state.rooms[0].id : null);
       let draftLogoDataUrl = (state.clinic && state.clinic.logoDataUrl) || '';
 
+      const LEGAL_FORM_COMPANY = 'Sociedad mercantil / S.L. / S.L.P. (Impuesto sobre Sociedades)';
+      const LEGAL_FORM_FREELANCER = 'Autónomo / Persona física (IRPF)';
+      const LEGAL_FORM_CB = 'Comunidad de bienes / Sociedad civil (Atribución de rentas)';
+
       const ACTIVITY_META = {
         vet: { name: 'Veterinaria', icon: 'stethoscope', subtitle: 'Consultas, cirugía, diagnóstico por imagen, hospitalización y medicina preventiva' },
         shop: { name: 'Tienda de mascotas', icon: 'shopping_bag', subtitle: 'Comercio al por menor de alimentación, dietas, accesorios y productos para mascotas' },
@@ -426,10 +446,14 @@ ${renderCoreRuntimeJs()}
         'Sección 1ª (Empresarial)',
         'Sección 2ª (Profesional)',
       ];
-      const IVA_REGIMES = [
+      const IVA_REGIMES_ALL = [
         'Régimen general',
         'Recargo de equivalencia',
         'Régimen simplificado',
+        'Exento / No sujeto',
+      ];
+      const IVA_REGIMES_COMPANY = [
+        'Régimen general',
         'Exento / No sujeto',
       ];
       const DEFAULT_IVA_OPTIONS = [
@@ -438,8 +462,10 @@ ${renderCoreRuntimeJs()}
         'Mixto (10 % / 21 %)',
         '0 % (Exento)',
       ];
-      const DIRECT_TAX_REGIMES = [
+      const DIRECT_TAX_COMPANY = [
         'Impuesto sobre Sociedades (IS)',
+      ];
+      const DIRECT_TAX_IRPF = [
         'IRPF · Estimación directa simplificada',
         'IRPF · Estimación directa normal',
         'IRPF · Estimación objetiva (Módulos)',
@@ -460,6 +486,46 @@ ${renderCoreRuntimeJs()}
         + '</svg>'
       );
 
+      function isCompanyLegalForm(legalForm) {
+        return legalForm === LEGAL_FORM_COMPANY;
+      }
+
+      function getDefaultsForLegalForm(legalForm) {
+        if (legalForm === LEGAL_FORM_FREELANCER) {
+          return {
+            differentiatedSectors: true,
+            commonExpensesRule: 'Imputación directa por sector + prorrata general en comunes',
+            provisionalProrrata: 100,
+            separateSeriesByActivity: true,
+            activities: [
+              { id: 'vet', name: 'Veterinaria', icon: 'stethoscope', enabled: true, isPrimary: true, cnae: '7500', cnaeLabel: 'Actividades veterinarias', iae: '013', iaeSection: 'Sección 2ª (Profesional)', ivaRegime: 'Régimen general', defaultIva: '21 % (General)', directTaxRegime: 'IRPF · Estimación directa simplificada', irpfWithholding: '15 % (Profesional general)', invoicePrefix: 'FV-2026-', startDate: '2020-03-01' },
+              { id: 'shop', name: 'Tienda de mascotas', icon: 'shopping_bag', enabled: true, isPrimary: false, cnae: '4776', cnaeLabel: 'Comercio al por menor de animales de compañía y artículos', iae: '659.7', iaeSection: 'Sección 1ª (Empresarial)', ivaRegime: 'Recargo de equivalencia', defaultIva: 'Mixto (10 % / 21 %)', directTaxRegime: 'IRPF · Estimación directa simplificada', irpfWithholding: 'No aplica (0 %)', invoicePrefix: 'FT-2026-', startDate: '2020-03-01' },
+              { id: 'grooming', name: 'Peluquería de mascotas', icon: 'content_cut', enabled: true, isPrimary: false, cnae: '9699', cnaeLabel: 'Otros servicios personales n.c.o.p.', iae: '979.4', iaeSection: 'Sección 1ª (Empresarial)', ivaRegime: 'Régimen general', defaultIva: '21 % (General)', directTaxRegime: 'IRPF · Estimación directa simplificada', irpfWithholding: 'No aplica (0 %)', invoicePrefix: 'FP-2026-', startDate: '2021-06-01' },
+            ],
+          };
+        }
+        if (legalForm === LEGAL_FORM_CB) {
+          return {
+            differentiatedSectors: true,
+            commonExpensesRule: 'Imputación directa por sector + prorrata general en comunes',
+            provisionalProrrata: 100,
+            separateSeriesByActivity: true,
+            activities: [
+              { id: 'vet', name: 'Veterinaria', icon: 'stethoscope', enabled: true, isPrimary: true, cnae: '7500', cnaeLabel: 'Actividades veterinarias', iae: '945', iaeSection: 'Sección 1ª (Empresarial)', ivaRegime: 'Régimen general', defaultIva: '21 % (General)', directTaxRegime: 'IRPF · Estimación directa simplificada', irpfWithholding: 'No aplica (0 %)', invoicePrefix: 'FV-2026-', startDate: '2020-03-01' },
+              { id: 'shop', name: 'Tienda de mascotas', icon: 'shopping_bag', enabled: true, isPrimary: false, cnae: '4776', cnaeLabel: 'Comercio al por menor de animales de compañía y artículos', iae: '659.7', iaeSection: 'Sección 1ª (Empresarial)', ivaRegime: 'Recargo de equivalencia', defaultIva: 'Mixto (10 % / 21 %)', directTaxRegime: 'IRPF · Estimación directa simplificada', irpfWithholding: 'No aplica (0 %)', invoicePrefix: 'FT-2026-', startDate: '2020-03-01' },
+              { id: 'grooming', name: 'Peluquería de mascotas', icon: 'content_cut', enabled: true, isPrimary: false, cnae: '9699', cnaeLabel: 'Otros servicios personales n.c.o.p.', iae: '979.4', iaeSection: 'Sección 1ª (Empresarial)', ivaRegime: 'Régimen general', defaultIva: '21 % (General)', directTaxRegime: 'IRPF · Estimación directa simplificada', irpfWithholding: 'No aplica (0 %)', invoicePrefix: 'FP-2026-', startDate: '2021-06-01' },
+            ],
+          };
+        }
+        return {
+          differentiatedSectors: false,
+          commonExpensesRule: 'Imputación directa por sector + prorrata general en comunes',
+          provisionalProrrata: 100,
+          separateSeriesByActivity: false,
+          activities: clone(SEED_DATA.clinic.economicActivities),
+        };
+      }
+
       function getClinicActivitiesSeed() {
         const current = (state.clinic && Array.isArray(state.clinic.economicActivities) && state.clinic.economicActivities.length)
           ? state.clinic.economicActivities
@@ -471,15 +537,35 @@ ${renderCoreRuntimeJs()}
       }
 
       function renderOptions(list, selected) {
-        return list.map(opt => \`<option value="\${escHtml(opt)}"\${opt === selected ? ' selected' : ''}>\${escHtml(opt)}</option>\`).join('');
+        const val = list.includes(selected) ? selected : list[0];
+        return list.map(opt => \`<option value="\${escHtml(opt)}"\${opt === val ? ' selected' : ''}>\${escHtml(opt)}</option>\`).join('');
       }
 
-      function renderActivitiesEditor() {
-        const list = getClinicActivitiesSeed();
+      function updateLegalFormHint(legalForm) {
+        const el = document.getElementById('cl-legal-form-hint');
+        if (!el) return;
+        if (legalForm === LEGAL_FORM_COMPANY) {
+          el.innerHTML = '<span class="material-symbols-outlined text-[18px] text-light-primary shrink-0 mt-0.5">business</span><span><strong>Sociedad mercantil (S.L. / S.L.P.):</strong> tributa por <strong>Impuesto sobre Sociedades (IS)</strong>, no aplica retención de IRPF en facturas emitidas y queda <strong>excluida del recargo de equivalencia</strong> (Art. 148 LIVA), por lo que <em>Tienda de mascotas</em> tributa en Régimen general.</span>';
+        } else if (legalForm === LEGAL_FORM_FREELANCER) {
+          el.innerHTML = '<span class="material-symbols-outlined text-[18px] text-light-primary shrink-0 mt-0.5">person</span><span><strong>Autónomo / Persona física (IRPF):</strong> <em>Tienda de mascotas</em> entra por defecto en <strong>Recargo de equivalencia</strong> (obligatorio Art. 148 LIVA), activando sectores diferenciados si convive con Veterinaria o Peluquería. La retención IRPF profesional (15 % / 7 %) aplica únicamente en facturas a empresas, profesionales o entidades, nunca a particulares.</span>';
+        } else {
+          el.innerHTML = '<span class="material-symbols-outlined text-[18px] text-light-primary shrink-0 mt-0.5">groups</span><span><strong>Comunidad de bienes / Sociedad civil:</strong> atribución de rentas en <strong>IRPF</strong> cuando todos los socios son personas físicas. En ese caso, <em>Tienda de mascotas</em> tributa por defecto en <strong>Recargo de equivalencia</strong> (Art. 148 LIVA).</span>';
+        }
+      }
+
+      function renderActivitiesEditor(customList) {
+        const legalForm = document.getElementById('cl-legal-form')?.value || (state.clinic && state.clinic.legalForm) || LEGAL_FORM_COMPANY;
+        const companyMode = isCompanyLegalForm(legalForm);
+        const ivaOptions = companyMode ? IVA_REGIMES_COMPANY : IVA_REGIMES_ALL;
+        const directTaxOptions = companyMode ? DIRECT_TAX_COMPANY : DIRECT_TAX_IRPF;
+        const list = customList || getClinicActivitiesSeed();
         const container = document.getElementById('cl-activities-list');
+
         container.innerHTML = list.map(act => {
           const meta = ACTIVITY_META[act.id] || { name: act.name, icon: 'work', subtitle: '' };
           const on = act.enabled !== false;
+          const irpfDisabled = companyMode;
+          const irpfVal = companyMode ? 'No aplica (0 %)' : (act.irpfWithholding || IRPF_WITHHOLDINGS[0]);
           return \`
             <div data-act-card="\${act.id}" class="rounded-md border transition-colors \${on ? 'border-light-outline-variant bg-light-surface-container-lowest' : 'border-light-outline-variant/70 bg-light-surface-container-low/50'}">
               <div class="px-gutter-md py-gutter-sm flex flex-wrap items-center justify-between gap-gutter-sm \${on ? 'border-b border-light-outline-variant bg-light-surface-container-low/40' : ''}">
@@ -521,7 +607,7 @@ ${renderCoreRuntimeJs()}
                 <div>
                   <label for="act-\${act.id}-iva-regime" class="block text-label-sm text-light-on-surface mb-1">Régimen fiscal de IVA</label>
                   <select id="act-\${act.id}-iva-regime" class="w-full h-9 px-gutter-sm rounded bg-light-surface-container-low border border-light-outline-variant text-body-sm text-light-on-surface">
-                    \${renderOptions(IVA_REGIMES, act.ivaRegime || IVA_REGIMES[0])}
+                    \${renderOptions(ivaOptions, act.ivaRegime || ivaOptions[0])}
                   </select>
                 </div>
                 <div>
@@ -532,14 +618,14 @@ ${renderCoreRuntimeJs()}
                 </div>
                 <div>
                   <label for="act-\${act.id}-direct-tax" class="block text-label-sm text-light-on-surface mb-1">Régimen IRPF / Sociedades</label>
-                  <select id="act-\${act.id}-direct-tax" class="w-full h-9 px-gutter-sm rounded bg-light-surface-container-low border border-light-outline-variant text-body-sm text-light-on-surface">
-                    \${renderOptions(DIRECT_TAX_REGIMES, act.directTaxRegime || DIRECT_TAX_REGIMES[0])}
+                  <select id="act-\${act.id}-direct-tax" \${companyMode ? 'disabled title="Las sociedades mercantiles tributan obligatoriamente por Impuesto sobre Sociedades"' : ''} class="w-full h-9 px-gutter-sm rounded bg-light-surface-container-low border border-light-outline-variant text-body-sm text-light-on-surface disabled:opacity-70 disabled:cursor-not-allowed">
+                    \${renderOptions(directTaxOptions, act.directTaxRegime || directTaxOptions[0])}
                   </select>
                 </div>
                 <div>
-                  <label for="act-\${act.id}-irpf" class="block text-label-sm text-light-on-surface mb-1">Retención IRPF aplicable</label>
-                  <select id="act-\${act.id}-irpf" class="w-full h-9 px-gutter-sm rounded bg-light-surface-container-low border border-light-outline-variant text-body-sm text-light-on-surface">
-                    \${renderOptions(IRPF_WITHHOLDINGS, act.irpfWithholding || IRPF_WITHHOLDINGS[0])}
+                  <label for="act-\${act.id}-irpf" class="block text-label-sm text-light-on-surface mb-1" title="Solo aplica en facturas de actividades profesionales emitidas a empresas, profesionales o entidades (nunca a particulares).">Retención IRPF (solo empresas / ent.)</label>
+                  <select id="act-\${act.id}-irpf" \${irpfDisabled ? 'disabled title="Las sociedades mercantiles no aplican retención de IRPF en sus facturas emitidas"' : ''} class="w-full h-9 px-gutter-sm rounded bg-light-surface-container-low border border-light-outline-variant text-body-sm text-light-on-surface disabled:opacity-70 disabled:cursor-not-allowed">
+                    \${renderOptions(IRPF_WITHHOLDINGS, irpfVal)}
                   </select>
                 </div>
                 <div>
@@ -563,7 +649,39 @@ ${renderCoreRuntimeJs()}
         });
       }
 
+      function applyLegalFormDefaults({ preserveEnabled = true, showToastMsg = '' } = {}) {
+        const legalForm = document.getElementById('cl-legal-form').value;
+        const preset = getDefaultsForLegalForm(legalForm);
+        const current = preserveEnabled ? readActivitiesFromForm() : null;
+        const mergedActs = preset.activities.map(defAct => {
+          if (!current) return clone(defAct);
+          const cur = current.find(x => x.id === defAct.id);
+          return {
+            ...clone(defAct),
+            enabled: cur ? cur.enabled : defAct.enabled,
+            isPrimary: cur ? cur.isPrimary : defAct.isPrimary,
+            startDate: (cur && cur.startDate) ? cur.startDate : defAct.startDate,
+          };
+        });
+
+        renderActivitiesEditor(mergedActs);
+        const activeActs = mergedActs.filter(a => a.enabled);
+        const hasMixedIva = new Set(activeActs.map(a => a.ivaRegime)).size > 1;
+        document.getElementById('cl-diff-sectors').checked = preserveEnabled ? (preset.differentiatedSectors && hasMixedIva) : preset.differentiatedSectors;
+        document.getElementById('cl-common-expenses').value = preset.commonExpensesRule;
+        document.getElementById('cl-prorrata').value = String(preset.provisionalProrrata);
+        document.getElementById('cl-sep-series').checked = preserveEnabled ? (preset.separateSeriesByActivity && hasMixedIva) : preset.separateSeriesByActivity;
+        if (!preserveEnabled) document.getElementById('cl-fiscal-notes').value = '';
+
+        updateLegalFormHint(legalForm);
+        syncActivitiesUiState();
+        if (activeTab !== 'rooms') renderRightPanel();
+        if (showToastMsg && window.showGlobalToast) window.showGlobalToast(showToastMsg);
+      }
+
       function readActivitiesFromForm() {
+        const legalForm = document.getElementById('cl-legal-form')?.value || LEGAL_FORM_COMPANY;
+        const companyMode = isCompanyLegalForm(legalForm);
         const primaryRadio = document.querySelector('input[name="cl-primary-activity"]:checked');
         const primaryId = primaryRadio ? primaryRadio.value : '';
         return ['vet', 'shop', 'grooming'].map(id => {
@@ -579,10 +697,10 @@ ${renderCoreRuntimeJs()}
             cnaeLabel: (SEED_DATA.clinic.economicActivities.find(x => x.id === id) || {}).cnaeLabel || '',
             iae: (document.getElementById('act-' + id + '-iae')?.value || '').trim().toUpperCase(),
             iaeSection: document.getElementById('act-' + id + '-iae-section')?.value || IAE_SECTIONS[0],
-            ivaRegime: document.getElementById('act-' + id + '-iva-regime')?.value || IVA_REGIMES[0],
+            ivaRegime: document.getElementById('act-' + id + '-iva-regime')?.value || IVA_REGIMES_ALL[0],
             defaultIva: document.getElementById('act-' + id + '-default-iva')?.value || DEFAULT_IVA_OPTIONS[0],
-            directTaxRegime: document.getElementById('act-' + id + '-direct-tax')?.value || DIRECT_TAX_REGIMES[0],
-            irpfWithholding: document.getElementById('act-' + id + '-irpf')?.value || IRPF_WITHHOLDINGS[0],
+            directTaxRegime: document.getElementById('act-' + id + '-direct-tax')?.value || (companyMode ? DIRECT_TAX_COMPANY[0] : DIRECT_TAX_IRPF[0]),
+            irpfWithholding: companyMode ? 'No aplica (0 %)' : (document.getElementById('act-' + id + '-irpf')?.value || IRPF_WITHHOLDINGS[0]),
             invoicePrefix: (document.getElementById('act-' + id + '-series')?.value || '').trim().toUpperCase(),
             startDate: document.getElementById('act-' + id + '-start-date')?.value || '',
           };
@@ -617,7 +735,6 @@ ${renderCoreRuntimeJs()}
           }
         });
 
-        // Asegura que siempre haya una actividad principal marcada si existe alguna activa
         if (activeIds.length && !document.querySelector('input[name="cl-primary-activity"]:checked')) {
           const firstRadio = document.getElementById('act-' + activeIds[0] + '-primary');
           if (firstRadio) firstRadio.checked = true;
@@ -629,7 +746,6 @@ ${renderCoreRuntimeJs()}
         const tabPill = document.getElementById('activities-count-pill');
         if (tabPill) tabPill.textContent = String(activeIds.length);
 
-        // Panel condicional de sectores diferenciados + aviso orientativo
         const diffCb = document.getElementById('cl-diff-sectors');
         const diffPanel = document.getElementById('cl-diff-sectors-panel');
         if (diffCb && diffPanel) diffPanel.hidden = !diffCb.checked;
@@ -697,16 +813,34 @@ ${renderCoreRuntimeJs()}
         document.getElementById('cl-inv-prefix').value = c.invoicePrefix || 'F-2026-';
         document.getElementById('cl-quote-prefix').value = c.quotePrefix || 'P-2026-';
         document.getElementById('cl-footer').value = c.invoiceFooter || '';
-        document.getElementById('cl-legal-form').value = c.legalForm || 'Sociedad mercantil / S.L. / S.L.P. (Impuesto sobre Sociedades)';
+        const legalForm = c.legalForm || LEGAL_FORM_COMPANY;
+        document.getElementById('cl-legal-form').value = legalForm;
         document.getElementById('cl-diff-sectors').checked = !!c.differentiatedSectors;
         document.getElementById('cl-common-expenses').value = c.commonExpensesRule || 'Imputación directa por sector + prorrata general en comunes';
         document.getElementById('cl-prorrata').value = c.provisionalProrrata !== undefined ? String(c.provisionalProrrata) : '100';
         document.getElementById('cl-sep-series').checked = !!c.separateSeriesByActivity;
         document.getElementById('cl-fiscal-notes').value = c.fiscalNotes || '';
+        updateLegalFormHint(legalForm);
         renderActivitiesEditor();
         syncActivitiesUiState();
         syncLogoPreviewBox();
       }
+
+      document.getElementById('cl-legal-form').addEventListener('change', () => {
+        const lf = document.getElementById('cl-legal-form').value;
+        applyLegalFormDefaults({
+          preserveEnabled: true,
+          showToastMsg: 'Regímenes fiscales adaptados a: ' + lf.split('(')[0].trim() + '.',
+        });
+      });
+
+      document.getElementById('cl-reset-activities-btn').addEventListener('click', () => {
+        const lf = document.getElementById('cl-legal-form').value;
+        applyLegalFormDefaults({
+          preserveEnabled: false,
+          showToastMsg: 'Valores por defecto restaurados para ' + lf.split('(')[0].trim() + '.',
+        });
+      });
 
       function syncLogoPreviewBox() {
         const img = document.getElementById('cl-logo-preview-img');
@@ -791,7 +925,8 @@ ${renderCoreRuntimeJs()}
         };
       }
 
-      const handleFormChange = () => {
+      const handleFormChange = (e) => {
+        if (e && e.target && e.target.id === 'cl-legal-form') return;
         document.getElementById('cl-cif-error').hidden = true;
         document.getElementById('cl-cif').setAttribute('aria-invalid', 'false');
         setFormFeedback('');
