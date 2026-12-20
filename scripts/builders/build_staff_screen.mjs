@@ -354,10 +354,6 @@ ${renderCoreRuntimeJs()}
               <span class="material-symbols-outlined text-[18px]">edit</span>
               <span>Editar empleado</span>
             </button>
-            \${isActive && !isCurrent ? \`<button type="button" id="rp-set-session-btn" class="w-full h-9 rounded border border-light-primary text-light-primary text-label-lg hover:bg-light-secondary-container/40 inline-flex items-center justify-center gap-1.5">
-              <span class="material-symbols-outlined text-[18px]">switch_account</span>
-              <span>Usar como sesión actual</span>
-            </button>\` : ''}
             <div class="grid grid-cols-2 gap-gutter-xs">
               <button type="button" id="rp-toggle-active-btn" class="h-8 rounded border border-light-outline-variant text-label-md text-light-on-surface hover:bg-light-surface-container-low inline-flex items-center justify-center gap-1">
                 <span class="material-symbols-outlined text-[16px]">\${isActive ? 'person_off' : 'person_check'}</span>
@@ -368,23 +364,10 @@ ${renderCoreRuntimeJs()}
                 <span>Eliminar</span>
               </button>
             </div>
-            \${counts.totalHistory > 0 ? '<p class="text-[11px] leading-[15px] font-normal text-light-outline">Este empleado tiene actividad registrada; puedes darlo de baja para ocultarlo de los desplegables sin perder su histórico.</p>' : ''}
           </div>
         \`;
 
         document.getElementById('rp-edit-staff-btn')?.addEventListener('click', () => openStaffModal(st));
-        document.getElementById('rp-set-session-btn')?.addEventListener('click', () => {
-          state.clinic.activeUser = {
-            staffId: st.id,
-            initials: getStaffInitials(st.name),
-            name: st.name,
-            role: [st.role, st.room].filter(Boolean).join(' · '),
-          };
-          saveState(state);
-          syncHeaderActiveUser();
-          renderAll();
-          if (window.showGlobalToast) window.showGlobalToast('Sesión cambiada a ' + st.name + '.');
-        });
         document.getElementById('rp-toggle-active-btn')?.addEventListener('click', () => {
           const activeList = (state.staff || []).filter(x => x.active !== false);
           if (st.active !== false && activeList.length <= 1) {

@@ -236,3 +236,8 @@ El protocolo operativo paso a paso (con comandos exactos) está centralizado en 
 
 - Las pestañas **Vacaciones** y **Ausencias** añaden en la tabla una columna **`Notas`** y un icono de **borrado** (`delete`, con confirmación) al extremo derecho de cada fila. El clic sencillo sobre la fila sigue seleccionándola y mantiene actualizada la tarjeta de detalle de la derecha.
 - En las tres pestañas (**Vacaciones**, **Ausencias** y **Festivos**) un **doble clic sobre la fila** abre el modal de edición del registro correspondiente; el clic sencillo continúa seleccionando la fila.
+
+## 17. Ajustes de detalle — Descanso y Personal
+
+- **Equipo · Descanso:** los iconos de borrado de las filas de `Vacaciones` y `Ausencias` quedan alineados a la derecha de su columna.
+- **Equipo · Personal:** en la tarjeta resumen derecha se eliminan el texto informativo inferior sobre actividad registrada y el botón **`Usar como sesión actual`**.

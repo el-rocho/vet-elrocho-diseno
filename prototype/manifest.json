@@ -3,7 +3,7 @@
     "id": "16590354596508879268",
     "title": "Gestión Clínica Veterinaria"
   },
-  "syncedAt": "2026-12-20T18:32:12.150Z",
+  "syncedAt": "2026-12-20T18:43:20.013Z",
   "screens": [
     {
       "index": 1,
@@ -136,9 +136,9 @@
       "title": "Equipo · Personal — VetElRocho",
       "id": "node_3079381678561822194",
       "file": "screens/equipo-personal/EquipoPersonal.html",
-      "etag": "\"aad742881a1eea5f173232f76c7997a7805f8203c05c8c44325f4ead81e58d5a\"",
-      "updateTime": "2026-12-20T16:00:18.564650Z",
-      "sizeBytes": 275780
+      "etag": "\"b5ad14c0a3213af53cdee259a54218b656f7369dbace66d4be0b69c79dc03d03\"",
+      "updateTime": "2026-12-20T18:43:10.434801Z",
+      "sizeBytes": 274596
     },
     {
       "index": 16,
@@ -190,9 +190,9 @@
       "title": "Equipo Descanso",
       "id": "node_12984697039245942380",
       "file": "screens/equipo-descanso/EquipoDescanso.html",
-      "etag": "\"e276731112ddde0e8fa0c5e5e8523eff4888170fa1623ab2860ac5a257fea469\"",
-      "updateTime": "2026-12-20T18:32:01.166694Z",
-      "sizeBytes": 282150
+      "etag": "\"e7730e511cab6983735513a90e37c084a96c5e147dfa1ebf163d0e6859b2ace3\"",
+      "updateTime": "2026-12-20T18:43:07.726065Z",
+      "sizeBytes": 282148
     }
   ],
   "designSystem": [
