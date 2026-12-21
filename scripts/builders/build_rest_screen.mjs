@@ -80,12 +80,13 @@ ${renderCoreRuntimeJs()}
         { bg: '#E4DCF7', fg: '#4527A0' },
         { bg: '#FFF3B0', fg: '#6D6A00' },
       ];
+      function allTabEvents() { return restRecords().filter(record => record.kind === restType && record.startDate); }
       function tabEvents() {
         const staffId = document.getElementById('rest-staff-filter').value;
-        return restRecords().filter(record => record.kind === restType && record.startDate && (restType === 'holiday' || !staffId || record.staffId === staffId));
+        return allTabEvents().filter(record => restType === 'holiday' || !staffId || record.staffId === staffId);
       }
       function staffColorMap() {
-        const ids = [...new Set(tabEvents().filter(e => e.staffId).map(e => e.staffId))].sort((a, b) => restStaffName(a).localeCompare(restStaffName(b), 'es'));
+        const ids = [...new Set(allTabEvents().filter(e => e.staffId).map(e => e.staffId))].sort((a, b) => restStaffName(a).localeCompare(restStaffName(b), 'es'));
         const map = {};
         ids.forEach((id, i) => { map[id] = STAFF_PALETTE[i % STAFF_PALETTE.length]; });
         return map;
