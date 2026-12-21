@@ -62,7 +62,30 @@ function expenses(){
   const el=id=>document.getElementById(id), val=id=>el(id).value, esc=escHtml;
   const money=n=>(n/100).toLocaleString('es-ES',{style:'currency',currency:'EUR'}), cents=n=>Math.round(Number(n)*100);
   const months='Enero Febrero Marzo Abril Mayo Junio Julio Agosto Septiembre Octubre Noviembre Diciembre'.split(' ');
-  const concepts=['Compra de existencias','Otros consumos de explotación','Arrendamientos y cánones','Reparaciones y conservación','Suministros de electricidad','Suministros de agua','Suministros de gas','Suministros de telefonía e internet','Otros suministros','Servicios de profesionales independientes','Primas de seguros','Otros servicios exteriores','Gastos financieros','Otros tributos fiscalmente deducibles','Otros gastos fiscalmente deducibles','Gastos de manutención del contribuyente','Otros gastos del personal','IVA soportado','Dietas y asignaciones de viaje del personal empleado','Gastos no deducibles'];
+  const catalog={
+    amort:'Amortizaciones.',
+    rent:'Arrendamientos y cánones.',
+    stock:'Consumos de explotación (compra de existencias).',
+    finance:'Gastos financieros.',
+    excluded:'Gastos no deducibles',
+    other:'Otros gastos fiscalmente deducibles.',
+    staff:'Otros gastos de personal.',
+    external:'Otros servicios exteriores.',
+    insurance:'Primas de seguros.',
+    repairs:'Reparaciones y conservación',
+    social:'Seguridad social a cargo de la empresa.',
+    professional:'Servicios de profesionales independientes.',
+    wages:'Sueldos y salarios.',
+    utilities:'Suministros (Electricidad, agua, gas, telefonía e internet)',
+    taxes:'Tributos fiscalmente deducibles.'
+  };
+  const concepts=Object.values(catalog);
+  const aliases=new Map(concepts.map(s=>[s.replace(/\.$/,''),s]));
+  for(const name of ['Suministros de electricidad','Suministros de agua','Suministros de gas','Suministros de telefonía e internet'])aliases.set(name,catalog.utilities);
+  aliases.set('Compra de existencias',catalog.stock);
+  aliases.set('Otros tributos fiscalmente deducibles',catalog.taxes);
+  aliases.set('Otros gastos del personal',catalog.staff);
+  const currentConcept=s=>aliases.get(s)??s;
   const opt=(key,label)=>`<option value="${esc(key)}">${esc(label)}</option>`;
   const q=m=>Math.ceil(m/3), pad=n=>String(n).padStart(2,'0');
   const now=new Date(), Y=now.getFullYear(), M=now.getMonth()+1;
@@ -78,9 +101,11 @@ function expenses(){
   const active=(state.clinic.economicActivities??SEED_DATA.clinic.economicActivities).filter(a=>a.enabled);
   const common='Gasto común (todas las actividades)';
   const fresh=!state.expenses;
-  state.expenses ??= [[1,1,0,85,10],[4,3,1,76,21],[7,4,11,94,21],[10,2,0,165,21],[10,6,4,118,21],[11,7,9,180,21,27],[11,5,11,32,21],[12,0,0,128.4,10],[12,6,4,83.5,21],[12,3,1,45,21],[12,7,9,120,21,18],[12,4,11,90,21],[12,2,0,68,21],[12,1,0,92,10]].map(([m,s,c,b,r,t=0],i)=>expense(`2026-${pad(m)}-${pad(i+2)}`,`FV-26-${1041+i}`,suppliers[s]||'Proveedor clínico',concepts[c],cents(b),r,cents(t)));
+  state.expenses ??= [[1,1,0,85,10],[4,3,1,76,21],[7,4,11,94,21],[10,2,0,165,21],[10,6,4,118,21],[11,7,9,180,21,27],[11,5,11,32,21],[12,0,0,128.4,10],[12,6,4,83.5,21],[12,3,1,45,21],[12,7,9,120,21,18],[12,4,11,90,21],[12,2,0,68,21],[12,1,0,92,10]].map(([m,s,c,b,r,t=0],i)=>expense(`2026-${pad(m)}-${pad(i+2)}`,`FV-26-${1041+i}`,suppliers[s]||'Proveedor clínico',({0:catalog.stock,1:catalog.stock,4:catalog.utilities,9:catalog.professional,11:catalog.external})[c],cents(b),r,cents(t)));
   const data=state.expenses, selected=new Set(), size=7;
   for(const x of data){
+    x.concept=currentConcept(x.concept);
+    for(const l of x.lines||[])if(l.concept)l.concept=currentConcept(l.concept);
     x.fy??=+x.date.slice(0,4);x.fq??=q(+x.date.slice(5,7));
     if(x.lines)continue;
     const id=fresh?(['sup7','sup8'].some(k=>state.suppliers.some(s=>s.id===k&&s.name===x.supplier))?'common':x.supplier===suppliers[2]?'shop':'vet'):'';
@@ -107,7 +132,7 @@ function expenses(){
   el('assetType').innerHTML=opt('','Seleccionar tipo')+types.map(t=>opt(t,t)).join('');
   options(Y);el('quarter').innerHTML=opt('','Todos')+quarters.map(n=>opt(n,`${n}.º trim.`)).join('');
   el('month').innerHTML=opt('','Todos')+months.map((s,i)=>opt(i+1,s)).join('');
-  const list=concepts.map(s=>opt(s,s)).join('');el('concept').innerHTML=opt('','Seleccionar concepto')+list;el('category').innerHTML=opt('','Todos')+list;
+  const list=concepts.map(s=>opt(s,s)).join('');el('concept').innerHTML=opt('','Seleccionar concepto')+list;el('category').innerHTML=el('concept').innerHTML;
   el('names').innerHTML=suppliers.map(s=>opt(s,s)).join('');
   function reference(){return +val('month')||(+val('quarter')&&+val('quarter')!==q(M)?3*+val('quarter'):M)}
   function overview(){
@@ -221,9 +246,7 @@ function expenses(){
     el('activity').innerHTML=opt('','Seleccionar actividad')+active.map(a=>opt(a.id,a.name)).join('')+(active.length>1?opt('common',common):'');
     el('activity').value=x?x.activity:(active.find(a=>a.isPrimary)||active[0])?.id||'';
     el('date').value=x?.date||`${Y}-${pad(M)}-${pad(now.getDate())}`;
-    el('concept').value=x?.concept||'';
-    if(x&&!val('concept'))el('concept').options[0].textContent='Selecciona un concepto único';
-    else el('concept').options[0].textContent='Seleccionar concepto';
+    el('concept').value=concepts.includes(x?.concept)?x.concept:'';
     el('fy').value=x?.fy||Y;el('fq').value=x?.fq||q(M);
     manualPeriod=!!x&&(x.fy!==+x.date.slice(0,4)||x.fq!==q(month(x)));
     el('asset').checked=!!x?.asset;el('off').checked=!!x?.asset?.offDate;
