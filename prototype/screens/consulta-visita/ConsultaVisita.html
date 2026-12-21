@@ -2900,7 +2900,13 @@ function visitManager(list, editor, refresh=()=>{}) {
   const primary='h-9 px-4 rounded bg-light-primary text-light-on-primary text-label-lg';
   const plain='h-9 px-3 rounded border border-light-outline-variant text-label-md';
   const card='rounded-md border border-light-outline-variant bg-light-surface-container-lowest';
-  const grid='grid grid-cols-[76px_minmax(0,1fr)_70px] gap-2 items-center px-3 py-2';
+  const grid='grid grid-cols-[76px_minmax(0,1fr)_70px_32px] gap-2 items-center px-3 py-2';
+  function deletionBlock(t) {
+    if(types.length<=1) return 'Debe quedar al menos un tipo.';
+    if(t===standard()) return 'Tipo predeterminado';
+    if(used(t)) return 'Tipo utilizado: puedes desactivarlo.';
+    return '';
+  }
   let selected=standard().id;
   function commit(message) {
     saveState(state); refresh(); draw(); list.querySelector('[role=status]').textContent=message;
@@ -2912,24 +2918,19 @@ function visitManager(list, editor, refresh=()=>{}) {
       ${types.map((t,i)=>`<div class="${grid} border-t border-light-outline-variant text-body-sm ${current===t?'bg-light-primary-container':''}">
       <div class="flex">${[-1,1].map(d=>`<button type="button" class="w-8 h-8 rounded hover:bg-light-surface-container disabled:opacity-25" data-move="${d}" data-index="${i}" aria-label="${d<0?'Subir':'Bajar'} ${escHtml(t.name)}" ${types[i+d]?'':'disabled'}>${d<0?'↑':'↓'}</button>`).join('')}</div>
       <button type="button" data-edit="${i}" class="text-left break-words py-1 hover:underline">${escHtml(t.name)} ${t===standard()?'<span class="text-light-primary text-label-sm">★ Predeterminado</span>':''}</button>
-      <span class="text-label-md ${t.active?'text-light-primary':'text-light-outline'}">${t.active?'Activo':'Inactivo'}</span></div>`).join('')}</div><p role="status" class="mt-2 text-label-md text-light-primary"></p>`;
+      <span class="text-label-md ${t.active?'text-light-primary':'text-light-outline'}">${t.active?'Activo':'Inactivo'}</span>
+      <button type="button" data-remove="${i}" title="${deletionBlock(t)||'Eliminar'}" aria-label="Eliminar ${escHtml(t.name)}" ${deletionBlock(t)?'disabled':''} class="w-8 h-8 inline-flex items-center justify-center rounded text-status-cancelled-fg enabled:hover:bg-status-cancelled-bg disabled:text-light-outline disabled:opacity-45 disabled:cursor-not-allowed"><span class="material-symbols-outlined text-[16px]">delete</span></button></div>`).join('')}</div><p role="status" class="mt-2 text-label-md text-light-primary"></p>`;
     editor.innerHTML=`<form class="${card} p-4 space-y-4 text-body-sm"><h2 class="font-headline text-title-md">${current?'Editar tipo':'Nuevo tipo'}</h2>
       <label class="block">Denominación<input name="label" required maxlength="90" class="block mt-1 w-full h-9 border border-light-outline-variant rounded px-3 bg-light-surface-container-low" value="${escHtml(current?.name||'')}"></label>
       <label class="flex gap-2 items-center"><input name="enabled" type="checkbox" ${current?.active===false?'':'checked'} ${isDefault?'disabled':''}>Activo</label>
       <label class="flex gap-2 items-center"><input name="preferred" type="checkbox" ${isDefault?'checked disabled':''}>Predeterminado</label>
-      <p class="text-light-on-surface-variant text-label-md">${isDefault?'Elige otro predeterminado antes de desactivar este tipo. ':''}${current && used(current)?'Este tipo ya se ha utilizado. El historial conservará el nombre original.':''}</p>
+      ${current && !isDefault && used(current)?'<p class="text-light-on-surface-variant text-label-md">Tipo utilizado, en los historiales se conservará el texto original.</p>':''}
       <p role="alert" class="text-status-urgent-fg"></p><div class="flex gap-2 flex-wrap justify-end">
-      ${current && !isDefault && !used(current)?`<button type="button" data-remove class="${plain} mr-auto text-status-urgent-fg">Eliminar</button>`:''}
       <button type="button" data-cancel class="${plain}">Cancelar</button><button class="${primary}">Guardar</button></div></form>`;
     const form=editor.querySelector('form'), {label,enabled,preferred}=form.elements;
     preferred.onchange=()=>{if(preferred.checked)enabled.checked=true;};
     enabled.onchange=()=>{if(!enabled.checked)preferred.checked=false;};
     form.querySelector('[data-cancel]').onclick=()=>{selected=current?.id||standard().id; draw();};
-    const remove=form.querySelector('[data-remove]');
-    if(remove) remove.onclick=()=>{
-      if(used(current)||current===standard()||!confirm('¿Eliminar «'+current.name+'»?')) return;
-      types.splice(types.indexOf(current),1); selected=standard().id; commit('Tipo eliminado.');
-    };
     form.onsubmit=e=>{
       e.preventDefault(); const name=label.value.trim().replace(/\s+/g,' ');
       if(!name || types.some(t=>t!==current && key(t.name)===key(name))) {
@@ -2945,6 +2946,13 @@ function visitManager(list, editor, refresh=()=>{}) {
   list.onclick=e=>{
     const b=e.target.closest('button'); if(!b||b.disabled)return;
     if(b.hasAttribute('data-new')) { selected=null; draw(); editor.querySelector('input').focus(); }
+    else if(b.dataset.remove!==undefined) {
+      const target=types[b.dataset.remove];
+      if(!target || deletionBlock(target) || !confirm('¿Eliminar «'+target.name+'»?')) return;
+      types.splice(types.indexOf(target),1);
+      if(selected===target.id) selected=standard().id;
+      commit('Tipo eliminado.');
+    }
     else if(b.dataset.edit!==undefined){selected=types[b.dataset.edit].id;draw();}
     else if(b.dataset.move){const i=Number(b.dataset.index),j=i+Number(b.dataset.move); [types[i],types[j]]=[types[j],types[i]];commit('Orden guardado.');}
   };

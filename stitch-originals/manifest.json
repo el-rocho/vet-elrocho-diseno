@@ -3,7 +3,7 @@
     "id": "16590354596508879268",
     "title": "Gestión Clínica Veterinaria"
   },
-  "syncedAt": "2026-12-21T16:23:58.763Z",
+  "syncedAt": "2026-12-21T17:53:55.366Z",
   "screens": [
     {
       "index": 1,
@@ -73,18 +73,18 @@
       "title": "Consulta / Visita — VetElRocho",
       "id": "node_16354281538831858184",
       "file": "screens/consulta-visita/ConsultaVisita.html",
-      "etag": "\"10d947151b24edd92bdb72ec80070a59078e1648ad4fd0241bca78ee2fd63a94\"",
-      "updateTime": "2026-12-21T16:23:44.334011Z",
-      "sizeBytes": 322004
+      "etag": "\"5d93cbbffea4eb8f0c0e48a280addc29eded9a2f904dbdbe39b56a6fd6ff0f74\"",
+      "updateTime": "2026-12-21T17:53:45.562402Z",
+      "sizeBytes": 322488
     },
     {
       "index": 9,
       "title": "Cita — VetElRocho",
       "id": "node_3840617540620812030",
       "file": "screens/cita/Cita.html",
-      "etag": "\"9e62aa39c9d1d48741a7161d96f271d0434f8d5aed2557777dfe74e4890be3af\"",
-      "updateTime": "2026-12-21T16:23:41.076902Z",
-      "sizeBytes": 274763
+      "etag": "\"1dbec9e36cc49cfd33f10e4b870927a2d4e35af8ed27048670b54ad14c372b80\"",
+      "updateTime": "2026-12-21T17:53:43.203123Z",
+      "sizeBytes": 275247
     },
     {
       "index": 10,
@@ -163,9 +163,9 @@
       "title": "Configuración · Clínica — VetElRocho",
       "id": "node_11728400458871861483",
       "file": "screens/configuracion-clinica/ConfiguracionClinica.html",
-      "etag": "\"172a238f33311e90e2d51be5af45d287c18531434df913218e59cbe8fa92612a\"",
-      "updateTime": "2026-12-21T16:23:47.140348Z",
-      "sizeBytes": 378499
+      "etag": "\"5c6c5c5f697b4b9cfd03321cf902b4ca6540e0e742f23a61868f659786264cce\"",
+      "updateTime": "2026-12-21T17:53:48.876158Z",
+      "sizeBytes": 379448
     },
     {
       "index": 19,

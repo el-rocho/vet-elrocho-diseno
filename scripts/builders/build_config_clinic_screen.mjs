@@ -42,6 +42,10 @@ ${renderHeader()}
                     <span>Actividades económicas</span>
                     <span id="activities-count-pill" class="px-1.5 py-0.5 rounded-sm bg-light-surface-container text-light-on-surface-variant font-mono text-label-sm">0</span>
                   </button>
+                  <button type="button" role="tab" id="clinic-tab-types" data-cltab="types" aria-selected="false" class="cl-tab-btn pb-2.5 border-b-2 border-transparent font-headline text-title-md text-light-on-surface-variant hover:text-light-on-surface inline-flex items-center gap-1.5">
+                    <span>Tipos de cita / visita</span>
+                    <span id="types-count-pill" class="px-1.5 py-0.5 rounded-sm bg-light-surface-container text-light-on-surface-variant font-mono text-label-sm">0</span>
+                  </button>
                   <button type="button" role="tab" id="clinic-tab-billing" data-cltab="billing" aria-selected="false" class="cl-tab-btn pb-2.5 border-b-2 border-transparent font-headline text-title-md text-light-on-surface-variant hover:text-light-on-surface inline-flex items-center gap-1.5">
                     <span>Facturación</span>
                   </button>
@@ -49,7 +53,6 @@ ${renderHeader()}
                     <span>Salas y zonas</span>
                     <span id="rooms-count-pill" class="px-1.5 py-0.5 rounded-sm bg-light-surface-container text-light-on-surface-variant font-mono text-label-sm">0</span>
                   </button>
-                  <button type="button" role="tab" id="clinic-tab-types" data-cltab="types" aria-selected="false" class="cl-tab-btn pb-2.5 border-b-2 border-transparent font-headline text-title-md text-light-on-surface-variant">Tipos de cita / visita</button>
                 </div>
                 <div id="rooms-top-actions" hidden class="flex items-center gap-gutter-sm pb-2">
                   <button type="button" id="new-room-type-btn" class="h-9 px-gutter-lg rounded bg-light-primary text-light-on-primary text-label-lg hover:bg-light-primary-container inline-flex items-center gap-1.5">
@@ -514,6 +517,10 @@ ${renderPreviewModalHtml()}
     <script>
 ${renderCoreRuntimeJs()}
 ${typeRuntime(true)}
+      function updateTypeCount() {
+        document.getElementById('types-count-pill').textContent = String(catalog.types.length);
+      }
+      updateTypeCount();
       initShell();
       initPreviewModal();
 
@@ -1424,7 +1431,7 @@ ${typeRuntime(true)}
         if(activeTab==='types') {
           document.getElementById('activities-summary-card').hidden=true;
           panel.className='';
-          visitManager(document.getElementById('clinic-panel-types'),panel);
+          visitManager(document.getElementById('clinic-panel-types'),panel,updateTypeCount);
           return;
         }
         panel.className='bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-lg space-y-gutter-md';
