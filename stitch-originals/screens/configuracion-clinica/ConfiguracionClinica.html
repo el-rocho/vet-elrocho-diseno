@@ -3022,7 +3022,7 @@ function visitManager(list, refresh=()=>{}) {
     const preferred=standard();
     list.innerHTML=`<div class="${card} overflow-x-auto"><div class="flex items-center p-3 gap-4">
       <h2 class="font-headline text-title-md shrink-0">Tipos de cita / visita</h2>
-      <p class="text-label-md text-light-on-surface-variant">Puede modificar el texto de cualquier elemento, pero el historial conserva el texto original guardado.</p>
+      <p class="text-label-md text-light-on-surface-variant">Puede modificar el texto de cualquier elemento, pero en los historiales se conserva el texto original guardado.</p>
       <button type="button" data-new class="${primary} ml-auto shrink-0">+ Nuevo tipo</button></div>
       <div class="${grid} text-label-md bg-light-surface-container-low"><span>Orden</span><span>Denominación</span><span class="text-center">Estado</span><span class="text-center">Predeterminado</span><span></span></div>
       ${types.map((t,i)=>`<div data-type-row="${i}" class="${grid} border-t border-light-outline-variant text-body-sm hover:bg-light-surface-container-low">      <div class="flex">${[-1,1].map(d=>`<button type="button" class="w-8 h-8 rounded hover:bg-light-surface-container disabled:opacity-25" data-move="${d}" data-index="${i}" aria-label="${d<0?'Subir':'Bajar'} ${escHtml(t.name)}" ${types[i+d]?'':'disabled'}>${d<0?'↑':'↓'}</button>`).join('')}</div>
