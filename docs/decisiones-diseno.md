@@ -303,3 +303,7 @@ Se migran los nombres locales a identificadores estables. Consulta general y Tra
 ## 2026-12-21 — Paleta azul clínica
 
 Azul profundo `#004F88` para acciones principales, azul medio `#1269A6` para contenedores y azul claro `#DBF0FF` para selección. Fondos, bordes y textos neutros pasan a tonos fríos de intensidad similar. Se conservan los colores de estado y la identificación de empleados. El tema compartido se versiona en la portada y en la cabecera de todas las pantallas.
+
+## 2026-12-21 — Diferenciar Cita de Consulta / Visita
+
+Cita conserva el tema azul e incorpora un calendario junto al título. Consulta / Visita se reconoce por el fonendoscopio, el fondo `#FCF7DF` y la cabecera `#F4E07F`. El amarillo identifica la vista, no el estado de la cita. Las tarjetas, acciones y navegación global conservan sus colores.

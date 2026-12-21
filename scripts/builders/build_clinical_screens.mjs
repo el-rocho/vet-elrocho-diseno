@@ -847,7 +847,10 @@ ${renderHeader()}
               </a>
               <div class="min-w-0">
                 <div class="flex flex-wrap items-center gap-gutter-sm">
-                  <h1 id="cita-heading" class="font-headline text-headline-lg text-light-on-surface truncate">Cita C-2026-1142 · Kira</h1>
+                  <div class="inline-flex items-center gap-gutter-sm min-w-0 text-light-on-surface">
+                    <svg aria-hidden="true" class="shrink-0" width="24" height="24" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v5m10-5v5M3 11h18"/></svg>
+                    <h1 id="cita-heading" class="font-headline text-headline-lg truncate">Cita C-2026-1142 · Kira</h1>
+                  </div>
                   <span id="cita-status-badge" class="px-2 py-0.5 rounded-sm text-label-sm bg-status-consulting-bg text-status-consulting-fg">En consulta</span>
                 </div>
                 <p id="cita-subtitle" class="text-body-sm text-light-outline mt-0.5">Jueves, 17 de diciembre de 2026 · 10:00 (30 min) · Dra. Marta Gómez</p>
@@ -1225,24 +1228,29 @@ const consultaHtml = `${renderHead("Consulta / Visita")}
 ${renderSidebar("agenda")}
       <div class="flex-1 min-w-0 flex flex-col">
 ${renderHeader()}
-        <main class="flex-1 p-page-margin space-y-gutter-lg">
+        <main class="flex-1 p-page-margin space-y-gutter-lg bg-[#FCF7DF]">
           <!-- Cabecera de Consulta / Visita -->
-          <div class="flex flex-wrap items-center justify-between gap-gutter-md">
-            <div class="flex items-center gap-gutter-md min-w-0">
+          <div class="flex flex-wrap items-center justify-between gap-gutter-md rounded-md border border-[#DFC660] bg-[#F4E07F] p-gutter-md">
+            <div class="flex flex-[1_1_500px] items-center gap-gutter-md min-w-0">
               <a id="visit-back-btn" href="../agenda-principal/AgendaPrincipal.html" class="h-9 px-gutter-md rounded border border-light-outline-variant bg-light-surface-container-lowest text-label-lg text-light-on-surface-variant hover:bg-light-surface-container-low inline-flex items-center gap-1.5">
                 <span class="material-symbols-outlined text-[18px]">arrow_back</span>
                 <span id="visit-back-label">Agenda</span>
               </a>
               <div class="min-w-0">
                 <div class="flex flex-wrap items-center gap-gutter-sm">
-                  <h1 id="visit-heading" class="font-headline text-headline-lg text-light-on-surface truncate">Consulta / Visita · Kira</h1>
+                  <div class="inline-flex items-center gap-gutter-sm min-w-0 text-[#443812]">
+                    <svg aria-hidden="true" class="shrink-0" width="24" height="24" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3H3v5a5 5 0 0 0 10 0V3h-3M8 13v2a6 6 0 0 0 12 0v-3"/><circle cx="20" cy="10" r="2"/></svg>
+                    <h1 id="visit-heading" class="font-headline text-headline-lg truncate">Consulta / Visita · Kira</h1>
+                  </div>
                   <span id="visit-status-badge" class="px-2 py-0.5 rounded-sm text-label-sm bg-status-consulting-bg text-status-consulting-fg">En consulta</span>
+                </div>
+                <div class="flex flex-wrap items-center gap-x-gutter-sm gap-y-1 mt-0.5">
+                  <p id="visit-subtitle" class="text-body-sm text-[#605121]">Propietario: Carlos Mendoza · 17 dic 2026 · 10:00</p>
                   <span id="visit-autosave-badge" class="px-2 py-0.5 rounded-sm text-label-sm bg-light-surface-container text-light-on-surface-variant inline-flex items-center gap-1">
                     <span class="material-symbols-outlined text-[14px] text-light-primary">cloud_done</span>
                     <span id="autosave-text">Guardado automático activo</span>
                   </span>
                 </div>
-                <p id="visit-subtitle" class="text-body-sm text-light-outline mt-0.5">Propietario: Carlos Mendoza · 17 dic 2026 · 10:00</p>
               </div>
             </div>
             <div class="flex flex-wrap items-center gap-gutter-sm">
