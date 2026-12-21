@@ -14,8 +14,12 @@ export async function exportBook(rows,period,sales,cash){
     s.getRow(1).font={bold:true,color:{argb:'FFFFFFFF'}};s.getRow(1).fill={type:'pattern',pattern:'solid',fgColor:{argb:'FF186763'}};
     s.columns.forEach(c=>{c.width=Math.min(60,Math.max(14,...c.values.filter(Boolean).map(v=>String(v).length+3)))});
   }
-  sheet('Libro de gastos',['Fecha','Factura','Proveedor','Actividad','Concepto IRPF','Base','IVA','Recargo','Retención','A pagar'],rows.map(x=>[x.date,x.number,x.supplier,x.activityName,x.concept,x.base/100,x.vat/100,x.re/100,x.ret/100,x.total/100]));
-  sheet('Líneas de gasto',['Fecha','Factura','Proveedor','Actividad','Descripción','Concepto IRPF','Cantidad','Precio sin IVA','Base','IVA (%)','IVA','RE (%)','Recargo','Total antes de retención'],rows.flatMap(x=>x.lines.map(l=>[x.date,x.number,x.supplier,x.activityName,l.desc,l.concept,l.qty,l.price/100,l.base/100,l.rate,l.vat/100,l.reRate,l.re/100,l.total/100])));
+  const columns=['Fecha','Año fiscal','Trimestre fiscal','Factura','Proveedor','Actividad','Concepto IRPF'];
+  const common=x=>[x.date,x.fy,x.fq,x.number,x.supplier,x.activityName,x.concept];
+  sheet('Libro de gastos',[...columns,'Bien de inversión','Base','IVA','Recargo','Retención','A pagar'],rows.map(x=>[...common(x),x.asset?'Sí':'No',x.base/100,x.vat/100,x.re/100,x.ret/100,x.total/100]));
+  sheet('Líneas de gasto',[...columns,'Descripción','Cantidad','Bruto sin IVA','PVP con IVA','Base','IVA (%)','IVA','RE (%)','Recargo','Total antes de retención'],rows.flatMap(x=>x.lines.map(l=>[...common(x),l.desc,l.qty,l.price/100,(l.pvp??Math.round(l.price*(100+l.rate))/100)/100,l.base/100,l.rate,l.vat/100,l.reRate,l.re/100,l.total/100])));
+  const assets=rows.filter(x=>x.asset);
+  if(assets.length)sheet('Bienes de inversión',[...columns,'Descripción','Tipo de bien','% Amortización','Años regularización','Observaciones','Baja','Fecha de baja'],assets.map(x=>[...common(x),x.asset.assetDesc,x.asset.assetType,x.asset.amort,x.asset.yearsRE,x.asset.notes,x.asset.offDate?'Sí':'No',x.asset.offDate]));
   function save(blob,name){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000)}
   if(!period)return save(new Blob([await book.xlsx.writeBuffer()],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}),'Gastos.xlsx');
   sheet('Facturas',['Fecha','Factura','Base','IVA','Total'],sales.map(x=>[x.date,x.number,x.base/100,x.vat/100,x.total/100]));

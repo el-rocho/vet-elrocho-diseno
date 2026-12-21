@@ -16,8 +16,9 @@ const html = `${renderHead('Almacén · Gastos').replace('</head>', '<link rel="
 @media(max-width:1190px){.exp .filters{grid-template-columns:repeat(3,minmax(0,1fr))}.exp article{padding:12px}.exp td,.exp th{padding:9px 6px}}
 @media(max-width:950px){.exp .filters{grid-template-columns:repeat(2,minmax(0,1fr))}.exp thead{display:none}.exp tr{display:flex;flex-wrap:wrap;align-items:center;border-top:1px solid var(--line)}.exp td{border:0}.exp td[data-label]:before{content:attr(data-label)' ';color:var(--muted)}}
 @media print{body:has(#preview-modal:not([hidden])) > .min-h-screen{display:none!important}#preview-modal:not([hidden]){position:static!important;display:block!important;background:white!important;padding:0!important}#preview-modal *{max-height:none!important;overflow:visible!important;box-shadow:none!important}#preview-modal button{display:none!important}}
-#entry{width:min(96vw,1080px);max-height:94vh}#invoice .line{display:grid;grid-template-columns:1.2fr 1.3fr 78px 110px 90px 108px 105px 28px;align-items:end;gap:10px;padding:12px 0;border-bottom:1px solid var(--line)}#invoice .line label{margin:0}#invoice .line output{line-height:37px;text-align:right;font-weight:600}#invoice .line button{margin-bottom:4px}#invoice .line button:disabled{visibility:hidden}#invoice .line select:disabled{background-color:var(--soft);color:var(--muted)}#lines{max-height:35vh;overflow:auto;padding:0 4px 4px}#amount{display:flex;gap:18px;align-items:center;justify-content:flex-end;flex-wrap:wrap}#amount b{display:block}#rows tr:has(input){cursor:pointer}.exp td,.exp th{padding:7px 9px}.exp :is(td,th):nth-last-child(5){text-align:right;white-space:nowrap}.exp td:last-child button{margin-left:auto}.exp .trash .material-symbols-outlined{font-size:16px}
-@media(max-width:1050px){#invoice .line{grid-template-columns:repeat(4,minmax(0,1fr))}#invoice .line label:nth-child(-n+2){grid-column:span 2}.exp td,.exp th{padding:6px}}
+#entry{width:min(96vw,1080px);max-height:94vh}#invoice .line{display:grid;grid-template-columns:minmax(135px,1fr) 83px 126px 126px 90px 106px 105px 28px;align-items:end;gap:10px;padding:12px 0;border-bottom:1px solid var(--line)}#invoice .line label{margin:0}#invoice .line output{line-height:37px;text-align:right;font-weight:600}#invoice .line button{margin-bottom:4px}#invoice .line button:disabled{visibility:hidden}#invoice .line select:disabled{background-color:var(--soft);color:var(--muted)}#lines{max-height:35vh;overflow:auto;padding:0 4px 4px}#amount{display:flex;gap:18px;align-items:center;justify-content:flex-end;flex-wrap:wrap}#amount b{display:block}#rows tr:has(input){cursor:pointer}.exp td,.exp th{padding:7px 9px}.exp :is(td,th):nth-last-child(5){text-align:right;white-space:nowrap}.exp td:last-child button{margin-left:auto}.exp .trash .material-symbols-outlined{font-size:16px}
+@media(max-width:1050px){#invoice .line{grid-template-columns:repeat(4,minmax(0,1fr))}.exp td,.exp th{padding:6px}}
+#invoice label{margin-bottom:0}#invoice .line input.amount-source{border-color:#005c55;background:#eff8f6}#invoice [hidden]{display:none!important}#invoice .line output:before{content:'Total';display:block;font-size:12px;line-height:23px;color:var(--muted)}#invoice fieldset{min-width:0}#invoice .line input[type=number]{appearance:textfield}#invoice .line input::-webkit-inner-spin-button{appearance:none}#invoice .line input{padding-inline:7px}#invoice .line input[type=number]{text-align:right}#invoice input[type=checkbox]{margin-right:6px;border-radius:4px}#invoice .foot{position:sticky;bottom:-24px;background:white;padding:14px 0 20px;z-index:1}#invoice #lines{max-height:29vh}#invoice #assetFields{border:1px solid var(--line);border-radius:8px;padding:12px}#invoice .line label{white-space:nowrap}
 </style>
 <div class="min-h-screen flex">${renderSidebar('gastos')}<div class="flex-1 min-w-0 flex flex-col">${renderHeader()}
 <main class="exp p-page-margin space-y-5">
@@ -25,15 +26,19 @@ const html = `${renderHead('Almacén · Gastos').replace('</head>', '<link rel="
 <div class="actions"><button class="btn text-light-primary" id="dossier"><span class="material-symbols-outlined">folder_zip</span>Dossier trimestral</button><button class="btn primary" id="add"><span class="material-symbols-outlined">add</span>Registrar factura</button></div></header>
 <section id="overview" class="grid lg:grid-cols-3 gap-4"></section>
 <section class="box overflow-hidden"><div class="bar px-4 pt-4"><h2 class="font-headline text-title-md">Facturas de gasto</h2><div class="actions"><small id="scope"></small><button class="btn" id="pdf"><span class="material-symbols-outlined">print</span>Imprimir PDF</button><button class="btn" id="excel"><span class="material-symbols-outlined">download</span>Descargar Excel</button></div></div>
-<div class="filters" id="filters"><label>Año<select id="year"></select></label><label>Trimestre<select id="quarter"></select></label><label>Mes<select id="month"></select></label><label>Concepto IRPF<select id="category"></select></label><label>Proveedor<select id="vendor"></select></label><button id="clear" class="text-light-primary h-9">Limpiar filtros</button></div>
-<table><thead><tr><th><input class="text-light-primary" type="checkbox" id="all" aria-label="Seleccionar todas las facturas filtradas"></th><th>Fecha</th><th>N.º factura</th><th>Proveedor</th><th>Concepto IRPF</th><th>Base</th><th>IVA</th><th>Retención</th><th>Total a pagar</th><th aria-label="Acciones"></th></tr></thead><tbody id="rows"></tbody></table>
+<div class="filters" id="filters"><label>Año fiscal<select id="year"></select></label><label>Trimestre fiscal<select id="quarter"></select></label><label>Mes de factura<select id="month"></select></label><label>Concepto IRPF<select id="category"></select></label><label>Proveedor<select id="vendor"></select></label><button id="clear" class="text-light-primary h-9">Limpiar filtros</button></div>
+<table><thead><tr><th><input class="text-light-primary" type="checkbox" id="all" aria-label="Seleccionar todas las facturas filtradas"></th><th>Fecha / Fiscal</th><th>N.º factura</th><th>Proveedor</th><th>Concepto IRPF</th><th>Base</th><th>IVA</th><th>Retención</th><th>Total a pagar</th><th aria-label="Acciones"></th></tr></thead><tbody id="rows"></tbody></table>
 <div id="subtotal" class="bar strip"></div><footer class="bar p-3"><small id="range"></small><div class="actions"><button class="btn" id="prev">Anterior</button><span id="page"></span><button class="btn" id="next">Siguiente</button></div></footer></section>
-<dialog id="entry" aria-labelledby="entryTitle"><form id="invoice"><h2 id="entryTitle" class="font-headline text-title-md mb-5"></h2><div class="grid md:grid-cols-[minmax(0,1fr)_380px] gap-5"><div class="grid grid-cols-2 gap-3"><label class="col-span-2">Proveedor<input required list="names" id="supplier" placeholder="Elegir o escribir proveedor" maxlength="85"><datalist id="names"></datalist></label><label>N.º de factura<input required maxlength="32" id="number"></label><label>Fecha de factura<input type="date" required id="date" min="2000-01-01" max="2099-12-31"></label></div>
-<div class="rounded-lg bg-light-surface-container-low p-4"><label>Actividad económica<select id="activity" required></select></label><small id="regime"></small></div></div>
+<dialog id="entry" aria-labelledby="entryTitle"><form id="invoice"><h2 id="entryTitle" class="font-headline text-title-md mb-5"></h2><div class="grid md:grid-cols-[minmax(0,1fr)_380px] gap-5"><div class="grid grid-cols-2 gap-3"><label class="col-span-2">Proveedor<input required list="names" id="supplier" placeholder="Elegir o escribir proveedor" maxlength="85"><datalist id="names"></datalist></label><label>N.º de factura<input required maxlength="32" id="number"></label><label>Fecha de factura<input type="date" required id="date" min="2000-01-01" max="2099-12-31"></label><label>Año fiscal<input id="fy" type="number" min="2000" max="2099" required></label><label>Trimestre fiscal<select id="fq" required></select></label></div>
+<div class="rounded-lg bg-light-surface-container-low p-4"><label>Actividad económica<select id="activity" required></select></label><label class="mt-3">Concepto IRPF<select id="concept" required></select></label><small id="regime" class="mt-3"></small></div></div>
 <div class="bar mt-4"><h3 class="font-semibold">Líneas de factura</h3><button type="button" class="btn text-light-primary" id="newLine"><span class="material-symbols-outlined">add</span>Añadir línea</button></div>
-<div id="lines"></div><small class="my-2">Precio unitario sin IVA · Conceptos IRPF de estimación directa</small>
+<div id="lines"></div><small class="my-2">Importes por unidad. Escribe el bruto sin IVA o el PVP con IVA. Se conserva el importe resaltado al cambiar el IVA; el recargo se suma aparte.</small>
 <div class="bar strip mt-4 rounded"><label style="width:155px;margin:0">Retención IRPF (€)<input type="number" step="0.01" min="0" id="ret" required value="0"></label><div id="amount" aria-live="polite"></div></div>
-<p id="err" role="alert" class="text-red-700"></p><div class="actions mt-5 justify-end"><button type="button" class="btn" data-close>Cancelar</button><button class="btn primary">Guardar factura</button></div></form></dialog>
+<label class="my-3 py-3"><input type="checkbox" id="asset" class="text-light-primary"><span class="text-sm text-light-on-surface">Bien de inversión</span></label>
+<fieldset id="assetFields" hidden disabled class="bg-light-surface-container-low grid grid-cols-2 md:grid-cols-6 gap-3">
+<label class="col-span-2">Descripción del bien<input id="assetDesc" maxlength="160" required pattern=".*\\S.*"></label><label>% Amortización<input id="amort" type="number" min="0" max="100" step="0.01" required></label><label>Años regularización<input id="yearsRE" type="number" min="0" max="999" required></label><label class="col-span-2">Tipo de bien<select id="assetType" required></select></label>
+<label class="self-center"><input id="off" type="checkbox" class="text-light-primary">Baja</label><label class="col-span-2">Fecha de baja<input type="date" id="offDate" disabled required></label><label class="col-span-2 md:col-span-3">Observaciones<input id="notes" maxlength="500"></label></fieldset>
+<p id="err" role="alert" class="text-red-700"></p><div class="actions foot justify-end"><button type="button" class="btn" data-close>Cancelar</button><button class="btn primary">Guardar factura</button></div></form></dialog>
 <dialog id="remove" style="max-width:440px" aria-labelledby="removeTitle"><h2 id="removeTitle" class="font-headline text-title-md">¿Eliminar factura de gasto?</h2><p id="removeInfo" class="my-4 break-words"></p><small>Se eliminarán todas sus líneas. Esta acción no se puede deshacer.</small><div class="actions mt-5 justify-end"><button data-close autofocus class="btn">Cancelar</button><button class="btn text-status-cancelled-fg" id="confirmRemove">Eliminar factura</button></div></dialog>
 <dialog id="bundle" style="max-width:480px" aria-labelledby="bundleTitle"><h2 class="font-headline text-title-md" id="bundleTitle">Dossier trimestral</h2><p class="my-3">Incluye el trimestre completo, sin aplicar los demás filtros ni la selección de filas.</p><label>Periodo<select id="period"></select></label><div id="details" class="space-y-3 my-5"></div><div class="actions justify-end"><button data-close class="btn">Cancelar</button><button class="btn primary" id="zip">Descargar ZIP</button></div></dialog>
 </main></div></div>${renderPreviewModalHtml()}<script>
@@ -68,6 +73,7 @@ function expenses(){
   state.expenses ??= [[1,1,0,85,10],[4,3,1,76,21],[7,4,11,94,21],[10,2,0,165,21],[10,6,4,118,21],[11,7,9,180,21,27],[11,5,11,32,21],[12,0,0,128.4,10],[12,6,4,83.5,21],[12,3,1,45,21],[12,7,9,120,21,18],[12,4,11,90,21],[12,2,0,68,21],[12,1,0,92,10]].map(([m,s,c,b,r,t=0],i)=>expense(`2026-${pad(m)}-${pad(i+2)}`,`FV-26-${1041+i}`,suppliers[s]||'Proveedor clínico',concepts[c],cents(b),r,cents(t)));
   const data=state.expenses, selected=new Set(), size=7;
   for(const x of data){
+    x.fy??=+x.date.slice(0,4);x.fq??=q(+x.date.slice(5,7));
     if(x.lines)continue;
     const id=fresh?(['sup7','sup8'].some(k=>state.suppliers.some(s=>s.id===k&&s.name===x.supplier))?'common':x.supplier===suppliers[2]?'shop':'vet'):'';
     const a=active.find(a=>a.id===id);
@@ -75,27 +81,31 @@ function expenses(){
     x.activityName=a?.name||(x.activity?common:'Sin asignar');x.re=0;
     const reRate=a?.ivaRegime==='Recargo de equivalencia'?surcharge(x.rate):0;
     x.re=Math.round(x.base*Math.round(reRate*10)/1000);x.total+=x.re;
-    x.lines=[{desc:'',concept:x.concept,qty:1,price:x.base,base:x.base,rate:x.rate,vat:x.vat,reRate,re:x.re,total:x.total+x.ret}];
+    x.lines=[{desc:'',qty:1,price:x.base,base:x.base,rate:x.rate,vat:x.vat,reRate,re:x.re,total:x.total+x.ret}];
   }
   const trash=(attrs,title)=>`<button type="button" ${attrs} title="${esc(title)}" aria-label="${esc(title)}" class="trash w-7 h-7 rounded border border-light-outline-variant hover:bg-status-cancelled-bg text-status-cancelled-fg flex items-center justify-center"><span class="material-symbols-outlined">delete</span></button>`;
   let page=1, filtered=[], editing=null;
-  const year=()=>+val('year'), month=x=>+x.date.slice(5,7), inYear=x=>+x.date.slice(0,4)===year();
+  const year=()=>+val('year'), month=x=>+x.date.slice(5,7), inYear=x=>(x.fy??+x.date.slice(0,4))===year();
+  const fiscalQ=x=>x.fq??q(month(x));
   const sum=(rows,k)=>rows.reduce((s,x)=>s+x[k],0);
   const quarters=[1,2,3,4];
   function options(y){
-    const years=new Set([Y,Y-1,...[...data,...issued,...cash].map(x=>Number(x.date.slice(0,4))).filter(Boolean)]);
+    const years=new Set([Y,Y-1,...[...data,...issued,...cash].map(x=>x.fy??Number(x.date.slice(0,4))).filter(Boolean)]);
     el('year').innerHTML=[...years].sort((a,b)=>b-a).map(n=>opt(n,n)).join('');el('year').value=y;
     el('vendor').innerHTML=opt('','Todos')+[...new Set([...suppliers,...data.map(x=>x.supplier)])].sort().map(s=>opt(s,s)).join('');
   }
+  el('fq').innerHTML=quarters.map(n=>opt(n,n+'.º trimestre')).join('');
+  const types=['Edificios y construcciones','Elementos de transporte','Equipos informáticos y software','Instalaciones y mobiliario','Maquinaria','Útiles y herramientas'];
+  el('assetType').innerHTML=opt('','Seleccionar tipo')+types.map(t=>opt(t,t)).join('');
   options(Y);el('quarter').innerHTML=opt('','Todos')+quarters.map(n=>opt(n,`${n}.º trim.`)).join('');
   el('month').innerHTML=opt('','Todos')+months.map((s,i)=>opt(i+1,s)).join('');
-  const list=concepts.map(s=>opt(s,s)).join('');el('category').innerHTML=opt('','Todos')+list;
+  const list=concepts.map(s=>opt(s,s)).join('');el('concept').innerHTML=opt('','Seleccionar concepto')+list;el('category').innerHTML=opt('','Todos')+list;
   el('names').innerHTML=suppliers.map(s=>opt(s,s)).join('');
   function reference(){return +val('month')||(+val('quarter')&&+val('quarter')!==q(M)?3*+val('quarter'):M)}
   function overview(){
-    const m=reference(),t=q(m);
-    el('overview').innerHTML=[[months[m-1]+' '+year(),x=>month(x)===m],[`${t}.º trimestre ${year()}`,x=>q(month(x))===t],['Año '+year(),()=>true]].map(([title,test])=>{
-      const a=data.filter(x=>inYear(x)&&test(x)),b=issued.filter(x=>inYear(x)&&test(x));
+    const m=reference(),t=+val('quarter')||q(m);
+    el('overview').innerHTML=[[months[m-1]+' '+year()+' · Fecha factura',x=>month(x)===m&&+x.date.slice(0,4)===year()],[`${t}.º trimestre fiscal ${year()}`,x=>inYear(x)&&fiscalQ(x)===t],['Año fiscal '+year(),inYear]].map(([title,test])=>{
+      const a=data.filter(test),b=issued.filter(test);
       const base=sum(a,'base'),vat=sum(a,'vat'),income=sum(b,'base'),diff=income-base;
       return `<article class="box"><div class="bar"><b class="text-light-primary">${title}</b><small>Gastos con IVA</small></div><strong>${money(base+vat+sum(a,'re'))}</strong><p class="bar"><span>Base ${money(base)}</span><span>IVA ${money(vat)}</span>${sum(a,'re')?'<span>Recargo '+money(sum(a,'re'))+'</span>':''}</p><footer class="bar"><span>Ingresos ${money(income)}</span><b class="${diff<0?'text-red-700':'text-emerald-700'}">Diferencia ${money(diff)}</b></footer></article>`;
     }).join('');
@@ -109,18 +119,17 @@ function expenses(){
   }
   function render(){
     const start=(page-1)*size, pages=Math.max(1,Math.ceil(filtered.length/size));
-    el('rows').innerHTML=filtered.slice(start,start+size).map((x,i)=>`<tr data-row="${start+i}" title="Doble clic para editar"><td><input type="checkbox" class="text-light-primary" data-index="${start+i}" aria-label="Seleccionar ${esc(x.number)}" ${selected.has(x)?'checked':''}></td><td>${formatIsoDateEs(x.date)}</td><td><button class="text-light-primary hover:underline" data-edit="${start+i}">${esc(x.number)}</button></td><td>${esc(x.supplier)}<small>${esc(x.activityName)}</small></td><td>${esc(x.concept)}</td>${['base','vat','ret','total'].map((k,j)=>`<td class="${j===3?'font-bold':''}" data-label="${['Base','IVA','Ret.','Total'][j]}">${money(x[k])}${k==='vat'&&x.re?'<small>RE '+money(x.re)+'</small>':''}</td>`).join('')}<td>${trash('data-delete="'+(start+i)+'"','Eliminar factura '+x.number)}</td></tr>`).join('')||'<tr><td colspan="10" style="text-align:center;padding:32px">No hay facturas con estos filtros.</td></tr>';
+    el('rows').innerHTML=filtered.slice(start,start+size).map((x,i)=>`<tr data-row="${start+i}" title="Doble clic para editar"><td><input type="checkbox" class="text-light-primary" data-index="${start+i}" aria-label="Seleccionar ${esc(x.number)}" ${selected.has(x)?'checked':''}></td><td>${formatIsoDateEs(x.date)}<small>T${x.fq} · ${x.fy}</small></td><td><button class="text-light-primary hover:underline" data-edit="${start+i}">${esc(x.number)}</button></td><td>${esc(x.supplier)}<small>${esc(x.activityName)}</small></td><td>${esc(x.concept)}${x.asset?'<small class="text-light-primary">Bien de inversión</small>':''}</td>${['base','vat','ret','total'].map((k,j)=>`<td class="${j===3?'font-bold':''}" data-label="${['Base','IVA','Ret.','Total'][j]}">${money(x[k])}${k==='vat'&&x.re?'<small>RE '+money(x.re)+'</small>':''}</td>`).join('')}<td>${trash('data-delete="'+(start+i)+'"','Eliminar factura '+x.number)}</td></tr>`).join('')||'<tr><td colspan="10" style="text-align:center;padding:32px">No hay facturas con estos filtros.</td></tr>';
     el('range').textContent=`Mostrando ${filtered.length?start+1:0}–${Math.min(start+size,filtered.length)} de ${filtered.length}`;
     el('page').textContent=`${page}/${pages}`;el('prev').disabled=page===1;el('next').disabled=page>=pages;totals();
   }
   function filter(){
     selected.clear();page=1;
-    filtered=data.filter(x=>inYear(x)&&(!val('quarter')||q(month(x))===+val('quarter'))&&(!val('month')||month(x)===+val('month'))&&(!val('category')||x.lines.some(l=>l.concept===val('category')))&&(!val('vendor')||x.supplier===val('vendor'))).sort((a,b)=>b.date.localeCompare(a.date));
+    filtered=data.filter(x=>inYear(x)&&(!val('quarter')||fiscalQ(x)===+val('quarter'))&&(!val('month')||month(x)===+val('month'))&&(!val('category')||(x.concept===val('category')||x.lines.some(l=>l.concept===val('category'))))&&(!val('vendor')||x.supplier===val('vendor'))).sort((a,b)=>b.date.localeCompare(a.date));
     overview();render();
   }
   el('filters').onchange=({target})=>{
-    if(target.id==='month'&&target.value)el('quarter').value=q(+target.value);
-    if(target.id==='quarter')el('month').value='';filter();
+    filter();
   };
   el('clear').onclick=()=>{['month','quarter','category','vendor'].forEach(id=>el(id).value='');filter()};
   el('prev').onclick=()=>{page--;render()};el('next').onclick=()=>{page++;render()};
@@ -154,12 +163,12 @@ function expenses(){
   function addLine(l={}){
     const last=el('lines').lastElementChild,row=document.createElement('div');row.className='line';
     row.innerHTML=`<label>Descripción<input class="desc" maxlength="120" placeholder="Artículo o servicio" value="${esc(l.desc)}"></label>
-      <label>Concepto IRPF<select class="concept" required>${opt('','Seleccionar')+list}</select></label>
       <label>Cantidad<input class="qty" type="number" min="0.001" max="100000" step="0.001" required value="${l.qty??1}"></label>
-      <label>Precio (€)<input class="price" type="number" min="0.01" max="9999999" step="0.01" required value="${l.price?l.price/100:''}"></label>
+      <label>Bruto sin IVA (€)<input class="price" type="number" min="0.0001" max="9999999" step="0.0001" required value="${l.price?Number((l.price/100).toFixed(4)):''}"></label>
+      <label>PVP con IVA (€)<input class="pvp" type="number" min="0.0001" max="12099999" step="0.0001" required value="${l.pvp?Number((l.pvp/100).toFixed(4)):''}"></label>
       <label>IVA<select class="rate">${[21,10,4,0].map(n=>opt(n,n+' %')).join('')}</select></label>
       <label>Recargo<select class="re"></select></label><output></output>${trash('','Eliminar línea')}`;
-    row.querySelector('.concept').value=l.concept??last?.querySelector('.concept').value??'';
+    row.dataset.source=l.source||'price';
     row.querySelector('.rate').value=l.rate??last?.querySelector('.rate').value??21;
     if(l.reRate===0&&hasRE()&&l.rate)row.dataset.exempt='yes';
     el('lines').append(row);updateRE(row);return row;
@@ -167,27 +176,49 @@ function expenses(){
   function read(){
     const items=lines().map(row=>{
       const get=k=>row.querySelector('.'+k).value;
-      const qty=+get('qty'),price=cents(get('price')),rate=+get('rate'),reRate=+get('re');
-      const base=Math.round(qty*price),vat=Math.round(base*rate/100),re=Math.round(base*Math.round(reRate*10)/1000);
-      return {desc:get('desc').trim(),concept:get('concept'),qty,price,base,rate,reRate,vat,re,total:base+vat+re};
+      const qty=+get('qty'),rate=+get('rate'),reRate=+get('re'),source=row.dataset.source;
+      const fromPvp=source==='pvp',units=Math.round(+get(source)*10000);
+      const price=(fromPvp?Math.round(units*100/(100+rate)):units)/100;
+      const pvp=(fromPvp?units:Math.round(units*(100+rate)/100))/100;
+      const line=Math.round(Math.round(qty*1000)*units/100000);
+      const base=fromPvp?Math.round(line*100/(100+rate)):line;
+      const vat=fromPvp?line-base:Math.round(base*rate/100),re=Math.round(base*Math.round(reRate*10)/1000);
+      return {desc:get('desc').trim(),source,qty,price,pvp,base,rate,reRate,vat,re,total:base+vat+re};
     });
     const ret=cents(val('ret'));
     return {date:val('date'),number:val('number').trim(),supplier:val('supplier').trim(),activity:val('activity'),activityName:activity()?.name||common,
-      lines:items,concept:[...new Set(items.map(l=>l.concept))].join(' · '),base:sum(items,'base'),vat:sum(items,'vat'),re:sum(items,'re'),ret,total:sum(items,'total')-ret};
+      fy:+val('fy'),fq:+val('fq'),asset:el('asset').checked?{assetDesc:val('assetDesc').trim(),amort:+val('amort'),yearsRE:+val('yearsRE'),assetType:val('assetType'),notes:val('notes'),offDate:el('off').checked?val('offDate'):''}:null,
+      lines:items,concept:val('concept'),base:sum(items,'base'),vat:sum(items,'vat'),re:sum(items,'re'),ret,total:sum(items,'total')-ret};
   }
   function calculate(){
-    const x=read();lines().forEach((row,i)=>{row.querySelector('output').textContent=money(x.lines[i].total);row.querySelector('button').disabled=x.lines.length===1});
+    const x=read();lines().forEach((row,i)=>{for(const k of ['price','pvp']){
+      const input=row.querySelector('.'+k),l=x.lines[i];input.classList.toggle('amount-source',l.source===k&&!!l[k]);
+      if(l.source!==k)input.value=l[k]?Number((l[k]/100).toFixed(4)):'';
+    }row.querySelector('output').textContent=money(x.lines[i].total);row.querySelector('button').disabled=x.lines.length===1});
     el('amount').innerHTML=['Base','IVA','Recargo','Total a pagar'].map((label,i)=>`<div><small>${label}</small><b class="${i===3?'text-light-primary text-lg':''}">${money([x.base,x.vat,x.re,x.total][i])}</b></div>`).join('');
   }
   function regime(){
     el('regime').textContent=val('activity')==='common'?'Se registra una sola vez, sin repartir el importe entre actividades.':hasRE()?'Recargo de equivalencia según el IVA. Elige «Sin RE» en las líneas sin recargo.':activity()?.ivaRegime||'Selecciona una actividad de la clínica.';
     lines().forEach(updateRE);calculate();
   }
+  let manualPeriod=false;
+  function syncAsset(){
+    el('assetFields').hidden=el('assetFields').disabled=!el('asset').checked;
+    el('offDate').disabled=!el('off').checked;el('offDate').min=val('date');
+  }
   function openEntry(x){
     editing=x;el('invoice').reset();el('err').textContent='';el('entryTitle').textContent=x?'Editar factura de gasto':'Registrar factura de gasto';
     el('activity').innerHTML=opt('','Seleccionar actividad')+active.map(a=>opt(a.id,a.name)).join('')+(active.length>1?opt('common',common):'');
     el('activity').value=x?x.activity:(active.find(a=>a.isPrimary)||active[0])?.id||'';
     el('date').value=x?.date||`${Y}-${pad(M)}-${pad(now.getDate())}`;
+    el('concept').value=x?.concept||'';
+    if(x&&!val('concept'))el('concept').options[0].textContent='Selecciona un concepto único';
+    else el('concept').options[0].textContent='Seleccionar concepto';
+    el('fy').value=x?.fy||Y;el('fq').value=x?.fq||q(M);
+    manualPeriod=!!x&&(x.fy!==+x.date.slice(0,4)||x.fq!==q(month(x)));
+    el('asset').checked=!!x?.asset;el('off').checked=!!x?.asset?.offDate;
+    if(x?.asset)for(const k of ['assetDesc','amort','yearsRE','assetType','notes','offDate'])el(k).value=x.asset[k];
+    syncAsset();el('entry').scrollTop=0;
     if(x){el('number').value=x.number;el('supplier').value=x.supplier;el('ret').value=x.ret/100}
     el('lines').replaceChildren();(x?.lines||[{}]).forEach(addLine);regime();el('entry').showModal();
   }
@@ -195,6 +226,10 @@ function expenses(){
   el('newLine').onclick=()=>{const row=addLine();calculate();row.querySelector('input').focus()};
   el('lines').onclick=({target})=>{if(target.closest('button')&&lines().length>1){target.closest('.line').remove();calculate()}};
   el('invoice').oninput=({target})=>{
+    if(target.matches('.price,.pvp'))target.closest('.line').dataset.source=target.matches('.price')?'price':'pvp';
+    if(target.matches('#fy,#fq'))manualPeriod=true;
+    if(target.id==='date'&&!manualPeriod&&target.value){el('fy').value=target.value.slice(0,4);el('fq').value=q(+target.value.slice(5,7))}
+    if(target.matches('#asset,#off,#date'))syncAsset();
     if(target.id==='activity')return regime();
     if(target.matches('.rate'))updateRE(target.closest('.line'));
     if(target.matches('.re'))target.closest('.line').dataset.exempt=target.value==='0'?'yes':'no';
@@ -203,12 +238,12 @@ function expenses(){
   el('invoice').onsubmit=e=>{e.preventDefault();const x=read();
     if(!x.number||!x.supplier||x.ret>x.base||!x.base){el('err').textContent='Comprueba el proveedor, el número y la retención.';return}
     if(data.some(r=>r!==editing&&r.supplier.toLowerCase()===x.supplier.toLowerCase()&&r.number.toLowerCase()===x.number.toLowerCase()&&r.date.slice(0,4)===x.date.slice(0,4))){el('err').textContent='Factura ya registrada para este proveedor y año.';return}
-    if(editing)data[data.indexOf(editing)]=x;else data.unshift(x);saveState(state);el('entry').close();options(+x.date.slice(0,4));el('clear').click();window.showGlobalToast('Factura guardada');
+    if(editing)data[data.indexOf(editing)]=x;else data.unshift(x);saveState(state);el('entry').close();options(x.fy);el('clear').click();window.showGlobalToast('Factura guardada');
   };
-  el('pdf').onclick=()=>{const a=chosen();openPreviewModal({title:'Facturas de gasto · '+year(),subtitle:`${a.length} facturas · Total a pagar ${money(sum(a,'total'))}`,html:`<table style="width:100%;font-size:11px;text-align:left"><thead><tr>${['Fecha','Factura','Proveedor / Actividad','Concepto IRPF','Base','IVA','RE','Ret.','A pagar'].map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${a.map(x=>`<tr>${[formatIsoDateEs(x.date),x.number,x.supplier+' · '+x.activityName,x.concept,...['base','vat','re','ret','total'].map(k=>money(x[k]))].map(s=>`<td style="padding:6px 3px;border-bottom:1px solid #ddd;overflow-wrap:anywhere">${esc(s)}</td>`).join('')}</tr>`).join('')}</tbody></table>`})};
-  const quarterRows=a=>a.filter(x=>inYear(x)&&q(month(x))===+val('period'));
+  el('pdf').onclick=()=>{const a=chosen();openPreviewModal({title:'Facturas de gasto · '+year(),subtitle:`${a.length} facturas · Total a pagar ${money(sum(a,'total'))}`,html:`<table style="width:100%;font-size:11px;text-align:left"><thead><tr>${['Fecha','Factura','Proveedor / Actividad','Concepto IRPF','Base','IVA','RE','Ret.','A pagar'].map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${a.map(x=>`<tr>${[formatIsoDateEs(x.date)+' · T'+x.fq+'/'+x.fy,x.number,x.supplier+' · '+x.activityName,x.concept,...['base','vat','re','ret','total'].map(k=>money(x[k]))].map(s=>`<td style="padding:6px 3px;border-bottom:1px solid #ddd;overflow-wrap:anywhere">${esc(s)}</td>`).join('')}</tr>`).join('')}</tbody></table>`})};
+  const quarterRows=a=>a.filter(x=>inYear(x)&&fiscalQ(x)===+val('period'));
   function describe(){el('details').innerHTML=['Resumen fiscal · Ingresos, gastos, IVA y retenciones','Contabilidad · Facturas, cobros, gastos y arqueos',`Facturas emitidas (${quarterRows(issued).length})`,`Facturas de gastos (${quarterRows(data).length})`].map((s,i)=>`<div class="bar"><span>${s}</span><b class="text-light-primary">${i===1?'Excel':'PDF'}</b></div>`).join('')}
-  el('period').onchange=describe;el('dossier').onclick=()=>{el('period').innerHTML=quarters.map(n=>opt(n,`${n}.º trimestre de ${year()}`)).join('');el('period').value=q(reference());describe();el('bundle').showModal()};
+  el('period').onchange=describe;el('dossier').onclick=()=>{el('period').innerHTML=quarters.map(n=>opt(n,`${n}.º trimestre de ${year()}`)).join('');el('period').value=+val('quarter')||q(reference());describe();el('bundle').showModal()};
   async function download(bundle){
     const button=el(bundle?'zip':'excel'),label=button.innerHTML;button.disabled=true;button.textContent='Preparando…';
     try{await exportBook(bundle?quarterRows(data):chosen(),bundle?`${year()}-T${val('period')}`:'',quarterRows(issued),quarterRows(cash));if(bundle)el('bundle').close()}
