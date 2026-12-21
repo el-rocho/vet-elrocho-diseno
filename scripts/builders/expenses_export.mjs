@@ -14,7 +14,8 @@ export async function exportBook(rows,period,sales,cash){
     s.getRow(1).font={bold:true,color:{argb:'FFFFFFFF'}};s.getRow(1).fill={type:'pattern',pattern:'solid',fgColor:{argb:'FF186763'}};
     s.columns.forEach(c=>{c.width=Math.min(60,Math.max(14,...c.values.filter(Boolean).map(v=>String(v).length+3)))});
   }
-  sheet('Libro de gastos',['Fecha','Factura','Proveedor','Concepto IRPF','Base','Tipo IVA (%)','IVA','Retención','A pagar'],rows.map(x=>[x.date,x.number,x.supplier,x.concept,x.base/100,x.rate,x.vat/100,x.ret/100,x.total/100]));
+  sheet('Libro de gastos',['Fecha','Factura','Proveedor','Actividad','Concepto IRPF','Base','IVA','Recargo','Retención','A pagar'],rows.map(x=>[x.date,x.number,x.supplier,x.activityName,x.concept,x.base/100,x.vat/100,x.re/100,x.ret/100,x.total/100]));
+  sheet('Líneas de gasto',['Fecha','Factura','Proveedor','Actividad','Descripción','Concepto IRPF','Cantidad','Precio sin IVA','Base','IVA (%)','IVA','RE (%)','Recargo','Total antes de retención'],rows.flatMap(x=>x.lines.map(l=>[x.date,x.number,x.supplier,x.activityName,l.desc,l.concept,l.qty,l.price/100,l.base/100,l.rate,l.vat/100,l.reRate,l.re/100,l.total/100])));
   function save(blob,name){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000)}
   if(!period)return save(new Blob([await book.xlsx.writeBuffer()],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}),'Gastos.xlsx');
   sheet('Facturas',['Fecha','Factura','Base','IVA','Total'],sales.map(x=>[x.date,x.number,x.base/100,x.vat/100,x.total/100]));
@@ -31,9 +32,9 @@ export async function exportBook(rows,period,sales,cash){
     }
     zip.file(name+'.pdf',doc.output('arraybuffer'));
   }
-  pdf('Resumen fiscal',['Ingresos sin IVA: '+sum(sales,'base'),'IVA repercutido: '+sum(sales,'vat'),'Gastos sin IVA: '+sum(rows,'base'),'IVA soportado: '+sum(rows,'vat'),'Retenciones en gastos: '+sum(rows,'ret'),'Cobros: acumulado de las facturas emitidas en el trimestre, no por fecha de pago.']);
+  pdf('Resumen fiscal',['Ingresos sin IVA: '+sum(sales,'base'),'IVA repercutido: '+sum(sales,'vat'),'Gastos sin IVA: '+sum(rows,'base'),'IVA soportado: '+sum(rows,'vat'),'Recargo de equivalencia: '+sum(rows,'re'),'Retenciones en gastos: '+sum(rows,'ret'),'Cobros: acumulado de las facturas emitidas en el trimestre, no por fecha de pago.']);
   const line=x=>`${formatIsoDateEs(x.date)}  |  ${x.number}  |  Base ${eur(x.base)}  |  IVA ${eur(x.vat)}`;
   pdf('Facturas emitidas',sales.map(x=>`${line(x)}  |  Total ${eur(x.total)}`));
-  pdf('Facturas de gastos',rows.map(x=>`${x.supplier} · ${x.concept}\n${line(x)}  |  Ret. ${eur(x.ret)}  |  A pagar ${eur(x.total)}`));
+  pdf('Facturas de gastos',rows.map(x=>`${x.supplier} · ${x.activityName} · ${x.concept}\n${line(x)}  |  RE ${eur(x.re)}  |  Ret. ${eur(x.ret)}  |  A pagar ${eur(x.total)}`));
   save(await zip.generateAsync({type:'blob'}),`Dossier-${period}.zip`);
 }

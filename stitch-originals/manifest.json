@@ -3,7 +3,7 @@
     "id": "16590354596508879268",
     "title": "Gestión Clínica Veterinaria"
   },
-  "syncedAt": "2026-12-21T12:08:11.090Z",
+  "syncedAt": "2026-12-21T13:23:07.791Z",
   "screens": [
     {
       "index": 1,
@@ -214,9 +214,9 @@
       "index": 24,
       "id": "node_9059750379562214285",
       "file": "screens/gastos/Gastos.html",
-      "etag": "\"9629aa30e90b4a93e0cbb39c9cd75c099602bf81c81cc2ff7cee7773e69be2ac\"",
-      "updateTime": "2026-12-21T12:06:41.719015Z",
-      "sizeBytes": 264777
+      "etag": "\"7f4384829bc2c4798d177f404ad810e556ac48ff7bbf3c7079c743ece0a5c253\"",
+      "updateTime": "2026-12-21T13:23:01.736355Z",
+      "sizeBytes": 272737
     }
   ],
   "designSystem": [
