@@ -15,7 +15,7 @@ Prototipo web navegable del diseño de **VetElRocho**, una aplicación de gesti�
 - `prototype/` — Prototipo web navegable (publicado automáticamente en GitHub Pages):
   - `prototype/index.html` — Lanzador con acceso directo a las 24 pantallas operativas y botón para reiniciar los datos de prueba.
   - `prototype/screens/` — Las 24 pantallas interactivas con estado compartido en `localStorage`:
-    1. `Agenda` (pestañas `Citas` y `Tareas`, vencidas y reprogramación rápida, botón global `Nueva tarea`)
+    1. `Agenda` (pestañas `Citas`, `Tareas` y `Seguimientos`). Incluye inasistencia, reprogramación y seguimiento clínico voluntario por problema hasta el alta o el cierre motivado.
     2. `Cita` (creación, edición, control de cita e inicio de lote)
     3. `Consulta / Visita` (guardado automático, recetas, adjuntos y conceptos multi-IVA)
     4. `Historial Clínico` (visitas, vacunas, analíticas, trazabilidad de transferencias y recetas)

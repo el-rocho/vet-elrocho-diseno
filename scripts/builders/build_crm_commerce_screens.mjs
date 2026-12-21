@@ -1036,6 +1036,7 @@ ${renderCoreRuntimeJs()}
             \${p.exitDate ? '<span class="font-mono text-label-sm">' + escHtml(formatIsoDateEs(p.exitDate)) + '</span>' : ''}
           </div>\` : ''}
 
+          \${activeFollowups(p.id).length ? \`<a id="pet-follow-link" href="../historial-clinico/HistorialClinico.html?petId=\${encodeURIComponent(p.id)}&from=mascotas&tab=seguimientos" class="flex items-center justify-between gap-2 rounded px-gutter-md py-gutter-sm bg-status-consulting-bg text-status-consulting-fg text-label-lg">En seguimiento (\${activeFollowups(p.id).length}) <span class="material-symbols-outlined">chevron_right</span></a>\` : ''}
           \${hospInfo ? \`<a id="pet-detail-hosp-badge" href="../hospitalizacion/Hospitalizacion.html?stayId=\${escHtml(hospInfo.stay.id)}" class="flex items-center justify-between gap-2 px-gutter-md py-gutter-sm rounded \${hospitalStayPillClass(hospInfo.stay.status)} hover:opacity-90 transition-opacity">
             <span class="inline-flex items-center gap-1.5 min-w-0 text-label-md">
               <span class="material-symbols-outlined text-[17px] shrink-0">local_hospital</span>

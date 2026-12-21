@@ -32,8 +32,8 @@ ${renderSidebar("agenda")}
       <div class="flex-1 min-w-0 flex flex-col">
 ${renderHeader()}
         <main class="flex-1 p-page-margin">
-          <div class="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_340px] gap-gutter-xl items-start">
-            <!-- Columna izquierda: Agenda diaria (Citas | Tareas) -->
+          <div id="agenda-layout" class="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_340px] gap-gutter-xl items-start">
+            <!-- Columna izquierda: Agenda diaria (Citas | Tareas | Seguimientos) -->
             <section aria-label="Agenda diaria" class="min-w-0 space-y-gutter-lg">
               <!-- Fecha única arriba + pestañas superiores: Citas | Tareas -->
               <div class="space-y-gutter-md">
@@ -48,6 +48,11 @@ ${renderHeader()}
                     <span class="material-symbols-outlined text-[18px]">task_alt</span>
                     <span>Tareas</span>
                     <span id="agenda-tab-tareas-count" class="px-1.5 py-0.5 rounded-sm bg-light-surface-container text-light-on-surface-variant text-label-sm font-mono">0</span>
+                  </button>
+                  <button type="button" role="tab" id="agenda-tab-seguimientos" aria-selected="false" class="pb-gutter-sm border-b-2 border-transparent text-light-on-surface-variant hover:text-light-on-surface font-headline text-title-md inline-flex items-center gap-2 transition-colors">
+                    <span class="material-symbols-outlined text-[18px]">clinical_notes</span>
+                    <span>Seguimientos</span>
+                    <span id="agenda-tab-seguimientos-count" class="px-1.5 py-0.5 rounded-sm bg-light-surface-container text-light-on-surface-variant text-label-sm font-mono">0</span>
                   </button>
                 </div>
               </div>
@@ -71,6 +76,7 @@ ${renderHeader()}
                       <option value="En consulta">En consulta</option>
                       <option value="Finalizada">Finalizada</option>
                       <option value="Cancelada">Cancelada</option>
+                      <option value="Inasistencia">Inasistencia</option>
                     </select>
                   </div>
                 </div>
@@ -167,10 +173,83 @@ ${renderHeader()}
                   </div>
                 </div>
               </div>
+
+              <!-- PESTAÑA 3: SEGUIMIENTOS -->
+              <div id="agenda-seguimientos-view" hidden class="space-y-gutter-md">
+                <div class="flex flex-wrap items-center justify-between gap-gutter-md">
+                  <div class="flex flex-wrap items-center gap-gutter-sm min-w-0">
+                    <p class="text-body-sm text-light-outline">Seguimientos clínicos de todos los pacientes. Abre uno para ver el teléfono, los datos y sus acciones.</p>
+                    <span id="follow-count-badge" class="px-2 py-0.5 rounded-sm bg-light-surface-container text-light-on-surface-variant text-label-sm font-mono shrink-0">0 seguimientos</span>
+                  </div>
+                  <div class="flex flex-wrap items-center gap-gutter-sm">
+                    <select id="follow-vet-filter" aria-label="Filtrar seguimientos por profesional" class="h-9 px-gutter-md rounded bg-light-surface-container-lowest border border-light-outline-variant text-body-sm text-light-on-surface focus:border-light-primary focus:ring-2 focus:ring-light-primary/20">
+                      <option value="all">Todos los profesionales</option>
+                    </select>
+                    <select id="follow-scope-filter" aria-label="Mostrar seguimientos" class="h-9 px-gutter-md rounded bg-light-surface-container-lowest border border-light-outline-variant text-body-sm text-light-on-surface focus:border-light-primary focus:ring-2 focus:ring-light-primary/20">
+                      <option value="active">Activos</option>
+                      <option value="closed">Cerrados</option>
+                      <option value="all">Activos y cerrados</option>
+                    </select>
+                    <div class="relative">
+                      <span class="material-symbols-outlined text-[18px] text-light-outline absolute left-2 top-1/2 -translate-y-1/2 pointer-events-none">search</span>
+                      <input id="follow-search" type="search" placeholder="Buscar mascota, propietario o motivo..." aria-label="Buscar seguimientos" class="h-9 w-64 pl-8 pr-2 rounded bg-light-surface-container-lowest border border-light-outline-variant text-body-sm text-light-on-surface focus:border-light-primary focus:ring-2 focus:ring-light-primary/20" />
+                    </div>
+                  </div>
+                </div>
+
+                <div id="follow-stats-cards" class="grid grid-cols-2 lg:grid-cols-4 gap-gutter-sm">
+                  <button type="button" data-follow-card="active" aria-pressed="false" class="follow-stat-card text-left p-gutter-md rounded-md border border-light-outline-variant bg-light-surface-container-lowest hover:bg-light-surface-container-low transition-colors">
+                    <span class="text-label-sm text-light-outline block">Activos</span>
+                    <span id="follow-stat-active" class="font-mono text-headline-md text-light-on-surface">0</span>
+                    <span class="text-label-sm text-light-outline block">En seguimiento</span>
+                  </button>
+                  <button type="button" data-follow-card="withApt" aria-pressed="false" class="follow-stat-card text-left p-gutter-md rounded-md border border-light-outline-variant bg-light-surface-container-lowest hover:bg-light-surface-container-low transition-colors">
+                    <span class="text-label-sm text-status-confirmed-fg block">Con cita</span>
+                    <span id="follow-stat-with-apt" class="font-mono text-headline-md text-status-confirmed-fg">0</span>
+                    <span class="text-label-sm text-light-outline block">Cita vinculada</span>
+                  </button>
+                  <button type="button" data-follow-card="noApt" aria-pressed="false" class="follow-stat-card text-left p-gutter-md rounded-md border border-light-outline-variant bg-light-surface-container-lowest hover:bg-light-surface-container-low transition-colors">
+                    <span class="text-label-sm text-status-waiting-fg block">Sin cita</span>
+                    <span id="follow-stat-no-apt" class="font-mono text-headline-md text-status-waiting-fg">0</span>
+                    <span class="text-label-sm text-light-outline block">Pendiente de citar</span>
+                  </button>
+                  <button type="button" data-follow-card="overdue" aria-pressed="false" class="follow-stat-card text-left p-gutter-md rounded-md border border-light-outline-variant bg-light-surface-container-lowest hover:bg-light-surface-container-low transition-colors">
+                    <span class="text-label-sm text-status-cancelled-fg block">Vencidos</span>
+                    <span id="follow-stat-overdue" class="font-mono text-headline-md text-status-cancelled-fg">0</span>
+                    <span class="text-label-sm text-light-outline block">Fuera de fecha</span>
+                  </button>
+                </div>
+
+                <div id="follow-filter-chip" hidden class="flex items-center justify-between gap-gutter-sm px-gutter-md py-gutter-sm rounded-md bg-light-secondary-container text-light-on-secondary-container text-label-md">
+                  <span>Mostrando solo: <strong id="follow-filter-chip-text"></strong></span>
+                  <button type="button" id="follow-filter-clear" class="h-7 px-gutter-sm rounded border border-light-primary/40 bg-light-surface-container-lowest text-label-sm text-light-primary hover:bg-light-surface-container-low">Quitar filtro</button>
+                </div>
+
+                <div class="grid grid-cols-1 xl:grid-cols-[minmax(0,1fr)_340px] gap-gutter-lg items-start">
+                  <div class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md overflow-hidden min-w-0">
+                    <div class="hidden xl:grid xl:grid-cols-[minmax(0,1fr)_128px_148px_124px] gap-gutter-sm px-gutter-md py-gutter-sm bg-light-surface-container-low border-b border-light-outline-variant text-label-sm uppercase tracking-wide text-light-outline">
+                      <span>Mascota y seguimiento</span>
+                      <span>Profesional</span>
+                      <span>Fecha y cita</span>
+                      <span class="text-right">Situación</span>
+                    </div>
+                    <div id="follow-list" class="divide-y divide-light-outline-variant"></div>
+                    <div id="follow-empty" hidden class="p-section text-center space-y-gutter-md">
+                      <span class="material-symbols-outlined text-[36px] text-light-outline">clinical_notes</span>
+                      <div>
+                        <p id="follow-empty-title" class="text-title-md text-light-on-surface">Sin seguimientos para esta selección</p>
+                        <p id="follow-empty-text" class="text-body-sm text-light-outline mt-1">Cambia los filtros o la búsqueda para ver otros seguimientos.</p>
+                      </div>
+                    </div>
+                  </div>
+
+                  <aside id="follow-detail-panel" aria-label="Detalle del seguimiento" class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-lg space-y-gutter-md"></aside>
+                </div>
+              </div>
             </section>
 
             <!-- Columna derecha (340px): Selector de fechas + resumen de tareas + leyenda -->
-            <aside aria-label="Selector de fechas y resumen" class="space-y-gutter-lg">
+            <aside id="agenda-rail" aria-label="Selector de fechas y resumen" class="space-y-gutter-lg">
               <div class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-lg space-y-gutter-md">
                 <div class="flex items-center justify-between gap-gutter-xs">
                   <button type="button" id="prev-month-btn" aria-label="Mes anterior" class="w-8 h-8 rounded border border-light-outline-variant text-light-on-surface-variant hover:bg-light-surface-container-low flex items-center justify-center">
@@ -249,6 +328,7 @@ ${renderHeader()}
                   <span class="px-2 py-0.5 rounded-sm text-label-sm bg-status-waiting-bg text-status-waiting-fg">En espera</span>
                   <span class="px-2 py-0.5 rounded-sm text-label-sm bg-status-consulting-bg text-status-consulting-fg">En consulta</span>
                   <span class="px-2 py-0.5 rounded-sm text-label-sm bg-status-finished-bg text-status-finished-fg">Finalizada</span>
+                  <span class="px-2 py-0.5 rounded-sm text-label-sm bg-status-waiting-bg text-status-waiting-fg">Inasistencia</span>
                   <span class="px-2 py-0.5 rounded-sm text-label-sm bg-status-cancelled-bg text-status-cancelled-fg">Cancelada</span>
                 </div>
               </div>
@@ -293,7 +373,7 @@ ${renderCoreRuntimeJs()}
       const DAYS_FULL = ['Domingo','Lunes','Martes','Miércoles','Jueves','Viernes','Sábado'];
       const TODAY_ISO = '2026-12-17';
 
-      let activeTab = urlParams.get('tab') === 'tareas' ? 'tareas' : 'citas';
+      let activeTab = urlParams.get('tab') === 'tareas' ? 'tareas' : (urlParams.get('tab') === 'seguimientos' ? 'seguimientos' : 'citas');
       let selectedDate = TODAY_ISO;
       let viewYear = 2026;
       let viewMonth = 11; // 0-indexed Dec
@@ -317,6 +397,13 @@ ${renderCoreRuntimeJs()}
         topt.value = s.id;
         topt.textContent = s.name;
         taskStaffSel.appendChild(topt);
+      });
+      const followVetSel = document.getElementById('follow-vet-filter');
+      [...new Set((state.followups || []).map(f => f.vet).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'es')).forEach(v => {
+        const opt = document.createElement('option');
+        opt.value = v;
+        opt.textContent = v;
+        followVetSel.appendChild(opt);
       });
 
       const monthSel = document.getElementById('calendar-month-select');
@@ -357,25 +444,42 @@ ${renderCoreRuntimeJs()}
         return 'bg-status-scheduled-bg text-status-scheduled-fg';
       }
 
+      function aptBadgeClass(status) {
+        return status === 'Inasistencia' ? 'bg-status-waiting-bg text-status-waiting-fg' : badgeClassFor(status);
+      }
+
       function setAgendaTab(tab) {
-        activeTab = tab === 'tareas' ? 'tareas' : 'citas';
+        activeTab = tab === 'tareas' ? 'tareas' : (tab === 'seguimientos' ? 'seguimientos' : 'citas');
         const isCitas = activeTab === 'citas';
+        const isTareas = activeTab === 'tareas';
+        const isSeg = activeTab === 'seguimientos';
         document.getElementById('agenda-citas-view').hidden = !isCitas;
-        document.getElementById('agenda-tareas-view').hidden = isCitas;
+        document.getElementById('agenda-tareas-view').hidden = !isTareas;
+        document.getElementById('agenda-seguimientos-view').hidden = !isSeg;
+        document.getElementById('agenda-rail').hidden = isSeg;
+        document.getElementById('agenda-layout').className = isSeg
+          ? 'grid grid-cols-1 gap-gutter-xl items-start'
+          : 'grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_340px] gap-gutter-xl items-start';
         document.getElementById('agenda-tasks-summary-card').hidden = !isCitas;
         document.getElementById('agenda-status-legend-card').hidden = !isCitas;
-        document.getElementById('tasks-stats-card').hidden = isCitas;
-        const cBtn = document.getElementById('agenda-tab-citas');
-        const tBtn = document.getElementById('agenda-tab-tareas');
-        cBtn.setAttribute('aria-selected', String(isCitas));
-        tBtn.setAttribute('aria-selected', String(!isCitas));
-        cBtn.className = isCitas
-          ? 'pb-gutter-sm border-b-2 border-light-primary text-light-primary font-headline text-title-md inline-flex items-center gap-2 transition-colors'
-          : 'pb-gutter-sm border-b-2 border-transparent text-light-on-surface-variant hover:text-light-on-surface font-headline text-title-md inline-flex items-center gap-2 transition-colors';
-        tBtn.className = !isCitas
-          ? 'pb-gutter-sm border-b-2 border-light-primary text-light-primary font-headline text-title-md inline-flex items-center gap-2 transition-colors'
-          : 'pb-gutter-sm border-b-2 border-transparent text-light-on-surface-variant hover:text-light-on-surface font-headline text-title-md inline-flex items-center gap-2 transition-colors';
+        document.getElementById('tasks-stats-card').hidden = !isTareas;
+        [
+          ['agenda-tab-citas', isCitas],
+          ['agenda-tab-tareas', isTareas],
+          ['agenda-tab-seguimientos', isSeg],
+        ].forEach(([id, on]) => {
+          const btn = document.getElementById(id);
+          btn.setAttribute('aria-selected', String(on));
+          btn.className = on
+            ? 'pb-gutter-sm border-b-2 border-light-primary text-light-primary font-headline text-title-md inline-flex items-center gap-2 transition-colors'
+            : 'pb-gutter-sm border-b-2 border-transparent text-light-on-surface-variant hover:text-light-on-surface font-headline text-title-md inline-flex items-center gap-2 transition-colors';
+        });
         openRescheduleTaskId = null;
+        try {
+          const u = new URL(window.location.href);
+          if (isCitas) u.searchParams.delete('tab'); else u.searchParams.set('tab', activeTab);
+          window.history.replaceState(null, '', u.pathname + u.search + u.hash);
+        } catch (_) {}
         renderAll();
       }
 
@@ -656,8 +760,8 @@ ${renderCoreRuntimeJs()}
             </div>
             <p class="text-body-sm text-light-on-surface-variant truncate">\${escHtml(a.vet)}</p>
             <div>
-              <select data-status-apt="\${a.id}" aria-label="Estado de la cita" class="apt-status-sel row-stop-prop w-full h-7 px-2 rounded-sm border-0 text-label-sm font-semibold \${badgeClassFor(a.status)}">
-                \${['Programada','Confirmada','En espera','En consulta','Finalizada','Cancelada'].map(s => \`<option value="\${s}" \${a.status === s ? 'selected' : ''}>\${s}</option>\`).join('')}
+              <select data-status-apt="\${a.id}" aria-label="Estado de la cita" class="apt-status-sel row-stop-prop w-full h-7 px-2 rounded-sm border-0 text-label-sm font-semibold \${aptBadgeClass(a.status)}">
+                \${['Programada','Confirmada','En espera','En consulta','Finalizada','Cancelada','Inasistencia'].map(s => \`<option value="\${s}" \${a.status === s ? 'selected' : ''}>\${s}</option>\`).join('')}
               </select>
             </div>
             <div class="flex items-center justify-end">
@@ -735,6 +839,226 @@ ${renderCoreRuntimeJs()}
         });
       }
 
+      let selectedFollowupId = null;
+      try { selectedFollowupId = sessionStorage.getItem('vetelrocho_agenda_follow_sel'); } catch (_) {}
+      let followCardFilter = 'all';
+
+      function followFmtIso(iso) {
+        if (!iso) return '—';
+        const parts = String(iso).split('-').map(Number);
+        if (parts.length < 3 || !parts[0] || !parts[1] || !parts[2]) return '—';
+        return String(parts[2]).padStart(2, '0') + ' ' + MONTHS_SHORT[parts[1] - 1] + ' ' + parts[0];
+      }
+
+      function followIsOverdue(f) {
+        if (!f || f.status !== 'En seguimiento') return false;
+        const s = followSituation(f);
+        return s === 'Vencida' || s === 'Fuera de plazo';
+      }
+
+      function followSituationClass(sit) {
+        if (sit === 'Con cita') return 'bg-status-confirmed-bg text-status-confirmed-fg';
+        if (sit === 'Vencida' || sit === 'Fuera de plazo') return 'bg-status-cancelled-bg text-status-cancelled-fg';
+        if (sit === 'Sin fecha') return 'bg-light-surface-container text-light-on-surface-variant';
+        return 'bg-status-waiting-bg text-status-waiting-fg';
+      }
+
+      function followStatusClass(status) {
+        if (status === 'En seguimiento') return 'bg-status-consulting-bg text-status-consulting-fg';
+        if (status === 'Alta médica') return 'bg-status-confirmed-bg text-status-confirmed-fg';
+        return 'bg-status-finished-bg text-status-finished-fg';
+      }
+
+      function followMatchesSearch(f, q) {
+        if (!q) return true;
+        const pet = getPetById(f.petId);
+        const owner = pet ? getClientById(pet.clientId) : null;
+        const hay = [f.title, f.vet, f.notes, f.status, pet ? pet.name : '', owner ? owner.name : '', owner ? owner.phone : ''].join(' ').toLowerCase();
+        return hay.includes(q);
+      }
+
+      function renderFollowDetail(f) {
+        const panel = document.getElementById('follow-detail-panel');
+        if (!f) {
+          panel.innerHTML = '<div class="space-y-gutter-sm"><span class="material-symbols-outlined text-[32px] text-light-outline">clinical_notes</span><p class="text-title-md text-light-on-surface">Detalle del seguimiento</p><p class="text-body-sm text-light-outline">Pulsa un seguimiento de la lista para ver el teléfono del propietario, los datos clínicos y las acciones disponibles.</p></div>';
+          return;
+        }
+        const pet = getPetById(f.petId);
+        const owner = pet ? getClientById(pet.clientId) : null;
+        const live = f.status === 'En seguimiento';
+        const sit = live ? followSituation(f) : f.status;
+        const apt = followAppointment(f);
+        const events = Array.isArray(f.events) ? f.events : [];
+        const overdue = followIsOverdue(f);
+        const phone = owner && owner.phone ? owner.phone : '';
+        const telHref = 'tel:' + String(phone).replace(/[^+0-9]/g, '');
+        const consultaHref = '../consulta-visita/ConsultaVisita.html?mode=new&petId=' + encodeURIComponent(f.petId) + '&followupId=' + encodeURIComponent(f.id);
+        const historyHref = '../historial-clinico/HistorialClinico.html?petId=' + encodeURIComponent(f.petId) + '&from=agenda&tab=seguimientos';
+        const clientHref = owner ? '../clientes/Clientes.html?clientId=' + encodeURIComponent(owner.id) : '../clientes/Clientes.html';
+        const badgeCls = live ? followSituationClass(sit) : followStatusClass(f.status);
+        const aptLine = apt
+          ? 'Cita ' + String(apt.date || '').split('-').reverse().join('/') + ' · ' + (apt.time || '') + ' (' + (apt.status || '') + ')'
+          : (live ? 'Sin cita programada' : 'Sin cita');
+        panel.innerHTML = \`<div class="flex items-start justify-between gap-gutter-sm">
+          <div class="min-w-0">
+            <p class="text-label-sm uppercase tracking-wide text-light-outline">Seguimiento</p>
+            <h2 class="font-headline text-headline-md text-light-on-surface">\${escHtml(pet ? pet.name : 'Sin mascota')}</h2>
+            <p class="text-body-sm text-light-on-surface-variant">\${escHtml(f.title || '')}</p>
+          </div>
+          <span class="px-2 py-0.5 rounded-sm text-label-sm shrink-0 \${badgeCls}">\${escHtml(sit)}</span>
+        </div>
+        <div class="p-gutter-md rounded-md bg-light-surface-container-low border border-light-outline-variant space-y-1">
+          <p class="text-label-sm text-light-outline">Propietario</p>
+          <p class="text-title-md text-light-on-surface">\${escHtml(owner ? owner.name : 'Sin propietario')}</p>
+          \${phone ? \`<a href="\${escHtml(telHref)}" class="font-mono text-title-md text-light-primary hover:underline inline-flex items-center gap-1.5"><span class="material-symbols-outlined text-[18px]">call</span>\${escHtml(phone)}</a>\` : '<p class="text-body-sm text-light-outline">Sin teléfono registrado</p>'}
+        </div>
+        <div class="grid grid-cols-2 gap-gutter-sm text-body-sm">
+          <div class="p-gutter-sm rounded bg-light-surface-container-low"><p class="text-label-sm text-light-outline">Profesional</p><p class="text-light-on-surface">\${escHtml(f.vet || '—')}</p></div>
+          <div class="p-gutter-sm rounded bg-light-surface-container-low"><p class="text-label-sm text-light-outline">Estado</p><p class="text-light-on-surface">\${escHtml(f.status || '—')}</p></div>
+          <div class="p-gutter-sm rounded bg-light-surface-container-low"><p class="text-label-sm text-light-outline">Inicio</p><p class="font-mono text-light-on-surface">\${escHtml(followFmtIso(f.start))}</p></div>
+          <div class="p-gutter-sm rounded bg-light-surface-container-low"><p class="text-label-sm text-light-outline">Vencimiento</p><p class="font-mono \${overdue ? 'text-status-cancelled-fg font-semibold' : 'text-light-on-surface'}">\${escHtml(followFmtIso(f.due))}</p></div>
+          <div class="p-gutter-sm rounded bg-light-surface-container-low col-span-2"><p class="text-label-sm text-light-outline">Cita</p><p class="text-light-on-surface">\${escHtml(aptLine)}</p></div>
+          <div class="p-gutter-sm rounded bg-light-surface-container-low col-span-2"><p class="text-label-sm text-light-outline">Evolución</p><p class="text-light-on-surface">\${events.length} \${events.length === 1 ? 'registro' : 'registros'} en el seguimiento</p></div>
+        </div>
+        \${f.notes ? \`<div class="p-gutter-sm rounded bg-light-surface-container-low border border-light-outline-variant"><p class="text-label-sm text-light-outline">Notas</p><p class="text-body-sm text-light-on-surface whitespace-pre-line">\${escHtml(f.notes)}</p></div>\` : ''}
+        <div class="space-y-gutter-sm pt-gutter-sm border-t border-light-outline-variant">
+          <a href="\${consultaHref}" class="w-full h-9 rounded bg-light-primary text-light-on-primary text-label-lg hover:bg-light-primary-container inline-flex items-center justify-center gap-1.5">
+            <span class="material-symbols-outlined text-[18px]">stethoscope</span>
+            <span>Nueva Consulta / Visita</span>
+          </a>
+          <div class="grid grid-cols-2 gap-gutter-sm">
+            <button type="button" data-follow-action="evolution" class="h-9 px-gutter-sm rounded border border-light-outline-variant bg-light-surface-container-lowest text-label-md text-light-on-surface hover:border-light-primary hover:text-light-primary inline-flex items-center justify-center gap-1.5">
+              <span class="material-symbols-outlined text-[17px]">timeline</span>
+              <span>Ver evolución</span>
+            </button>
+            \${apt
+              ? \`<a href="../cita/Cita.html?appointmentId=\${encodeURIComponent(apt.id)}" class="h-9 px-gutter-sm rounded border border-light-outline-variant bg-light-surface-container-lowest text-label-md text-light-on-surface hover:border-light-primary hover:text-light-primary inline-flex items-center justify-center gap-1.5"><span class="material-symbols-outlined text-[17px]">event</span><span>Ver cita</span></a>\`
+              : \`<button type="button" data-follow-action="book" class="h-9 px-gutter-sm rounded border border-light-primary bg-light-surface-container-lowest text-label-md text-light-primary hover:bg-light-secondary-container/50 inline-flex items-center justify-center gap-1.5"><span class="material-symbols-outlined text-[17px]">edit_calendar</span><span>Programar cita</span></button>\`}
+            <button type="button" data-follow-action="task" class="h-9 px-gutter-sm rounded border border-light-outline-variant bg-light-surface-container-lowest text-label-md text-light-on-surface hover:border-light-primary hover:text-light-primary inline-flex items-center justify-center gap-1.5">
+              <span class="material-symbols-outlined text-[17px]">task_alt</span>
+              <span>Crear tarea</span>
+            </button>
+            <button type="button" data-follow-action="manage" class="h-9 px-gutter-sm rounded border border-light-outline-variant bg-light-surface-container-lowest text-label-md text-light-on-surface hover:border-light-primary hover:text-light-primary inline-flex items-center justify-center gap-1.5">
+              <span class="material-symbols-outlined text-[17px]">\${live ? 'lock' : 'lock_open'}</span>
+              <span>\${live ? 'Cerrar / alta' : 'Gestionar'}</span>
+            </button>
+          </div>
+          <div class="flex flex-wrap items-center justify-between gap-gutter-sm text-label-md">
+            <a href="\${historyHref}" class="text-light-primary hover:underline inline-flex items-center gap-1"><span class="material-symbols-outlined text-[16px]">medical_information</span><span>Historial clínico</span></a>
+            <a href="\${clientHref}" class="text-light-primary hover:underline inline-flex items-center gap-1"><span class="material-symbols-outlined text-[16px]">group</span><span>\${escHtml(owner ? owner.name : 'Propietario')}</span></a>
+          </div>
+        </div>\`;
+      }
+
+      function renderFollowups() {
+        const all = Array.isArray(state.followups) ? state.followups : [];
+        const vetSelEl = document.getElementById('follow-vet-filter');
+        const scopeEl = document.getElementById('follow-scope-filter');
+        const searchEl = document.getElementById('follow-search');
+        const vet = vetSelEl ? vetSelEl.value : 'all';
+        const scope = scopeEl ? scopeEl.value : 'active';
+        const q = searchEl ? searchEl.value.trim().toLowerCase() : '';
+
+        const allOverdue = all.filter(followIsOverdue).length;
+        const tabCount = document.getElementById('agenda-tab-seguimientos-count');
+        const activeTotal = all.filter(f => f.status === 'En seguimiento').length;
+        tabCount.textContent = String(activeTotal);
+        tabCount.className = allOverdue > 0
+          ? 'px-1.5 py-0.5 rounded-sm bg-status-cancelled-bg text-status-cancelled-fg text-label-sm font-mono font-semibold'
+          : 'px-1.5 py-0.5 rounded-sm bg-light-surface-container text-light-on-surface-variant text-label-sm font-mono';
+
+        const base = all.filter(f => (vet === 'all' || f.vet === vet) && followMatchesSearch(f, q));
+        const active = base.filter(f => f.status === 'En seguimiento');
+        const withAptCount = active.filter(f => !!followAppointment(f)).length;
+        const overdueCount = active.filter(followIsOverdue).length;
+        document.getElementById('follow-stat-active').textContent = String(active.length);
+        document.getElementById('follow-stat-with-apt').textContent = String(withAptCount);
+        document.getElementById('follow-stat-no-apt').textContent = String(active.length - withAptCount);
+        document.getElementById('follow-stat-overdue').textContent = String(overdueCount);
+
+        document.querySelectorAll('.follow-stat-card').forEach(card => {
+          const on = card.dataset.followCard === followCardFilter;
+          card.className = 'follow-stat-card text-left p-gutter-md rounded-md border transition-colors ' + (on ? 'border-light-primary bg-light-secondary-container/60' : 'border-light-outline-variant bg-light-surface-container-lowest hover:bg-light-surface-container-low');
+          card.setAttribute('aria-pressed', String(on));
+        });
+
+        const cardLabels = { active: 'Activos', withApt: 'Con cita', noApt: 'Sin cita', overdue: 'Vencidos' };
+        const chip = document.getElementById('follow-filter-chip');
+        if (followCardFilter !== 'all') {
+          chip.hidden = false;
+          document.getElementById('follow-filter-chip-text').textContent = cardLabels[followCardFilter] || followCardFilter;
+        } else {
+          chip.hidden = true;
+        }
+
+        let rows = base.filter(f => {
+          if (scope === 'closed') return f.status !== 'En seguimiento';
+          if (scope === 'all') return true;
+          return f.status === 'En seguimiento';
+        });
+        if (followCardFilter === 'active') rows = rows.filter(f => f.status === 'En seguimiento');
+        else if (followCardFilter === 'withApt') rows = rows.filter(f => f.status === 'En seguimiento' && !!followAppointment(f));
+        else if (followCardFilter === 'noApt') rows = rows.filter(f => f.status === 'En seguimiento' && !followAppointment(f));
+        else if (followCardFilter === 'overdue') rows = rows.filter(followIsOverdue);
+
+        rows = rows.slice().sort((a, b) => {
+          const oa = followIsOverdue(a) ? 0 : 1;
+          const ob = followIsOverdue(b) ? 0 : 1;
+          if (oa !== ob) return oa - ob;
+          return (a.due || '9999-12-31').localeCompare(b.due || '9999-12-31');
+        });
+
+        document.getElementById('follow-count-badge').textContent = rows.length + (rows.length === 1 ? ' seguimiento' : ' seguimientos');
+
+        const listEl = document.getElementById('follow-list');
+        const emptyEl = document.getElementById('follow-empty');
+        if (!rows.length) {
+          listEl.innerHTML = '';
+          emptyEl.hidden = false;
+          document.getElementById('follow-empty-title').textContent = scope === 'active' ? 'Sin seguimientos activos para esta selección' : 'Sin seguimientos para esta selección';
+          document.getElementById('follow-empty-text').textContent = followCardFilter !== 'all'
+            ? 'Pulsa «Quitar filtro» o cambia los filtros para ver más seguimientos.'
+            : 'Cambia los filtros, el ámbito o la búsqueda para ver otros seguimientos.';
+          renderFollowDetail(null);
+          return;
+        }
+        emptyEl.hidden = true;
+        if (!rows.some(f => f.id === selectedFollowupId)) selectedFollowupId = rows[0].id;
+
+        listEl.innerHTML = rows.map(f => {
+          const pet = getPetById(f.petId);
+          const owner = pet ? getClientById(pet.clientId) : null;
+          const live = f.status === 'En seguimiento';
+          const sit = live ? followSituation(f) : f.status;
+          const apt = followAppointment(f);
+          const overdue = followIsOverdue(f);
+          const selected = f.id === selectedFollowupId;
+          const badgeCls = live ? followSituationClass(sit) : followStatusClass(f.status);
+          const dateLine = f.due
+            ? (overdue ? 'Vencía ' : 'Vence ') + followFmtIso(f.due)
+            : (live ? 'Sin fecha' : 'Sin vencimiento');
+          const aptLine = apt
+            ? 'Cita ' + followFmtIso(apt.date) + ' · ' + (apt.time || '')
+            : (live ? 'Sin cita' : f.status);
+          return \`<button type="button" data-follow-id="\${escHtml(f.id)}" class="follow-row w-full text-left grid grid-cols-1 xl:grid-cols-[minmax(0,1fr)_128px_148px_124px] gap-gutter-sm px-gutter-md py-gutter-sm items-center transition-colors \${selected ? 'bg-light-secondary-container/50' : 'hover:bg-light-surface-container-low/70'}">
+            <div class="min-w-0">
+              <p class="text-title-md text-light-on-surface truncate">\${escHtml(pet ? pet.name : 'Sin mascota')} <span class="text-body-md text-light-on-surface-variant">· \${escHtml(f.title || '')}</span></p>
+              <p class="text-label-sm text-light-outline truncate">\${escHtml(owner ? owner.name : 'Sin propietario')}\${owner && owner.phone ? ' · ' + escHtml(owner.phone) : ''}</p>
+            </div>
+            <p class="text-body-sm text-light-on-surface-variant truncate">\${escHtml(f.vet || '—')}</p>
+            <div class="min-w-0">
+              <p class="text-label-md font-mono \${overdue ? 'text-status-cancelled-fg font-semibold' : 'text-light-outline'}">\${escHtml(dateLine)}</p>
+              <p class="text-label-sm text-light-outline truncate">\${escHtml(aptLine)}</p>
+            </div>
+            <div class="flex xl:justify-end items-center gap-1.5">
+              <span class="px-2 py-0.5 rounded-sm text-label-sm \${badgeCls}">\${escHtml(sit)}</span>
+            </div>
+          </button>\`;
+        }).join('');
+        const current = rows.find(f => f.id === selectedFollowupId) || null;
+        renderFollowDetail(current);
+      }
+
       function renderCalendar() {
         monthSel.value = String(viewMonth);
         document.getElementById('calendar-year-select').value = String(viewYear);
@@ -775,16 +1099,52 @@ ${renderCoreRuntimeJs()}
         renderCalendar();
         renderAgenda();
         renderTasksView();
+        renderFollowups();
       }
 
       document.getElementById('agenda-tab-citas').addEventListener('click', () => setAgendaTab('citas'));
       document.getElementById('agenda-tab-tareas').addEventListener('click', () => setAgendaTab('tareas'));
+      document.getElementById('agenda-tab-seguimientos').addEventListener('click', () => setAgendaTab('seguimientos'));
       document.getElementById('rail-view-all-tasks-btn').addEventListener('click', () => setAgendaTab('tareas'));
       document.getElementById('rail-new-task-btn').addEventListener('click', () => window.openTaskModal && window.openTaskModal(null));
       document.getElementById('tasks-empty-new-btn').addEventListener('click', () => window.openTaskModal && window.openTaskModal(null));
       document.getElementById('task-scope-filter').addEventListener('change', renderTasksView);
       taskStaffSel.addEventListener('change', renderTasksView);
       document.getElementById('task-status-filter').addEventListener('change', renderTasksView);
+      document.getElementById('follow-list').addEventListener('click', (e) => {
+        const row = e.target.closest('[data-follow-id]');
+        if (!row) return;
+        selectedFollowupId = row.dataset.followId;
+        try { sessionStorage.setItem('vetelrocho_agenda_follow_sel', selectedFollowupId); } catch (_) {}
+        renderFollowups();
+      });
+      document.getElementById('follow-detail-panel').addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-follow-action]');
+        if (!btn) return;
+        const f = (state.followups || []).find(x => x.id === selectedFollowupId);
+        if (!f) return;
+        const action = btn.dataset.followAction;
+        if (action === 'evolution') showEvolution(f.id);
+        else if (action === 'book') followBook(f.id);
+        else if (action === 'task') followTask(f.id);
+        else if (action === 'manage') followManage(f.id);
+      });
+      document.querySelectorAll('.follow-stat-card').forEach(card => {
+        card.addEventListener('click', () => {
+          const key = card.dataset.followCard;
+          followCardFilter = followCardFilter === key ? 'all' : key;
+          if (followCardFilter !== 'all') document.getElementById('follow-scope-filter').value = 'active';
+          renderFollowups();
+        });
+      });
+      document.getElementById('follow-vet-filter').addEventListener('change', renderFollowups);
+      document.getElementById('follow-scope-filter').addEventListener('change', () => { followCardFilter = 'all'; renderFollowups(); });
+      document.getElementById('follow-search').addEventListener('input', renderFollowups);
+      document.getElementById('follow-filter-clear').addEventListener('click', () => {
+        followCardFilter = 'all';
+        document.getElementById('follow-scope-filter').value = 'active';
+        renderFollowups();
+      });
       document.getElementById('reschedule-all-overdue-today-btn').addEventListener('click', () => {
         let moved = 0;
         (state.tasks || []).forEach(t => {
@@ -904,6 +1264,27 @@ ${renderHeader()}
               </section>
 
               <section class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-xl space-y-gutter-md">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <h2 class="font-headline text-headline-md text-light-on-surface">Seguimiento clínico</h2>
+                    <p class="text-body-sm text-light-outline">Vincula la cita a un seguimiento activo del paciente. La cita contará como su próxima cita de control.</p>
+                  </div>
+                  <span id="cita-followup-active-count" class="px-2 py-0.5 rounded-sm bg-light-surface-container text-light-on-surface-variant text-label-sm font-mono shrink-0">0 activos</span>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-[minmax(0,1fr)_auto] gap-gutter-md items-end">
+                  <div>
+                    <label for="c-followup" class="block text-label-md text-light-on-surface mb-1">Seguimiento vinculado</label>
+                    <select id="c-followup" class="w-full h-9 px-gutter-md rounded bg-light-surface-container-low border border-light-outline-variant text-body-sm text-light-on-surface focus:bg-light-surface-container-lowest focus:border-light-primary"></select>
+                  </div>
+                  <button type="button" id="c-followup-manage-btn" hidden class="h-9 px-gutter-md rounded border border-light-outline-variant bg-light-surface-container-lowest text-label-lg text-light-on-surface hover:bg-light-surface-container-low inline-flex items-center justify-center gap-1.5">
+                    <span class="material-symbols-outlined text-[18px]">clinical_notes</span>
+                    <span>Gestionar seguimiento</span>
+                  </button>
+                </div>
+                <div id="cita-followup-info" hidden class="p-gutter-md rounded bg-light-surface-container-low border border-light-outline-variant space-y-gutter-sm text-body-sm"></div>
+              </section>
+
+              <section class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-xl space-y-gutter-md">
                 <div class="flex items-center justify-between gap-2">
                   <h2 class="font-headline text-headline-md text-light-on-surface">Fecha, horario y asignación</h2>
                 </div>
@@ -963,6 +1344,7 @@ ${renderHeader()}
                   <button type="button" data-state="En consulta" class="cita-state-btn h-8 rounded border border-light-outline-variant text-label-md text-light-on-surface-variant hover:bg-light-surface-container-low">En consulta</button>
                   <button type="button" data-state="Finalizada" class="cita-state-btn h-8 rounded border border-light-outline-variant text-label-md text-light-on-surface-variant hover:bg-light-surface-container-low">Finalizada</button>
                   <button type="button" data-state="Cancelada" class="cita-state-btn h-8 rounded border border-light-outline-variant text-label-md text-light-on-surface-variant hover:bg-light-surface-container-low">Cancelada</button>
+                  <button type="button" data-state="Inasistencia" class="cita-state-btn h-8 rounded border border-light-outline-variant text-label-md text-light-on-surface-variant hover:bg-light-surface-container-low col-span-2">Inasistencia</button>
                 </div>
                 <div class="pt-gutter-sm border-t border-light-outline-variant space-y-gutter-sm text-body-sm">
                   <div class="flex items-center justify-between">
@@ -1003,8 +1385,9 @@ ${typeRuntime(true)}
         return DAYS_FULL[dt.getDay()] + ', ' + d + ' de ' + MONTHS[m - 1] + ' de ' + y;
       }
 
-      const isNewMode = urlParams.get('mode') === 'new';
       const paramAptId = urlParams.get('appointmentId');
+      const paramFollowupId = urlParams.get('followupId');
+      const isNewMode = urlParams.get('mode') === 'new' || (!!paramFollowupId && !paramAptId);
       const paramClientId = urlParams.get('clientId');
       const paramPetId = urlParams.get('petId');
 
@@ -1012,11 +1395,13 @@ ${typeRuntime(true)}
         ? null
         : (state.appointments.find(a => a.id === paramAptId) || state.appointments.find(a => a.id === 'C-2026-1142') || state.appointments[0]);
       let currentStatus = currentApt ? currentApt.status : 'Programada';
+      let linkedFollowupId = paramFollowupId || (currentApt && currentApt.followupId) || '';
 
       const clientSel = document.getElementById('c-client');
       const petSel = document.getElementById('c-pet');
       const typeSel = document.getElementById('c-type');
       const vetSel = document.getElementById('c-vet');
+      const followSel = document.getElementById('c-followup');
 
       function populateStaticSelects() {
         clientSel.innerHTML = '<option value="">Seleccionar cliente...</option>' + state.clients.map(c => \`<option value="\${c.id}">\${escHtml(c.name)} · \${escHtml(c.phone)}</option>\`).join('');
@@ -1037,6 +1422,92 @@ ${typeRuntime(true)}
         petSel.innerHTML = '<option value="">Seleccionar mascota (' + pets.length + ')...</option>' + pets.map(p => \`<option value="\${p.id}">\${escHtml(p.name)} (\${escHtml(p.species)} · \${escHtml(p.chip)})</option>\`).join('');
         if (selectedPetId && pets.some(p => p.id === selectedPetId)) petSel.value = selectedPetId;
         else if (pets.length === 1) petSel.value = pets[0].id;
+        syncContextCards();
+      }
+
+      function aptBadgeClass(status) {
+        return status === 'Inasistencia' ? 'bg-status-waiting-bg text-status-waiting-fg' : badgeClassFor(status);
+      }
+
+      function followFmtIso(iso) {
+        if (!iso) return '—';
+        const parts = String(iso).split('-').map(Number);
+        if (parts.length < 3 || !parts[0] || !parts[1] || !parts[2]) return '—';
+        return String(parts[2]).padStart(2, '0') + '/' + String(parts[1]).padStart(2, '0') + '/' + parts[0];
+      }
+
+      function populateFollowupOptions(selectedId) {
+        const petId = petSel.value;
+        const all = Array.isArray(state.followups) ? state.followups : [];
+        if (!petId) {
+          followSel.innerHTML = '<option value="">Selecciona primero una mascota...</option>';
+          document.getElementById('cita-followup-active-count').textContent = '0 activos';
+          linkedFollowupId = '';
+          syncFollowInfo();
+          return;
+        }
+        const active = all.filter(f => f.petId === petId && f.status === 'En seguimiento');
+        const current = selectedId ? all.find(f => f.id === selectedId) : null;
+        const opts = active.slice();
+        if (current && current.petId === petId && !opts.some(f => f.id === current.id)) opts.push(current);
+        followSel.innerHTML = '<option value="">Sin seguimiento</option>' + opts.map(f => {
+          const live = f.status === 'En seguimiento';
+          const sit = live ? followSituation(f) : f.status;
+          return \`<option value="\${escHtml(f.id)}">\${escHtml(f.title || 'Seguimiento')} · \${escHtml(f.vet || '')} · \${escHtml(sit)}</option>\`;
+        }).join('');
+        followSel.value = (selectedId && opts.some(f => f.id === selectedId)) ? selectedId : '';
+        linkedFollowupId = followSel.value || '';
+        document.getElementById('cita-followup-active-count').textContent = active.length + (active.length === 1 ? ' activo' : ' activos');
+        syncFollowInfo();
+      }
+
+      function syncFollowInfo() {
+        const info = document.getElementById('cita-followup-info');
+        const manageBtn = document.getElementById('c-followup-manage-btn');
+        const petId = petSel.value;
+        const all = Array.isArray(state.followups) ? state.followups : [];
+        const id = followSel.value || '';
+        linkedFollowupId = id;
+        const f = id ? all.find(x => x.id === id) : null;
+        manageBtn.hidden = !f;
+        if (!petId) {
+          info.hidden = true;
+          info.innerHTML = '';
+          syncContextCards();
+          return;
+        }
+        if (!f) {
+          const activeCount = all.filter(x => x.petId === petId && x.status === 'En seguimiento').length;
+          info.hidden = false;
+          info.innerHTML = activeCount
+            ? '<p class="text-light-outline">Sin seguimiento vinculado. Elige uno para que esta cita cuente como su próxima cita de control.</p>'
+            : '<p class="text-light-outline">Este paciente no tiene seguimientos activos. Puedes crear uno al cerrar la Consulta / Visita.</p>';
+          syncContextCards();
+          return;
+        }
+        const live = f.status === 'En seguimiento';
+        const sit = live ? followSituation(f) : f.status;
+        const apt = followAppointment(f);
+        const sameAsThis = !!(currentApt && apt && apt.id === currentApt.id);
+        const aptText = sameAsThis
+          ? 'Esta cita' + (f.due ? ' · vence ' + followFmtIso(f.due) : '')
+          : (apt ? 'Cita ' + followFmtIso(apt.date) + ' · ' + (apt.time || '') : 'Sin cita programada');
+        const badgeCls = live
+          ? (sit === 'Con cita' ? 'bg-status-confirmed-bg text-status-confirmed-fg' : ((sit === 'Vencida' || sit === 'Fuera de plazo') ? 'bg-status-cancelled-bg text-status-cancelled-fg' : 'bg-status-waiting-bg text-status-waiting-fg'))
+          : (f.status === 'Alta médica' ? 'bg-status-confirmed-bg text-status-confirmed-fg' : 'bg-status-finished-bg text-status-finished-fg');
+        info.hidden = false;
+        info.innerHTML = \`<div class="flex flex-wrap items-start justify-between gap-gutter-sm">
+          <div class="min-w-0">
+            <p class="text-title-md text-light-on-surface">\${escHtml(f.title || 'Seguimiento')}</p>
+            <p class="text-label-md text-light-on-surface-variant">\${escHtml(f.vet || '—')} · Inicio \${escHtml(followFmtIso(f.start))} · Vence \${escHtml(followFmtIso(f.due))}</p>
+          </div>
+          <span class="px-2 py-0.5 rounded-sm text-label-sm shrink-0 \${badgeCls}">\${escHtml(sit)}</span>
+        </div>
+        <p class="text-light-on-surface-variant">\${escHtml(aptText)}\${live ? '' : ' · Seguimiento cerrado: la cita quedará solo como referencia histórica.'}</p>
+        <div class="flex flex-wrap items-center gap-gutter-sm">
+          <button type="button" data-follow-evolution="\${escHtml(f.id)}" class="h-8 px-gutter-sm rounded border border-light-outline-variant bg-light-surface-container-lowest text-label-md text-light-primary hover:bg-light-secondary-container/50 inline-flex items-center gap-1"><span class="material-symbols-outlined text-[16px]">timeline</span><span>Ver evolución</span></button>
+          <a href="../historial-clinico/HistorialClinico.html?petId=\${encodeURIComponent(f.petId)}&from=cita&tab=seguimientos" class="text-label-md text-light-primary hover:underline inline-flex items-center gap-1"><span class="material-symbols-outlined text-[16px]">medical_information</span><span>Historial clínico</span></a>
+        </div>\`;
         syncContextCards();
       }
 
@@ -1064,6 +1535,7 @@ ${typeRuntime(true)}
         if (currentApt) qs.set('appointmentId', currentApt.id);
         if (pId) qs.set('petId', pId);
         if (cId) qs.set('clientId', cId);
+        if (linkedFollowupId) qs.set('followupId', linkedFollowupId);
         startBtn.href = '../consulta-visita/ConsultaVisita.html?' + qs.toString();
 
         const batchBtn = document.getElementById('start-batch-btn');
@@ -1087,12 +1559,13 @@ ${typeRuntime(true)}
       function syncStateButtons() {
         const badge = document.getElementById('cita-status-badge');
         badge.textContent = currentStatus;
-        badge.className = 'px-2 py-0.5 rounded-sm text-label-sm ' + badgeClassFor(currentStatus);
+        badge.className = 'px-2 py-0.5 rounded-sm text-label-sm ' + aptBadgeClass(currentStatus);
         document.querySelectorAll('.cita-state-btn').forEach(btn => {
           const active = btn.dataset.state === currentStatus;
-          btn.className = active
+          const extra = btn.dataset.state === 'Inasistencia' ? ' col-span-2' : '';
+          btn.className = (active
             ? 'cita-state-btn h-8 rounded border border-light-primary bg-light-secondary-container text-light-on-secondary-container text-label-md font-semibold'
-            : 'cita-state-btn h-8 rounded border border-light-outline-variant text-label-md text-light-on-surface-variant hover:bg-light-surface-container-low';
+            : 'cita-state-btn h-8 rounded border border-light-outline-variant text-label-md text-light-on-surface-variant hover:bg-light-surface-container-low') + extra;
         });
       }
 
@@ -1115,9 +1588,11 @@ ${typeRuntime(true)}
         document.getElementById('c-reason').value = currentApt.reason;
         document.getElementById('c-notes').value = currentApt.notes || '';
         document.getElementById('cita-reminder-text').textContent = currentApt.reminder || 'Pendiente';
+        populateFollowupOptions(linkedFollowupId);
       } else {
-        // Modo creación vacío (preseleccionando solo si llegó clientId/petId)
-        const initPet = paramPetId ? getPetById(paramPetId) : null;
+        // Modo creación vacío (preseleccionando solo si llegó clientId/petId/followupId)
+        const paramFollowup = paramFollowupId && Array.isArray(state.followups) ? state.followups.find(f => f.id === paramFollowupId) : null;
+        const initPet = paramPetId ? getPetById(paramPetId) : (paramFollowup ? getPetById(paramFollowup.petId) : null);
         const initClientId = paramClientId || (initPet ? initPet.clientId : '');
         clientSel.value = initClientId;
         populatePetsForClient(initClientId, initPet ? initPet.id : '');
@@ -1125,16 +1600,36 @@ ${typeRuntime(true)}
         document.getElementById('c-time').value = '12:00';
         document.getElementById('c-duration').value = '30';
         document.getElementById('c-room').value = (getBookableRooms()[0]?.name) || 'Consulta 1';
-        document.getElementById('c-reason').value = '';
+        document.getElementById('c-reason').value = paramFollowup ? 'Revisión de seguimiento: ' + (paramFollowup.title || '') : '';
         document.getElementById('c-notes').value = '';
         document.getElementById('cita-reminder-text').textContent = 'Sin enviar';
         document.getElementById('delete-cita-btn').hidden = true;
+        populateFollowupOptions(linkedFollowupId);
       }
       syncStateButtons();
       syncContextCards();
 
-      clientSel.addEventListener('change', () => populatePetsForClient(clientSel.value, ''));
-      petSel.addEventListener('change', syncContextCards);
+      clientSel.addEventListener('change', () => {
+        linkedFollowupId = '';
+        populatePetsForClient(clientSel.value, '');
+        populateFollowupOptions('');
+      });
+      petSel.addEventListener('change', () => {
+        linkedFollowupId = '';
+        populateFollowupOptions('');
+        syncContextCards();
+      });
+      followSel.addEventListener('change', () => {
+        linkedFollowupId = followSel.value || '';
+        syncFollowInfo();
+      });
+      document.getElementById('c-followup-manage-btn').addEventListener('click', () => {
+        if (followSel.value) followManage(followSel.value);
+      });
+      document.getElementById('cita-followup-info').addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-follow-evolution]');
+        if (btn) showEvolution(btn.dataset.followEvolution);
+      });
       ['c-date', 'c-time', 'c-duration', 'c-vet'].forEach(id => {
         document.getElementById(id).addEventListener('change', syncContextCards);
       });
@@ -1158,6 +1653,7 @@ ${typeRuntime(true)}
           currentApt.clientId = clientSel.value;
           currentApt.petId = petSel.value;
           currentApt.vet = vetSel.value;
+          currentApt.followupId = followSel.value || '';
           Object.assign(currentApt,catalog.read(typeSel,currentApt));
           currentApt.reason = document.getElementById('c-reason').value.trim() || currentApt.reason;
           saveState(state);
@@ -1181,6 +1677,7 @@ ${typeRuntime(true)}
           reason: document.getElementById('c-reason').value.trim(),
           notes: document.getElementById('c-notes').value.trim(),
           status: currentStatus,
+          followupId: followSel.value || '',
         };
         if (currentApt) {
           Object.assign(currentApt, payload);
@@ -1448,6 +1945,84 @@ ${renderHeader()}
                   <p class="text-label-sm text-light-outline text-center">El cobro es independiente y permite gestionar deudas pendientes y pagos mixtos.</p>
                 </div>
               </div>
+
+              <!-- Seguimiento clínico voluntario -->
+              <div id="followup-card" class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-lg space-y-gutter-md">
+                <div class="flex items-center justify-between gap-2">
+                  <h2 class="font-headline text-title-md text-light-on-surface inline-flex items-center gap-1.5">
+                    <span class="material-symbols-outlined text-[18px] text-light-primary">monitor_heart</span>
+                    <span>Seguimiento clínico</span>
+                  </h2>
+                  <span id="followup-status-badge" class="px-2 py-0.5 rounded-sm text-label-sm bg-light-surface-container text-light-on-surface-variant shrink-0">Sin seguimiento</span>
+                </div>
+
+                <div id="followup-linked" hidden class="space-y-gutter-sm">
+                  <div class="p-gutter-sm rounded bg-light-surface-container-low border border-light-outline-variant space-y-1">
+                    <p id="followup-linked-title" class="text-title-md text-light-on-surface"></p>
+                    <p id="followup-linked-meta" class="text-label-sm text-light-outline"></p>
+                    <p id="followup-linked-due" class="text-label-sm text-light-on-surface-variant"></p>
+                    <p id="followup-linked-notes" class="text-body-sm text-light-on-surface-variant"></p>
+                  </div>
+                  <p id="followup-linked-hint" class="text-label-sm text-light-outline"></p>
+                  <div class="grid grid-cols-2 gap-gutter-sm">
+                    <button type="button" id="followup-evolution-btn" class="h-8 px-gutter-sm rounded border border-light-outline-variant text-label-md text-light-on-surface hover:bg-light-surface-container-low inline-flex items-center justify-center gap-1">
+                      <span class="material-symbols-outlined text-[16px]">timeline</span><span>Ver evolución</span>
+                    </button>
+                    <button type="button" id="followup-book-btn" class="h-8 px-gutter-sm rounded bg-light-primary text-light-on-primary text-label-md hover:bg-light-primary-container inline-flex items-center justify-center gap-1">
+                      <span class="material-symbols-outlined text-[16px]">event</span><span>Programar cita</span>
+                    </button>
+                  </div>
+                  <p id="followup-book-hint" class="text-label-sm text-light-outline">La fecha prevista es un plazo, no una reserva. «Programar cita» fija día y hora.</p>
+                  <div id="followup-open-actions" class="space-y-gutter-xs pt-gutter-xs border-t border-light-outline-variant">
+                    <button type="button" id="followup-discharge-btn" class="w-full h-9 rounded border border-status-confirmed-fg/40 bg-status-confirmed-bg text-label-md text-status-confirmed-fg hover:brightness-95 inline-flex items-center justify-center gap-1">
+                      <span class="material-symbols-outlined text-[16px]">verified</span><span>Dar de alta</span>
+                    </button>
+                    <button type="button" id="followup-close-btn" class="w-full h-8 rounded border border-light-outline-variant text-label-sm text-light-on-surface-variant hover:bg-light-surface-container-low">Cerrar sin alta</button>
+                  </div>
+                  <button type="button" id="followup-new-btn" hidden class="w-full h-9 rounded border border-light-primary text-label-md text-light-primary hover:bg-light-secondary-container/40">Iniciar un seguimiento nuevo</button>
+                  <button type="button" id="followup-unlink-btn" class="w-full text-label-sm text-light-outline hover:text-light-on-surface underline underline-offset-2">Desvincular esta visita sin cerrar el seguimiento</button>
+                </div>
+
+                <div id="followup-empty" class="space-y-gutter-sm">
+                  <p class="text-body-sm text-light-outline">Actívalo solo si prevés más visitas para este problema. Prescribir medicación no lo inicia.</p>
+                  <div id="followup-existing-wrap" hidden class="space-y-1">
+                    <label for="followup-existing-select" class="block text-label-sm text-light-outline">Continuar un seguimiento existente</label>
+                    <div class="flex items-center gap-gutter-xs">
+                      <select id="followup-existing-select" class="min-w-0 flex-1 h-9 px-gutter-sm rounded bg-light-surface-container-lowest border border-light-outline-variant text-body-sm text-light-on-surface"></select>
+                      <button type="button" id="followup-link-existing-btn" class="h-9 px-gutter-sm rounded border border-light-primary text-label-md text-light-primary hover:bg-light-secondary-container/40 shrink-0">Continuar</button>
+                    </div>
+                    <p class="text-label-sm text-light-outline">Elige solo si esta visita es del mismo problema. Si viene por otro motivo, déjala independiente.</p>
+                  </div>
+                  <button type="button" id="followup-start-toggle" class="w-full h-9 rounded bg-light-primary text-light-on-primary text-label-md hover:bg-light-primary-container inline-flex items-center justify-center gap-1">
+                    <span class="material-symbols-outlined text-[16px]">add</span><span>Iniciar seguimiento clínico</span>
+                  </button>
+                </div>
+
+                <form id="followup-start-form" hidden class="space-y-gutter-sm pt-gutter-xs border-t border-light-outline-variant">
+                  <div>
+                    <label for="followup-title" class="block text-label-sm text-light-outline mb-1">Motivo del seguimiento *</label>
+                    <input id="followup-title" type="text" required class="w-full h-9 px-gutter-sm rounded bg-light-surface-container-low border border-light-outline-variant text-body-sm text-light-on-surface" placeholder="Ej. Cojera miembro posterior" />
+                  </div>
+                  <div>
+                    <label for="followup-vet" class="block text-label-sm text-light-outline mb-1">Responsable</label>
+                    <select id="followup-vet" class="w-full h-9 px-gutter-sm rounded bg-light-surface-container-low border border-light-outline-variant text-body-sm text-light-on-surface"></select>
+                  </div>
+                  <div>
+                    <label for="followup-due" class="block text-label-sm text-light-outline mb-1">Fecha prevista (opcional)</label>
+                    <input id="followup-due" type="date" class="w-full h-9 px-gutter-sm rounded bg-light-surface-container-low border border-light-outline-variant text-body-sm text-light-on-surface" />
+                    <p class="text-label-sm text-light-outline mt-0.5">Es un plazo de revisión, no una cita. Puedes dejarla vacía.</p>
+                  </div>
+                  <div>
+                    <label for="followup-notes" class="block text-label-sm text-light-outline mb-1">Observaciones</label>
+                    <textarea id="followup-notes" rows="2" class="w-full p-gutter-sm rounded bg-light-surface-container-low border border-light-outline-variant text-body-sm text-light-on-surface" placeholder="Qué vigilar, pautas o contexto del caso"></textarea>
+                  </div>
+                  <p id="followup-start-error" hidden class="p-gutter-xs rounded bg-light-error-container text-light-on-error-container text-label-sm"></p>
+                  <div class="flex justify-end gap-gutter-xs">
+                    <button type="button" id="followup-start-cancel" class="h-8 px-gutter-sm rounded border border-light-outline-variant text-label-md text-light-on-surface">Cancelar</button>
+                    <button type="submit" id="followup-start-submit" class="h-8 px-gutter-md rounded bg-light-primary text-light-on-primary text-label-md hover:bg-light-primary-container">Iniciar seguimiento</button>
+                  </div>
+                </form>
+              </div>
             </aside>
           </div>
         </main>
@@ -1484,6 +2059,80 @@ ${renderHeader()}
       </div>
     </div>
 
+    <!-- Modal: Seguimiento clínico al finalizar la visita -->
+    <div id="followup-finish-modal" hidden class="modal-surface fixed inset-0 z-[60] bg-light-on-surface/35 flex items-center justify-center p-gutter-lg">
+      <div role="dialog" aria-modal="true" aria-labelledby="followup-finish-title" class="w-full max-w-md bg-light-surface-container-lowest border border-light-outline-variant rounded-md overflow-hidden">
+        <div class="px-gutter-xl py-gutter-md border-b border-light-outline-variant flex items-center justify-between gap-gutter-sm">
+          <h2 id="followup-finish-title" class="font-headline text-headline-md text-light-on-surface">Seguimiento clínico</h2>
+          <button type="button" id="followup-finish-x" class="w-8 h-8 rounded border border-light-outline-variant flex items-center justify-center" aria-label="Cerrar"><span class="material-symbols-outlined text-[18px]">close</span></button>
+        </div>
+        <div id="followup-finish-choice" class="p-gutter-xl space-y-gutter-md">
+          <p class="text-body-sm text-light-on-surface-variant">La visita ha terminado, pero el seguimiento continúa. Elige continuar o dar el alta médica con confirmación. Facturar o cobrar no da el alta.</p>
+          <div class="p-gutter-sm rounded bg-light-surface-container-low border border-light-outline-variant space-y-1">
+            <p id="followup-finish-name" class="text-title-md text-light-on-surface"></p>
+            <p id="followup-finish-meta" class="text-label-sm text-light-outline"></p>
+          </div>
+          <div>
+            <label for="followup-finish-next-date" class="block text-label-md text-light-on-surface mb-1">Próxima revisión (opcional)</label>
+            <input id="followup-finish-next-date" type="date" class="w-full h-9 px-gutter-md rounded bg-light-surface-container-low border border-light-outline-variant text-body-sm text-light-on-surface" />
+            <p class="text-label-sm text-light-outline mt-0.5">Si la dejas vacía se mantiene la fecha prevista vigente; una fecha vencida no se arrastra.</p>
+          </div>
+          <div class="space-y-gutter-sm">
+            <button type="button" id="followup-finish-continue-btn" class="w-full h-9 rounded bg-light-primary text-light-on-primary text-label-lg hover:bg-light-primary-container">Continuar seguimiento</button>
+            <button type="button" id="followup-finish-discharge-btn" class="w-full h-9 rounded border border-status-confirmed-fg/40 bg-status-confirmed-bg text-label-lg text-status-confirmed-fg">Dar de alta…</button>
+            <button type="button" id="followup-finish-later-btn" class="w-full h-8 text-label-md text-light-outline hover:text-light-on-surface">Decidir más tarde</button>
+          </div>
+        </div>
+        <div id="followup-finish-confirm" hidden class="p-gutter-xl space-y-gutter-md">
+          <div class="p-gutter-sm rounded bg-status-waiting-bg text-status-waiting-fg text-label-md flex items-start gap-1.5">
+            <span class="material-symbols-outlined text-[18px] shrink-0">warning</span>
+            <span>¿Confirmas el alta médica de <strong id="followup-finish-confirm-name"></strong>? El seguimiento dejará de estar activo.</span>
+          </div>
+          <div>
+            <label for="followup-finish-confirm-notes" class="block text-label-sm text-light-outline mb-1">Notas de alta (opcional)</label>
+            <textarea id="followup-finish-confirm-notes" rows="2" class="w-full p-gutter-sm rounded bg-light-surface-container-low border border-light-outline-variant text-body-sm text-light-on-surface"></textarea>
+          </div>
+          <div class="flex justify-end gap-gutter-sm">
+            <button type="button" id="followup-finish-back-btn" class="h-9 px-gutter-lg rounded border border-light-outline-variant text-label-lg text-light-on-surface">Volver</button>
+            <button type="button" id="followup-finish-confirm-btn" class="h-9 px-gutter-lg rounded bg-status-confirmed-fg text-white text-label-lg">Confirmar alta</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Modal: Alta o cierre sin alta del seguimiento -->
+    <div id="followup-close-modal" hidden class="modal-surface fixed inset-0 z-[60] bg-light-on-surface/35 flex items-center justify-center p-gutter-lg">
+      <div role="dialog" aria-modal="true" aria-labelledby="followup-close-title" class="w-full max-w-md bg-light-surface-container-lowest border border-light-outline-variant rounded-md overflow-hidden">
+        <div class="px-gutter-xl py-gutter-md border-b border-light-outline-variant flex items-center justify-between gap-gutter-sm">
+          <h2 id="followup-close-title" class="font-headline text-headline-md text-light-on-surface">Dar de alta</h2>
+          <button type="button" id="followup-close-x" class="w-8 h-8 rounded border border-light-outline-variant flex items-center justify-center" aria-label="Cerrar"><span class="material-symbols-outlined text-[18px]">close</span></button>
+        </div>
+        <div class="p-gutter-xl space-y-gutter-md">
+          <p id="followup-close-text" class="text-body-sm text-light-on-surface-variant"></p>
+          <div id="followup-close-reason-wrap" class="space-y-1">
+            <label for="followup-close-reason" class="block text-label-md text-light-on-surface">Motivo del cierre *</label>
+            <input id="followup-close-reason" type="text" list="followup-close-reasons" class="w-full h-9 px-gutter-md rounded bg-light-surface-container-low border border-light-outline-variant text-body-sm text-light-on-surface" placeholder="Ej. No acude a revisión" />
+            <datalist id="followup-close-reasons">
+              <option value="No acude a revisión"></option>
+              <option value="Pérdida de contacto"></option>
+              <option value="Derivado a otro centro"></option>
+              <option value="Interrupción del tratamiento"></option>
+              <option value="Otro motivo"></option>
+            </datalist>
+          </div>
+          <div>
+            <label for="followup-close-notes" class="block text-label-sm text-light-outline mb-1">Observaciones (opcional)</label>
+            <textarea id="followup-close-notes" rows="2" class="w-full p-gutter-sm rounded bg-light-surface-container-low border border-light-outline-variant text-body-sm text-light-on-surface"></textarea>
+          </div>
+          <p id="followup-close-error" hidden class="p-gutter-xs rounded bg-light-error-container text-light-on-error-container text-label-sm"></p>
+          <div class="flex justify-end gap-gutter-sm">
+            <button type="button" id="followup-close-cancel" class="h-9 px-gutter-lg rounded border border-light-outline-variant text-label-lg text-light-on-surface">Cancelar</button>
+            <button type="button" id="followup-close-confirm" class="h-9 px-gutter-lg rounded bg-light-primary text-light-on-primary text-label-lg">Confirmar</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
 ${renderCheckoutModalHtml()}
 ${renderPreviewModalHtml()}
 
@@ -1511,12 +2160,21 @@ ${typeRuntime(true)}
       const paramAptId = urlParams.get('appointmentId');
       const paramPetId = urlParams.get('petId');
       const paramClientId = urlParams.get('clientId');
+      const paramFollowupId = urlParams.get('followupId');
+      if (!Array.isArray(state.followups)) state.followups = [];
 
-      function createVisitFor({ pet, apt }) {
+      function findFollowupForPet(followupId, petId) {
+        if (!followupId) return null;
+        const f = state.followups.find(x => x.id === followupId);
+        return (f && f.petId === petId) ? f : null;
+      }
+
+      function createVisitFor({ pet, apt, followupId }) {
         const chosenPet = pet || state.pets[0];
         const newVisit = {
           id: 'V-2026-' + (414 + state.visits.length),
           appointmentId: apt ? apt.id : null,
+          followupId: followupId || null,
           petId: chosenPet.id,
           clientId: apt ? apt.clientId : chosenPet.clientId,
           payerClientId: apt ? apt.clientId : chosenPet.clientId,
@@ -1553,6 +2211,10 @@ ${typeRuntime(true)}
       let visit = null;
       if (paramVisitId) {
         visit = state.visits.find(v => v.id === paramVisitId);
+        if (visit && paramFollowupId) {
+          const explicitFollow = findFollowupForPet(paramFollowupId, visit.petId);
+          if (explicitFollow) visit.followupId = explicitFollow.id;
+        }
       }
       if (!visit && paramAptId) {
         const apt = state.appointments.find(a => a.id === paramAptId);
@@ -1560,18 +2222,51 @@ ${typeRuntime(true)}
         visit = state.visits.find(v => v.appointmentId === paramAptId);
         if (!visit && apt) {
           const aptPet = getPetById(paramPetId || apt.petId);
-          visit = createVisitFor({ pet: aptPet, apt });
+          const petIdForApt = aptPet ? aptPet.id : '';
+          const explicitFollow = findFollowupForPet(paramFollowupId, petIdForApt);
+          const aptFollow = findFollowupForPet(apt.followupId, petIdForApt);
+          visit = createVisitFor({ pet: aptPet, apt, followupId: explicitFollow ? explicitFollow.id : (aptFollow ? aptFollow.id : null) });
+        }
+      }
+      if (!visit && paramFollowupId) {
+        const targetFollowup = state.followups.find(f => f.id === paramFollowupId);
+        const targetPet = targetFollowup ? getPetById(targetFollowup.petId) : null;
+        if (targetFollowup && targetPet) {
+          // Reuse an open visit already linked to this follow-up to avoid duplicating it on reload
+          visit = state.visits.find(v => v.followupId === targetFollowup.id && v.petId === targetPet.id && v.status !== 'Finalizada');
+          if (!visit) visit = createVisitFor({ pet: targetPet, apt: null, followupId: targetFollowup.id });
         }
       }
       if (!visit && (isNew || paramPetId || paramClientId)) {
         const chosenPet = (paramPetId && getPetById(paramPetId)) || (paramClientId && state.pets.find(p => p.clientId === paramClientId)) || state.pets[0];
         if (!isNew && chosenPet) {
-          visit = state.visits.find(v => v.petId === chosenPet.id && v.status === 'En consulta') || createVisitFor({ pet: chosenPet, apt: null });
+          visit = state.visits.find(v => v.petId === chosenPet.id && v.status === 'En consulta') || createVisitFor({ pet: chosenPet, apt: null, followupId: null });
         } else {
-          visit = createVisitFor({ pet: chosenPet, apt: null });
+          // Independent by default: never associate a follow-up by pet or date coincidence
+          visit = createVisitFor({ pet: chosenPet, apt: null, followupId: null });
         }
       }
       if (!visit) visit = state.visits[0];
+
+      // Only an explicit link (followupId in URL or apt.followupId) binds the visit to a follow-up.
+      if (visit) {
+        if (visit.appointmentId) {
+          const linkedApt = state.appointments.find(a => a.id === visit.appointmentId);
+          if (linkedApt) {
+            if (linkedApt.petId !== visit.petId) {
+              visit.appointmentId = null;
+            } else if (visit.followupId === undefined && visit.status !== 'Finalizada') {
+                          const aptFollow = findFollowupForPet(linkedApt.followupId, visit.petId);
+              if (aptFollow) visit.followupId = aptFollow.id;
+            }
+          }
+        }
+        if (visit.followupId) {
+          const linkedFollow = state.followups.find(x => x.id === visit.followupId);
+          if (!linkedFollow || linkedFollow.petId !== visit.petId) visit.followupId = null;
+        }
+        if (visit.followupId === undefined) visit.followupId = null;
+      }
       if (!visit.prescriptions) visit.prescriptions = [];
       if (!visit.tests) visit.tests = [];
       if (!visit.concepts) visit.concepts = [{ id: 'con-def', kind: 'Servicio', name: 'Consulta clínica general', qty: 1, unitPrice: 38.0, iva: 21, refId: null }];
@@ -1590,13 +2285,13 @@ ${typeRuntime(true)}
       }
       populateOwnerPetsSelect();
 
-      // Ensure linked appointment reflects 'En consulta' when opened (unless already Finalizada)
+      // Ensure the explicitly linked appointment reflects 'En consulta' when opened (unless already Finalizada).
+      // Never link by date or pet coincidence: an independent visit has no appointment.
       function syncLinkedAppointmentStatus(newStatus) {
-        let apt = visit.appointmentId
+        const apt = visit.appointmentId
           ? state.appointments.find(a => a.id === visit.appointmentId)
-          : state.appointments.find(a => a.petId === visit.petId && a.date === '2026-12-17' && a.status !== 'Cancelada');
-        if (apt) {
-          visit.appointmentId = apt.id;
+          : null;
+        if (apt && apt.petId === visit.petId) {
           if (newStatus === 'Finalizada' || (newStatus === 'En consulta' && apt.status !== 'Finalizada')) {
             apt.status = newStatus;
           }
@@ -1921,18 +2616,30 @@ ${typeRuntime(true)}
       patSel.addEventListener('change', () => {
         const p = getPetById(patSel.value);
         if (!p) return;
+        if (visit.petId !== p.id) {
+          // Safe patient change: never carry another pet's follow-up or appointment
+          visit.followupId = null;
+          if (visit.appointmentId) {
+            const linkedApt = state.appointments.find(a => a.id === visit.appointmentId);
+            if (!linkedApt || linkedApt.petId !== p.id) visit.appointmentId = null;
+          }
+        }
         visit.petId = p.id;
         visit.weight = String(p.weight).replace('.', ',');
         document.getElementById('vit-weight').value = visit.weight;
+        closeFollowStartForm();
         saveState(state);
         syncVisitHeaderAndSide();
+        renderFollowupCard();
       });
 
       function markVisitCompleted() {
+        const wasFinalized = visit.status === 'Finalizada';
         visit.status = 'Finalizada';
         syncLinkedAppointmentStatus('Finalizada');
         saveState(state);
         syncVisitHeaderAndSide();
+        if (!wasFinalized) maybeOpenFollowupFinishPrompt();
       }
 
       document.getElementById('finish-visit-btn')?.addEventListener('click', () => {
@@ -2086,6 +2793,409 @@ ${typeRuntime(true)}
         renderTests();
       });
 
+      // ----------------------------------------------------------------------
+      // Seguimiento clínico voluntario de la Consulta / Visita
+      // ----------------------------------------------------------------------
+      const followupStartForm = document.getElementById('followup-start-form');
+      const followupTitleInput = document.getElementById('followup-title');
+      const followupVetSelect = document.getElementById('followup-vet');
+      const followupDueInput = document.getElementById('followup-due');
+      const followupNotesInput = document.getElementById('followup-notes');
+      const followupExistingSelect = document.getElementById('followup-existing-select');
+      const followupStartError = document.getElementById('followup-start-error');
+      let followupCloseState = { id: null, mode: 'Alta médica' };
+      let followupFinishId = null;
+
+      function visitTodayIso() {
+        return (typeof followToday === 'function') ? followToday() : '2026-12-17';
+      }
+
+      function visitActiveFollowups(petId) {
+        if (typeof activeFollowups === 'function') {
+          const res = activeFollowups(petId);
+          return Array.isArray(res) ? res : [];
+        }
+        return state.followups.filter(f => f.petId === petId && f.status === 'En seguimiento');
+      }
+
+      function getVisitFollowup() {
+        if (!visit.followupId) return null;
+        return state.followups.find(f => f.id === visit.followupId) || null;
+      }
+
+      function fmtVisitIso(iso) {
+        if (!iso) return '';
+        const d = new Date(iso + 'T00:00:00');
+        if (isNaN(d.getTime())) return iso;
+        return d.toLocaleDateString('es-ES', { day: 'numeric', month: 'short', year: 'numeric' });
+      }
+
+      function nextFollowupId() {
+        let seq = 1;
+        state.followups.forEach(f => {
+          const m = /^FU-2026-(\d+)$/.exec(String(f.id || ''));
+          if (m) seq = Math.max(seq, Number(m[1]) + 1);
+        });
+        let id = 'FU-2026-' + String(seq).padStart(3, '0');
+        while (state.followups.some(f => f.id === id)) {
+          seq += 1;
+          id = 'FU-2026-' + String(seq).padStart(3, '0');
+        }
+        return id;
+      }
+
+      function setFollowupBadge(text, cls) {
+        const badge = document.getElementById('followup-status-badge');
+        badge.textContent = text;
+        badge.className = 'px-2 py-0.5 rounded-sm text-label-sm shrink-0 ' + cls;
+      }
+
+      function fillFollowupVetOptions(selected) {
+        followupVetSelect.innerHTML = buildStaffOptionsHtml(getClinicalStaff(), selected || visit.vet, { valueField: 'name' });
+        followupVetSelect.value = selected || visit.vet;
+      }
+
+      function closeFollowStartForm() {
+        followupStartForm.hidden = true;
+        followupStartError.hidden = true;
+      }
+
+      function openFollowStartForm() {
+        const current = getVisitFollowup();
+        if (current && current.status === 'En seguimiento') return;
+        followupStartError.hidden = true;
+        followupStartForm.hidden = false;
+        followupTitleInput.value = (visit.diagnosis || '').trim() || (visit.reason || '').trim();
+        followupDueInput.value = ''; // Optional and never inherited from a previous case
+        followupDueInput.min = visitTodayIso();
+        followupNotesInput.value = '';
+        fillFollowupVetOptions(visit.vet);
+        followupTitleInput.focus();
+      }
+
+      function renderFollowupCard() {
+        if (!Array.isArray(state.followups)) state.followups = [];
+        const f = getVisitFollowup();
+        const linked = document.getElementById('followup-linked');
+        const empty = document.getElementById('followup-empty');
+        const activeList = visitActiveFollowups(visit.petId);
+
+        if (f) {
+          followupStartForm.hidden = true;
+          linked.hidden = false;
+          empty.hidden = true;
+          const isOpen = f.status === 'En seguimiento';
+          const today = visitTodayIso();
+          const overdue = Boolean(isOpen && f.due && f.due < today);
+          setFollowupBadge(
+            f.status,
+            isOpen
+              ? (overdue ? 'bg-status-cancelled-bg text-status-cancelled-fg' : 'bg-status-waiting-bg text-status-waiting-fg')
+              : (f.status === 'Alta médica' ? 'bg-status-confirmed-bg text-status-confirmed-fg' : 'bg-status-scheduled-bg text-status-scheduled-fg')
+          );
+          document.getElementById('followup-linked-title').textContent = f.title;
+          document.getElementById('followup-linked-meta').textContent = 'Responsable: ' + (f.vet || '—') + ' · Inicio: ' + fmtVisitIso(f.start);
+          const dueEl = document.getElementById('followup-linked-due');
+          dueEl.textContent = f.due ? ('Fecha prevista: ' + fmtVisitIso(f.due) + (overdue ? ' · Vencida' : '')) : 'Sin fecha prevista: el caso sigue visible.';
+          dueEl.className = 'text-label-sm ' + (overdue ? 'text-status-cancelled-fg font-semibold' : 'text-light-on-surface-variant');
+          const notesEl = document.getElementById('followup-linked-notes');
+          notesEl.textContent = f.notes || '';
+          notesEl.hidden = !f.notes;
+          document.getElementById('followup-linked-hint').textContent = isOpen
+            ? 'Esta visita continúa el seguimiento seleccionado.'
+            : 'Este seguimiento está cerrado (' + f.status + '). Puedes consultar su evolución.';
+          document.getElementById('followup-open-actions').hidden = !isOpen;
+          const bookBtn = document.getElementById('followup-book-btn');
+          bookBtn.disabled = !isOpen;
+          bookBtn.classList.toggle('opacity-50', !isOpen);
+          bookBtn.classList.toggle('pointer-events-none', !isOpen);
+          document.getElementById('followup-book-hint').hidden = !isOpen;
+          const newVisitButton = document.getElementById('followup-new-btn');
+          newVisitButton.hidden = isOpen;
+          newVisitButton.textContent = 'Nueva Consulta / Visita';
+          return;
+        }
+
+        linked.hidden = true;
+        empty.hidden = false;
+        if (!activeList.length) {
+          setFollowupBadge('Sin seguimiento', 'bg-light-surface-container text-light-on-surface-variant');
+          document.getElementById('followup-existing-wrap').hidden = true;
+        } else {
+          setFollowupBadge(activeList.length + ' activo' + (activeList.length === 1 ? '' : 's'), 'bg-status-waiting-bg text-status-waiting-fg');
+          document.getElementById('followup-existing-wrap').hidden = false;
+          const currentVal = followupExistingSelect.value;
+          followupExistingSelect.innerHTML = '<option value="">Sin seguimiento (visita independiente)</option>' + activeList.map(af => {
+            const dueTxt = af.due ? (' · ' + fmtVisitIso(af.due)) : ' · Sin fecha';
+            return '<option value="' + escHtml(af.id) + '">' + escHtml(af.title) + ' · ' + escHtml(af.vet || '') + escHtml(dueTxt) + '</option>';
+          }).join('');
+          followupExistingSelect.value = activeList.some(af => af.id === currentVal) ? currentVal : '';
+        }
+      }
+
+      document.getElementById('followup-start-toggle').addEventListener('click', openFollowStartForm);
+      document.getElementById('followup-start-cancel').addEventListener('click', closeFollowStartForm);
+      document.getElementById('followup-new-btn').addEventListener('click', () => location.href = 'ConsultaVisita.html?mode=new&petId=' + encodeURIComponent(visit.petId));
+
+      followupStartForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        followupStartError.hidden = true;
+        const title = followupTitleInput.value.trim();
+        if (!title) {
+          followupStartError.textContent = 'Indica el motivo del seguimiento.';
+          followupStartError.hidden = false;
+          followupTitleInput.focus();
+          return;
+        }
+        const current = getVisitFollowup();
+        if (current && current.status === 'En seguimiento') {
+          followupStartError.textContent = 'Esta visita ya continúa un seguimiento activo.';
+          followupStartError.hidden = false;
+          return;
+        }
+        const duplicate = visitActiveFollowups(visit.petId).find(af => String(af.title || '').trim().toLowerCase() === title.toLowerCase());
+        if (duplicate) {
+          followupStartError.textContent = 'Ya existe un seguimiento activo con ese motivo. Selecciónalo para continuar en lugar de duplicarlo.';
+          followupStartError.hidden = false;
+          return;
+        }
+        const today = visitTodayIso();
+        const due = followupDueInput.value || '';
+        if (due && due < today) {
+          followupStartError.textContent = 'La fecha prevista no puede estar en el pasado. Déjala vacía o elige una fecha futura.';
+          followupStartError.hidden = false;
+          followupDueInput.focus();
+          return;
+        }
+        const newFollowup = {
+          id: nextFollowupId(),
+          petId: visit.petId,
+          title: title,
+          vet: followupVetSelect.value || visit.vet,
+          start: today,
+          due: due,
+          notes: followupNotesInput.value.trim(),
+          status: 'En seguimiento',
+          events: [],
+        };
+        state.followups.push(newFollowup);
+        visit.followupId = newFollowup.id;
+        saveState(state);
+        closeFollowStartForm();
+        renderFollowupCard();
+        if (typeof window.showGlobalToast === 'function') window.showGlobalToast('Seguimiento clínico iniciado.');
+      });
+
+      document.getElementById('followup-link-existing-btn').addEventListener('click', () => {
+        const id = followupExistingSelect.value;
+        if (!id) {
+          if (typeof window.showGlobalToast === 'function') window.showGlobalToast('Elige un seguimiento activo o deja la visita independiente.');
+          return;
+        }
+        const target = visitActiveFollowups(visit.petId).find(af => af.id === id);
+        if (!target) {
+          renderFollowupCard();
+          return;
+        }
+        visit.followupId = target.id;
+        saveState(state);
+        closeFollowStartForm();
+        renderFollowupCard();
+        if (typeof window.showGlobalToast === 'function') window.showGlobalToast('Visita vinculada al seguimiento existente.');
+      });
+
+      document.getElementById('followup-unlink-btn').addEventListener('click', () => {
+        if (!visit.followupId) return;
+        visit.followupId = null;
+        saveState(state);
+        closeFollowStartForm();
+        renderFollowupCard();
+        if (typeof window.showGlobalToast === 'function') window.showGlobalToast('Visita marcada como independiente. El seguimiento sigue activo.');
+      });
+
+      document.getElementById('followup-evolution-btn').addEventListener('click', () => {
+        const f = getVisitFollowup();
+        if (f && typeof showEvolution === 'function') showEvolution(f.id);
+      });
+
+      document.getElementById('followup-book-btn').addEventListener('click', () => {
+        const f = getVisitFollowup();
+        if (!f || f.status !== 'En seguimiento') return;
+        if (typeof followBook === 'function') {
+          saveState(state);
+          followBook(f.id);
+        }
+      });
+
+      document.getElementById('followup-discharge-btn').addEventListener('click', () => {
+        const f = getVisitFollowup();
+        if (f && f.status === 'En seguimiento') openFollowupCloseModal('Alta médica', f.id);
+      });
+
+      document.getElementById('followup-close-btn').addEventListener('click', () => {
+        const f = getVisitFollowup();
+        if (f && f.status === 'En seguimiento') openFollowupCloseModal('Cierre sin alta', f.id);
+      });
+
+      function openFollowupCloseModal(mode, id) {
+        const f = state.followups.find(x => x.id === id);
+        if (!f) return;
+        followupCloseState = { id: id, mode: mode };
+        const isDischarge = mode === 'Alta médica';
+        document.getElementById('followup-close-title').textContent = isDischarge ? 'Dar de alta el seguimiento' : 'Cerrar seguimiento sin alta';
+        document.getElementById('followup-close-text').textContent = isDischarge
+          ? 'Vas a dar de alta «' + f.title + '». Se cerrará como Alta médica y dejará de estar activo.'
+          : 'Vas a cerrar «' + f.title + '» sin alta médica. Indica el motivo para conservarlo en la evolución.';
+        document.getElementById('followup-close-reason-wrap').hidden = isDischarge;
+        document.getElementById('followup-close-reason').value = '';
+        document.getElementById('followup-close-notes').value = '';
+        document.getElementById('followup-close-error').hidden = true;
+        document.getElementById('followup-close-confirm').textContent = isDischarge ? 'Confirmar alta' : 'Confirmar cierre';
+        document.getElementById('followup-close-modal').hidden = false;
+        document.getElementById('followup-close-cancel').focus();
+      }
+
+      function closeFollowupCloseModal() {
+        document.getElementById('followup-close-modal').hidden = true;
+        followupCloseState = { id: null, mode: 'Alta médica' };
+      }
+
+      document.getElementById('followup-close-x').addEventListener('click', closeFollowupCloseModal);
+      document.getElementById('followup-close-cancel').addEventListener('click', closeFollowupCloseModal);
+      document.getElementById('followup-close-modal').addEventListener('click', (e) => {
+        if (e.target.id === 'followup-close-modal') closeFollowupCloseModal();
+      });
+
+      document.getElementById('followup-close-confirm').addEventListener('click', () => {
+        const id = followupCloseState.id;
+        const f = state.followups.find(x => x.id === id);
+        if (!f) { closeFollowupCloseModal(); return; }
+        let reason = followupCloseState.mode;
+        if (reason !== 'Alta médica') {
+          reason = document.getElementById('followup-close-reason').value.trim();
+          if (!reason) {
+            const err = document.getElementById('followup-close-error');
+            err.textContent = 'Indica el motivo del cierre sin alta.';
+            err.hidden = false;
+            document.getElementById('followup-close-reason').focus();
+            return;
+          }
+        }
+        const notes = document.getElementById('followup-close-notes').value.trim();
+        let closed = true;
+        if (typeof closeFollowup === 'function') {
+          closed = closeFollowup(id, reason, notes, followupCloseState.mode === 'Alta médica') !== false;
+        } else {
+          f.status = reason === 'Alta médica' ? 'Alta médica' : 'Cerrado sin alta';
+          saveState(state);
+        }
+        if (!closed) {
+          const err = document.getElementById('followup-close-error');
+          err.textContent = 'No se pudo cerrar el seguimiento. Inténtalo de nuevo.';
+          err.hidden = false;
+          return;
+        }
+        closeFollowupCloseModal();
+        renderFollowupCard();
+        if (typeof window.showGlobalToast === 'function') window.showGlobalToast(reason === 'Alta médica' ? 'Seguimiento cerrado con alta médica.' : 'Seguimiento cerrado sin alta.');
+      });
+
+      // Al finalizar la visita (también al facturar o cobrar) se ofrece continuar por defecto o dar el alta con confirmación.
+      function maybeOpenFollowupFinishPrompt() {
+        const f = getVisitFollowup();
+        if (!f || f.status !== 'En seguimiento' || f.petId !== visit.petId) return;
+        followupFinishId = f.id;
+        const nextInput = document.getElementById('followup-finish-next-date');
+        nextInput.value = ''; // Never inherit an expired due date
+        nextInput.min = visitTodayIso();
+        document.getElementById('followup-finish-name').textContent = f.title;
+        document.getElementById('followup-finish-meta').textContent = 'Responsable: ' + (f.vet || '—') + (f.due ? ' · Fecha prevista: ' + fmtVisitIso(f.due) : ' · Sin fecha prevista');
+        document.getElementById('followup-finish-choice').hidden = false;
+        document.getElementById('followup-finish-confirm').hidden = true;
+        document.getElementById('followup-finish-confirm-notes').value = '';
+        document.getElementById('followup-finish-modal').hidden = false;
+      }
+
+      function closeFollowupFinishModal() {
+        document.getElementById('followup-finish-modal').hidden = true;
+        followupFinishId = null;
+      }
+
+      function getFinishFollowup() {
+        return followupFinishId ? (state.followups.find(f => f.id === followupFinishId) || null) : null;
+      }
+
+      document.getElementById('followup-finish-x').addEventListener('click', closeFollowupFinishModal);
+      document.getElementById('followup-finish-later-btn').addEventListener('click', closeFollowupFinishModal);
+      document.getElementById('followup-finish-modal').addEventListener('click', (e) => {
+        if (e.target.id === 'followup-finish-modal') closeFollowupFinishModal();
+      });
+
+      document.getElementById('followup-finish-continue-btn').addEventListener('click', () => {
+        const f = getFinishFollowup();
+        if (!f) { closeFollowupFinishModal(); return; }
+        const today = visitTodayIso();
+        const nextDate = document.getElementById('followup-finish-next-date').value || '';
+        if (nextDate && nextDate < today) {
+          if (typeof window.showGlobalToast === 'function') window.showGlobalToast('La próxima revisión no puede estar en el pasado.');
+          return;
+        }
+        if (nextDate) f.due = nextDate;
+        else if (f.due && f.due < today) f.due = ''; // Do not carry an expired planned date forward
+        saveState(state);
+        closeFollowupFinishModal();
+        renderFollowupCard();
+        if (typeof window.showGlobalToast === 'function') {
+          window.showGlobalToast('Seguimiento continúa' + (nextDate ? ' · próxima revisión ' + fmtVisitIso(nextDate) : '') + '.');
+        }
+      });
+
+      document.getElementById('followup-finish-discharge-btn').addEventListener('click', () => {
+        const f = getFinishFollowup();
+        if (!f) return;
+        document.getElementById('followup-finish-confirm-name').textContent = f.title;
+        document.getElementById('followup-finish-choice').hidden = true;
+        document.getElementById('followup-finish-confirm').hidden = false;
+        document.getElementById('followup-finish-back-btn').focus();
+      });
+
+      document.getElementById('followup-finish-back-btn').addEventListener('click', () => {
+        document.getElementById('followup-finish-choice').hidden = false;
+        document.getElementById('followup-finish-confirm').hidden = true;
+        document.getElementById('followup-finish-discharge-btn').focus();
+      });
+
+      document.getElementById('followup-finish-confirm-btn').addEventListener('click', () => {
+        const f = getFinishFollowup();
+        if (!f) { closeFollowupFinishModal(); return; }
+        const notes = document.getElementById('followup-finish-confirm-notes').value.trim();
+        let closed = true;
+        if (typeof closeFollowup === 'function') {
+          closed = closeFollowup(f.id, 'Alta médica', notes) !== false;
+        } else {
+          f.status = 'Alta médica';
+          saveState(state);
+        }
+        if (!closed) return;
+        closeFollowupFinishModal();
+        renderFollowupCard();
+        if (typeof window.showGlobalToast === 'function') window.showGlobalToast('Seguimiento cerrado con alta médica.');
+      });
+
+      document.addEventListener('keydown', (e) => {
+        if (e.key !== 'Escape') return;
+        if (!document.getElementById('followup-close-modal').hidden) {
+          closeFollowupCloseModal();
+          e.preventDefault();
+        } else if (!document.getElementById('followup-finish-modal').hidden) {
+          closeFollowupFinishModal();
+          e.preventDefault();
+        }
+      });
+
+      fillFollowupVetOptions(visit.vet);
+      renderFollowupCard();
+
       loadVisitFields();
       syncVisitHeaderAndSide();
       renderPrescriptions();
@@ -2161,6 +3271,10 @@ ${renderHeader()}
 
               <!-- Tab 1: Visitas -->
               <div id="hctab-visitas" class="hc-panel p-gutter-lg space-y-gutter-md">
+                <details id="hc-follow" hidden class="rounded-md border border-light-outline-variant">
+                  <summary class="cursor-pointer p-gutter-md text-label-lg text-light-primary"></summary>
+                  <div id="hc-follow-list" class="divide-y divide-light-outline-variant"></div>
+                </details>
                 <div class="flex flex-wrap items-center justify-between gap-gutter-sm">
                   <div class="flex flex-wrap items-center gap-gutter-sm">
                     <input id="hc-search" type="search" placeholder="Buscar motivo, diagnóstico o medicación..." class="h-9 w-64 px-gutter-md rounded bg-light-surface-container-low border border-light-outline-variant text-body-sm" />
@@ -2363,7 +3477,38 @@ ${typeRuntime(false)}
         \`;
 
         // Scheduled appointments
-        const apts = state.appointments.filter(a => a.petId === pet.id && a.status !== 'Finalizada' && a.status !== 'Cancelada');
+        const apts = state.appointments.filter(a => a.petId === pet.id && !['Finalizada','Cancelada','Inasistencia'].includes(a.status) && a.date >= followToday());
+        const box = document.getElementById('hc-follow');
+        const active = activeFollowups(pet.id);
+        const cases = active.concat(state.followups.filter(f => f.petId === pet.id && f.status !== 'En seguimiento'));
+        box.hidden = !cases.length;
+        box.open = active.length > 0 || new URLSearchParams(location.search).get('tab') === 'seguimientos';
+        box.querySelector('summary').textContent = 'Seguimientos clínicos · ' + active.length + ' en curso de ' + cases.length;
+        const area = document.getElementById('hc-follow-list');
+        area.replaceChildren();
+        cases.forEach(f => {
+          const live = f.status === 'En seguimiento';
+          const row = document.createElement('div');
+          row.className = 'flex flex-wrap items-center gap-2 p-gutter-md text-body-sm';
+          const label = document.createElement('div');
+          label.style.cssText = 'flex:1 1 200px;overflow-wrap:anywhere';
+          const title = document.createElement('strong');
+          title.textContent = f.title;
+          const meta = document.createElement('p');
+          meta.className = 'text-label-md text-light-on-surface-variant';
+          meta.textContent = [f.vet, f.status, live && followSituation(f), live && f.due && f.due.split('-').reverse().join('/')].filter(Boolean).join(' · ');
+          label.append(title, meta);
+          row.append(label);
+          const action = (text, fn) => {
+            const b = document.createElement('button');
+            b.type = 'button'; b.className = 'h-8 px-2 rounded border border-light-outline-variant text-label-md text-light-primary';
+            b.textContent = text; b.onclick = fn; row.append(b);
+          };
+          action('Ver evolución', () => showEvolution(f.id));
+          if (live) action('Continuar', () => location.href = '../consulta-visita/ConsultaVisita.html?mode=new&petId=' + encodeURIComponent(pet.id) + '&followupId=' + encodeURIComponent(f.id));
+          action(live ? 'Cerrar seguimiento' : 'Reabrir', () => followManage(f.id));
+          area.append(row);
+        });
         document.getElementById('hc-upcoming-apts').innerHTML = apts.length
           ? apts.map(a => \`<a href="../cita/Cita.html?appointmentId=\${a.id}" class="block p-gutter-sm rounded border border-light-outline-variant hover:border-light-primary transition-colors">
               <div class="flex items-center justify-between gap-2">

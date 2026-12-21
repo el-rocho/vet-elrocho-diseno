@@ -1,5 +1,12 @@
 # Registro de Decisiones de Diseño y Plan de Evolución — VetElRocho
 
+## Seguimiento clínico e inasistencia · 21 dic 2026
+
+- El veterinario inicia voluntariamente un proceso por problema desde Consulta / Visita. Medicación, tipo de visita, facturación, cobro y alta hospitalaria no deciden la apertura ni el alta. Una mascota puede tener procesos simultáneos. El motivo se propone desde el diagnóstico y es editable.
+- Agenda → Seguimientos muestra casos de cualquier día. La fecha prevista no reserva hora. La situación se calcula por plazo y citas del mismo proceso y paciente. Cancelada e Inasistencia no satisfacen una revisión ni cierran el caso. Las tareas de contacto se solicitan explícitamente.
+- Mascotas e Historial dan acceso a la evolución. Cada visita conserva su contenido y su facturación. El alta se confirma; el cierre sin alta exige un motivo y la reapertura queda registrada.
+- Demostración local con reloj de ejemplo del 17 dic 2026, sin servidor ni autorizaciones clínicas reales. Prueba de estados: `node scripts/test-followups.mjs` con Playwright y el servidor local.
+
 **Proyecto Google Stitch:** Gestión Clínica Veterinaria (`16590354596508879268`)  
 **Fecha de cierre de Fase 1:** 18 de diciembre de 2026  
 **Originales conservados intactos:** `stitch-originals/`

@@ -1,6 +1,8 @@
 // Shared canonical data, shell HTML, reusable modals, and shared runtime JS
 // Used to generate all 10 self-contained VetElRocho Stitch screens with 100% coherence.
 
+import { renderFollowupRuntimeJs } from "./followup_runtime.mjs";
+
 export const CANONICAL_SEED = {
   clinic: {
     software: "VetElRocho",
@@ -267,6 +269,7 @@ export const CANONICAL_SEED = {
       clientId: "cli3",
       clientName: "Elena Navarro",
       status: "Pendiente",
+      followupId: "FU-2026-002",
     },
     {
       id: "T-2026-005",
@@ -303,6 +306,19 @@ export const CANONICAL_SEED = {
       clientId: "cli6",
       clientName: "Sofía Ortega",
       status: "Completada",
+    },
+    {
+      id: "T-2026-008",
+      staffId: "rec1",
+      staffName: "Carmen Ruiz",
+      title: "Llamar a la propietaria de Bimba para reprogramar la revisión dermatológica",
+      details: "La cita del 14 dic quedó en inasistencia y la del 17 dic fue cancelada. Confirmar nuevo día y hora para el seguimiento.",
+      priority: "Urgente",
+      dueDate: "2026-12-17",
+      clientId: "cli4",
+      clientName: "Lucía Fernández",
+      status: "Pendiente",
+      followupId: "FU-2026-004",
     },
   ],
   appointmentTypes: [
@@ -1149,6 +1165,22 @@ export const CANONICAL_SEED = {
   ],
   appointments: [
     {
+      id: "C-2026-1139",
+      date: "2026-12-14",
+      time: "10:00",
+      duration: 30,
+      petId: "pet9",
+      clientId: "cli4",
+      type: "Revisión de seguimiento",
+      reason: "Revisión dermatológica estacional (seguimiento de dermatitis)",
+      vet: "Dra. Marta Gómez",
+      room: "Consulta 1",
+      status: "Inasistencia",
+      notes: "El propietario no acude ni avisa. Pendiente de contactar para reprogramar.",
+      reminder: "WhatsApp OK · 13 dic 17:00",
+      followupId: "FU-2026-004",
+    },
+    {
       id: "C-2026-1140",
       date: "2026-12-17",
       time: "09:00",
@@ -1162,6 +1194,7 @@ export const CANONICAL_SEED = {
       status: "Finalizada",
       notes: "Sin reacciones adversas previas. Próxima dosis en 12 meses.",
       reminder: "WhatsApp OK · 16 dic 17:30",
+      followupId: "FU-2026-006",
     },
     {
       id: "C-2026-1141",
@@ -1177,6 +1210,7 @@ export const CANONICAL_SEED = {
       status: "Finalizada",
       notes: "Dieta renal prescrita. Revisar creatinina en resultados.",
       reminder: "WhatsApp OK · 16 dic 17:45",
+      followupId: "FU-2026-002",
     },
     {
       id: "C-2026-1142",
@@ -1207,6 +1241,7 @@ export const CANONICAL_SEED = {
       status: "En espera",
       notes: "Castración realizada hace 10 días. Buena cicatrización.",
       reminder: "SMS OK · 16 dic 18:10",
+      followupId: "FU-2026-008",
     },
     {
       id: "C-2026-1144",
@@ -1237,6 +1272,7 @@ export const CANONICAL_SEED = {
       status: "Confirmada",
       notes: "Acude Elena en representación de Protectora Huellas del Sur.",
       reminder: "Email OK · 16 dic 16:00",
+      followupId: "FU-2026-009",
     },
     {
       id: "C-2026-1146",
@@ -1282,6 +1318,7 @@ export const CANONICAL_SEED = {
       status: "Cancelada",
       notes: "Cancelada por la propietaria; reprogramar la próxima semana.",
       reminder: "WhatsApp · Cancelada",
+      followupId: "FU-2026-004",
     },
     {
       id: "C-2026-1149",
@@ -1312,6 +1349,7 @@ export const CANONICAL_SEED = {
       status: "Confirmada",
       notes: "Ayuno de 12 h antes de la extracción.",
       reminder: "WhatsApp OK",
+      followupId: "FU-2026-003",
     },
     {
       id: "C-2026-1151",
@@ -1342,12 +1380,14 @@ export const CANONICAL_SEED = {
       status: "Programada",
       notes: "Seguimiento tras 7 días de reposo relativo.",
       reminder: "Pendiente",
+      followupId: "FU-2026-001",
     },
   ],
   visits: [
     {
       id: "V-2026-0413",
       appointmentId: "C-2026-1142",
+      followupId: "FU-2026-001",
       petId: "pet1",
       clientId: "cli1",
       payerClientId: "cli1",
@@ -1463,6 +1503,143 @@ export const CANONICAL_SEED = {
       testsSummary: "Analítica prequirúrgica completa (en rango)",
       billingStatus: "Cobrada",
       total: 245.0,
+    },
+  ],
+  followups: [
+    {
+      id: "FU-2026-001",
+      petId: "pet1",
+      title: "Cojera de rodilla derecha",
+      vet: "Dra. Marta Gómez",
+      start: "2026-12-17",
+      due: "2026-12-24",
+      notes: "Reposo relativo 10 días, omeprazol y condroprotector. Revisar la evolución de la cojera y la tolerancia al tratamiento.",
+      status: "En seguimiento",
+      events: [
+        { id: "ev-fu-001-1", type: "Inicio", at: "2026-12-17T10:20:00", by: "Dra. Marta Gómez", text: "Seguimiento iniciado tras la consulta por cojera intermitente en la extremidad posterior derecha.", visitId: "V-2026-0413" },
+        { id: "ev-fu-001-2", type: "Cita", at: "2026-12-17T10:25:00", by: "Carmen Ruiz", text: "Cita de revisión programada para el 24 dic 2026 a las 10:30 con Dra. Marta Gómez.", appointmentId: "C-2026-1152" },
+      ],
+    },
+    {
+      id: "FU-2026-002",
+      petId: "pet4",
+      title: "Control renal y dieta",
+      vet: "Dra. Elena Pastor",
+      start: "2026-12-17",
+      due: "2026-12-27",
+      notes: "Vigilar creatinina y tolerancia a la dieta renal. Llamar antes del 27 dic para valorar una nueva analítica.",
+      status: "En seguimiento",
+      taskId: "T-2026-004",
+      events: [
+        { id: "ev-fu-002-1", type: "Inicio", at: "2026-12-17T09:50:00", by: "Dra. Elena Pastor", text: "Seguimiento iniciado tras el control renal y la extracción de analítica (SDMA y creatinina).", appointmentId: "C-2026-1141" },
+        { id: "ev-fu-002-2", type: "Nota", at: "2026-12-17T09:55:00", by: "Carmen Ruiz", text: "Pendiente de concretar la cita de revisión con la propietaria." },
+      ],
+    },
+    {
+      id: "FU-2026-003",
+      petId: "pet12",
+      title: "Analítica preoperatoria antes de limpieza bucal",
+      vet: "Dra. Elena Pastor",
+      start: "2026-12-14",
+      due: "2026-12-19",
+      notes: "Analítica preoperatoria antes de la limpieza bucal del 23 dic. La cita de analítica quedó el 22 dic: revisar si conviene adelantarla.",
+      status: "En seguimiento",
+      events: [
+        { id: "ev-fu-003-1", type: "Inicio", at: "2026-12-14T12:10:00", by: "Dra. Elena Pastor", text: "Seguimiento preoperatorio iniciado tras la valoración de la boca y la solicitud de analítica." },
+        { id: "ev-fu-003-2", type: "Cita", at: "2026-12-15T09:30:00", by: "Carmen Ruiz", text: "Cita vinculada el 22 dic a las 11:30 para analítica preoperatoria, posterior a la fecha prevista (19 dic).", appointmentId: "C-2026-1150" },
+      ],
+    },
+    {
+      id: "FU-2026-004",
+      petId: "pet9",
+      title: "Dermatitis alérgica estacional",
+      vet: "Dra. Marta Gómez",
+      start: "2026-12-01",
+      due: "2026-12-15",
+      notes: "Revisión de dermatitis estacional. La cita del 14 dic quedó en inasistencia y la del 17 dic fue cancelada; contactar para reprogramar.",
+      status: "En seguimiento",
+      taskId: "T-2026-008",
+      events: [
+        { id: "ev-fu-004-1", type: "Inicio", at: "2026-12-01T10:15:00", by: "Dra. Marta Gómez", text: "Seguimiento iniciado por dermatitis alérgica estacional; pauta de champú y omega-3." },
+        { id: "ev-fu-004-2", type: "Inasistencia", at: "2026-12-14T10:30:00", by: "Carmen Ruiz", text: "El propietario no acude a la cita de revisión ni avisa. Pendiente de llamar para reprogramar.", appointmentId: "C-2026-1139" },
+        { id: "ev-fu-004-3", type: "Cancelación", at: "2026-12-16T17:20:00", by: "Carmen Ruiz", text: "La propietaria cancela la cita del 17 dic; queda pendiente una nueva reserva.", appointmentId: "C-2026-1148" },
+      ],
+    },
+    {
+      id: "FU-2026-005",
+      petId: "pet8",
+      title: "Estudio de vómitos intermitentes",
+      vet: "Dra. Elena Pastor",
+      start: "2026-12-16",
+      due: "",
+      notes: "Pendiente de completar la ecografía abdominal. Concretar la fecha de revisión según el resultado.",
+      status: "En seguimiento",
+      events: [
+        { id: "ev-fu-005-1", type: "Inicio", at: "2026-12-16T18:10:00", by: "Dra. Elena Pastor", text: "Seguimiento iniciado a la espera de la ecografía abdominal por vómitos intermitentes." },
+      ],
+    },
+    {
+      id: "FU-2026-006",
+      petId: "pet3",
+      title: "Vacunación anual y control articular",
+      vet: "Dra. Marta Gómez",
+      start: "2026-12-01",
+      due: "2026-12-17",
+      notes: "Vacunación anual polivalente y revisión articular. Alta tras exploración normal sin reacciones adversas.",
+      status: "Alta médica",
+      closedAt: "2026-12-17T09:15:00",
+      closedBy: "Dra. Marta Gómez",
+      closeReason: "",
+      events: [
+        { id: "ev-fu-006-1", type: "Inicio", at: "2026-12-01T09:40:00", by: "Dra. Marta Gómez", text: "Seguimiento iniciado para la vacunación anual y el control articular anual." },
+        { id: "ev-fu-006-2", type: "Alta médica", at: "2026-12-17T09:15:00", by: "Dra. Marta Gómez", text: "Vacunación administrada sin reacciones y exploración normal. Alta médica del seguimiento.", appointmentId: "C-2026-1140" },
+      ],
+    },
+    {
+      id: "FU-2026-007",
+      petId: "pet13",
+      title: "Control de peso y dentición",
+      vet: "Laura Navarro (ATV)",
+      start: "2026-11-20",
+      due: "2026-12-05",
+      notes: "Revisión trimestral de dentición y control de peso. El propietario no responde a las llamadas.",
+      status: "Cerrado sin alta",
+      closedAt: "2026-12-08T12:30:00",
+      closedBy: "Carmen Ruiz",
+      closeReason: "El propietario no acude a las revisiones ni responde a las llamadas; se cierra el seguimiento sin alta médica.",
+      events: [
+        { id: "ev-fu-007-1", type: "Inicio", at: "2026-11-20T12:00:00", by: "Laura Navarro (ATV)", text: "Seguimiento iniciado para la revisión trimestral de dentición y el control de peso." },
+        { id: "ev-fu-007-2", type: "Llamada", at: "2026-12-04T10:10:00", by: "Carmen Ruiz", text: "Llamada al propietario sin respuesta para confirmar la revisión." },
+        { id: "ev-fu-007-3", type: "Cierre sin alta", at: "2026-12-08T12:30:00", by: "Carmen Ruiz", text: "El propietario no acude a las revisiones ni responde a las llamadas; se cierra el seguimiento sin alta médica." },
+      ],
+    },
+    {
+      id: "FU-2026-008",
+      petId: "pet11",
+      title: "Cura postoperatoria de castración",
+      vet: "Laura Navarro (ATV)",
+      start: "2026-12-07",
+      due: "2026-12-17",
+      notes: "Revisión de la herida quirúrgica y retirada de puntos. Cita de hoy a las 10:30.",
+      status: "En seguimiento",
+      events: [
+        { id: "ev-fu-008-1", type: "Inicio", at: "2026-12-07T12:20:00", by: "Laura Navarro (ATV)", text: "Seguimiento iniciado tras la castración; curas diarias y retirada de puntos en 10 días." },
+        { id: "ev-fu-008-2", type: "Cita", at: "2026-12-10T09:05:00", by: "Carmen Ruiz", text: "Cita de retirada de puntos programada para el 17 dic a las 10:30.", appointmentId: "C-2026-1143" },
+      ],
+    },
+    {
+      id: "FU-2026-009",
+      petId: "pet5",
+      title: "Control post-esterilización y microchip",
+      vet: "Dr. Alejandro Vidal",
+      start: "2026-12-07",
+      due: "2026-12-17",
+      notes: "Revisión de la herida quirúrgica y comprobación del microchip. Cita confirmada para hoy a las 11:45.",
+      status: "En seguimiento",
+      events: [
+        { id: "ev-fu-009-1", type: "Inicio", at: "2026-12-07T13:00:00", by: "Dr. Alejandro Vidal", text: "Seguimiento iniciado tras la esterilización en el convenio con la protectora." },
+        { id: "ev-fu-009-2", type: "Cita", at: "2026-12-09T11:20:00", by: "Carmen Ruiz", text: "Cita de control vinculada y confirmada para el 17 dic a las 11:45.", appointmentId: "C-2026-1145" },
+      ],
     },
   ],
   vaccines: [
@@ -2527,6 +2704,9 @@ export function renderHead(pageTitle) {
       [hidden] { display: none !important; }
       .visually-hidden { position: absolute !important; clip-path: inset(50%) !important; overflow: hidden !important; width: 1px !important; height: 1px !important; margin: -1px !important; padding: 0 !important; border: 0 !important; white-space: nowrap !important; }
       :is(input, select, textarea):is(:user-invalid, [aria-invalid="true"]) { border-color: #BA1A1A !important; background-color: #FEF2F2 !important; }
+      .bg-status-inasistencia-bg { background-color: #FFE4DA; }
+      .text-status-inasistencia-fg { color: #7F4025; }
+      .status-inasistencia { background-color: #FFE4DA; color: #7F4025; }
     </style>
   </head>`;
 }
@@ -3302,6 +3482,44 @@ export function renderCoreRuntimeJs() {
                 parsed._tasksSeeded = true;
                 dirty = true;
               }
+              if (!parsed._followupsV1Seeded) {
+                if (!Array.isArray(parsed.followups)) parsed.followups = [];
+                if (!Array.isArray(parsed.appointments)) parsed.appointments = [];
+                if (!Array.isArray(parsed.visits)) parsed.visits = [];
+                if (!Array.isArray(parsed.tasks)) parsed.tasks = [];
+                const demoPetIds = new Set((parsed.pets || []).map(p => p && p.id));
+                const hasDemoAppointments = parsed.appointments.some(a => a && a.id === 'C-2026-1140');
+                SEED_DATA.followups.forEach(sf => {
+                  if (demoPetIds.has(sf.petId) && !parsed.followups.some(x => x && x.id === sf.id)) parsed.followups.push(clone(sf));
+                });
+                SEED_DATA.appointments.forEach(sa => {
+                  if (!sa.followupId) return;
+                  const target = parsed.appointments.find(a => a && a.id === sa.id);
+                  if (!target) {
+                    // Solo se añade la cita demo de Inasistencia si el resto de datos demo siguen presentes.
+                    if (sa.id === 'C-2026-1139' && hasDemoAppointments && demoPetIds.has(sa.petId)) parsed.appointments.unshift(clone(sa));
+                    return;
+                  }
+                  if (target.petId === sa.petId && target.followupId === undefined) target.followupId = sa.followupId;
+                });
+                SEED_DATA.visits.forEach(sv => {
+                  if (!sv.followupId) return;
+                  const target = parsed.visits.find(v => v && v.id === sv.id);
+                  if (target && target.petId === sv.petId && target.followupId === undefined) target.followupId = sv.followupId;
+                });
+                SEED_DATA.tasks.forEach(st => {
+                  if (!st.followupId) return;
+                  const target = parsed.tasks.find(t => t && t.id === st.id);
+                  if (target) {
+                    if (target.followupId === undefined) target.followupId = st.followupId;
+                    return;
+                  }
+                  const hasDemoTasks = parsed.tasks.some(t => t && /^T-2026-00[1-7]$/.test(t.id));
+                  if (hasDemoTasks) parsed.tasks.push(clone(st));
+                });
+                parsed._followupsV1Seeded = true;
+                dirty = true;
+              }
               if (!parsed._staffProfileV1Migrated) {
                 if (!Array.isArray(parsed.staff)) parsed.staff = clone(SEED_DATA.staff);
                 const seedStaffMap = new Map(SEED_DATA.staff.map(s => [s.id, s]));
@@ -4044,6 +4262,10 @@ export function renderCoreRuntimeJs() {
           'En tratamiento': 'bg-status-consulting-bg text-status-consulting-fg',
           'Finalizada': 'bg-status-finished-bg text-status-finished-fg',
           'Cancelada': 'bg-status-cancelled-bg text-status-cancelled-fg',
+          'Inasistencia': 'bg-status-inasistencia-bg text-status-inasistencia-fg',
+          'En seguimiento': 'bg-status-consulting-bg text-status-consulting-fg',
+          'Alta médica': 'bg-status-confirmed-bg text-status-confirmed-fg',
+          'Cerrado sin alta': 'bg-status-finished-bg text-status-finished-fg',
           'Anulada': 'bg-status-cancelled-bg text-status-cancelled-fg',
           'Rechazado': 'bg-status-cancelled-bg text-status-cancelled-fg',
           'Caducado': 'bg-status-finished-bg text-status-finished-fg',
@@ -5328,5 +5550,6 @@ export function renderCoreRuntimeJs() {
         };
         modal.hidden = false;
       }
+${renderFollowupRuntimeJs()}
   `;
 }

@@ -18,7 +18,8 @@
 | Archivo | Qué contiene |
 |---|---|
 | `scripts/builders/common_v2.mjs` | Datos semilla compartidos (`CANONICAL_SEED`), migraciones de `localStorage`, cabecera global (buscador, `Nueva tarea`, `Nueva cita`, `Nueva Consulta / Visita`, campana), menú lateral y modales reutilizables (`Cobro y Deudas`, `Editar mascota`, `Vista previa / PDF`, `Nueva / Editar tarea`). |
-| `scripts/builders/build_clinical_screens.mjs` | `AgendaPrincipal.html` (`Citas` \| `Tareas`), `Cita.html`, `ConsultaVisita.html`, `HistorialClinico.html`. |
+| `scripts/builders/followup_runtime.mjs` | Seguimientos por paciente y problema, situación, evolución, gestión y tareas. Probar `node scripts/test-followups.mjs` con Playwright. No deducir apertura ni alta de medicación, facturación o estado de cita. |
+| `scripts/builders/build_clinical_screens.mjs` | `AgendaPrincipal.html` (`Citas` \| `Tareas` \| `Seguimientos`), `Cita.html`, `ConsultaVisita.html`, `HistorialClinico.html`. |
 | `scripts/builders/build_crm_commerce_screens.mjs` | `Clientes.html`, `Mascotas.html`, `Ventas.html`, `Facturacion.html` (`Facturación` \| `Presupuestos`), `Medicamentos.html` (`Medicamentos` \| `Recetas`), `Productos.html`. |
 | `scripts/builders/build_batch_screen.mjs` | `OperacionLote.html` (*Realizar tareas en lote* multi-tarea). |
 | `scripts/builders/build_config_breeds_screen.mjs` | `ConfiguracionRazas.html` (`Configuración → Razas`, catálogo editable de especies y razas que alimenta los desplegables de mascotas). |
@@ -44,7 +45,7 @@
 2. **Menú lateral definitivo:**
    - Visibles arriba: `Agenda`, `Clientes`, `Mascotas`, `Hospitalización`, `Ventas`, `Facturación`, `Caja`.
    - `Más opciones` (acordeón inline): `Informes` *(pendiente)*, **`Tareas en lote`** *(activa)*, **`Almacén`** *(desplegable: **Proveedores**, **Medicamentos**, **Productos**, **Stock**, **Gastos**)*, **`Equipo`** *(desplegable: **Personal**, **Horario**, **Descanso**)*, **`Configuración`** *(desplegable: **Clínica**, **Servicios**, **Razas** | **Usuarios**, Avisos, **Aplicación**)*.
-3. **Pestañas superiores unificadas (`font-headline text-title-md`):** `Agenda` (`Citas` \| `Tareas`, con fecha única encima), `Facturación` (`Facturación` \| `Presupuestos`) y `Medicamentos` (`Medicamentos` \| `Recetas`, con fila única de filtros simultáneos + botón `Imprimir PDF`).
+3. **Pestañas superiores unificadas (`font-headline text-title-md`):** `Agenda` (`Citas` \| `Tareas` \| `Seguimientos`, con fecha única encima), `Facturación` (`Facturación` \| `Presupuestos`) y `Medicamentos` (`Medicamentos` \| `Recetas`, con fila única de filtros simultáneos + botón `Imprimir PDF`).
 4. **Flujo clínico:** Siempre se llama **`Consulta / Visita`**. Botón superior `Nueva Consulta / Visita` exige paciente seleccionado en el buscador global; `Nueva cita` abre `Cita` vacía. Las citas programadas pasan por `Cita` para iniciar consulta y cambian automáticamente a `En consulta` / `Finalizada`.
 5. **Tareas:** Botón global **`Nueva tarea`** a la izquierda de `Nueva cita`. En `Agenda → Tareas`, botón explícito **`Completar`** (sin casilla izquierda ni icono borrar en fila); las completadas permanecen en la lista con **fondo gris** y `Reprogramar` bloqueado; al pulsar la fila se abre `Editar tarea` (con `Volver a activar` y `Eliminar`).
 6. **Mascotas y Clientes:** Botón de edición de mascota unificado (`pets` + `Mascota`) y de cliente (`group` + `Cliente` / `Propietario`). En `Editar mascota`, el propietario va protegido tras **`Cambiar propietario`** con buscador alfabético, aviso en rojo en la barra inferior (sin `confirm()` extra) y campo genérico **`Notas`**. `Protectora Huellas del Sur` tiene 105 mascotas paginadas de 3 en 3 con buscador.
