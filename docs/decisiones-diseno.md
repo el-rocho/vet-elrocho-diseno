@@ -278,3 +278,8 @@ El protocolo operativo paso a paso (con comandos exactos) está centralizado en 
 - Conexiones: renovación del certificado VERI*FACTU y prueba de acceso PRESVET. Puesta en marcha: guía que enlaza a Clínica y Usuarios e importación con revisión de duplicados.
 - Importación: para la primera versión se prioriza la carpeta completa de Wakyma (59 JSON) sin conversión a CSV. Se conserva CSV como alternativa. El selector usa una carpeta de ejemplo y permite revisar antes de confirmar.
 - Escenarios ficticios. `applicationDemo` guarda únicamente preferencias e indicadores; no se leen archivos, certificados ni credenciales, no se realizan envíos, copias, restauraciones, instalaciones ni importaciones reales.
+
+## Usuarios · Doble factor
+
+- El alta se abre en una ventana centrada con QR de 270 × 270 px, instrucciones y campo de seis dígitos. Cancelar o pulsar Escape descarta la entrada. La desactivación no muestra el QR.
+- `scripts/builders/qr-demo.png` es una muestra pública y fija para probar el escaneo de VetElRocho:Demo. No identifica ni protege cuentas. No reutilizarla en producción. La confirmación solo comprueba el formato, no valida códigos TOTP.

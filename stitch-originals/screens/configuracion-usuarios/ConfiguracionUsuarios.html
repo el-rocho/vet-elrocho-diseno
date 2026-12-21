@@ -35,7 +35,7 @@
       .visually-hidden { position: absolute !important; clip-path: inset(50%) !important; overflow: hidden !important; width: 1px !important; height: 1px !important; margin: -1px !important; padding: 0 !important; border: 0 !important; white-space: nowrap !important; }
       :is(input, select, textarea):is(:user-invalid, [aria-invalid="true"]) { border-color: #BA1A1A !important; background-color: #FEF2F2 !important; }
     </style>
-  </head>
+  <link rel="icon" href="data:,"></head>
   <body class="bg-light-surface text-light-on-surface font-body antialiased">
     <div class="min-h-screen flex">
       <aside id="app-sidebar" class="w-56 shrink-0 h-screen sticky top-0 bg-light-surface-container-lowest border-r border-light-outline-variant flex flex-col justify-between transition-colors duration-state-change relative">
@@ -2555,19 +2555,21 @@
             <div class="flex gap-2"><button type="submit" class="h-9 px-gutter-md rounded bg-light-primary text-light-on-primary text-label-md">Guardar</button><button type="button" id="security-password-cancel" class="h-9 px-gutter-md rounded border border-light-outline-variant text-label-md">Cancelar</button></div>
           </form>
           <div class="flex items-center justify-between gap-2 text-body-sm"><span>Doble factor: <strong>${security.twoFactorEnabled ? 'activado' : 'desactivado'}</strong></span><button type="button" id="security-factor-toggle" ${available ? '' : 'disabled'} class="text-label-md text-light-primary disabled:opacity-40">${security.twoFactorEnabled ? 'Desactivar' : 'Configurar'}</button></div>
-          <form id="security-factor-form" hidden class="space-y-2 p-gutter-sm rounded bg-light-surface-container-low">
-            <p class="text-label-sm text-light-on-surface-variant">${security.twoFactorEnabled ? 'Introduce el código de tu aplicación autenticadora para desactivar el doble factor.' : 'Escanea el código QR con tu aplicación autenticadora y escribe el código de seis dígitos.'}</p>
-            ${security.twoFactorEnabled ? '' : '<div class="flex items-center gap-2 text-light-on-surface-variant"><span class="material-symbols-outlined text-[64px]" aria-label="Código QR">qr_code_2</span><span class="text-label-sm">Añadir cuenta a la aplicación autenticadora</span></div>'}
+          <dialog id="security-factor-dialog" aria-labelledby="factor-heading" style="margin:auto" class="w-[420px] rounded-md p-5 text-light-on-surface backdrop:bg-black/40">
+          <form id="security-factor-form" class="space-y-3">
+            <h3 id="factor-heading" class="font-headline text-title-md">${security.twoFactorEnabled ? 'Desactivar doble factor' : 'Configurar doble factor'}</h3>
+            <p class="text-body-sm text-light-on-surface-variant">${security.twoFactorEnabled ? 'Introduce el código de tu aplicación autenticadora para desactivar el doble factor.' : 'Abre la aplicación de autenticación en tu móvil, añade una cuenta y escanea este código QR.'}</p>
+            ${security.twoFactorEnabled ? '' : '<img id="factor-qr" class="block mx-auto max-w-full h-auto" width="270" height="270" src="data:image/png;base64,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" alt="Código QR para añadir VetElRocho a la aplicación de autenticación" />'}
             <label for="security-code" class="block text-label-sm">Código de 6 dígitos</label><input id="security-code" type="text" inputmode="numeric" autocomplete="off" maxlength="6" pattern="[0-9]{6}" required class="w-full h-9 px-gutter-sm rounded border border-light-outline-variant font-mono text-body-sm" />
             <p id="security-factor-error" role="status" class="text-label-sm text-status-urgent-fg"></p>
             <div class="flex gap-2"><button type="submit" class="h-9 px-gutter-md rounded bg-light-primary text-light-on-primary text-label-md">${security.twoFactorEnabled ? 'Confirmar desactivación' : 'Activar doble factor'}</button><button type="button" id="security-factor-cancel" class="h-9 px-gutter-md rounded border border-light-outline-variant text-label-md">Cancelar</button></div>
-          </form>
+          </form></dialog>
           ${security.twoFactorEnabled ? '<details class="text-label-sm text-light-on-surface-variant"><summary class="cursor-pointer text-light-primary">Códigos de recuperación</summary><p class="mt-1">Guarda estos códigos en un lugar seguro. Cada código puede utilizarse una sola vez.</p><p class="font-mono mt-1">R8KQ-4M2T · X7FA-6N3P · C9VD-2H5L</p></details>' : ''}
           </div>`;
         const passwordForm = document.getElementById('security-password-form');
         const factorForm = document.getElementById('security-factor-form');
         const resetPasswordForm = () => { passwordForm.reset(); passwordForm.querySelectorAll('input[data-password], input[type="password"]').forEach(input => { input.type = 'password'; }); document.getElementById('security-password-error').textContent = ''; };
-        document.getElementById('security-password-toggle').addEventListener('click', () => { passwordForm.hidden = !passwordForm.hidden; factorForm.hidden = true; factorForm.reset(); resetPasswordForm(); });
+        document.getElementById('security-password-toggle').addEventListener('click', () => { passwordForm.hidden = !passwordForm.hidden; resetPasswordForm(); });
         document.getElementById('security-password-cancel').addEventListener('click', () => { resetPasswordForm(); passwordForm.hidden = true; });
         document.getElementById('security-show').addEventListener('change', event => { passwordForm.querySelectorAll('input[type="password"], input[data-password]').forEach(input => { input.dataset.password = 'true'; input.type = event.target.checked ? 'text' : 'password'; }); });
         passwordForm.addEventListener('submit', event => {
@@ -2580,14 +2582,28 @@
           renderSecurity(staffId, available);
           if (window.showGlobalToast) window.showGlobalToast('Contraseña actualizada.');
         });
-        document.getElementById('security-factor-toggle').addEventListener('click', () => { factorForm.hidden = !factorForm.hidden; resetPasswordForm(); passwordForm.hidden = true; factorForm.reset(); document.getElementById('security-factor-error').textContent = ''; });
-        document.getElementById('security-factor-cancel').addEventListener('click', () => { factorForm.reset(); factorForm.hidden = true; document.getElementById('security-factor-error').textContent = ''; });
+        const factorDialog = document.getElementById('security-factor-dialog');
+        const toggle = document.getElementById('security-factor-toggle');
+        toggle.setAttribute('aria-haspopup','dialog');
+        toggle.setAttribute('aria-label', security.twoFactorEnabled ? 'Desactivar doble factor' : 'Configurar doble factor');
+        toggle.addEventListener('click', () => {
+          resetPasswordForm(); passwordForm.hidden = true;
+          factorDialog.showModal();
+          document.getElementById('security-code').focus({preventScroll:true});
+          factorDialog.scrollTop = 0;
+        });
+        factorDialog.addEventListener('close', () => {
+          factorForm.reset();
+          factorForm.querySelector('#security-factor-error').textContent = '';
+        });
+        document.getElementById('security-factor-cancel').addEventListener('click', () => factorDialog.close());
         factorForm.addEventListener('submit', event => {
           event.preventDefault();
           if (!/^[0-9]{6}$/.test(document.getElementById('security-code').value)) { document.getElementById('security-factor-error').textContent = 'Introduce un código de seis dígitos.'; return; }
           storeSecurity({ twoFactorEnabled: !security.twoFactorEnabled });
-          factorForm.reset();
+          factorDialog.close();
           renderSecurity(staffId, available);
+          document.getElementById('security-factor-toggle').focus();
           if (window.showGlobalToast) window.showGlobalToast('Configuración de doble factor actualizada.');
         });
       }

@@ -3,7 +3,7 @@
     "id": "16590354596508879268",
     "title": "Gestión Clínica Veterinaria"
   },
-  "syncedAt": "2026-12-21T10:46:18.211Z",
+  "syncedAt": "2026-12-21T11:09:27.249Z",
   "screens": [
     {
       "index": 1,
@@ -172,9 +172,9 @@
       "title": "Configuración Usuarios",
       "id": "node_16245524306492870814",
       "file": "screens/configuracion-usuarios/ConfiguracionUsuarios.html",
-      "etag": "\"657768501067b9598dce3914a5f59f25d699e1e67e1ec6f829af7e15924d14d6\"",
-      "updateTime": "2026-12-21T10:36:34.032978Z",
-      "sizeBytes": 259798
+      "etag": "\"91a34c5ab48f3eeb64127c58609778f9d8cd7b013f9f0ad2689ba64b48004445\"",
+      "updateTime": "2026-12-21T11:09:20.669481Z",
+      "sizeBytes": 263825
     },
     {
       "index": 20,

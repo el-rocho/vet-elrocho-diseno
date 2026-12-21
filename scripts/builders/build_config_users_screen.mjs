@@ -4,7 +4,9 @@ import { fileURLToPath } from 'node:url';
 import { renderHead, renderSidebar, renderHeader, renderCoreRuntimeJs } from './common_v2.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../prototype');
-const html = `${renderHead('Configuración · Usuarios')}
+// QR público de ejemplo (VetElRocho:Demo), sin relación con las cuentas del prototipo.
+const demoQr = fs.readFileSync(new URL('./qr-demo.png', import.meta.url)).toString('base64');
+const html = `${renderHead('Configuración · Usuarios').replace('</head>', '<link rel="icon" href="data:,"></head>')}
   <body class="bg-light-surface text-light-on-surface font-body antialiased">
     <div class="min-h-screen flex">
 ${renderSidebar('usuarios')}
@@ -128,19 +130,21 @@ ${renderCoreRuntimeJs()}
             <div class="flex gap-2"><button type="submit" class="h-9 px-gutter-md rounded bg-light-primary text-light-on-primary text-label-md">Guardar</button><button type="button" id="security-password-cancel" class="h-9 px-gutter-md rounded border border-light-outline-variant text-label-md">Cancelar</button></div>
           </form>
           <div class="flex items-center justify-between gap-2 text-body-sm"><span>Doble factor: <strong>\${security.twoFactorEnabled ? 'activado' : 'desactivado'}</strong></span><button type="button" id="security-factor-toggle" \${available ? '' : 'disabled'} class="text-label-md text-light-primary disabled:opacity-40">\${security.twoFactorEnabled ? 'Desactivar' : 'Configurar'}</button></div>
-          <form id="security-factor-form" hidden class="space-y-2 p-gutter-sm rounded bg-light-surface-container-low">
-            <p class="text-label-sm text-light-on-surface-variant">\${security.twoFactorEnabled ? 'Introduce el código de tu aplicación autenticadora para desactivar el doble factor.' : 'Escanea el código QR con tu aplicación autenticadora y escribe el código de seis dígitos.'}</p>
-            \${security.twoFactorEnabled ? '' : '<div class="flex items-center gap-2 text-light-on-surface-variant"><span class="material-symbols-outlined text-[64px]" aria-label="Código QR">qr_code_2</span><span class="text-label-sm">Añadir cuenta a la aplicación autenticadora</span></div>'}
+          <dialog id="security-factor-dialog" aria-labelledby="factor-heading" style="margin:auto" class="w-[420px] rounded-md p-5 text-light-on-surface backdrop:bg-black/40">
+          <form id="security-factor-form" class="space-y-3">
+            <h3 id="factor-heading" class="font-headline text-title-md">\${security.twoFactorEnabled ? 'Desactivar doble factor' : 'Configurar doble factor'}</h3>
+            <p class="text-body-sm text-light-on-surface-variant">\${security.twoFactorEnabled ? 'Introduce el código de tu aplicación autenticadora para desactivar el doble factor.' : 'Abre la aplicación de autenticación en tu móvil, añade una cuenta y escanea este código QR.'}</p>
+            \${security.twoFactorEnabled ? '' : '<img id="factor-qr" class="block mx-auto max-w-full h-auto" width="270" height="270" src="data:image/png;base64,${demoQr}" alt="Código QR para añadir VetElRocho a la aplicación de autenticación" />'}
             <label for="security-code" class="block text-label-sm">Código de 6 dígitos</label><input id="security-code" type="text" inputmode="numeric" autocomplete="off" maxlength="6" pattern="[0-9]{6}" required class="w-full h-9 px-gutter-sm rounded border border-light-outline-variant font-mono text-body-sm" />
             <p id="security-factor-error" role="status" class="text-label-sm text-status-urgent-fg"></p>
             <div class="flex gap-2"><button type="submit" class="h-9 px-gutter-md rounded bg-light-primary text-light-on-primary text-label-md">\${security.twoFactorEnabled ? 'Confirmar desactivación' : 'Activar doble factor'}</button><button type="button" id="security-factor-cancel" class="h-9 px-gutter-md rounded border border-light-outline-variant text-label-md">Cancelar</button></div>
-          </form>
+          </form></dialog>
           \${security.twoFactorEnabled ? '<details class="text-label-sm text-light-on-surface-variant"><summary class="cursor-pointer text-light-primary">Códigos de recuperación</summary><p class="mt-1">Guarda estos códigos en un lugar seguro. Cada código puede utilizarse una sola vez.</p><p class="font-mono mt-1">R8KQ-4M2T · X7FA-6N3P · C9VD-2H5L</p></details>' : ''}
           </div>\`;
         const passwordForm = document.getElementById('security-password-form');
         const factorForm = document.getElementById('security-factor-form');
         const resetPasswordForm = () => { passwordForm.reset(); passwordForm.querySelectorAll('input[data-password], input[type="password"]').forEach(input => { input.type = 'password'; }); document.getElementById('security-password-error').textContent = ''; };
-        document.getElementById('security-password-toggle').addEventListener('click', () => { passwordForm.hidden = !passwordForm.hidden; factorForm.hidden = true; factorForm.reset(); resetPasswordForm(); });
+        document.getElementById('security-password-toggle').addEventListener('click', () => { passwordForm.hidden = !passwordForm.hidden; resetPasswordForm(); });
         document.getElementById('security-password-cancel').addEventListener('click', () => { resetPasswordForm(); passwordForm.hidden = true; });
         document.getElementById('security-show').addEventListener('change', event => { passwordForm.querySelectorAll('input[type="password"], input[data-password]').forEach(input => { input.dataset.password = 'true'; input.type = event.target.checked ? 'text' : 'password'; }); });
         passwordForm.addEventListener('submit', event => {
@@ -153,14 +157,28 @@ ${renderCoreRuntimeJs()}
           renderSecurity(staffId, available);
           if (window.showGlobalToast) window.showGlobalToast('Contraseña actualizada.');
         });
-        document.getElementById('security-factor-toggle').addEventListener('click', () => { factorForm.hidden = !factorForm.hidden; resetPasswordForm(); passwordForm.hidden = true; factorForm.reset(); document.getElementById('security-factor-error').textContent = ''; });
-        document.getElementById('security-factor-cancel').addEventListener('click', () => { factorForm.reset(); factorForm.hidden = true; document.getElementById('security-factor-error').textContent = ''; });
+        const factorDialog = document.getElementById('security-factor-dialog');
+        const toggle = document.getElementById('security-factor-toggle');
+        toggle.setAttribute('aria-haspopup','dialog');
+        toggle.setAttribute('aria-label', security.twoFactorEnabled ? 'Desactivar doble factor' : 'Configurar doble factor');
+        toggle.addEventListener('click', () => {
+          resetPasswordForm(); passwordForm.hidden = true;
+          factorDialog.showModal();
+          document.getElementById('security-code').focus({preventScroll:true});
+          factorDialog.scrollTop = 0;
+        });
+        factorDialog.addEventListener('close', () => {
+          factorForm.reset();
+          factorForm.querySelector('#security-factor-error').textContent = '';
+        });
+        document.getElementById('security-factor-cancel').addEventListener('click', () => factorDialog.close());
         factorForm.addEventListener('submit', event => {
           event.preventDefault();
           if (!/^[0-9]{6}$/.test(document.getElementById('security-code').value)) { document.getElementById('security-factor-error').textContent = 'Introduce un código de seis dígitos.'; return; }
           storeSecurity({ twoFactorEnabled: !security.twoFactorEnabled });
-          factorForm.reset();
+          factorDialog.close();
           renderSecurity(staffId, available);
+          document.getElementById('security-factor-toggle').focus();
           if (window.showGlobalToast) window.showGlobalToast('Configuración de doble factor actualizada.');
         });
       }
