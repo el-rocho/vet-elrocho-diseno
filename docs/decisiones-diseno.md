@@ -307,3 +307,7 @@ Azul profundo `#004F88` para acciones principales, azul medio `#1269A6` para con
 ## 2026-12-21 — Diferenciar Cita de Consulta / Visita
 
 Cita conserva el tema azul e incorpora un calendario junto al título. Consulta / Visita se reconoce por el fonendoscopio, el fondo `#FCF7DF` y la cabecera `#F4E07F`. El amarillo identifica la vista, no el estado de la cita. Las tarjetas, acciones y navegación global conservan sus colores.
+
+## 2026-12-21 — Identidad de la clínica en el menú lateral
+
+La cabecera de 56 px muestra el logotipo y el nombre comercial guardados en Configuración → Clínica. El nombre aparece debajo de imágenes horizontales y a la derecha del resto. El menú plegado conserva solo la imagen. Si falta o no se carga, se usa el icono original. La ayuda recomienda 400 × 400 px para cuadrados y círculos, 300 × 450 px para verticales y 800 × 200 px para horizontales, como el SVG de ejemplo.

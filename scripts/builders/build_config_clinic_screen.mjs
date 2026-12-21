@@ -84,13 +84,22 @@ ${renderHeader()}
                       </div>
                       <div class="flex-1 min-w-[200px] space-y-1.5">
                         <p class="text-label-md text-light-on-surface">Logotipo de la clínica</p>
-                        <p class="text-[11px] leading-[15px] font-normal text-light-outline">Formatos PNG, JPG, SVG o WebP (recomendado fondo transparente o blanco).</p>
+                        <p id="cl-logo-help" class="text-[12px] leading-4 text-light-on-surface-variant">PNG, JPG, SVG o WebP · Máximo 1,5 MB. Usa fondo transparente o blanco y evita márgenes amplios.</p>
+                        <details class="text-[12px] leading-4 text-light-on-surface-variant">
+                          <summary class="cursor-pointer text-light-primary font-medium">Tamaños y proporciones recomendados</summary>
+                          <ul class="mt-1 space-y-1">
+                            <li>Cuadrado o circular: 400 × 400 px (1:1).</li>
+                            <li>Vertical: 300 × 450 px (2:3).</li>
+                            <li>Horizontal: 800 × 200 px (4:1), como el logo de ejemplo.</li>
+                          </ul>
+                          <p class="mt-1">Si el logo es más ancho que alto, el nombre aparece debajo. En los demás casos aparece a la derecha. Se admiten otras medidas sin recortar ni estirar la imagen.</p>
+                        </details>
                         <div class="flex flex-wrap items-center gap-1.5 pt-0.5">
                           <label for="cl-logo-file" class="h-8 px-gutter-md rounded bg-light-primary text-light-on-primary text-label-md hover:bg-light-primary-container inline-flex items-center gap-1 cursor-pointer">
                             <span class="material-symbols-outlined text-[16px]">upload</span>
                             <span>Subir logotipo</span>
                           </label>
-                          <input id="cl-logo-file" type="file" accept="image/png,image/jpeg,image/svg+xml,image/webp" class="visually-hidden" />
+                          <input id="cl-logo-file" aria-describedby="cl-logo-help" type="file" accept="image/png,image/jpeg,image/svg+xml,image/webp" class="visually-hidden" />
                           <button type="button" id="cl-sample-logo-btn" class="h-8 px-gutter-md rounded border border-light-outline-variant bg-light-surface-container-lowest text-label-md text-light-on-surface hover:bg-light-surface-container-low inline-flex items-center gap-1">
                             <span class="material-symbols-outlined text-[16px]">auto_awesome</span>
                             <span>Usar logo de ejemplo</span>
@@ -575,12 +584,11 @@ ${typeRuntime(true)}
       ];
 
       const SAMPLE_LOGO_SVG = "data:image/svg+xml;utf8," + encodeURIComponent(
-        '<svg xmlns="http://www.w3.org/2000/svg" width="220" height="72" viewBox="0 0 220 72">'
-        + '<rect width="220" height="72" rx="10" fill="#005F9E"/>'
-        + '<circle cx="38" cy="36" r="18" fill="none" stroke="#FFFFFF" stroke-width="3.2" stroke-dasharray="92 22"/>'
-        + '<path d="M38 25V47M27 36H49" stroke="#FFFFFF" stroke-width="3.4" stroke-linecap="round"/>'
-        + '<text x="68" y="33" font-family="sans-serif" font-weight="700" font-size="18" fill="#FFFFFF">VetElRocho</text>'
-        + '<text x="68" y="50" font-family="sans-serif" font-size="10.5" fill="#BCDFFF">Clínica veterinaria</text>'
+        '<svg xmlns="http://www.w3.org/2000/svg" width="800" height="200" viewBox="0 0 240 60">'
+        + '<rect width="240" height="60" rx="10" fill="#005F9E"/>'
+        + '<circle cx="31" cy="30" r="20" fill="none" stroke="white" stroke-width="4" stroke-dasharray="102 24"/>'
+        + '<path d="M31 19V41M20 30H42" stroke="white" stroke-width="4" stroke-linecap="round"/>'
+        + '<text x="60" y="41" font-family="Arial,sans-serif" font-weight="700" font-size="30" fill="white">VetElRocho</text>'
         + '</svg>'
       );
 
@@ -1204,6 +1212,7 @@ ${typeRuntime(true)}
         }
         Object.assign(state.clinic, draft);
         saveState(state);
+        syncClinicBrand();
         syncHeaderActiveUser();
         renderRightPanel();
         const toastMsg = activeTab === 'billing'

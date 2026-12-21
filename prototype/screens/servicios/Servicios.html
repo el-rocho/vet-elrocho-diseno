@@ -28,7 +28,14 @@
       }
       .sidebar-collapsed .nav-label { display: none; }
       .sidebar-collapsed .nav-item { justify-content: center; padding-left: 0; padding-right: 0; }
-      .sidebar-collapsed .brand-label { display: none; }
+      .brand-wrap a.brand-wide { width: 100%; flex-direction: column; gap: 2px; }
+      .brand-wrap .brand-wide img { width: 100%; height: 30px; }
+      .brand-wrap .brand-wide .brand-label { display: block; max-width: 100%; white-space: nowrap; text-overflow: ellipsis; font-size: 13px; line-height: 16px; }
+      .sidebar-collapsed .brand-wrap .brand-label { display: none; }
+      .sidebar-collapsed .brand-wrap .brand-wide img { width: 48px; }
+      .brand-wrap .brand-label { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; text-wrap: balance; font-size: 15px; line-height: 20px; font-weight: 700; }
+      .brand-wrap img { width: 40px; height: 40px; object-fit: contain; flex: none; }
+      .brand-wrap { padding-inline: 12px; }
       .sidebar-collapsed .brand-wrap { justify-content: center; padding-left: 0; padding-right: 0; }
       .sidebar-collapsed .nav-submenu-indent { margin-left: 0; padding-left: 0; border-left-width: 0; }
       .modal-surface { transition: opacity 180ms cubic-bezier(0.2, 0, 0, 1); }
@@ -49,7 +56,7 @@
                   <path d="M12 8V16M8 12H16" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
                 </svg>
               </div>
-              <span class="brand-label font-headline text-headline-md text-light-on-surface tracking-tight truncate">VetElRocho</span>
+              <span class="brand-label font-headline text-light-on-surface tracking-tight min-w-0">VetElRocho</span>
             </a>
           </div>
           <nav aria-label="Navegación principal" class="flex-1 overflow-y-auto p-gutter-sm space-y-gutter-xs">
@@ -1383,7 +1390,36 @@
       // --- Shared Shell Behaviors (Sidebar, More Functions, Global Search + Selected Handoff, Notifications, Esc/Backdrop Close) ---
       let selectedSearchContext = null;
 
+      function syncClinicBrand() {
+        const link = document.querySelector('.brand-wrap a');
+        if (!link) return;
+        const name = state.clinic?.name?.trim() || 'VetElRocho';
+        link.title = name;
+        link.setAttribute('aria-label', name + ' · Agenda');
+        link.querySelector('.brand-label').textContent = name;
+        const icon = link.querySelector('div');
+        link.querySelector('img')?.remove();
+        link.classList.remove('brand-wide');
+        icon.style.display = '';
+        const src = state.clinic?.logoDataUrl;
+        if (!src || !src.startsWith('data:image/')) return;
+        const logo = new Image();
+        logo.alt = '';
+        logo.onload = () => {
+          if (logo.isConnected) link.classList.toggle('brand-wide', logo.naturalWidth > logo.naturalHeight);
+        };
+        logo.onerror = () => {
+          if (!logo.isConnected) return;
+          logo.remove();
+          icon.style.display = '';
+        };
+        icon.style.display = 'none';
+        link.prepend(logo);
+        logo.src = src;
+      }
+
       function initShell() {
+        syncClinicBrand();
         syncHeaderActiveUser();
         const sidebar = document.getElementById('app-sidebar');
         const toggleBtn = document.getElementById('toggle-sidebar-btn');

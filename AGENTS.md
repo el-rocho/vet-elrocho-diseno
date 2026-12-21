@@ -40,7 +40,7 @@
 
 ## 3. Reglas de diseño invariables (resumen)
 
-1. **Identidad y shell:** Marca `VetElRocho`, clínica `Clínica veterinaria El Rocho`, icono `calendar_month` en Agenda, tablas `xl:grid`, panel derecho `340px` (flujo clínico/lotes) o `380px` (gestión/catálogo), sin desbordamiento horizontal a `1440×900`.
+1. **Identidad y shell:** Aplicación `VetElRocho`, clínica inicial `Clínica veterinaria El Rocho`. Menú lateral con logotipo y nombre comercial guardados (nombre debajo de logos horizontales y a la derecha del resto), icono `calendar_month` en Agenda, tablas `xl:grid`, panel derecho `340px` (flujo clínico/lotes) o `380px` (gestión/catálogo), sin desbordamiento horizontal a `1440×900`.
 2. **Menú lateral definitivo:**
    - Visibles arriba: `Agenda`, `Clientes`, `Mascotas`, `Hospitalización`, `Ventas`, `Facturación`, `Caja`.
    - `Más opciones` (acordeón inline): `Informes` *(pendiente)*, **`Tareas en lote`** *(activa)*, **`Almacén`** *(desplegable: **Proveedores**, **Medicamentos**, **Productos**, **Stock**, **Gastos**)*, **`Equipo`** *(desplegable: **Personal**, **Horario**, **Descanso**)*, **`Configuración`** *(desplegable: **Clínica**, **Servicios**, **Razas** | **Usuarios**, Avisos, **Aplicación**)*.
