@@ -6,7 +6,7 @@
 
 - **Software / Clínica:** `VetElRocho` · `Clínica veterinaria El Rocho` (licencia **GNU AGPL-3.0**).
 - **Alcance:** Prototipo web estático navegable con datos ficticios compartidos en `localStorage` (`vetelrocho_state_v2`). **Sin** backend, BD, autenticación ni lógica fiscal real (la app real irá en otro repositorio).
-- **Google Stitch:** Proyecto *Gestión Clínica Veterinaria*, ID `16590354596508879268` (23 pantallas activas).
+- **Google Stitch:** Proyecto *Gestión Clínica Veterinaria*, ID `16590354596508879268` (24 pantallas activas).
 - **GitHub:** `https://github.com/el-rocho/vet-elrocho-diseno` (rama `main`, público).
 - **GitHub Pages (demo pública):** `https://el-rocho.github.io/vet-elrocho-diseno/` (desplegada automáticamente por `.github/workflows/pages.yml` desde `prototype/`).
 - **Servidor local:** `node prototype/server.mjs` → `http://localhost:4173/`.
@@ -33,6 +33,7 @@
 | `scripts/builders/build_config_users_screen.mjs` | `ConfiguracionUsuarios.html` (`Configuración → Usuarios`: administrador principal permanente y autorización simulada por empleado; Mi seguridad del titular y permisos orientativos). |
 | `scripts/builders/build_config_app_screen.mjs` | `ConfiguracionAplicacion.html` (Configuración → Aplicación: mantenimiento, conexiones oficiales y puesta en marcha; solo indicadores de ejemplo, nunca secretos). |
 | `scripts/builders/build_stock_screen.mjs` | `Stock.html` (`Almacén → Stock`: existencias consolidadas de medicamentos y productos con estados de color, filtros por tipo/estado y ajuste rápido de existencias). |
+| `scripts/builders/build_expenses_screen.mjs` y `expenses_export.mjs` | `Gastos.html` (Almacén → Gastos, registro y exportación local). |
 | `prototype/index.html` | Portada/lanzador con Open Graph (`og-preview.png`) y botón de reinicio de datos. |
 | `docs/decisiones-diseno.md` | Registro histórico de decisiones aprobadas y limitaciones. |
 
@@ -41,7 +42,7 @@
 1. **Identidad y shell:** Marca `VetElRocho`, clínica `Clínica veterinaria El Rocho`, icono `calendar_month` en Agenda, tablas `xl:grid`, panel derecho `340px` (flujo clínico/lotes) o `380px` (gestión/catálogo), sin desbordamiento horizontal a `1440×900`.
 2. **Menú lateral definitivo:**
    - Visibles arriba: `Agenda`, `Clientes`, `Mascotas`, `Hospitalización`, `Ventas`, `Facturación`, `Caja`.
-   - `Más opciones` (acordeón inline): `Informes` *(pendiente)*, **`Tareas en lote`** *(activa)*, **`Almacén`** *(desplegable: **Proveedores**, **Medicamentos**, **Productos**, **Stock**, Gastos)*, **`Equipo`** *(desplegable: **Personal**, **Horario**, **Descanso**)*, **`Configuración`** *(desplegable: **Clínica**, **Servicios**, **Razas** | **Usuarios**, Avisos, **Aplicación**)*.
+   - `Más opciones` (acordeón inline): `Informes` *(pendiente)*, **`Tareas en lote`** *(activa)*, **`Almacén`** *(desplegable: **Proveedores**, **Medicamentos**, **Productos**, **Stock**, **Gastos**)*, **`Equipo`** *(desplegable: **Personal**, **Horario**, **Descanso**)*, **`Configuración`** *(desplegable: **Clínica**, **Servicios**, **Razas** | **Usuarios**, Avisos, **Aplicación**)*.
 3. **Pestañas superiores unificadas (`font-headline text-title-md`):** `Agenda` (`Citas` \| `Tareas`, con fecha única encima), `Facturación` (`Facturación` \| `Presupuestos`) y `Medicamentos` (`Medicamentos` \| `Recetas`, con fila única de filtros simultáneos + botón `Imprimir PDF`).
 4. **Flujo clínico:** Siempre se llama **`Consulta / Visita`**. Botón superior `Nueva Consulta / Visita` exige paciente seleccionado en el buscador global; `Nueva cita` abre `Cita` vacía. Las citas programadas pasan por `Cita` para iniciar consulta y cambian automáticamente a `En consulta` / `Finalizada`.
 5. **Tareas:** Botón global **`Nueva tarea`** a la izquierda de `Nueva cita`. En `Agenda → Tareas`, botón explícito **`Completar`** (sin casilla izquierda ni icono borrar en fila); las completadas permanecen en la lista con **fondo gris** y `Reprogramar` bloqueado; al pulsar la fila se abre `Editar tarea` (con `Volver a activar` y `Eliminar`).

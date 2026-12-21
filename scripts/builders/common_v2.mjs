@@ -2554,7 +2554,7 @@ ${indent}</a>`;
   const navHtml = items.map((item) => renderNavEntry(item, "            ")).join("\n");
 
   const isEquipoOpen = activeKey === "personal" || activeKey === "horario" || activeKey === "descanso";
-  const isAlmacenOpen = activeKey === "proveedores" || activeKey === "medicamentos" || activeKey === "productos" || activeKey === "stock";
+  const isAlmacenOpen = activeKey === "proveedores" || activeKey === "medicamentos" || activeKey === "productos" || activeKey === "stock" || activeKey === "gastos";
   const isConfigOpen = activeKey === "clinica" || activeKey === "servicios" || activeKey === "razas" || activeKey === "usuarios" || activeKey === "aplicacion";
   const isMoreOpen = activeKey === "lote" || isEquipoOpen || isAlmacenOpen || isConfigOpen;
 
@@ -2588,7 +2588,7 @@ ${subHtml}
     { key: "medicamentos", label: "Medicamentos", icon: "medication", href: "../medicamentos/Medicamentos.html" },
     { key: "productos", label: "Productos", icon: "inventory_2", href: "../productos/Productos.html" },
     { key: "stock", label: "Stock", icon: "inventory", href: "../stock/Stock.html" },
-    { key: "gastos", label: "Gastos", icon: "request_quote", disabled: true },
+    { key: "gastos", label: "Gastos", icon: "request_quote", href: "../gastos/Gastos.html" },
   ];
 
   const configItems = [

@@ -34,6 +34,7 @@ const activeMap = {
   "ConfiguracionUsuarios.html": { active: "Usuarios", rail: "380px" },
   "ConfiguracionAplicacion.html": { active: "Aplicación", rail: "380px" },
   "Stock.html": { active: "Stock", rail: "380px" },
+  "Gastos.html": { active: "Gastos", rail: "380px" },
 };
 
 const expectedSidebarHrefs = [
@@ -56,6 +57,7 @@ const expectedSidebarHrefs = [
   "../configuracion-aplicacion/ConfiguracionAplicacion.html",
   "../configuracion-razas/ConfiguracionRazas.html",
   "../stock/Stock.html",
+  "../gastos/Gastos.html",
 ];
 
 const issues = [];
