@@ -33,7 +33,7 @@ Prototipo web navegable del diseño de **VetElRocho**, una aplicación de gesti�
     16. `Servicios` (catálogo de actos clínicos y tarifas)
     17. `Almacén · Proveedores` (directorio y condiciones de compra)
     18. `Configuración · Clínica` (datos fiscales, actividades, facturación y salas)
-    19. `Configuración · Usuarios` (administrador principal permanente, acceso de empleados y configuración simulada de contraseña y doble factor)
+    19. `Configuración · Usuarios` (administrador principal permanente, permisos, último acceso, restablecimientos y Mi seguridad del titular)
     20. `Equipo · Horario` (horarios semanales y tramos de trabajo por empleado)
     21. `Equipo · Descanso` (vacaciones, ausencias y festivos; importación municipal con revisión y fuentes oficiales)
     22. `Almacén · Stock` (existencias consolidadas de medicamentos y productos con estados de color, filtros y ajuste rápido)

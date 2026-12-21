@@ -30,7 +30,7 @@
 | `scripts/builders/build_services_screen.mjs` | `Servicios.html` (`Servicios`: catálogo de actos clínicos en tipos editables, PVP/IVA/base imponible, tarifa protectora y conexión con Consulta, Lotes y Hospitalización). |
 | `scripts/builders/build_suppliers_screen.mjs` | `Proveedores.html` (`Almacén → Proveedores`: directorio en tipos editables multi-etiqueta, ficha en 3 pestañas con CIF/VAT y condiciones de compras/gastos, conectado con Medicamentos y Productos). |
 | `scripts/builders/build_config_clinic_screen.mjs` | `ConfiguracionClinica.html` (`Configuración → Clínica`: 4 pestañas — `Datos fiscales y centro`, `Actividades económicas`, `Facturación` con sectores diferenciados/series/textos legales y vista previa documental, y `Salas y zonas` con tipos de espacio editables sincronizada con Citas y Personal). |
-| `scripts/builders/build_config_users_screen.mjs` | `ConfiguracionUsuarios.html` (`Configuración → Usuarios`: administrador principal permanente y autorización simulada por empleado; permisos pendientes de definir). |
+| `scripts/builders/build_config_users_screen.mjs` | `ConfiguracionUsuarios.html` (`Configuración → Usuarios`: administrador principal permanente y autorización simulada por empleado; Mi seguridad del titular y permisos orientativos). |
 | `scripts/builders/build_config_app_screen.mjs` | `ConfiguracionAplicacion.html` (Configuración → Aplicación: mantenimiento, conexiones oficiales y puesta en marcha; solo indicadores de ejemplo, nunca secretos). |
 | `scripts/builders/build_stock_screen.mjs` | `Stock.html` (`Almacén → Stock`: existencias consolidadas de medicamentos y productos con estados de color, filtros por tipo/estado y ajuste rápido de existencias). |
 | `prototype/index.html` | Portada/lanzador con Open Graph (`og-preview.png`) y botón de reinicio de datos. |
@@ -54,7 +54,7 @@
 12. **Festivos:** Importación por municipio y año desde festivos.io (CC BY 4.0), con fuente oficial, revisión explícita y control de duplicados. La cobertura local puede ser incompleta y las fiestas de núcleos concretos se seleccionan manualmente. El buscador prioriza nombre y código municipal frente a provincia.
 13. **Presentación:** La interfaz debe servir como referencia de una aplicación real; no añadir textos que destaquen que es una simulación. La documentación técnica sí debe describir las limitaciones reales.
 
-**Estado y seguridad:** `state.principalAccount` guarda el nombre editable del administrador (por defecto `administrador`); `state.userAccess` contiene accesos de empleados. Contraseña y doble factor no son autenticación real: solo se guardan indicadores, nunca credenciales; los permisos por perfil siguen sin definir. No tratar estas pantallas como implementación segura.
+**Estado y seguridad:** `state.principalAccount` guarda el nombre editable del administrador (por defecto `administrador`); `state.userAccess` contiene accesos de empleados. Contraseña y doble factor no son autenticación real: solo se guardan indicadores, nunca credenciales; los permisos por perfil se describen pero no se aplican fuera de la vista. No tratar estas pantallas como implementación segura.
 
 **Pruebas adicionales:** Tras regenerar, ejecutar `node scripts/test-schedule.mjs` y `node scripts/test-rest.mjs` cuando afecte a Equipo. `node scripts/test-holiday-source.mjs` consulta festivos.io por red y comprueba catálogo, búsqueda de Cuenca, fuentes y CORS. La validación estática no sustituye pruebas interactivas.
 

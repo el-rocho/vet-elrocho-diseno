@@ -282,4 +282,6 @@ El protocolo operativo paso a paso (con comandos exactos) está centralizado en 
 ## Usuarios · Doble factor
 
 - El alta se abre en una ventana centrada con QR de 270 × 270 px, instrucciones y campo de seis dígitos. Cancelar o pulsar Escape descarta la entrada. La desactivación no muestra el QR.
-- `scripts/builders/qr-demo.png` es una muestra pública y fija para probar el escaneo de VetElRocho:Demo. No identifica ni protege cuentas. No reutilizarla en producción. La confirmación solo comprueba el formato, no valida códigos TOTP.
+- Mi seguridad corresponde al titular de `clinic.activeUser.staffId`, no a la fila seleccionada. El QR de prueba se genera localmente en cada apertura (qrcode-generator 2.0.4, MIT). Los códigos de recuperación se muestran una vez. No se guardan contraseñas, semillas ni códigos. La confirmación solo comprueba el formato, no valida códigos TOTP.
+- Administración: listado con último acceso de ejemplo, estado y doble factor. Permisos orientativos por nivel, obligación de doble factor y restablecimientos con confirmación. Un restablecimiento marca la renovación pendiente; no envía correos ni invalida sesiones reales. La cuenta principal es permanente. Datos iniciales ficticios: Marta administradora, Alejandro veterinario. Las asignaciones existentes se conservan.
+- El prototipo no autentica ni aplica permisos en otros módulos. En producción, el servidor deberá comprobar titularidad y permisos, exigir la renovación antes de entrar, revocar sesiones y factores anteriores y validar los códigos de un solo uso.
