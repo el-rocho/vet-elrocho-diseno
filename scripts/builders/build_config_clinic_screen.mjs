@@ -1427,14 +1427,13 @@ ${typeRuntime(true)}
       function renderRightPanel() {
         const panel = document.getElementById('clinic-right-panel');
         document.getElementById('room-types-card').hidden = activeTab !== 'rooms';
-        panel.hidden=false;
-        if(activeTab==='types') {
-          document.getElementById('activities-summary-card').hidden=true;
-          panel.className='';
-          visitManager(document.getElementById('clinic-panel-types'),panel,updateTypeCount);
+        const typesPanel = document.getElementById('clinic-panel-types');
+        panel.closest('aside').hidden = activeTab === 'types';
+        typesPanel.closest('section').classList.toggle('col-span-full', activeTab === 'types');
+        if (activeTab === 'types') {
+          visitManager(typesPanel, updateTypeCount);
           return;
         }
-        panel.className='bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-lg space-y-gutter-md';
         if (activeTab === 'fiscal' || activeTab === 'activities' || activeTab === 'billing') {
           const d = readDraftClinicFromForm();
           const regLine = formatRegistryLine(d.sanitaryRegistry, d.nimaCode);
