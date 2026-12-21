@@ -269,3 +269,4 @@ El protocolo operativo paso a paso (con comandos exactos) está centralizado en 
 - Cuando **varios empleados coinciden el mismo día**, la celda se muestra en **gris neutro**; el filtro de empleado también se aplica al calendario para aislar a una persona.
 - Al filtrar por empleado se mantienen el **color asignado** a cada uno y la **leyenda completa** de todos los empleados (el color no cambia al filtrar).
 - Los **sábados y domingos** llevan un fondo sutil y la **cabecera de días de la semana** se resalta con fondo para guiar la lectura.
+- Botón **`Imprimir PDF`** (junto a `Ver año completo`) que abre la vista previa con el **listado filtrado** de la pestaña actual y permite imprimir/guardar como PDF.

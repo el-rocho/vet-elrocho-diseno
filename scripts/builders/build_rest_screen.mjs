@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { renderHead, renderSidebar, renderHeader, renderCoreRuntimeJs } from './common_v2.mjs';
+import { renderHead, renderSidebar, renderHeader, renderCoreRuntimeJs, renderPreviewModalHtml } from './common_v2.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../prototype');
 const html = `${renderHead('Equipo · Descanso')}
@@ -15,7 +15,7 @@ ${renderHeader()}
             <section class="min-w-0 space-y-gutter-lg">
               <div><h1 class="font-headline text-headline-lg text-light-on-surface">Equipo · Descanso</h1><p class="text-body-sm text-light-outline">Organiza las vacaciones, ausencias y festivos de la clínica.</p></div>
               <div role="tablist" aria-label="Tipos de descanso" id="rest-tabs" class="flex flex-wrap gap-gutter-lg border-b border-light-outline-variant"></div>
-              <div class="flex flex-wrap items-center gap-gutter-sm"><input id="rest-search" type="search" aria-label="Buscar registros" placeholder="Buscar por empleado o descripción..." class="h-9 min-w-0 w-64 px-gutter-sm rounded border border-light-outline-variant bg-light-surface-container-lowest text-body-sm" /><select id="rest-staff-filter" aria-label="Filtrar por empleado" class="h-9 min-w-0 max-w-56 px-gutter-sm rounded border border-light-outline-variant bg-light-surface-container-lowest text-body-sm"></select><button type="button" id="holiday-import-open" hidden class="h-9 px-gutter-md rounded border border-light-outline-variant bg-light-surface-container-lowest text-label-md hover:bg-light-surface-container-low inline-flex items-center gap-1.5"><span class="material-symbols-outlined text-[18px]">download</span>Importar festivos</button><button type="button" id="rest-calendar-open" class="h-9 px-gutter-md rounded border border-light-outline-variant bg-light-surface-container-lowest text-label-md hover:bg-light-surface-container-low inline-flex items-center gap-1.5"><span class="material-symbols-outlined text-[18px]">calendar_month</span>Ver año completo</button><button type="button" id="rest-new" class="h-9 px-gutter-lg rounded bg-light-primary text-light-on-primary text-label-lg hover:bg-light-primary-container inline-flex items-center gap-1.5 ml-auto"><span class="material-symbols-outlined text-[18px]">add</span><span id="rest-new-label">Añadir</span></button></div>
+              <div class="flex flex-wrap items-center gap-gutter-sm"><input id="rest-search" type="search" aria-label="Buscar registros" placeholder="Buscar por empleado o descripción..." class="h-9 min-w-0 w-64 px-gutter-sm rounded border border-light-outline-variant bg-light-surface-container-lowest text-body-sm" /><select id="rest-staff-filter" aria-label="Filtrar por empleado" class="h-9 min-w-0 max-w-56 px-gutter-sm rounded border border-light-outline-variant bg-light-surface-container-lowest text-body-sm"></select><button type="button" id="rest-calendar-open" class="h-9 px-gutter-md rounded border border-light-outline-variant bg-light-surface-container-lowest text-label-md hover:bg-light-surface-container-low inline-flex items-center gap-1.5"><span class="material-symbols-outlined text-[18px]">calendar_month</span>Ver año completo</button><button type="button" id="rest-print" class="h-9 px-gutter-md rounded border border-light-outline-variant bg-light-surface-container-lowest text-label-md hover:bg-light-surface-container-low inline-flex items-center gap-1.5"><span class="material-symbols-outlined text-[18px]">print</span>Imprimir PDF</button><button type="button" id="holiday-import-open" hidden class="h-9 px-gutter-md rounded border border-light-outline-variant bg-light-surface-container-lowest text-label-md hover:bg-light-surface-container-low inline-flex items-center gap-1.5"><span class="material-symbols-outlined text-[18px]">download</span>Importar festivos</button><button type="button" id="rest-new" class="h-9 px-gutter-lg rounded bg-light-primary text-light-on-primary text-label-lg hover:bg-light-primary-container inline-flex items-center gap-1.5 ml-auto"><span class="material-symbols-outlined text-[18px]">add</span><span id="rest-new-label">Añadir</span></button></div>
               <div id="rest-minical" class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-md"></div>
               <div class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md overflow-hidden"><div id="rest-list-header" class="hidden xl:grid xl:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)_120px] gap-gutter-sm px-gutter-md py-gutter-sm bg-light-surface-container-low border-b border-light-outline-variant text-label-sm uppercase text-light-outline"></div><div id="rest-list" class="divide-y divide-light-outline-variant"></div></div>
             </section>
@@ -55,6 +55,7 @@ ${renderHeader()}
         <div class="p-gutter-lg overflow-y-auto"><div id="rest-year-legend" class="mb-gutter-md"></div><div id="rest-year-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-gutter-md"></div></div>
       </div>
     </div>
+${renderPreviewModalHtml()}
     <script>
 ${renderCoreRuntimeJs()}
       initShell();
@@ -113,7 +114,7 @@ ${renderCoreRuntimeJs()}
             title = evs.map(e => restStaffName(e.staffId) + (e.title ? ' · ' + e.title : '')).join(' · ');
           }
         } else if (isWeekend) {
-          style = 'background:#EEF1EF';
+          style = 'background:#E5E9E7';
         }
         return '<span class="h-7 rounded flex items-center justify-center text-[11px] text-light-on-surface-variant"' + (style ? ' style="' + style + '"' : '') + (title ? ' title="' + escHtml(title) + '"' : '') + '>' + day + '</span>';
       }
@@ -124,7 +125,7 @@ ${renderCoreRuntimeJs()}
         let cells = '';
         for (let i = 0; i < lead; i++) cells += '<span></span>';
         for (let d = 1; d <= daysInMonth; d++) cells += dayCell(year, month, d);
-        return '<div class="min-w-0"><p class="text-label-sm uppercase text-light-outline mb-1">' + MESES[month] + ' ' + year + '</p><div class="grid grid-cols-7 gap-px text-center">' + DIAS_SEMANA.map((d, i) => '<span class="text-[10px] py-0.5 bg-light-surface-container-low ' + (i >= 5 ? 'text-light-on-surface-variant font-semibold' : 'text-light-outline') + '">' + d + '</span>').join('') + cells + '</div></div>';
+        return '<div class="min-w-0"><p class="text-label-sm uppercase text-light-outline mb-1">' + MESES[month] + ' ' + year + '</p><div class="grid grid-cols-7 gap-px text-center">' + DIAS_SEMANA.map((d, i) => '<span class="text-[10px] py-0.5 bg-light-surface-container ' + (i >= 5 ? 'text-light-on-surface-variant font-semibold' : 'text-light-outline') + '">' + d + '</span>').join('') + cells + '</div></div>';
       }
       function renderLegend() {
         if (restType === 'holiday') {
@@ -413,6 +414,21 @@ ${renderCoreRuntimeJs()}
       document.getElementById('rest-year-close').addEventListener('click', () => { document.getElementById('rest-year-modal').hidden = true; });
       document.getElementById('rest-year-prev').addEventListener('click', () => { restYear--; renderYearCalendar(); });
       document.getElementById('rest-year-next').addEventListener('click', () => { restYear++; renderYearCalendar(); });
+      document.getElementById('rest-print').addEventListener('click', () => {
+        const records = visibleRestRecords();
+        const holiday = restType === 'holiday';
+        const head = holiday
+          ? '<tr class="text-left text-label-sm uppercase text-light-outline border-b border-light-outline-variant"><th class="px-gutter-sm py-1.5">Festivo</th><th class="px-gutter-sm py-1.5">Fecha</th><th class="px-gutter-sm py-1.5">Notas</th></tr>'
+          : '<tr class="text-left text-label-sm uppercase text-light-outline border-b border-light-outline-variant"><th class="px-gutter-sm py-1.5">Empleado</th><th class="px-gutter-sm py-1.5">Fechas</th><th class="px-gutter-sm py-1.5">Detalle</th><th class="px-gutter-sm py-1.5">Notas</th></tr>';
+        const rows = records.map(record => holiday
+          ? '<tr class="align-top"><td class="px-gutter-sm py-1.5 font-medium">' + escHtml(record.title) + '</td><td class="px-gutter-sm py-1.5 font-mono whitespace-nowrap">' + escHtml(restDates(record)) + '</td><td class="px-gutter-sm py-1.5">' + escHtml(record.notes || '—') + '</td></tr>'
+          : '<tr class="align-top"><td class="px-gutter-sm py-1.5 font-medium">' + escHtml(restStaffName(record.staffId)) + '</td><td class="px-gutter-sm py-1.5 font-mono whitespace-nowrap">' + escHtml(restDates(record)) + '</td><td class="px-gutter-sm py-1.5">' + escHtml(record.title || REST_TYPES[record.kind].tab) + '</td><td class="px-gutter-sm py-1.5">' + escHtml(record.notes || '—') + '</td></tr>').join('');
+        openPreviewModal({
+          title: 'Listado de ' + REST_TYPES[restType].tab.toLowerCase(),
+          subtitle: state.clinic.name + ' · ' + records.length + (records.length === 1 ? ' registro' : ' registros'),
+          html: records.length ? '<table class="w-full border-collapse"><thead>' + head + '</thead><tbody class="divide-y divide-light-outline-variant">' + rows + '</tbody></table>' : '<p class="text-light-outline">No hay registros que coincidan con el filtro actual.</p>',
+        });
+      });
       let restLastClick = { id: null, time: 0 };
       document.getElementById('rest-list').addEventListener('click', event => {
         const button = event.target.closest('[data-rest-id]');
