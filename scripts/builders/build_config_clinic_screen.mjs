@@ -576,11 +576,11 @@ ${typeRuntime(true)}
 
       const SAMPLE_LOGO_SVG = "data:image/svg+xml;utf8," + encodeURIComponent(
         '<svg xmlns="http://www.w3.org/2000/svg" width="220" height="72" viewBox="0 0 220 72">'
-        + '<rect width="220" height="72" rx="10" fill="#006A60"/>'
+        + '<rect width="220" height="72" rx="10" fill="#005F9E"/>'
         + '<circle cx="38" cy="36" r="18" fill="none" stroke="#FFFFFF" stroke-width="3.2" stroke-dasharray="92 22"/>'
         + '<path d="M38 25V47M27 36H49" stroke="#FFFFFF" stroke-width="3.4" stroke-linecap="round"/>'
         + '<text x="68" y="33" font-family="sans-serif" font-weight="700" font-size="18" fill="#FFFFFF">VetElRocho</text>'
-        + '<text x="68" y="50" font-family="sans-serif" font-size="10.5" fill="#B2DFDB">Clínica veterinaria</text>'
+        + '<text x="68" y="50" font-family="sans-serif" font-size="10.5" fill="#BCDFFF">Clínica veterinaria</text>'
         + '</svg>'
       );
 

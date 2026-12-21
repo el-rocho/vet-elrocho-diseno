@@ -7,16 +7,16 @@ description: "Sistema de diseño clínico y funcional en modo claro para la gest
 
 **VetElRocho** es una herramienta de trabajo profesional diseñada para el uso diario en clínicas veterinarias desde ordenadores de sobremesa (1280 × 720 px hasta 1920 × 1080 px). La interfaz prioriza la rapidez operativa, la lectura inmediata de la agenda clínica y la reducción de clics en tareas recurrentes.
 
-El lenguaje visual adopta un estilo **Moderno Clínico y Funcional**: superficies claras neutras, acento principal azul verdoso, bordes finos de separación estructural y ausencia total de degradados, elementos decorativos o gráficos estadísticos en la vista principal.
+El lenguaje visual adopta un estilo **Moderno Clínico y Funcional**: superficies claras neutras, acento principal azul, bordes finos de separación estructural y ausencia total de degradados, elementos decorativos o gráficos estadísticos en la vista principal.
 
 La clínica por defecto configurada en cabeceras, facturas y recetas es **Clínica veterinaria El Rocho** (hasta incorporar el apartado de *Configuración de la clínica* bajo *Más funciones*).
 
 ## Colors
 
-La paleta combina tonos neutros fríos de alta legibilidad sobre fondo claro con un acento **azul verdoso clínico** (`#005C55` / `#0F766E`) reservado para acciones primarias, foco activo y elementos seleccionados.
+La paleta combina tonos neutros fríos de alta legibilidad sobre fondo claro con un acento **azul clínico** (`#004F88` / `#1269A6`) reservado para acciones primarias, foco activo y elementos seleccionados.
 
-- **Primary:** Azul verdoso clínico para botones principales, día seleccionado y estados activos de navegación.
-- **Neutral Surfaces:** Blanco puro (`#FFFFFF`) para tarjetas, barra superior, menú lateral y paneles principales sobre un lienzo gris neutro suave (`#F7FAF8` / `#F1F4F3`).
+- **Primary:** Azul clínico para botones principales, día seleccionado y estados activos de navegación.
+- **Neutral Surfaces:** Blanco puro (`#FFFFFF`) para tarjetas, barra superior, menú lateral y paneles principales sobre un lienzo gris neutro suave (`#F7FAFD` / `#F0F4F9`).
 - **Estados semánticos unificados (discretos):**
   - *Programada / Borrador / Cita próxima:* gris pizarra (`status-scheduled`)
   - *Confirmada / Activo / Vigente / Disponible / Pagada / Facturada:* verde clínico (`status-confirmed`)
@@ -40,14 +40,14 @@ colors:
   status-cancelled-bg: "#FEE2E2"
   status-cancelled-fg: "#991B1B"
   light:
-    primary: "#005C55"
+    primary: "#004F88"
     on-primary: "#FFFFFF"
-    primary-container: "#0F766E"
+    primary-container: "#1269A6"
     on-primary-container: "#FFFFFF"
-    secondary: "#466460"
+    secondary: "#465F76"
     on-secondary: "#FFFFFF"
-    secondary-container: "#D6F8F2"
-    on-secondary-container: "#173532"
+    secondary-container: "#DBF0FF"
+    on-secondary-container: "#152F49"
     tertiary: "#7F4025"
     on-tertiary: "#FFFFFF"
     tertiary-container: "#FFDBCE"
@@ -56,33 +56,33 @@ colors:
     on-error: "#FFFFFF"
     error-container: "#FFDAD6"
     on-error-container: "#93000A"
-    background: "#F7FAF8"
-    on-background: "#181C1C"
-    surface: "#F7FAF8"
-    surface-dim: "#D7DBD9"
+    background: "#F7FAFD"
+    on-background: "#171C22"
+    surface: "#F7FAFD"
+    surface-dim: "#D6DBE1"
     surface-bright: "#FFFFFF"
     surface-container-lowest: "#FFFFFF"
-    surface-container-low: "#F1F4F3"
-    surface-container: "#EBEFED"
-    surface-container-high: "#E5E9E7"
-    surface-container-highest: "#E0E3E1"
-    on-surface: "#181C1C"
-    surface-variant: "#D9E5E2"
-    on-surface-variant: "#3E4947"
-    outline: "#6E7977"
-    outline-variant: "#BDC9C6"
-    inverse-surface: "#2D3130"
-    inverse-on-surface: "#EEF1F0"
-    inverse-primary: "#80D5CB"
+    surface-container-low: "#F0F4F9"
+    surface-container: "#EAEFF5"
+    surface-container-high: "#E4E9EF"
+    surface-container-highest: "#DEE3EA"
+    on-surface: "#171C22"
+    surface-variant: "#D9E4F0"
+    on-surface-variant: "#3D4855"
+    outline: "#6C7886"
+    outline-variant: "#BBC9D8"
+    inverse-surface: "#2A3139"
+    inverse-on-surface: "#EDF1F7"
+    inverse-primary: "#92CAFF"
   dark:
-    primary: "#80D5CB"
-    on-primary: "#003733"
-    primary-container: "#0F766E"
-    on-primary-container: "#A3FAEF"
-    secondary: "#ACCDC8"
-    on-secondary: "#173532"
-    secondary-container: "#304E4B"
-    on-secondary-container: "#9EBFBA"
+    primary: "#92CAFF"
+    on-primary: "#002F53"
+    primary-container: "#1269A6"
+    on-primary-container: "#C4E7FF"
+    secondary: "#AFCBE5"
+    on-secondary: "#152F49"
+    secondary-container: "#2F4963"
+    on-secondary-container: "#A1BDD7"
     tertiary: "#FFB598"
     on-tertiary: "#552007"
     tertiary-container: "#9C573A"
@@ -91,24 +91,24 @@ colors:
     on-error: "#690005"
     error-container: "#93000A"
     on-error-container: "#FFDAD6"
-    background: "#101414"
-    on-background: "#E0E3E1"
-    surface: "#101414"
-    surface-dim: "#101414"
-    surface-bright: "#363A39"
-    surface-container-lowest: "#0B0F0E"
-    surface-container-low: "#181C1C"
-    surface-container: "#1C2020"
-    surface-container-high: "#262B2A"
-    surface-container-highest: "#313635"
-    on-surface: "#E0E3E1"
-    surface-variant: "#3E4947"
-    on-surface-variant: "#BDC9C6"
-    outline: "#889391"
-    outline-variant: "#3E4947"
-    inverse-surface: "#E0E3E1"
-    inverse-on-surface: "#2D3130"
-    inverse-primary: "#006A63"
+    background: "#0F141A"
+    on-background: "#DEE3EA"
+    surface: "#0F141A"
+    surface-dim: "#0F141A"
+    surface-bright: "#343A42"
+    surface-container-lowest: "#090F16"
+    surface-container-low: "#171C22"
+    surface-container: "#1B2027"
+    surface-container-high: "#252B32"
+    surface-container-highest: "#30363E"
+    on-surface: "#DEE3EA"
+    surface-variant: "#3D4855"
+    on-surface-variant: "#BBC9D8"
+    outline: "#8593A2"
+    outline-variant: "#3D4855"
+    inverse-surface: "#DEE3EA"
+    inverse-on-surface: "#2A3139"
+    inverse-primary: "#005F9E"
 ```
 
 ## Typography
@@ -211,7 +211,7 @@ spacing:
 
 ## Elevation & Depth
 
-Superficies **planas con bordes finos de bajo contraste** (`outline-variant` de 1 px) y capas tonales sutiles (`surface` `#F7FAF8` para el lienzo y `surface-container-lowest` blanco puro para tarjetas, paneles y modales). No se utilizan sombras pesadas, desenfoques ni degradados.
+Superficies **planas con bordes finos de bajo contraste** (`outline-variant` de 1 px) y capas tonales sutiles (`surface` `#F7FAFD` para el lienzo y `surface-container-lowest` blanco puro para tarjetas, paneles y modales). No se utilizan sombras pesadas, desenfoques ni degradados.
 
 ## Shapes
 

@@ -107,15 +107,15 @@ ${renderCoreRuntimeJs()}
             style = 'background:#FEF3C7;color:#92400E;font-weight:600';
             title = evs.map(e => e.title).join(' · ');
           } else if (staffIds.size > 1) {
-            style = 'background:#D9DEDC;color:#334155;font-weight:600';
+            style = 'background:#D8DEE5;color:#334155;font-weight:600';
             title = evs.map(e => restStaffName(e.staffId) + (e.title ? ' · ' + e.title : '')).join(' · ');
           } else {
-            const color = staffColorMap()[evs[0].staffId] || { bg: '#EBEFED', fg: '#434847' };
+            const color = staffColorMap()[evs[0].staffId] || { bg: '#EAEFF5', fg: '#434847' };
             style = 'background:' + color.bg + ';color:' + color.fg + ';font-weight:600';
             title = evs.map(e => restStaffName(e.staffId) + (e.title ? ' · ' + e.title : '')).join(' · ');
           }
         } else if (isWeekend) {
-          style = 'background:#F3F6F4';
+          style = 'background:#F2F6FB';
         }
         return '<span class="h-7 rounded flex items-center justify-center text-[11px] text-light-on-surface-variant"' + (style ? ' style="' + style + '"' : '') + (title ? ' title="' + escHtml(title) + '"' : '') + '>' + day + '</span>';
       }
@@ -126,7 +126,7 @@ ${renderCoreRuntimeJs()}
         let cells = '';
         for (let i = 0; i < lead; i++) cells += '<span></span>';
         for (let d = 1; d <= daysInMonth; d++) cells += dayCell(year, month, d);
-        return '<div class="min-w-0"><p class="text-label-sm uppercase text-light-outline mb-1">' + MESES[month] + ' ' + year + '</p><div class="grid grid-cols-7 gap-px text-center">' + DIAS_SEMANA.map((d, i) => '<span class="text-[10px] py-0.5 bg-[#F5F7F6] ' + (i >= 5 ? 'text-light-on-surface-variant font-semibold' : 'text-light-outline') + '">' + d + '</span>').join('') + cells + '</div></div>';
+        return '<div class="min-w-0"><p class="text-label-sm uppercase text-light-outline mb-1">' + MESES[month] + ' ' + year + '</p><div class="grid grid-cols-7 gap-px text-center">' + DIAS_SEMANA.map((d, i) => '<span class="text-[10px] py-0.5 bg-[#F4F7FA] ' + (i >= 5 ? 'text-light-on-surface-variant font-semibold' : 'text-light-outline') + '">' + d + '</span>').join('') + cells + '</div></div>';
       }
       function renderLegend() {
         if (restType === 'holiday') {
