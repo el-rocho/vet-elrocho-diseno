@@ -18,7 +18,8 @@ export function visitCatalog(state) {
     state.defaultVisitType = types[0].id;
     for (const r of records()) add(r.type,false);
   }
-  const byId = id => types.find(t=>t.id===id);
+  const archived = state.archivedAppointmentTypes ??= [];
+  const byId = id => types.find(t=>t.id===id) || archived.find(t=>t.id===id);
   const active = () => types.filter(t=>t.active);
   const standard = () => active().find(t=>t.id===state.defaultVisitType) || active()[0];
   function fields(t=standard()) {
@@ -47,21 +48,52 @@ export function visitCatalog(state) {
   }
   function batch(preventive) { return fields(preventive ? active().find(t=>t.preventive) : standard()); }
   const used = t => t.used || records().some(r=>r.typeId===t.id);
-  return {types, key, active, standard, byId, fields, batch, options, read, admin, used};
+  function deletionBlock(t) {
+    if(types.length<=1) return 'Debe quedar al menos un tipo.';
+    if(t===standard()) return 'Tipo predeterminado';
+    return '';
+  }
+  function archive(t) {
+    const index=types.indexOf(t);
+    if(!admin || index<0 || deletionBlock(t)) return false;
+    t.active=false;
+    t.deletedAt=new Date().toISOString();
+    archived.push(t);
+    types.splice(index,1);
+    return true;
+  }
+  return {types, archived, archive, deletionBlock, key, active, standard, byId, fields, batch, options, read, admin, used};
 }
 
 export function visitManager(list, refresh=()=>{}) {
-  const {types,standard,used,admin,key} = catalog;
+  const {types,standard,deletionBlock,admin,key} = catalog;
   if(!admin) { list.textContent='Solo los administradores pueden gestionar los tipos de cita / visita.'; return; }
   const primary='h-9 px-4 rounded bg-light-primary text-light-on-primary text-label-lg';
   const plain='h-9 px-3 rounded border border-light-outline-variant text-label-md';
   const card='rounded-md border border-light-outline-variant bg-light-surface-container-lowest';
   const grid='grid grid-cols-[76px_minmax(0,1fr)_110px_130px_32px] gap-2 items-center px-3 py-2';
-  function deletionBlock(t) {
-    if(types.length<=1) return 'Debe quedar al menos un tipo.';
-    if(t===standard()) return 'Tipo predeterminado';
-    if(used(t)) return 'Tipo utilizado: puedes desactivarlo.';
-    return '';
+  function confirmRemoval(target) {
+    if(!target || deletionBlock(target)) return;
+    const modal=document.createElement('dialog');
+    modal.dataset.archive='';
+    modal.className='m-auto w-[min(440px,92vw)] rounded-md text-light-on-surface backdrop:bg-black/40';
+    modal.setAttribute('aria-labelledby','type-delete-title');
+    modal.setAttribute('aria-describedby','type-delete-description');
+    modal.innerHTML=`<div class="${card} p-5 space-y-4 text-body-sm">
+      <h2 id="type-delete-title" class="font-headline text-title-md">Eliminar tipo de cita / visita</h2>
+      <p id="type-delete-description" class="break-words">¿Eliminar <strong>«${escHtml(target.name)}»</strong> del listado? Las citas y los historiales conservarán el texto original.</p>
+      <div class="flex gap-2 justify-end">
+        <button type="button" data-cancel autofocus class="${plain}">Cancelar</button>
+        <button type="button" data-confirm class="h-9 px-4 rounded bg-status-cancelled-fg text-white text-label-lg inline-flex items-center gap-1"><span aria-hidden="true" class="material-symbols-outlined text-[16px]">delete</span>Eliminar</button>
+      </div></div>`;
+    document.body.append(modal);
+    modal.onclose=()=>modal.remove();
+    modal.querySelector('[data-cancel]').onclick=()=>modal.close();
+    modal.querySelector('[data-confirm]').onclick=()=>{
+      modal.close();
+      if(catalog.archive(target)) commit('Tipo eliminado.','[data-new]');
+    };
+    modal.showModal();
   }
   function commit(message,focus) {
     saveState(state); refresh(); draw();
@@ -72,7 +104,7 @@ export function visitManager(list, refresh=()=>{}) {
     const preferred=standard();
     list.innerHTML=`<div class="${card} overflow-x-auto"><div class="flex items-center p-3 gap-4">
       <h2 class="font-headline text-title-md shrink-0">Tipos de cita / visita</h2>
-      <p class="text-label-md text-light-on-surface-variant">Puede modificar el texto de cualquier elemento, pero en los historiales se conserva el texto original guardado.</p>
+      <p class="text-label-md text-light-on-surface-variant">Puede eliminar o modificar el texto de cualquier elemento, pero los historiales conservarán el texto original guardado.</p>
       <button type="button" data-new class="${primary} ml-auto shrink-0">+ Nuevo tipo</button></div>
       <div class="${grid} text-label-md bg-light-surface-container-low"><span>Orden</span><span>Denominación</span><span class="text-center">Estado</span><span class="text-center">Predeterminado</span><span></span></div>
       ${types.map((t,i)=>`<div data-type-row="${i}" class="${grid} border-t border-light-outline-variant text-body-sm hover:bg-light-surface-container-low">      <div class="flex">${[-1,1].map(d=>`<button type="button" class="w-8 h-8 rounded hover:bg-light-surface-container disabled:opacity-25" data-move="${d}" data-index="${i}" aria-label="${d<0?'Subir':'Bajar'} ${escHtml(t.name)}" ${types[i+d]?'':'disabled'}>${d<0?'↑':'↓'}</button>`).join('')}</div>
@@ -128,12 +160,7 @@ export function visitManager(list, refresh=()=>{}) {
       type.active=!type.active;
       commit(type.active?'Tipo activado.':'Tipo desactivado.',`[data-toggle="${b.dataset.toggle}"]`);
     }
-    else if(b.dataset.remove!==undefined) {
-      const target=types[b.dataset.remove];
-      if(!target || deletionBlock(target) || !confirm('¿Eliminar «'+target.name+'»?')) return;
-      types.splice(types.indexOf(target),1);
-      commit('Tipo eliminado.');
-    }
+    else if(b.dataset.remove!==undefined) confirmRemoval(types[b.dataset.remove]);
     else if(b.dataset.move){const i=Number(b.dataset.index),j=i+Number(b.dataset.move); [types[i],types[j]]=[types[j],types[i]];commit('Orden guardado.');}
   };
   draw();

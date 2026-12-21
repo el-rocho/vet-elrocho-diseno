@@ -2271,9 +2271,11 @@ ${typeRuntime(false)}
       }
 
       const typeFilter = document.getElementById('hc-type-filter');
-      catalog.types.forEach(t => {
+      const historicalIds = new Set(state.visits.filter(v=>v.petId===pet.id).map(v=>v.typeId));
+      const archivedTypes = catalog.archived.filter(t=>historicalIds.has(t.id));
+      [...catalog.types, ...archivedTypes].forEach(t => {
         const opt = document.createElement('option');
-        opt.value = t.id; opt.textContent = t.name + (t.active ? '' : ' · inactivo');
+        opt.value = t.id; opt.textContent = t.name + (t.deletedAt ? ' · eliminado' : t.active ? '' : ' · inactivo');
         typeFilter.appendChild(opt);
       });
 

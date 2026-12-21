@@ -3135,7 +3135,8 @@ const catalog=(function visitCatalog(state) {
     state.defaultVisitType = types[0].id;
     for (const r of records()) add(r.type,false);
   }
-  const byId = id => types.find(t=>t.id===id);
+  const archived = state.archivedAppointmentTypes ??= [];
+  const byId = id => types.find(t=>t.id===id) || archived.find(t=>t.id===id);
   const active = () => types.filter(t=>t.active);
   const standard = () => active().find(t=>t.id===state.defaultVisitType) || active()[0];
   function fields(t=standard()) {
@@ -3164,7 +3165,21 @@ const catalog=(function visitCatalog(state) {
   }
   function batch(preventive) { return fields(preventive ? active().find(t=>t.preventive) : standard()); }
   const used = t => t.used || records().some(r=>r.typeId===t.id);
-  return {types, key, active, standard, byId, fields, batch, options, read, admin, used};
+  function deletionBlock(t) {
+    if(types.length<=1) return 'Debe quedar al menos un tipo.';
+    if(t===standard()) return 'Tipo predeterminado';
+    return '';
+  }
+  function archive(t) {
+    const index=types.indexOf(t);
+    if(!admin || index<0 || deletionBlock(t)) return false;
+    t.active=false;
+    t.deletedAt=new Date().toISOString();
+    archived.push(t);
+    types.splice(index,1);
+    return true;
+  }
+  return {types, archived, archive, deletionBlock, key, active, standard, byId, fields, batch, options, read, admin, used};
 })(state);
 if(migrateTypes) saveState(state);
 
