@@ -270,3 +270,10 @@ El protocolo operativo paso a paso (con comandos exactos) está centralizado en 
 - Al filtrar por empleado se mantienen el **color asignado** a cada uno y la **leyenda completa** de todos los empleados (el color no cambia al filtrar).
 - Los **sábados y domingos** llevan un fondo sutil y la **cabecera de días de la semana** se resalta con fondo para guiar la lectura.
 - Botón **`Imprimir PDF`** (junto a `Ver año completo`) que abre la vista previa con el **listado filtrado** de la pestaña actual y permite imprimir/guardar como PDF.
+
+## Configuración · Aplicación
+
+- «Aplicación» (`settings_applications`) sustituye a «Base de datos» y se distingue de Clínica. Lista por tareas y detalle de 380 px, con copias seleccionadas de inicio.
+- Mantenimiento: horario y copia manual, consulta de versiones separada de la instalación, copia previa verificada y confirmación. Diagnóstico antes de restaurar, con aviso de pérdida de cambios posteriores.
+- Conexiones: renovación del certificado VERI*FACTU y prueba de acceso PRESVET. Puesta en marcha: guía que enlaza a Clínica y Usuarios e importación con revisión de duplicados.
+- Escenarios ficticios. `applicationDemo` guarda únicamente preferencias e indicadores; no se leen archivos, certificados ni credenciales, no se realizan envíos, copias, restauraciones, instalaciones ni importaciones reales.

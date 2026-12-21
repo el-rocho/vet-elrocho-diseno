@@ -2555,7 +2555,7 @@ ${indent}</a>`;
 
   const isEquipoOpen = activeKey === "personal" || activeKey === "horario" || activeKey === "descanso";
   const isAlmacenOpen = activeKey === "proveedores" || activeKey === "medicamentos" || activeKey === "productos" || activeKey === "stock";
-  const isConfigOpen = activeKey === "clinica" || activeKey === "servicios" || activeKey === "razas" || activeKey === "usuarios";
+  const isConfigOpen = activeKey === "clinica" || activeKey === "servicios" || activeKey === "razas" || activeKey === "usuarios" || activeKey === "aplicacion";
   const isMoreOpen = activeKey === "lote" || isEquipoOpen || isAlmacenOpen || isConfigOpen;
 
   const renderSubmenuAccordion = ({ idPrefix, label, icon, items: subItems, open = false, muted = false }) => {
@@ -2598,7 +2598,7 @@ ${subHtml}
     { divider: true },
     { key: "usuarios", label: "Usuarios", icon: "manage_accounts", href: "../configuracion-usuarios/ConfiguracionUsuarios.html" },
     { key: "avisos", label: "Avisos", icon: "notifications_active", disabled: true },
-    { key: "base-datos", label: "Base de datos", icon: "database", disabled: true },
+    { key: "aplicacion", label: "Aplicación", icon: "settings_applications", href: "../configuracion-aplicacion/ConfiguracionAplicacion.html" },
   ];
 
   const moreNavHtml = [

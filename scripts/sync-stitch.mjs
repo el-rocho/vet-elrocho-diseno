@@ -53,6 +53,7 @@ const knownMap = {
   node_11728400458871861483: "screens/configuracion-clinica/ConfiguracionClinica.html",
   node_16245524306492870814: "screens/configuracion-usuarios/ConfiguracionUsuarios.html",
   node_3389428155993902891: "screens/stock/Stock.html",
+  node_5982450920076698960: "screens/configuracion-aplicacion/ConfiguracionAplicacion.html",
 };
 
 const activeScreenList = [];
