@@ -59,6 +59,7 @@ ${renderPreviewModalHtml()}
     <script>
 ${renderCoreRuntimeJs()}
       initShell();
+      initPreviewModal();
       const REST_TYPES = { vacation: { tab: 'Vacaciones', singular: 'vacaciones' }, absence: { tab: 'Ausencias', singular: 'ausencia' }, holiday: { tab: 'Festivos', singular: 'festivo' } };
       let restType = 'vacation';
       let selectedRestId = null;
