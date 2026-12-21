@@ -84,27 +84,17 @@ ${renderHeader()}
                       </div>
                       <div class="flex-1 min-w-[200px] space-y-1.5">
                         <p class="text-label-md text-light-on-surface">Logotipo de la clínica</p>
-                        <p id="cl-logo-help" class="text-[12px] leading-4 text-light-on-surface-variant">PNG, JPG, SVG o WebP · Máximo 1,5 MB. Usa fondo transparente o blanco y evita márgenes amplios.</p>
-                        <details class="text-[12px] leading-4 text-light-on-surface-variant">
-                          <summary class="cursor-pointer text-light-primary font-medium">Tamaños y proporciones recomendados</summary>
-                          <ul class="mt-1 space-y-1">
-                            <li>Cuadrado o circular: 400 × 400 px (1:1).</li>
-                            <li>Vertical: 300 × 450 px (2:3).</li>
-                            <li>Horizontal: 800 × 200 px (4:1), como el logo de ejemplo.</li>
-                          </ul>
-                          <p class="mt-1">Si el logo es más ancho que alto, el nombre aparece debajo. En los demás casos aparece a la derecha. Se admiten otras medidas sin recortar ni estirar la imagen.</p>
-                        </details>
+                        <p id="cl-logo-help" class="text-[12px] leading-4 text-light-on-surface-variant">PNG, JPG, SVG o WebP · Máximo 1,5 MB · Fondo transparente o blanco</p>
                         <div class="flex flex-wrap items-center gap-1.5 pt-0.5">
                           <label for="cl-logo-file" class="h-8 px-gutter-md rounded bg-light-primary text-light-on-primary text-label-md hover:bg-light-primary-container inline-flex items-center gap-1 cursor-pointer">
                             <span class="material-symbols-outlined text-[16px]">upload</span>
                             <span>Subir logotipo</span>
                           </label>
                           <input id="cl-logo-file" aria-describedby="cl-logo-help" type="file" accept="image/png,image/jpeg,image/svg+xml,image/webp" class="visually-hidden" />
-                          <button type="button" id="cl-sample-logo-btn" class="h-8 px-gutter-md rounded border border-light-outline-variant bg-light-surface-container-lowest text-label-md text-light-on-surface hover:bg-light-surface-container-low inline-flex items-center gap-1">
-                            <span class="material-symbols-outlined text-[16px]">auto_awesome</span>
-                            <span>Usar logo de ejemplo</span>
-                          </button>
-                          <button type="button" id="cl-remove-logo-btn" hidden class="h-8 px-gutter-sm rounded border border-light-outline-variant text-label-md text-status-cancelled-fg hover:bg-status-cancelled-bg/50">Quitar</button>
+                          <label class="inline-flex items-center gap-2 ml-2 cursor-pointer text-label-md text-light-on-surface">
+                            <input type="checkbox" id="cl-hide-brand-name" class="rounded text-light-primary" />
+                            Ocultar el nombre comercial en el menú lateral
+                          </label>
                         </div>
                       </div>
                     </div>
@@ -583,14 +573,6 @@ ${typeRuntime(true)}
         '7 % (Nuevo autónomo profesional)',
       ];
 
-      const SAMPLE_LOGO_SVG = "data:image/svg+xml;utf8," + encodeURIComponent(
-        '<svg xmlns="http://www.w3.org/2000/svg" width="800" height="200" viewBox="0 0 240 60">'
-        + '<rect width="240" height="60" rx="10" fill="#005F9E"/>'
-        + '<circle cx="31" cy="30" r="20" fill="none" stroke="white" stroke-width="4" stroke-dasharray="102 24"/>'
-        + '<path d="M31 19V41M20 30H42" stroke="white" stroke-width="4" stroke-linecap="round"/>'
-        + '<text x="60" y="41" font-family="Arial,sans-serif" font-weight="700" font-size="30" fill="white">VetElRocho</text>'
-        + '</svg>'
-      );
 
       function isCompanyLegalForm(legalForm) {
         return legalForm === LEGAL_FORM_COMPANY;
@@ -1017,6 +999,7 @@ ${typeRuntime(true)}
       function populateFiscalForm() {
         const c = state.clinic || {};
         draftLogoDataUrl = c.logoDataUrl || '';
+        document.getElementById('cl-hide-brand-name').checked = c.hideBrandName === true;
         document.getElementById('cl-name').value = c.name || '';
         document.getElementById('cl-legal-name').value = c.legalName || '';
         document.getElementById('cl-cif').value = c.cif || '';
@@ -1085,18 +1068,10 @@ ${typeRuntime(true)}
       function syncLogoPreviewBox() {
         const img = document.getElementById('cl-logo-preview-img');
         const ph = document.getElementById('cl-logo-placeholder');
-        const rmBtn = document.getElementById('cl-remove-logo-btn');
-        if (draftLogoDataUrl) {
-          img.src = draftLogoDataUrl;
-          img.hidden = false;
-          ph.hidden = true;
-          rmBtn.hidden = false;
-        } else {
-          img.removeAttribute('src');
-          img.hidden = true;
-          ph.hidden = false;
-          rmBtn.hidden = true;
-        }
+        if (draftLogoDataUrl) img.src = draftLogoDataUrl;
+        else img.removeAttribute('src');
+        img.hidden = !draftLogoDataUrl;
+        ph.hidden = Boolean(draftLogoDataUrl);
       }
 
       document.getElementById('cl-logo-file').addEventListener('change', (e) => {
@@ -1114,16 +1089,6 @@ ${typeRuntime(true)}
         };
         reader.readAsDataURL(file);
         e.target.value = '';
-      });
-      document.getElementById('cl-sample-logo-btn').addEventListener('click', () => {
-        draftLogoDataUrl = SAMPLE_LOGO_SVG;
-        syncLogoPreviewBox();
-        if (activeTab !== 'rooms') renderRightPanel();
-      });
-      document.getElementById('cl-remove-logo-btn').addEventListener('click', () => {
-        draftLogoDataUrl = '';
-        syncLogoPreviewBox();
-        if (activeTab !== 'rooms') renderRightPanel();
       });
 
       function readDraftClinicFromForm() {
@@ -1157,6 +1122,7 @@ ${typeRuntime(true)}
           quotePrefix: document.getElementById('cl-quote-prefix').value.trim().toUpperCase(),
           invoiceFooter: document.getElementById('cl-footer').value.trim(),
           logoDataUrl: draftLogoDataUrl,
+          hideBrandName: document.getElementById('cl-hide-brand-name').checked,
           legalForm: document.getElementById('cl-legal-form').value,
           differentiatedSectors: !!document.getElementById('cl-diff-sectors').checked,
           commonExpensesRule: document.getElementById('cl-common-expenses').value,

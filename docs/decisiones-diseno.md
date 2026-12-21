@@ -310,4 +310,4 @@ Cita conserva el tema azul e incorpora un calendario junto al título. Consulta 
 
 ## 2026-12-21 — Identidad de la clínica en el menú lateral
 
-La cabecera de 56 px muestra el logotipo y el nombre comercial guardados en Configuración → Clínica. El nombre aparece debajo de imágenes horizontales y a la derecha del resto. El menú plegado conserva solo la imagen. Si falta o no se carga, se usa el icono original. La ayuda recomienda 400 × 400 px para cuadrados y círculos, 300 × 450 px para verticales y 800 × 200 px para horizontales, como el SVG de ejemplo.
+La cabecera de 56 px muestra el logotipo y el nombre comercial guardados en Configuración → Clínica. El nombre aparece debajo de imágenes horizontales y a la derecha del resto. El menú plegado conserva solo la imagen. Si falta o no se carga, se usa el icono original. La opción «Ocultar el nombre comercial en el menú lateral» reserva toda la cabecera para el logotipo sin deformarlo. No afecta al nombre en documentos. Se puede subir o sustituir la imagen propia, sin controles de ejemplo ni recomendaciones de tamaño.

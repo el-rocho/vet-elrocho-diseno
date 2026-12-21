@@ -27,6 +27,7 @@ export const CANONICAL_SEED = {
     quotePrefix: "P2026",
     invoiceFooter: "Titular: Marta Gómez Navarro (NIF 45109283G) · Colegiada nº 28/4109. Conforme al RGPD (UE) 2016/679, los datos se tratan para la prestación de servicios veterinarios y gestión fiscal.",
     logoDataUrl: "",
+    hideBrandName: false,
     legalForm: "Autónomo / Persona física (IRPF)",
     differentiatedSectors: true,
     commonExpensesRule: "Imputación directa por sector + prorrata general en comunes",
@@ -2517,6 +2518,9 @@ export function renderHead(pageTitle) {
       .brand-wrap .brand-label { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; text-wrap: balance; font-size: 15px; line-height: 20px; font-weight: 700; }
       .brand-wrap img { width: 40px; height: 40px; object-fit: contain; flex: none; }
       .brand-wrap { padding-inline: 12px; }
+      .brand-wrap.brand-only { padding-inline: 0; justify-content: center; }
+      .brand-wrap.brand-only a, .brand-wrap.brand-only img { width: 100%; height: 100%; justify-content: center; }
+      .brand-wrap.brand-only .brand-label { display: none; }
       .sidebar-collapsed .brand-wrap { justify-content: center; padding-left: 0; padding-right: 0; }
       .sidebar-collapsed .nav-submenu-indent { margin-left: 0; padding-left: 0; border-left-width: 0; }
       .modal-surface { transition: opacity 180ms cubic-bezier(0.2, 0, 0, 1); }
@@ -4069,6 +4073,8 @@ export function renderCoreRuntimeJs() {
         link.querySelector('.brand-label').textContent = name;
         const icon = link.querySelector('div');
         link.querySelector('img')?.remove();
+        const logoOnly = state.clinic?.hideBrandName === true;
+        link.closest('.brand-wrap').classList.toggle('brand-only', logoOnly);
         link.classList.remove('brand-wide');
         icon.style.display = '';
         const src = state.clinic?.logoDataUrl;
@@ -4076,7 +4082,7 @@ export function renderCoreRuntimeJs() {
         const logo = new Image();
         logo.alt = '';
         logo.onload = () => {
-          if (logo.isConnected) link.classList.toggle('brand-wide', logo.naturalWidth > logo.naturalHeight);
+          if (logo.isConnected && !logoOnly) link.classList.toggle('brand-wide', logo.naturalWidth > logo.naturalHeight);
         };
         logo.onerror = () => {
           if (!logo.isConnected) return;

@@ -64,6 +64,8 @@
 
 > **Entorno Windows PowerShell 5.1:** Encadena comandos con `;` y `if ($LASTEXITCODE -eq 0) { ... }` (no usar `&&`).
 
+Publicar directamente cada cambio implementado, incluidas las pruebas visuales, para que Javier lo valide en su ordenador desde GitHub Pages. No esperar una confirmación adicional para hacer commit y push, salvo que Javier pida expresamente no publicar. Verificar el despliegue y facilitar el enlace directo a la pantalla modificada.
+
 Ejecutar siempre en este orden al terminar cualquier cambio en el prototipo:
 
 ### Paso 1 — Regenerar pantallas y validar sintaxis/estructura
