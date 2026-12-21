@@ -276,4 +276,5 @@ El protocolo operativo paso a paso (con comandos exactos) está centralizado en 
 - «Aplicación» (`settings_applications`) sustituye a «Base de datos» y se distingue de Clínica. Lista por tareas y detalle de 380 px, con copias seleccionadas de inicio.
 - Mantenimiento: horario y copia manual, consulta de versiones separada de la instalación, copia previa verificada y confirmación. Diagnóstico antes de restaurar, con aviso de pérdida de cambios posteriores.
 - Conexiones: renovación del certificado VERI*FACTU y prueba de acceso PRESVET. Puesta en marcha: guía que enlaza a Clínica y Usuarios e importación con revisión de duplicados.
+- Importación: para la primera versión se prioriza la carpeta completa de Wakyma (59 JSON) sin conversión a CSV. Se conserva CSV como alternativa. El selector usa una carpeta de ejemplo y permite revisar antes de confirmar.
 - Escenarios ficticios. `applicationDemo` guarda únicamente preferencias e indicadores; no se leen archivos, certificados ni credenciales, no se realizan envíos, copias, restauraciones, instalaciones ni importaciones reales.
