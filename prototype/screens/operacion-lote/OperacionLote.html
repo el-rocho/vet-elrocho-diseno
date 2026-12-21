@@ -3115,6 +3115,59 @@
         modal.hidden = false;
       }
   
+const migrateTypes=typeof state.appointmentTypes[0] !== 'object';
+const catalog=(function visitCatalog(state) {
+  const key = s => s.trim().replace(/\s+/g,' ').toLocaleLowerCase('es');
+  const records = () => [...state.appointments, ...state.visits];
+  const old = 'Consulta general / Traumatología';
+  const types = state.appointmentTypes;
+  if (!types.length || typeof types[0] === 'string') {
+    const names = types.splice(0);
+    function add(name, active) {
+      if (!name || types.some(t => key(t.name) === key(name))) return;
+      types.push({id:crypto.randomUUID(), name, active, preventive:name==='Vacunación y desparasitación'});
+    }
+    for (const name of names) {
+      if (name === old) { add('Consulta general',true); add('Traumatología',true); }
+      else add(name,true);
+    }
+    if (!types.length) add('Consulta general',true);
+    state.defaultVisitType = types[0].id;
+    for (const r of records()) add(r.type,false);
+  }
+  const byId = id => types.find(t=>t.id===id);
+  const active = () => types.filter(t=>t.active);
+  const standard = () => active().find(t=>t.id===state.defaultVisitType) || active()[0];
+  function fields(t=standard()) {
+    t.used=true;
+    return {typeId:t.id,type:t.name};
+  }
+  for (const r of records()) {
+    if (!r.typeId && r.type) r.typeId = types.find(t=>key(t.name)===key(r.type))?.id;
+    if (r.typeId) { const t=byId(r.typeId); if(t) t.used=true; }
+  }
+  const actor = state.clinic.activeUser.staffId;
+  const access = state.userAccess?.[actor] ?? (actor==='vet1' ? {enabled:true,level:'Administrador'} : {});
+  const admin = actor==='principal' || (access.enabled===true && access.level==='Administrador' && state.staff.some(s=>s.id===actor && s.active!==false));
+  function options(select, saved, preferred) {
+    const selected = preferred || saved?.typeId || standard().id;
+    select.replaceChildren();
+    for(const t of active()) select.add(new Option(t.name,t.id));
+    if(saved?.type && (!byId(saved.typeId)?.active || saved.type!==byId(saved.typeId)?.name)) {
+      select.add(new Option(saved.type+' · histórico','historic'));
+      if(selected===saved.typeId || selected==='historic') { select.value='historic'; return; }
+    }
+    select.value = byId(selected)?.active ? selected : standard().id;
+  }
+  function read(select,saved) {
+    return select.value==='historic' ? {type:saved.type,typeId:saved.typeId} : fields(byId(select.value));
+  }
+  function batch(preventive) { return fields(preventive ? active().find(t=>t.preventive) : standard()); }
+  const used = t => t.used || records().some(r=>r.typeId===t.id);
+  return {types, key, active, standard, byId, fields, batch, options, read, admin, used};
+})(state);
+if(migrateTypes) saveState(state);
+
       initShell();
       initPreviewModal();
 
@@ -3970,7 +4023,7 @@
             payerClientId: batchPayerId,
             date: dateLabel,
             time: '12:30',
-            type: batchTasks.some(t => t.type === 'Vacunación' || t.type === 'Desparasitación') ? 'Vacunación y desparasitación' : 'Consulta general / Traumatología',
+            ...catalog.batch(batchTasks.some(t => t.type === 'Vacunación' || t.type === 'Desparasitación')),
             vet,
             status: 'Finalizada',
             weight: String(pet.weight).replace('.', ','),

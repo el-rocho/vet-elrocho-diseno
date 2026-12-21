@@ -1,3 +1,4 @@
+import { typeRuntime } from './visit_types.mjs';
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -315,6 +316,7 @@ ${renderPreviewModalHtml()}
 
     <script>
 ${renderCoreRuntimeJs()}
+${typeRuntime(false)}
       initShell();
       initPreviewModal();
 
@@ -1170,7 +1172,7 @@ ${renderCoreRuntimeJs()}
             payerClientId: batchPayerId,
             date: dateLabel,
             time: '12:30',
-            type: batchTasks.some(t => t.type === 'Vacunación' || t.type === 'Desparasitación') ? 'Vacunación y desparasitación' : 'Consulta general / Traumatología',
+            ...catalog.batch(batchTasks.some(t => t.type === 'Vacunación' || t.type === 'Desparasitación')),
             vet,
             status: 'Finalizada',
             weight: String(pet.weight).replace('.', ','),

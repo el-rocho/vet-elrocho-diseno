@@ -293,3 +293,9 @@ Resumen de clínica por mes, trimestre y año. Gastos con IVA antes de retencion
 La ayuda de importes se muestra una sola vez bajo las líneas, con separadores « · » y sin avisos adicionales para gasto común ni tienda.
 
 El ZIP siempre abarca el trimestre completo. ExcelJS, jsPDF y JSZip se cargan bajo demanda desde jsDelivr; documentos generados en el navegador. Cobros acumulados por fecha de factura, no movimientos por fecha de cobro. Datos ficticios, sin validez contable.
+
+## Tipos de cita / visita — 21 de diciembre de 2026
+
+Configuración → Clínica → Tipos de cita / visita (`?tab=tipos`). El mismo editor se abre con el engranaje de Cita y Consulta / Visita. Permite ordenar, editar, activar y escoger un único predeterminado. Solo se elimina un tipo sin uso y no predeterminado. Gestión restringida visualmente a administradores; no hay autorización de servidor.
+
+Se migran los nombres locales a identificadores estables. Consulta general y Traumatología pasan a ser opciones distintas; la denominación conjunta se conserva inactiva si tiene registros. El historial filtra por identificador y muestra el nombre registrado. Lotes preventivos usan el tipo de vacunación si sigue activo; el resto usa el predeterminado. Prueba: `node scripts/test-visit-types.mjs`.

@@ -1,3 +1,4 @@
+import { typeRuntime } from './visit_types.mjs';
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -902,9 +903,6 @@ ${renderHeader()}
               <section class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-xl space-y-gutter-md">
                 <div class="flex items-center justify-between gap-2">
                   <h2 class="font-headline text-headline-md text-light-on-surface">Fecha, horario y asignación</h2>
-                  <button type="button" id="config-types-btn" class="h-8 px-gutter-md rounded border border-light-outline-variant text-label-md text-light-on-surface-variant hover:bg-light-surface-container-low inline-flex items-center gap-1">
-                    <span class="material-symbols-outlined text-[16px]">tune</span><span>Tipos de cita</span>
-                  </button>
                 </div>
                 <div class="grid grid-cols-1 sm:grid-cols-3 gap-gutter-md">
                   <div>
@@ -988,25 +986,9 @@ ${renderHeader()}
       </div>
     </div>
 
-    <!-- Modal: Tipos de cita -->
-    <div id="type-modal" hidden class="modal-surface fixed inset-0 z-50 bg-light-on-surface/35 flex items-center justify-center p-gutter-lg">
-      <div role="dialog" aria-modal="true" aria-labelledby="type-modal-title" class="w-full max-w-md bg-light-surface-container-lowest border border-light-outline-variant rounded-md overflow-hidden">
-        <div class="px-gutter-xl py-gutter-md border-b border-light-outline-variant flex items-center justify-between">
-          <h2 id="type-modal-title" class="font-headline text-headline-md text-light-on-surface">Tipos de cita / visita</h2>
-          <button type="button" id="close-type-modal-btn" class="w-8 h-8 rounded border border-light-outline-variant flex items-center justify-center"><span class="material-symbols-outlined text-[18px]">close</span></button>
-        </div>
-        <div class="p-gutter-xl space-y-gutter-md">
-          <ul id="type-list" class="divide-y divide-light-outline-variant border border-light-outline-variant rounded"></ul>
-          <form id="add-type-form" class="flex gap-gutter-sm">
-            <input id="new-type-input" type="text" required placeholder="Ej. Ecografía, Domicilio..." class="flex-1 h-9 px-gutter-md rounded bg-light-surface-container-low border border-light-outline-variant text-body-sm" />
-            <button type="submit" class="h-9 px-gutter-md rounded bg-light-primary text-light-on-primary text-label-lg">Añadir</button>
-          </form>
-        </div>
-      </div>
-    </div>
-
     <script>
 ${renderCoreRuntimeJs()}
+${typeRuntime(true)}
       initShell();
 
       const MONTHS = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
@@ -1037,14 +1019,10 @@ ${renderCoreRuntimeJs()}
         clientSel.innerHTML = '<option value="">Seleccionar cliente...</option>' + state.clients.map(c => \`<option value="\${c.id}">\${escHtml(c.name)} · \${escHtml(c.phone)}</option>\`).join('');
         vetSel.innerHTML = buildStaffOptionsHtml(getClinicalStaff(), currentApt ? currentApt.vet : getActiveUserStaff().name, { valueField: 'name', showRole: true });
         document.getElementById('c-room').innerHTML = buildRoomOptionsHtml(getBookableRooms(), currentApt ? currentApt.room : '');
-        renderTypeSelect();
+      catalog.options(typeSel,currentApt);
+      typeShortcut(typeSel,currentApt);
       }
 
-      function renderTypeSelect(selectedVal) {
-        const prev = selectedVal || typeSel.value;
-        typeSel.innerHTML = state.appointmentTypes.map(t => \`<option value="\${escHtml(t)}">\${escHtml(t)}</option>\`).join('');
-        if (prev && state.appointmentTypes.includes(prev)) typeSel.value = prev;
-      }
 
       function populatePetsForClient(clientId, selectedPetId) {
         if (!clientId) {
@@ -1129,7 +1107,6 @@ ${renderCoreRuntimeJs()}
         document.getElementById('c-date').value = currentApt.date;
         document.getElementById('c-time').value = currentApt.time;
         document.getElementById('c-duration').value = String(currentApt.duration);
-        renderTypeSelect(currentApt.type);
         vetSel.value = currentApt.vet;
         document.getElementById('c-room').value = currentApt.room;
         document.getElementById('c-reason').value = currentApt.reason;
@@ -1178,7 +1155,7 @@ ${renderCoreRuntimeJs()}
           currentApt.clientId = clientSel.value;
           currentApt.petId = petSel.value;
           currentApt.vet = vetSel.value;
-          currentApt.type = typeSel.value;
+          Object.assign(currentApt,catalog.read(typeSel,currentApt));
           currentApt.reason = document.getElementById('c-reason').value.trim() || currentApt.reason;
           saveState(state);
         }
@@ -1195,7 +1172,7 @@ ${renderCoreRuntimeJs()}
           duration: Number(document.getElementById('c-duration').value),
           clientId: clientSel.value,
           petId: petSel.value,
-          type: typeSel.value,
+          ...catalog.read(typeSel,currentApt),
           vet: vetSel.value,
           room: document.getElementById('c-room').value,
           reason: document.getElementById('c-reason').value.trim(),
@@ -1233,31 +1210,6 @@ ${renderCoreRuntimeJs()}
         window.location.href = '../agenda-principal/AgendaPrincipal.html';
       });
 
-      // Types modal
-      function renderTypeList() {
-        const ul = document.getElementById('type-list');
-        ul.innerHTML = state.appointmentTypes.map((t, i) => \`<li class="px-gutter-md py-gutter-sm flex items-center justify-between text-body-sm">
-          <span>\${escHtml(t)}</span>
-          <button type="button" data-del-type="\${i}" class="text-light-outline hover:text-status-cancelled-fg"><span class="material-symbols-outlined text-[16px]">delete</span></button>
-        </li>\`).join('');
-        ul.querySelectorAll('[data-del-type]').forEach(b => {
-          b.addEventListener('click', () => {
-            if (state.appointmentTypes.length <= 1) return;
-            state.appointmentTypes.splice(Number(b.dataset.delType), 1);
-            saveState(state); renderTypeList(); renderTypeSelect();
-          });
-        });
-      }
-      document.getElementById('config-types-btn').addEventListener('click', () => { renderTypeList(); document.getElementById('type-modal').hidden = false; });
-      document.getElementById('close-type-modal-btn').addEventListener('click', () => { document.getElementById('type-modal').hidden = true; });
-      document.getElementById('add-type-form').addEventListener('submit', (e) => {
-        e.preventDefault();
-        const val = document.getElementById('new-type-input').value.trim();
-        if (!val) return;
-        state.appointmentTypes.push(val);
-        document.getElementById('new-type-input').value = '';
-        saveState(state); renderTypeList(); renderTypeSelect(val);
-      });
     </script>
   </body>
 </html>`;
@@ -1529,6 +1481,7 @@ ${renderPreviewModalHtml()}
 
     <script>
 ${renderCoreRuntimeJs()}
+${typeRuntime(true)}
       initShell();
       initPreviewModal();
 
@@ -1561,7 +1514,7 @@ ${renderCoreRuntimeJs()}
           payerClientId: apt ? apt.clientId : chosenPet.clientId,
           date: '17 dic 2026',
           time: apt ? apt.time : '12:00',
-          type: apt ? apt.type : state.appointmentTypes[0],
+          ...catalog.fields(apt && catalog.byId(apt.typeId)?.active ? catalog.byId(apt.typeId) : undefined),
           vet: apt ? apt.vet : getActiveUserStaff().name,
           status: 'En consulta',
           weight: String(chosenPet.weight).replace('.', ','),
@@ -1651,8 +1604,7 @@ ${renderCoreRuntimeJs()}
       vetSel.value = visit.vet;
 
       const vTypeSel = document.getElementById('v-type');
-      vTypeSel.innerHTML = state.appointmentTypes.map(t => \`<option value="\${escHtml(t)}">\${escHtml(t)}</option>\`).join('');
-      vTypeSel.value = visit.type || state.appointmentTypes[0];
+      typeShortcut(vTypeSel,visit);
 
       const payerSel = document.getElementById('v-payer-select');
       payerSel.innerHTML = [
@@ -1738,7 +1690,7 @@ ${renderCoreRuntimeJs()}
 
       function loadVisitFields() {
         document.getElementById('v-reason').value = visit.reason || '';
-        document.getElementById('v-type').value = visit.type || state.appointmentTypes[0];
+        catalog.options(vTypeSel,visit);
         document.getElementById('vit-weight').value = visit.weight || '';
         document.getElementById('vit-temp').value = visit.temp || '';
         document.getElementById('vit-hr').value = visit.hr || '';
@@ -1758,7 +1710,7 @@ ${renderCoreRuntimeJs()}
       document.querySelectorAll('.autosave-field').forEach(el => {
         el.addEventListener('input', () => {
           visit.reason = document.getElementById('v-reason').value;
-          visit.type = document.getElementById('v-type').value;
+          Object.assign(visit,catalog.read(vTypeSel,visit));
           visit.weight = document.getElementById('vit-weight').value;
           visit.temp = document.getElementById('vit-temp').value;
           visit.hr = document.getElementById('vit-hr').value;
@@ -2295,6 +2247,7 @@ ${renderPreviewModalHtml()}
 
     <script>
 ${renderCoreRuntimeJs()}
+${typeRuntime(false)}
       initShell();
       initPreviewModal();
 
@@ -2318,9 +2271,9 @@ ${renderCoreRuntimeJs()}
       }
 
       const typeFilter = document.getElementById('hc-type-filter');
-      state.appointmentTypes.forEach(t => {
+      catalog.types.forEach(t => {
         const opt = document.createElement('option');
-        opt.value = t; opt.textContent = t;
+        opt.value = t.id; opt.textContent = t.name + (t.active ? '' : ' · inactivo');
         typeFilter.appendChild(opt);
       });
 
@@ -2422,7 +2375,7 @@ ${renderCoreRuntimeJs()}
         const tf = typeFilter.value;
         const rows = state.visits
           .filter(v => v.petId === pet.id)
-          .filter(v => tf === 'all' || v.type === tf)
+          .filter(v => tf === 'all' || v.typeId === tf)
           .filter(v => !q || (v.reason + ' ' + v.diagnosis + ' ' + (v.rxText || '')).toLowerCase().includes(q));
         document.getElementById('hc-visits-count').textContent = String(rows.length);
         const list = document.getElementById('hc-visits-list');
@@ -2556,7 +2509,7 @@ ${renderCoreRuntimeJs()}
         e.preventDefault();
         let latestV = state.visits.find(v => v.petId === pet.id);
         if (!latestV) {
-          latestV = { id: 'V-2026-' + (414 + state.visits.length), petId: pet.id, clientId: pet.clientId, date: '17 dic 2026', time: '12:00', type: state.appointmentTypes[0], vet: getActiveUserStaff().name, reason: 'Prescripción directa', prescriptions: [], tests: [], concepts: [], billingStatus: 'Cobrada', total: 0 };
+          latestV = { id: 'V-2026-' + (414 + state.visits.length), petId: pet.id, clientId: pet.clientId, date: '17 dic 2026', time: '12:00', ...catalog.fields(), vet: getActiveUserStaff().name, reason: 'Prescripción directa', prescriptions: [], tests: [], concepts: [], billingStatus: 'Cobrada', total: 0 };
           state.visits.unshift(latestV);
         }
         if (!latestV.prescriptions) latestV.prescriptions = [];

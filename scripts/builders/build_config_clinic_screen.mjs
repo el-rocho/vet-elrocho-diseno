@@ -1,3 +1,4 @@
+import { typeRuntime } from './visit_types.mjs';
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -33,7 +34,7 @@ ${renderHeader()}
             <section class="min-w-0 space-y-gutter-lg">
               <!-- Pestañas superiores unificadas -->
               <div class="flex flex-wrap items-center justify-between gap-gutter-md border-b border-light-outline-variant pb-0">
-                <div role="tablist" aria-label="Configuración de la clínica" class="flex flex-wrap items-center gap-gutter-xl">
+                <div role="tablist" aria-label="Configuración de la clínica" class="flex flex-wrap items-center gap-x-4 gap-y-1">
                   <button type="button" role="tab" id="clinic-tab-fiscal" data-cltab="fiscal" aria-selected="true" class="cl-tab-btn pb-2.5 border-b-2 border-light-primary font-headline text-title-md text-light-primary inline-flex items-center gap-1.5">
                     <span>Datos fiscales y centro</span>
                   </button>
@@ -48,6 +49,7 @@ ${renderHeader()}
                     <span>Salas y zonas</span>
                     <span id="rooms-count-pill" class="px-1.5 py-0.5 rounded-sm bg-light-surface-container text-light-on-surface-variant font-mono text-label-sm">0</span>
                   </button>
+                  <button type="button" role="tab" id="clinic-tab-types" data-cltab="types" aria-selected="false" class="cl-tab-btn pb-2.5 border-b-2 border-transparent font-headline text-title-md text-light-on-surface-variant">Tipos de cita / visita</button>
                 </div>
                 <div id="rooms-top-actions" hidden class="flex items-center gap-gutter-sm pb-2">
                   <button type="button" id="new-room-type-btn" class="h-9 px-gutter-lg rounded bg-light-primary text-light-on-primary text-label-lg hover:bg-light-primary-container inline-flex items-center gap-1.5">
@@ -386,6 +388,7 @@ ${renderHeader()}
                 </div>
               </form>
 
+              <div id="clinic-panel-types" role="tabpanel" aria-labelledby="clinic-tab-types" hidden></div>
               <!-- PESTAÑA 4: Salas y zonas del centro -->
               <div id="clinic-panel-rooms" role="tabpanel" aria-labelledby="clinic-tab-rooms" hidden class="space-y-gutter-md">
                 <div class="flex flex-wrap items-center justify-between gap-gutter-sm">
@@ -510,11 +513,12 @@ ${renderPreviewModalHtml()}
 
     <script>
 ${renderCoreRuntimeJs()}
+${typeRuntime(true)}
       initShell();
       initPreviewModal();
 
       const tabParam = urlParams.get('tab');
-      let activeTab = tabParam === 'salas' ? 'rooms' : (tabParam === 'facturacion' ? 'billing' : (tabParam === 'actividades' ? 'activities' : 'fiscal'));
+      let activeTab = tabParam === 'tipos' ? 'types' : tabParam === 'salas' ? 'rooms' : (tabParam === 'facturacion' ? 'billing' : (tabParam === 'actividades' ? 'activities' : 'fiscal'));
       let activeRoomTypeFilter = 'all';
       let selectedRoomId = (state.rooms && state.rooms[0] ? state.rooms[0].id : null);
       let draftLogoDataUrl = (state.clinic && state.clinic.logoDataUrl) || '';
@@ -1416,7 +1420,14 @@ ${renderCoreRuntimeJs()}
       function renderRightPanel() {
         const panel = document.getElementById('clinic-right-panel');
         document.getElementById('room-types-card').hidden = activeTab !== 'rooms';
-
+        panel.hidden=false;
+        if(activeTab==='types') {
+          document.getElementById('activities-summary-card').hidden=true;
+          panel.className='';
+          visitManager(document.getElementById('clinic-panel-types'),panel);
+          return;
+        }
+        panel.className='bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-lg space-y-gutter-md';
         if (activeTab === 'fiscal' || activeTab === 'activities' || activeTab === 'billing') {
           const d = readDraftClinicFromForm();
           const regLine = formatRegistryLine(d.sanitaryRegistry, d.nimaCode);
@@ -1733,7 +1744,7 @@ ${renderCoreRuntimeJs()}
       });
 
       function setClinicTab(tab) {
-        activeTab = (tab === 'rooms' || tab === 'activities' || tab === 'billing') ? tab : 'fiscal';
+        activeTab = (tab === 'types' || tab === 'rooms' || tab === 'activities' || tab === 'billing') ? tab : 'fiscal';
         document.querySelectorAll('.cl-tab-btn').forEach(btn => {
           const on = btn.dataset.cltab === activeTab;
           btn.setAttribute('aria-selected', on ? 'true' : 'false');
@@ -1744,6 +1755,7 @@ ${renderCoreRuntimeJs()}
         document.getElementById('clinic-panel-activities').hidden = activeTab !== 'activities';
         document.getElementById('clinic-panel-billing').hidden = activeTab !== 'billing';
         document.getElementById('clinic-panel-rooms').hidden = activeTab !== 'rooms';
+        document.getElementById('clinic-panel-types').hidden = activeTab !== 'types';
         document.getElementById('rooms-top-actions').hidden = activeTab !== 'rooms';
         renderRoomsSection();
       }
