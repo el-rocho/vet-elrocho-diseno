@@ -214,29 +214,23 @@
         </div>
       </aside>
       <div class="flex-1 min-w-0 flex flex-col">
-        <header class="h-14 bg-light-surface-container-lowest border-b border-light-outline-variant px-page-margin flex items-center justify-between gap-gutter-md shrink-0">
-          <div class="flex-1 min-w-[200px] max-w-sm relative">
+        <header class="h-14 bg-light-surface-container-lowest border-b border-light-outline-variant px-page-margin grid items-center gap-gutter-md shrink-0" style="grid-template-columns: minmax(0,1fr) min(52%,610px) minmax(0,1fr)">
+          <div>
+            <button type="button" id="header-new-task-btn" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-gutter-sm rounded bg-light-primary text-light-on-primary text-label-lg hover:bg-light-primary-container transition-colors duration-state-change whitespace-nowrap">
+              <span class="material-symbols-outlined text-[18px]">add</span>
+              <span>Nueva tarea</span>
+            </button>
+          </div>
+          <div class="min-w-0 relative">
             <form id="global-search-form" role="search" autocomplete="off" class="w-full flex items-center gap-gutter-sm h-9 px-gutter-md rounded bg-light-surface-container-low border border-light-outline-variant focus-within:bg-light-surface-container-lowest focus-within:border-light-primary focus-within:ring-2 focus-within:ring-light-primary/20 transition-colors duration-state-change">
               <span class="material-symbols-outlined text-[18px] text-light-outline shrink-0">search</span>
               <input id="global-search-input" type="search" aria-label="Buscar cliente, mascota o teléfono" placeholder="Buscar cliente, mascota o teléfono..." class="w-full bg-transparent border-0 p-0 text-body-md text-light-on-surface placeholder:text-light-outline focus:ring-0 focus:outline-none" />
               <span id="global-search-selected-pill" hidden class="px-gutter-xs py-0.5 rounded-sm bg-light-secondary-container text-light-on-secondary-container text-label-sm shrink-0 max-w-[110px] truncate"></span>
               <span class="px-gutter-xs py-0.5 rounded-sm bg-light-surface-container text-light-outline text-label-sm font-mono shrink-0">Ctrl K</span>
             </form>
-            <div id="global-search-results" hidden style="min-width:min(400px, calc(100vw - 32px))" class="absolute left-0 right-0 mt-gutter-xs bg-light-surface-container-lowest border border-light-outline-variant rounded-md z-40 overflow-hidden"></div>
+            <div id="global-search-results" hidden style="min-width:min(580px, calc(100vw - 32px));left:50%;right:auto;width:100%;transform:translateX(-50%);max-height:calc(100vh - 76px);overflow-y:auto" class="absolute left-0 right-0 mt-gutter-xs bg-light-surface-container-lowest border border-light-outline-variant rounded-md z-40 overflow-hidden"></div>
           </div>
-          <div class="flex items-center gap-gutter-sm shrink-0">
-            <button type="button" id="header-new-task-btn" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-gutter-sm rounded bg-light-primary text-light-on-primary text-label-lg hover:bg-light-primary-container transition-colors duration-state-change whitespace-nowrap">
-              <span class="material-symbols-outlined text-[18px]">add</span>
-              <span>Nueva tarea</span>
-            </button>
-            <a id="header-new-cita-btn" href="../cita/Cita.html?mode=new" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-gutter-sm rounded bg-light-primary text-light-on-primary text-label-lg hover:bg-light-primary-container transition-colors duration-state-change whitespace-nowrap">
-              <span class="material-symbols-outlined text-[18px]">add</span>
-              <span>Nueva cita</span>
-            </a>
-            <a id="header-new-visit-btn" href="../consulta-visita/ConsultaVisita.html?mode=new" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-gutter-sm rounded bg-light-primary text-light-on-primary text-label-lg hover:bg-light-primary-container transition-colors duration-state-change whitespace-nowrap">
-              <span class="material-symbols-outlined text-[18px]">add</span>
-              <span>Nueva Consulta / Visita</span>
-            </a>
+          <div class="flex items-center justify-end gap-gutter-sm min-w-0">
             <!-- Modal Nueva tarea -->
             <div id="new-task-modal" hidden class="modal-surface fixed inset-0 z-50 bg-light-on-surface/35 flex items-center justify-center p-gutter-lg">
               <div role="dialog" aria-modal="true" aria-labelledby="new-task-modal-title" class="w-full max-w-lg bg-light-surface-container-lowest border border-light-outline-variant rounded-md overflow-hidden">
@@ -320,30 +314,7 @@
               <span class="material-symbols-outlined text-[18px] text-light-secondary-container shrink-0">task_alt</span>
               <span id="global-toast-msg"></span>
             </div>
-            <!-- Modal aviso: seleccionar paciente antes de iniciar Nueva Consulta / Visita -->
-            <div id="select-patient-alert-modal" hidden class="modal-surface fixed inset-0 z-50 bg-light-on-surface/35 flex items-center justify-center p-gutter-lg">
-              <div role="dialog" aria-modal="true" aria-labelledby="select-patient-alert-title" class="w-full max-w-md bg-light-surface-container-lowest border border-light-outline-variant rounded-md overflow-hidden">
-                <div class="px-gutter-xl py-gutter-md border-b border-light-outline-variant flex items-center justify-between">
-                  <h2 id="select-patient-alert-title" class="font-headline text-headline-md text-light-on-surface">Selecciona un paciente</h2>
-                  <button type="button" id="close-spa-btn" aria-label="Cerrar aviso" class="w-8 h-8 rounded border border-light-outline-variant text-light-on-surface-variant hover:bg-light-surface-container-low flex items-center justify-center">
-                    <span class="material-symbols-outlined text-[18px]">close</span>
-                  </button>
-                </div>
-                <div class="p-gutter-xl space-y-gutter-md text-body-sm text-light-on-surface-variant">
-                  <div class="flex items-start gap-gutter-md">
-                    <span class="material-symbols-outlined text-[24px] text-light-primary shrink-0">pets</span>
-                    <p>Busca al cliente o a su mascota en la barra superior (<span class="font-mono text-label-md">Ctrl K</span>) y selecciona la mascota en <strong class="text-light-on-surface">Mascotas / Pacientes</strong>. El cliente se seleccionará automáticamente.</p>
-                  </div>
-                </div>
-                <div class="px-gutter-xl py-gutter-md border-t border-light-outline-variant flex items-center justify-end gap-gutter-sm">
-                  <button type="button" id="cancel-spa-btn" class="h-9 px-gutter-md rounded border border-light-outline-variant text-label-lg text-light-on-surface-variant hover:bg-light-surface-container-low">Cerrar</button>
-                  <button type="button" id="focus-search-spa-btn" class="h-9 px-gutter-lg rounded bg-light-primary text-light-on-primary text-label-lg hover:bg-light-primary-container inline-flex items-center gap-1.5">
-                    <span class="material-symbols-outlined text-[18px]">search</span>
-                    <span>Ir al buscador</span>
-                  </button>
-                </div>
-              </div>
-            </div>
+
             <div class="relative">
               <button type="button" id="notifications-btn" aria-label="Notificaciones pendientes" aria-expanded="false" aria-controls="notifications-panel" class="relative w-9 h-9 rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-on-surface flex items-center justify-center transition-colors duration-state-change">
                 <span class="material-symbols-outlined text-[20px]">notifications</span>
@@ -358,16 +329,16 @@
               </div>
             </div>
             <div class="h-6 w-px bg-light-outline-variant"></div>
-            <div class="flex items-center gap-gutter-sm">
-              <div id="header-user-initials" class="w-8 h-8 rounded-full bg-light-secondary-container text-light-on-secondary-container flex items-center justify-center text-label-md font-semibold">MG</div>
-              <div class="leading-tight">
-                <p id="header-user-name" class="text-label-lg text-light-on-surface">Dra. Marta Gómez</p>
-                <p id="header-clinic-name" class="text-label-sm text-light-outline">Clínica veterinaria El Rocho</p>
+            <div class="flex items-center gap-gutter-sm min-w-0">
+              <div id="header-user-initials" class="shrink-0 w-8 h-8 rounded-full bg-light-secondary-container text-light-on-secondary-container flex items-center justify-center text-label-md font-semibold">MG</div>
+              <div class="leading-tight min-w-0">
+                <p id="header-user-name" class="truncate text-label-lg text-light-on-surface">Dra. Marta Gómez</p>
+                <p id="header-clinic-name" class="truncate text-label-sm text-light-outline">Clínica veterinaria El Rocho</p>
               </div>
             </div>
           </div>
         </header>
-        <style>@media(max-width:1199px){header #header-new-task-btn,header #header-new-cita-btn,header #header-new-visit-btn{padding-inline:6px}header #header-clinic-name{display:none}header #header-user-name{max-width:95px;overflow-wrap:anywhere}}</style>
+        <style>@media(max-width:1199px){header #header-new-task-btn{padding-inline:6px}header #header-clinic-name{display:none}header #header-user-name{max-width:95px;overflow-wrap:anywhere}}</style>
         <main class="flex-1 p-page-margin">
           <div id="users-layout" class="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_380px] gap-gutter-xl items-start">
             <section id="directory" class="min-w-0 space-y-gutter-lg">
@@ -890,6 +861,17 @@
       }
 
       const state = loadState();
+      function nextClinicalId(kind, prefix, floor) {
+        state.clinicalCounters ??= {};
+        let last = Math.max(state.clinicalCounters[kind] || 0, floor);
+        for (const row of state[kind]) {
+          if (!row.id.startsWith(prefix)) continue;
+          const number = Number(row.id.slice(prefix.length));
+          if (Number.isSafeInteger(number)) last = Math.max(last,number);
+        }
+        state.clinicalCounters[kind] = last + 1;
+        return prefix + (last + 1);
+      }
       const urlParams = new URLSearchParams(window.location.search);
 
       function fmtEuro(n) {
@@ -1407,46 +1389,13 @@
         const searchInput = document.getElementById('global-search-input');
         const searchResults = document.getElementById('global-search-results');
         const selectedPill = document.getElementById('global-search-selected-pill');
-        const headerNewVisitBtn = document.getElementById('header-new-visit-btn');
-        const headerNewCitaBtn = document.getElementById('header-new-cita-btn');
-
         function updateHeaderCtasWithSelection() {
           if (selectedPill) {
             selectedPill.textContent = selectedSearchContext?.label || '';
             selectedPill.hidden = !selectedSearchContext;
           }
-          if (!selectedSearchContext?.petId || !selectedSearchContext.clientId) {
-            if (headerNewVisitBtn) headerNewVisitBtn.href = '#global-search-input';
-            if (headerNewCitaBtn) headerNewCitaBtn.href = '#global-search-input';
-            return;
-          }
-          const { petId, clientId } = selectedSearchContext;
-          const qs = new URLSearchParams({ mode: 'new', petId, clientId });
-          if (headerNewVisitBtn) headerNewVisitBtn.href = '../consulta-visita/ConsultaVisita.html?' + qs.toString();
-          if (headerNewCitaBtn) headerNewCitaBtn.href = '../cita/Cita.html?' + qs.toString();
         }
-
-        if (searchForm) {
-          searchForm.addEventListener('submit', (e) => e.preventDefault());
-        }
-
-        // Nueva cita y Nueva Consulta / Visita requieren un paciente explícito.
-        const spaModal = document.getElementById('select-patient-alert-modal');
-        const closeSpa = () => { if (spaModal) spaModal.hidden = true; };
-        document.getElementById('close-spa-btn')?.addEventListener('click', closeSpa);
-        document.getElementById('cancel-spa-btn')?.addEventListener('click', closeSpa);
-        document.getElementById('focus-search-spa-btn')?.addEventListener('click', () => {
-          closeSpa();
-          if (searchInput) { searchInput.focus(); searchInput.select(); }
-        });
-        updateHeaderCtasWithSelection();
-        for (const button of [headerNewCitaBtn, headerNewVisitBtn]) {
-          button?.addEventListener('click', (e) => {
-            if (selectedSearchContext?.petId && selectedSearchContext.clientId) return;
-            e.preventDefault();
-            if (spaModal) spaModal.hidden = false;
-          });
-        }
+        searchForm?.addEventListener('submit', (e) => e.preventDefault());
         if (searchInput && searchResults) {
           document.addEventListener('keydown', (e) => {
             if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
@@ -1488,7 +1437,8 @@
                   </button>
                   <div class="flex items-center gap-1 shrink-0">
                     <a href="../historial-clinico/HistorialClinico.html?petId=${p.id}" class="px-2 py-1 rounded border border-light-outline-variant text-label-sm text-light-on-surface-variant hover:bg-light-surface-container-lowest">Historial</a>
-                    <a href="../consulta-visita/ConsultaVisita.html?mode=new&petId=${p.id}&clientId=${owner.id}" class="px-2 py-1 rounded bg-light-primary text-light-on-primary text-label-sm hover:bg-light-primary-container whitespace-nowrap">Nueva consulta</a>
+                    <a href="../cita/Cita.html?mode=new&petId=${encodeURIComponent(p.id)}&clientId=${encodeURIComponent(owner.id)}" class="px-2 py-1 rounded bg-light-primary text-light-on-primary text-label-sm hover:bg-light-primary-container whitespace-nowrap">+ Nueva cita</a>
+                    <a href="../consulta-visita/ConsultaVisita.html?mode=new&petId=${encodeURIComponent(p.id)}&clientId=${encodeURIComponent(owner.id)}" class="px-2 py-1 rounded bg-light-primary text-light-on-primary text-label-sm hover:bg-light-primary-container whitespace-nowrap">+ Nueva Consulta / Visita</a>
                   </div>
                 </div>`;
               }).join('') + '</div>';

@@ -25,7 +25,7 @@ try {
     await link.click();
     await page.waitForURL('**/ConsultaVisita.html?*');
     assert.equal(JSON.parse(await snapshot())[0].length, JSON.parse(before)[0].length, 'Abrir no crea una visita');
-    assert.equal(label,'Nueva consulta');
+    assert.equal(label,'+ Nueva Consulta / Visita');
   };
   await search();
   await page.reload();
@@ -76,7 +76,7 @@ try {
   await page.goto(new URL('consulta-visita/ConsultaVisita.html?mode=new&petId=pet2',base).href);
   assert.equal(await page.locator('#visit-review a[href*="V-2026-0413"]').count(),0);
   assert.equal(await page.locator('#visit-review a[href*="C-2026-1152"]').count(),0);
-  await page.locator('#confirm-visit-start').dblclick();
+  assert(!await page.isVisible('#visit-review'));
   await page.waitForURL('**/*visitId=*');
   const [double] = JSON.parse(await snapshot());
   assert.equal(double.length,all.length+1);

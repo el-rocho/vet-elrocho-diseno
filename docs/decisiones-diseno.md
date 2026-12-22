@@ -326,3 +326,9 @@ Configuración → Aplicación → Mantenimiento → Gestión de registros (logs
 ## 2026-12-22 — Inicio explícito de consultas
 
 `Nueva consulta` en Ctrl K abre la revisión del paciente, no crea una visita. Se pueden retomar consultas abiertas o ver citas pendientes desde hoy según el calendario de Agenda. Solo `Iniciar consulta` registra la visita y, si procede, cambia el estado de la cita elegida. Una consulta independiente no hereda vínculos por coincidencia. Las visitas directas usan la hora del navegador en el día del prototipo. La recarga abre el identificador confirmado. Se controla doble clic y se exige revisar si otra pestaña cambió el almacenamiento. No se eliminan duplicados históricos. Para concurrencia entre equipos se necesitará control transaccional en servidor.
+
+## 2026-12-22 — Acciones por paciente y corrección de altas por error
+
+La cabecera mantiene Nueva tarea y centra Ctrl K. Cada mascota ofrece `Historial`, `+ Nueva cita` y `+ Nueva Consulta / Visita`. La revisión anterior solo aparece si hay consultas abiertas u otras citas pendientes del paciente. Sin coincidencias se inicia directamente y se navega al identificador guardado. Las seis constantes empiezan vacías, incluido el peso.
+
+Eliminar consulta y Eliminar cita piden confirmación. Solo se permite eliminar consultas abiertas sin actividad clínica ni facturación; se recupera el estado previo de la cita si es seguro. Se protegen las citas en curso, finalizadas, vinculadas a visitas o referenciadas en eventos de seguimiento. Los identificadores ya no dependen del número de registros.

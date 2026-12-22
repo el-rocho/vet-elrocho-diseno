@@ -35,7 +35,10 @@ export function reviewVisitStart({ pet, apt, followupId, createVisitFor, backBtn
   if (invalid) return;
   const button = review.querySelector('#confirm-visit-start');
   const revision = localStorage.getItem(STORAGE_KEY);
+  const direct = !open.length && !appointments.length;
+  if (direct) review.hidden = true;
   function warn(message) {
+    review.hidden = false;
     const alert = review.querySelector('#start-error');
     alert.hidden = false;
     alert.setAttribute('role','alert');
@@ -60,12 +63,14 @@ export function reviewVisitStart({ pet, apt, followupId, createVisitFor, backBtn
     query.set('visitId',visit.id);
     location.replace('ConsultaVisita.html?' + query);
   }
-  button.addEventListener('click', async () => {
+  async function requestStart() {
     if (button.disabled) return;
     button.disabled = true;
     try {
       if (navigator.locks) await navigator.locks.request(STORAGE_KEY + ':start-visit', start);
       else start();
     } catch { warn('No se pudo confirmar el inicio de la consulta.'); }
-  });
+  }
+  button.addEventListener('click', requestStart);
+  if (direct) requestStart();
 }

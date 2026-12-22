@@ -1,5 +1,6 @@
 import { typeRuntime } from './visit_types.mjs';
 import { reviewVisitStart } from './visit_start.mjs';
+import { clinicalRemoval } from './clinical_removal.mjs';
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -1392,9 +1393,12 @@ ${typeRuntime(true)}
       const paramClientId = urlParams.get('clientId');
       const paramPetId = urlParams.get('petId');
 
+      if (paramAptId && !isNewMode && !state.appointments.some(a => a.id === paramAptId)) {
+        location.replace('../agenda-principal/AgendaPrincipal.html');
+      }
       let currentApt = isNewMode
         ? null
-        : (state.appointments.find(a => a.id === paramAptId) || state.appointments.find(a => a.id === 'C-2026-1142') || state.appointments[0]);
+        : (paramAptId ? state.appointments.find(a => a.id === paramAptId) : state.appointments.find(a => a.id === 'C-2026-1142') || state.appointments[0]);
       let currentStatus = currentApt ? currentApt.status : 'Programada';
       let linkedFollowupId = paramFollowupId || (currentApt && currentApt.followupId) || '';
 
@@ -1682,7 +1686,7 @@ ${typeRuntime(true)}
           Object.assign(currentApt, payload);
         } else {
           currentApt = {
-            id: 'C-2026-' + (1153 + state.appointments.length),
+            id: nextClinicalId('appointments','C-2026-',1152),
             reminder: 'Pendiente',
             ...payload,
           };
@@ -1702,11 +1706,7 @@ ${typeRuntime(true)}
       });
 
       document.getElementById('delete-cita-btn').addEventListener('click', () => {
-        if (!currentApt) return;
-        if (!confirm('¿Seguro que deseas eliminar la cita ' + currentApt.id + '?')) return;
-        state.appointments = state.appointments.filter(a => a.id !== currentApt.id);
-        saveState(state);
-        window.location.href = '../agenda-principal/AgendaPrincipal.html';
+        (${clinicalRemoval.toString()})('appointments', currentApt);
       });
 
     </script>
@@ -1942,6 +1942,7 @@ ${renderHeader()}
                     <span>Cobrar ahora</span>
                   </button>
                   <p class="text-label-sm text-light-outline text-center">El cobro es independiente y permite gestionar deudas pendientes y pagos mixtos.</p>
+                  <button type="button" id="delete-visit-btn" class="w-full h-8 rounded border border-light-outline-variant text-label-md text-status-cancelled-fg hover:bg-status-cancelled-bg">Eliminar consulta</button>
                 </div>
               </div>
 
@@ -2171,7 +2172,7 @@ ${typeRuntime(true)}
       function createVisitFor({ pet, apt, followupId }) {
         const chosenPet = pet || state.pets[0];
         const newVisit = {
-          id: 'V-2026-' + (414 + state.visits.length),
+          id: nextClinicalId('visits','V-2026-',413),
           appointmentId: apt ? apt.id : null,
           followupId: followupId || null,
           petId: chosenPet.id,
@@ -2182,12 +2183,8 @@ ${typeRuntime(true)}
           ...catalog.fields(apt && catalog.byId(apt.typeId)?.active ? catalog.byId(apt.typeId) : undefined),
           vet: apt ? apt.vet : getActiveUserStaff().name,
           status: 'En consulta',
-          weight: String(chosenPet.weight).replace('.', ','),
-          temp: '38,5',
-          hr: '96',
-          rr: '22',
-          trc: '< 2 s',
-          mucosa: 'Rosadas',
+          weight: '', temp: '', hr: '', rr: '', trc: '', mucosa: '',
+          previousAppointmentStatus: apt?.status || null,
           reason: apt ? apt.reason : '',
           anamnesis: '',
           exam: '',
@@ -2229,6 +2226,9 @@ ${typeRuntime(true)}
       }
 
       function openVisitEditor(visit) {
+      document.getElementById('delete-visit-btn').addEventListener('click', () => {
+        (${clinicalRemoval.toString()})('visits', visit);
+      });
 
       // Only an explicit link (followupId in URL or apt.followupId) binds the visit to a follow-up.
       if (visit) {
@@ -2594,18 +2594,14 @@ ${typeRuntime(true)}
 
       patSel.addEventListener('change', () => {
         const p = getPetById(patSel.value);
-        if (!p) return;
-        if (visit.petId !== p.id) {
-          // Safe patient change: never carry another pet's follow-up or appointment
-          visit.followupId = null;
-          if (visit.appointmentId) {
-            const linkedApt = state.appointments.find(a => a.id === visit.appointmentId);
-            if (!linkedApt || linkedApt.petId !== p.id) visit.appointmentId = null;
-          }
+        if (!p || p.id === visit.petId) return;
+        if (visit.appointmentId || visit.status !== 'En consulta' || ['weight','temp','hr','rr','trc','mucosa'].some(k=>visit[k])) {
+          patSel.value = visit.petId;
+          window.showGlobalToast('No se puede cambiar de paciente en una consulta vinculada, finalizada o con constantes registradas.');
+          return;
         }
+        visit.followupId = null;
         visit.petId = p.id;
-        visit.weight = String(p.weight).replace('.', ',');
-        document.getElementById('vit-weight').value = visit.weight;
         closeFollowStartForm();
         saveState(state);
         syncVisitHeaderAndSide();
@@ -2959,6 +2955,7 @@ ${typeRuntime(true)}
         };
         state.followups.push(newFollowup);
         visit.followupId = newFollowup.id;
+        visit.createdFollowupId = newFollowup.id;
         saveState(state);
         closeFollowStartForm();
         renderFollowupCard();
@@ -3644,7 +3641,7 @@ ${typeRuntime(false)}
         e.preventDefault();
         let latestV = state.visits.find(v => v.petId === pet.id);
         if (!latestV) {
-          latestV = { id: 'V-2026-' + (414 + state.visits.length), petId: pet.id, clientId: pet.clientId, date: '17 dic 2026', time: '12:00', ...catalog.fields(), vet: getActiveUserStaff().name, reason: 'Prescripción directa', prescriptions: [], tests: [], concepts: [], billingStatus: 'Cobrada', total: 0 };
+          latestV = { id: nextClinicalId('visits','V-2026-',413), petId: pet.id, clientId: pet.clientId, date: '17 dic 2026', time: '12:00', ...catalog.fields(), vet: getActiveUserStaff().name, reason: 'Prescripción directa', prescriptions: [], tests: [], concepts: [], billingStatus: 'Cobrada', total: 0 };
           state.visits.unshift(latestV);
         }
         if (!latestV.prescriptions) latestV.prescriptions = [];

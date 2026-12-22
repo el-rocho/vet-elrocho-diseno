@@ -118,8 +118,9 @@ for (const s of manifest.screens) {
   // Header checks
   if (!html.includes('id="header-new-task-btn"')) warn(s.file, "ALTA", "Falta botón 'Nueva tarea' en la cabecera.");
   if (!html.includes('id="new-task-modal"')) warn(s.file, "ALTA", "Falta ventana modal de 'Nueva tarea'.");
-  if (!html.includes('href="../cita/Cita.html?mode=new"')) warn(s.file, "CRITICA", "Botón 'Nueva cita' no apunta a '../cita/Cita.html?mode=new'.");
-  if (!html.includes('href="../consulta-visita/ConsultaVisita.html?mode=new"')) warn(s.file, "ALTA", "Botón 'Nueva Consulta / Visita' no apunta a '../consulta-visita/ConsultaVisita.html?mode=new'.");
+  for (const target of ['../cita/Cita.html','../consulta-visita/ConsultaVisita.html']) {
+    if (!html.includes('href="' + target + '?mode=new&petId=') || !html.includes('&clientId=')) warn(s.file, 'ALTA', 'Falta acceso por mascota a ' + target);
+  }
   if (!html.includes("notifications-panel")) warn(s.file, "ALTA", "Falta panel de notificaciones.");
   if (!html.includes("global-search-results")) warn(s.file, "ALTA", "Falta buscador global interactivo.");
 

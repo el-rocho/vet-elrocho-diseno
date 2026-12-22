@@ -229,7 +229,7 @@ const html = `${renderHead('Configuración · Usuarios').replace('</head>', '<li
 ${renderSidebar('usuarios')}
       <div class="flex-1 min-w-0 flex flex-col">
 ${renderHeader()}
-        <style>@media(max-width:1199px){header #header-new-task-btn,header #header-new-cita-btn,header #header-new-visit-btn{padding-inline:6px}header #header-clinic-name{display:none}header #header-user-name{max-width:95px;overflow-wrap:anywhere}}</style>
+        <style>@media(max-width:1199px){header #header-new-task-btn{padding-inline:6px}header #header-clinic-name{display:none}header #header-user-name{max-width:95px;overflow-wrap:anywhere}}</style>
         <main class="flex-1 p-page-margin">
           <div id="users-layout" class="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_380px] gap-gutter-xl items-start">
             <section id="directory" class="min-w-0 space-y-gutter-lg">

@@ -66,8 +66,10 @@ for (const s of screens) {
   if (!html.includes(">calendar_month<")) fail(s.file, "Missing calendar_month icon for Agenda");
   if (!html.includes('id="header-new-task-btn"')) fail(s.file, "Missing header Nueva tarea button");
   if (!html.includes('id="new-task-modal"')) fail(s.file, "Missing Nueva tarea modal");
-  if (!html.includes('href="../cita/Cita.html?mode=new"')) fail(s.file, "Missing header Nueva cita?mode=new link");
-  if (!html.includes('href="../consulta-visita/ConsultaVisita.html?mode=new"')) fail(s.file, "Missing header Nueva Consulta / Visita link");
+  if (/id="header-new-(cita|visit)-btn"/.test(html)) fail(s.file, 'Acción clínica fuera del buscador');
+  for (const label of ['Historial','+ Nueva cita','+ Nueva Consulta / Visita']) {
+    if (!html.includes('>' + label + '</a>')) fail(s.file, 'Falta acción de búsqueda: ' + label);
+  }
   if (!html.includes("more-options-submenu")) fail(s.file, "Missing inline Más opciones submenu");
   if (!html.includes("almacen-options-submenu")) fail(s.file, "Missing inline Almacén submenu");
   if (!html.includes("equipo-options-submenu")) fail(s.file, "Missing inline Equipo submenu");
