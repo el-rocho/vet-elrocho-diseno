@@ -29,10 +29,14 @@ try {
     assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
     const form = await page.locator('#global-search-form').boundingBox();
     const header = await page.locator('header').first().boundingBox();
-    console.log(width,form.width,form.x+form.width/2-header.x-header.width/2);
-    assert(Math.abs(form.x+form.width/2-header.x-header.width/2)<4);
-    assert(await page.evaluate(()=>document.querySelector('#notifications-btn').getBoundingClientRect().left > document.querySelector('#global-search-form').getBoundingClientRect().right));
-    if(width===1440) assert(form.width>450);
+    const task = await page.locator('#header-new-task-btn').boundingBox();
+    const bell = await page.locator('#notifications-btn').boundingBox();
+    const results = await page.locator('#global-search-results').boundingBox();
+    console.log(width,form.width,form.x-header.x,bell.x-task.x-task.width);
+    assert(Math.abs(form.width-({1100:434.72,1280:528.31,1440:610})[width])<1);
+    assert(form.x-header.x>=16 && form.x-header.x<=32, 'Buscador alineado a la izquierda');
+    assert(Math.abs(results.x-form.x)<1);
+    assert(task.x>form.x+form.width && bell.x-task.x-task.width>=4 && bell.x-task.x-task.width<=16);
     const i = [1100,1280,1440].indexOf(width);
     await row.locator('a').nth(i).click();
     await page.waitForURL(['**/HistorialClinico.html?*','**/Cita.html?*','**/ConsultaVisita.html?*visitId=*'][i]);

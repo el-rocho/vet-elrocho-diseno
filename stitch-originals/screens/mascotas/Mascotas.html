@@ -214,13 +214,7 @@
         </div>
       </aside>
       <div class="flex-1 min-w-0 flex flex-col">
-        <header class="h-14 bg-light-surface-container-lowest border-b border-light-outline-variant px-page-margin grid items-center gap-gutter-md shrink-0" style="grid-template-columns: minmax(0,1fr) min(52%,610px) minmax(0,1fr)">
-          <div>
-            <button type="button" id="header-new-task-btn" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-gutter-sm rounded bg-light-primary text-light-on-primary text-label-lg hover:bg-light-primary-container transition-colors duration-state-change whitespace-nowrap">
-              <span class="material-symbols-outlined text-[18px]">add</span>
-              <span>Nueva tarea</span>
-            </button>
-          </div>
+        <header class="h-14 bg-light-surface-container-lowest border-b border-light-outline-variant px-page-margin grid items-center gap-gutter-md shrink-0" style="grid-template-columns: min(52%,610px) minmax(0,1fr)">
           <div class="min-w-0 relative">
             <form id="global-search-form" role="search" autocomplete="off" class="w-full flex items-center gap-gutter-sm h-9 px-gutter-md rounded bg-light-surface-container-low border border-light-outline-variant focus-within:bg-light-surface-container-lowest focus-within:border-light-primary focus-within:ring-2 focus-within:ring-light-primary/20 transition-colors duration-state-change">
               <span class="material-symbols-outlined text-[18px] text-light-outline shrink-0">search</span>
@@ -228,9 +222,13 @@
               <span id="global-search-selected-pill" hidden class="px-gutter-xs py-0.5 rounded-sm bg-light-secondary-container text-light-on-secondary-container text-label-sm shrink-0 max-w-[110px] truncate"></span>
               <span class="px-gutter-xs py-0.5 rounded-sm bg-light-surface-container text-light-outline text-label-sm font-mono shrink-0">Ctrl K</span>
             </form>
-            <div id="global-search-results" hidden style="min-width:min(580px, calc(100vw - 32px));left:50%;right:auto;width:100%;transform:translateX(-50%);max-height:calc(100vh - 76px);overflow-y:auto" class="absolute left-0 right-0 mt-gutter-xs bg-light-surface-container-lowest border border-light-outline-variant rounded-md z-40 overflow-hidden"></div>
+            <div id="global-search-results" hidden style="min-width:min(580px, calc(100vw - 32px));width:100%;max-height:calc(100vh - 76px);overflow-y:auto" class="absolute left-0 mt-gutter-xs bg-light-surface-container-lowest border border-light-outline-variant rounded-md z-40 overflow-hidden"></div>
           </div>
           <div class="flex items-center justify-end gap-gutter-sm min-w-0">
+            <button type="button" id="header-new-task-btn" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-gutter-sm rounded bg-light-primary text-light-on-primary text-label-lg hover:bg-light-primary-container transition-colors duration-state-change whitespace-nowrap shrink-0">
+              <span class="material-symbols-outlined text-[18px]">add</span>
+              <span>Nueva tarea</span>
+            </button>
             <!-- Modal Nueva tarea -->
             <div id="new-task-modal" hidden class="modal-surface fixed inset-0 z-50 bg-light-on-surface/35 flex items-center justify-center p-gutter-lg">
               <div role="dialog" aria-modal="true" aria-labelledby="new-task-modal-title" class="w-full max-w-lg bg-light-surface-container-lowest border border-light-outline-variant rounded-md overflow-hidden">

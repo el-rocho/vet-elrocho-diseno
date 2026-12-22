@@ -35,7 +35,7 @@ ${renderSidebar("agenda")}
 ${renderHeader()}
         <main class="flex-1 p-page-margin">
           <div id="agenda-layout" class="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_340px] gap-gutter-xl items-start">
-            <!-- Columna izquierda: Agenda diaria (Citas | Tareas | Seguimientos) -->
+            <!-- Columna izquierda: Agenda diaria (Citas | Seguimientos | Tareas) -->
             <section aria-label="Agenda diaria" class="min-w-0 space-y-gutter-lg">
               <!-- Fecha única arriba + pestañas superiores: Citas | Tareas -->
               <div class="space-y-gutter-md">
@@ -46,15 +46,15 @@ ${renderHeader()}
                     <span>Citas</span>
                     <span id="agenda-tab-citas-count" class="px-1.5 py-0.5 rounded-sm bg-light-secondary-container text-light-on-secondary-container text-label-sm font-mono">0</span>
                   </button>
-                  <button type="button" role="tab" id="agenda-tab-tareas" aria-selected="false" class="pb-gutter-sm border-b-2 border-transparent text-light-on-surface-variant hover:text-light-on-surface font-headline text-title-md inline-flex items-center gap-2 transition-colors">
-                    <span class="material-symbols-outlined text-[18px]">task_alt</span>
-                    <span>Tareas</span>
-                    <span id="agenda-tab-tareas-count" class="px-1.5 py-0.5 rounded-sm bg-light-surface-container text-light-on-surface-variant text-label-sm font-mono">0</span>
-                  </button>
                   <button type="button" role="tab" id="agenda-tab-seguimientos" aria-selected="false" class="pb-gutter-sm border-b-2 border-transparent text-light-on-surface-variant hover:text-light-on-surface font-headline text-title-md inline-flex items-center gap-2 transition-colors">
                     <span class="material-symbols-outlined text-[18px]">clinical_notes</span>
                     <span>Seguimientos</span>
                     <span id="agenda-tab-seguimientos-count" class="px-1.5 py-0.5 rounded-sm bg-light-surface-container text-light-on-surface-variant text-label-sm font-mono">0</span>
+                  </button>
+                  <button type="button" role="tab" id="agenda-tab-tareas" aria-selected="false" class="pb-gutter-sm border-b-2 border-transparent text-light-on-surface-variant hover:text-light-on-surface font-headline text-title-md inline-flex items-center gap-2 transition-colors">
+                    <span class="material-symbols-outlined text-[18px]">task_alt</span>
+                    <span>Tareas</span>
+                    <span id="agenda-tab-tareas-count" class="px-1.5 py-0.5 rounded-sm bg-light-surface-container text-light-on-surface-variant text-label-sm font-mono">0</span>
                   </button>
                 </div>
               </div>
@@ -1193,6 +1193,7 @@ writeScreen("screens/agenda-principal/AgendaPrincipal.html", agendaHtml);
 // ============================================================================
 // 2. CITA (Creación y Edición — Active parent: Agenda)
 // ============================================================================
+const activeFollowupBackground = '#FFF0F5';
 const citaHtml = `${renderHead("Cita")}
   <body class="bg-light-surface text-light-on-surface font-body antialiased">
     <div class="min-h-screen flex">
@@ -1444,14 +1445,16 @@ ${typeRuntime(true)}
       function populateFollowupOptions(selectedId) {
         const petId = petSel.value;
         const all = Array.isArray(state.followups) ? state.followups : [];
+        const active = all.filter(f => petId && f.petId === petId && f.status === 'En seguimiento');
+        const counter = document.getElementById('cita-followup-active-count');
+        counter.textContent = active.length + (active.length === 1 ? ' activo' : ' activos');
+        counter.closest('section').style.backgroundColor = active.length ? '${activeFollowupBackground}' : '';
         if (!petId) {
           followSel.innerHTML = '<option value="">Selecciona primero una mascota...</option>';
-          document.getElementById('cita-followup-active-count').textContent = '0 activos';
           linkedFollowupId = '';
           syncFollowInfo();
           return;
         }
-        const active = all.filter(f => f.petId === petId && f.status === 'En seguimiento');
         const current = selectedId ? all.find(f => f.id === selectedId) : null;
         const opts = active.slice();
         if (current && current.petId === petId && !opts.some(f => f.id === current.id)) opts.push(current);
@@ -1462,7 +1465,6 @@ ${typeRuntime(true)}
         }).join('');
         followSel.value = (selectedId && opts.some(f => f.id === selectedId)) ? selectedId : '';
         linkedFollowupId = followSel.value || '';
-        document.getElementById('cita-followup-active-count').textContent = active.length + (active.length === 1 ? ' activo' : ' activos');
         syncFollowInfo();
       }
 
@@ -1568,9 +1570,9 @@ ${typeRuntime(true)}
         document.querySelectorAll('.cita-state-btn').forEach(btn => {
           const active = btn.dataset.state === currentStatus;
           const extra = btn.dataset.state === 'Inasistencia' ? ' col-span-2' : '';
-          btn.className = (active
-            ? 'cita-state-btn h-8 rounded border border-light-primary bg-light-secondary-container text-light-on-secondary-container text-label-md font-semibold'
-            : 'cita-state-btn h-8 rounded border border-light-outline-variant text-label-md text-light-on-surface-variant hover:bg-light-surface-container-low') + extra;
+          btn.setAttribute('aria-pressed', String(active));
+          btn.className = 'cita-state-btn h-8 rounded border text-label-md ' + aptBadgeClass(btn.dataset.state)
+            + (active ? ' border-black font-semibold' : ' border-light-outline-variant hover:border-light-outline') + extra;
         });
       }
 
@@ -2854,6 +2856,7 @@ ${typeRuntime(true)}
         const linked = document.getElementById('followup-linked');
         const empty = document.getElementById('followup-empty');
         const activeList = visitActiveFollowups(visit.petId);
+        document.getElementById('followup-card').style.backgroundColor = activeList.length ? '${activeFollowupBackground}' : '';
 
         if (f) {
           followupStartForm.hidden = true;

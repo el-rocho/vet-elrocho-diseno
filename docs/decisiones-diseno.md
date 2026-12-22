@@ -329,6 +329,10 @@ Configuración → Aplicación → Mantenimiento → Gestión de registros (logs
 
 ## 2026-12-22 — Acciones por paciente y corrección de altas por error
 
-La cabecera mantiene Nueva tarea y centra Ctrl K. Cada mascota ofrece `Historial`, `+ Nueva cita` y `+ Nueva Consulta / Visita`. La revisión anterior solo aparece si hay consultas abiertas u otras citas pendientes del paciente. Sin coincidencias se inicia directamente y se navega al identificador guardado. Las seis constantes empiezan vacías, incluido el peso.
+La cabecera mantiene Nueva tarea y Ctrl K. Cada mascota ofrece `Historial`, `+ Nueva cita` y `+ Nueva Consulta / Visita`. La revisión anterior solo aparece si hay consultas abiertas u otras citas pendientes del paciente. Sin coincidencias se inicia directamente y se navega al identificador guardado. Las seis constantes empiezan vacías, incluido el peso.
 
 Eliminar consulta y Eliminar cita piden confirmación. Solo se permite eliminar consultas abiertas sin actividad clínica ni facturación; se recupera el estado previo de la cita si es seguro. Se protegen las citas en curso, finalizadas, vinculadas a visitas o referenciadas en eventos de seguimiento. Los identificadores ya no dependen del número de registros.
+
+## 2026-12-22 — Cabecera, Agenda y señales clínicas
+
+Ctrl K conserva su ancho a la izquierda con el margen de página. Nueva tarea queda junto a la campana. Agenda: Citas, Seguimientos, Tareas. En Control de cita las siete opciones mantienen los colores de Agenda, con borde negro y seminegrita solo en la elegida. En Cita y Consulta / Visita, la tarjeta de seguimiento tiene fondo rosa pálido `#FFF0F5` si el paciente tiene algún seguimiento activo, aunque no esté vinculado. Sin seguimientos activos vuelve al blanco.
