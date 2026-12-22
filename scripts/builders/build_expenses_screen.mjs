@@ -98,8 +98,22 @@ function expenses(){
   function expense(date,number,supplier,concept,base,rate,ret){
     const vat=Math.round(base*rate/100);return {date,number,supplier,concept,base,rate,ret,vat,total:base+vat-ret};
   }
-  const active=(state.clinic.economicActivities??SEED_DATA.clinic.economicActivities).filter(a=>a.enabled);
-  const common='Gasto común (todas las actividades)';
+  const allActivities = state.clinic.economicActivities ?? SEED_DATA.clinic.economicActivities;
+  const active = allActivities.filter(a=>a.enabled);
+  const configuredCommonGroups = Array.isArray(state.clinic.commonExpenseGroups)
+    ? state.clinic.commonExpenseGroups
+    : (SEED_DATA.clinic.commonExpenseGroups || []);
+  const activeIds = new Set(active.map(a => a.id));
+  const commonGroups = configuredCommonGroups
+    .map(g => ({
+      id: g.id,
+      name: g.name,
+      activityIds: (g.activityIds || []).filter(id => activeIds.has(id)),
+      allIds: g.activityIds || [],
+    }))
+    .filter(g => g.activityIds.length >= 2 && g.activityIds.length === g.allIds.length);
+  const common = commonGroups[0]?.name || 'Gasto común (todas las actividades)';
+  const findCommonGroup = id => configuredCommonGroups.find(g => g.id === id);
   const fresh=!state.expenses;
   state.expenses ??= [[1,1,0,85,10],[4,3,1,76,21],[7,4,11,94,21],[10,2,0,165,21],[10,6,4,118,21],[11,7,9,180,21,27],[11,5,11,32,21],[12,0,0,128.4,10],[12,6,4,83.5,21],[12,3,1,45,21],[12,7,9,120,21,18],[12,4,11,90,21],[12,2,0,68,21],[12,1,0,92,10]].map(([m,s,c,b,r,t=0],i)=>expense(`2026-${pad(m)}-${pad(i+2)}`,`FV-26-${1041+i}`,suppliers[s]||'Proveedor clínico',({0:catalog.stock,1:catalog.stock,4:catalog.utilities,9:catalog.professional,11:catalog.external})[c],cents(b),r,cents(t)));
   const data=state.expenses, selected=new Set(), size=7;
@@ -110,8 +124,9 @@ function expenses(){
     if(x.lines)continue;
     const id=fresh?(['sup7','sup8'].some(k=>state.suppliers.some(s=>s.id===k&&s.name===x.supplier))?'common':x.supplier===suppliers[2]?'shop':'vet'):'';
     const a=active.find(a=>a.id===id);
-    x.activity=a?.id||(id==='common'&&active.length>1?'common':'');
-    x.activityName=a?.name||(x.activity?common:'Sin asignar');x.re=0;
+    const cg=commonGroups.find(g=>g.id===id);
+    x.activity=a?.id||(cg?cg.id:'');
+    x.activityName=a?.name||(cg?cg.name:'Sin asignar');x.re=0;
     const reRate=a?.ivaRegime==='Recargo de equivalencia'?surcharge(x.rate):0;
     x.re=Math.round(x.base*Math.round(reRate*10)/1000);x.total+=x.re;
     x.lines=[{desc:'',qty:1,price:x.base,base:x.base,rate:x.rate,vat:x.vat,reRate,re:x.re,total:x.total+x.ret}];
@@ -183,6 +198,7 @@ function expenses(){
   };
   document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>b.closest('dialog').close());
   const activity=()=>active.find(a=>a.id===val('activity'));
+  const commonGroup=()=>findCommonGroup(val('activity'));
   const hasRE=()=>activity()?.ivaRegime==='Recargo de equivalencia';
   const lines=()=>Array.from(el('lines').children);
   function surcharge(rate){return {21:5.2,10:1.4,4:0.5}[rate]||0}
@@ -219,7 +235,7 @@ function expenses(){
       return {desc:get('desc').trim(),source,qty,price,pvp,base,rate,reRate,vat,re,total:base+vat+re};
     });
     const ret=cents(val('ret'));
-    return {date:val('date'),number:val('number').trim(),supplier:val('supplier').trim(),activity:val('activity'),activityName:activity()?.name||common,
+    return {date:val('date'),number:val('number').trim(),supplier:val('supplier').trim(),activity:val('activity'),activityName:activity()?.name||commonGroup()?.name||(editing?.activity===val('activity')?editing.activityName:common),
       fy:+val('fy'),fq:+val('fq'),asset:el('asset').checked?{assetDesc:val('assetDesc').trim(),amort:+val('amort'),yearsRE:+val('yearsRE'),assetType:val('assetType'),notes:val('notes'),offDate:el('off').checked?val('offDate'):''}:null,
       lines:items,concept:val('concept'),base:sum(items,'base'),vat:sum(items,'vat'),re:sum(items,'re'),ret,total:sum(items,'total')-ret};
   }
@@ -231,9 +247,15 @@ function expenses(){
     el('amount').innerHTML=['Base','IVA','Recargo','Total a pagar'].map((label,i)=>`<div><small>${label}</small><b class="${i===3?'text-light-primary text-lg':''}">${money([x.base,x.vat,x.re,x.total][i])}</b></div>`).join('');
   }
   function regime(){
-    const hideNote=['common','shop'].includes(val('activity'));
-    el('regime').hidden=hideNote;
-    el('regime').textContent=hideNote?'':activity()?.ivaRegime||'Selecciona una actividad de la clínica.';
+    const cg=commonGroup();
+    const hideNote=val('activity')==='shop'||!!cg;
+    el('regime').hidden=hideNote&&!cg;
+    if(cg){
+      const names=(cg.activityIds||[]).map(id=>allActivities.find(a=>a.id===id)?.name||id).join(' + ');
+      el('regime').textContent='Gasto común: '+names;
+    } else {
+      el('regime').textContent=hideNote?'':activity()?.ivaRegime||'Selecciona una actividad de la clínica.';
+    }
     lines().forEach(updateRE);calculate();
   }
   let manualPeriod=false;
@@ -243,7 +265,8 @@ function expenses(){
   }
   function openEntry(x){
     editing=x;el('invoice').reset();el('err').textContent='';el('entryTitle').textContent=x?'Editar factura de gasto':'Registrar factura de gasto';
-    el('activity').innerHTML=opt('','Seleccionar actividad')+active.map(a=>opt(a.id,a.name)).join('')+(active.length>1?opt('common',common):'');
+    const extraLegacy=x&&x.activity&&!active.some(a=>a.id===x.activity)&&!commonGroups.some(g=>g.id===x.activity)?opt(x.activity,x.activityName||x.activity):'';
+    el('activity').innerHTML=opt('','Seleccionar actividad')+active.map(a=>opt(a.id,a.name)).join('')+commonGroups.map(g=>opt(g.id,g.name)).join('')+extraLegacy;
     el('activity').value=x?x.activity:(active.find(a=>a.isPrimary)||active[0])?.id||'';
     el('date').value=x?.date||`${Y}-${pad(M)}-${pad(now.getDate())}`;
     el('concept').value=concepts.includes(x?.concept)?x.concept:'';

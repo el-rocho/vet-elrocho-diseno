@@ -130,8 +130,44 @@ try {
   assert.equal(await navGrooming.isVisible(), true, 'Peluquería vuelve a mostrarse');
   assert.equal(await navShop.isVisible(), true, 'Ventas vuelve a mostrarse');
 
+  // 6. Comprobar empleado peluquero por defecto en Equipo -> Personal
+  await go('equipo-personal/EquipoPersonal.html');
+  assert.match(await p.locator('#staff-list').innerText(), /Paula Serrano/, 'Peluquera de ejemplo presente');
+
+  // 7. Comprobar configuración de Opciones de gastos comunes en Clínica -> Facturación y reflejo automático en Gastos
+  await go('configuracion-clinica/ConfiguracionClinica.html');
+  await click('#clinic-tab-billing');
+  assert.match(await p.locator('#cl-common-groups-list').innerText(), /todas las actividades/i);
+  await p.locator('#cl-cg-activities input[value="vet"]').check();
+  await p.locator('#cl-cg-activities input[value="grooming"]').check();
+  await click('#cl-cg-add-btn');
+  assert.match(await p.locator('#cl-common-groups-list').innerText(), /Veterinaria \+ Peluquería de mascotas/);
+
+  await go('gastos/Gastos.html');
+  await click('#add');
+  const expOpts = await p.locator('#activity option').allTextContents();
+  assert.ok(expOpts.some(t => /todas las actividades/i.test(t)), 'Opción común 3 actividades en Gastos');
+  assert.ok(expOpts.some(t => /Veterinaria \+ Peluquería de mascotas/.test(t)), 'Nueva combinación común disponible en Gastos');
+
+  // 8. Comprobar accesos directos a ficha de cliente y mascota en Cita, Consulta y Agenda (vista rápida)
+  await go('cita/Cita.html?appointmentId=C-2026-1142');
+  assert.match(await p.locator('#cita-client-link').getAttribute('href'), /Clientes\.html\?clientId=/);
+  assert.match(await p.locator('#cita-pet-link').getAttribute('href'), /Mascotas\.html\?petId=/);
+
+  await go('consulta-visita/ConsultaVisita.html?visitId=V-2026-0413');
+  assert.match(await p.locator('#visit-client-btn').getAttribute('href'), /Clientes\.html\?clientId=/);
+  assert.match(await p.locator('#visit-pet-btn').getAttribute('href'), /Mascotas\.html\?petId=/);
+  assert.match(await p.locator('#side-pet').getAttribute('href'), /Mascotas\.html\?petId=/);
+  assert.match(await p.locator('#side-owner-link').getAttribute('href'), /Clientes\.html\?clientId=/);
+
+  await go('agenda-principal/AgendaPrincipal.html');
+  await p.locator('.open-qp-btn').first().click();
+  await p.waitForSelector('#quick-patient-modal:not([hidden])');
+  assert.match(await p.locator('#qp-client-link').getAttribute('href'), /Clientes\.html\?clientId=/);
+  assert.match(await p.locator('#qp-pet-link').getAttribute('href'), /Mascotas\.html\?petId=/);
+
   assert.deepEqual(errors, [], 'Cero errores de consola');
-  console.log('OK Peluquería + visibilidad de menú por actividades económicas + catálogo de servicios');
+  console.log('OK Peluquería + peluquero + gastos comunes configurables + accesos cliente/mascota');
 } finally {
   await browser.close();
 }

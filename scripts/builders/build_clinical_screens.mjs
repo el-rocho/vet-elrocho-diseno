@@ -354,6 +354,14 @@ ${renderHeader()}
         </div>
         <div id="qp-body" class="p-gutter-xl space-y-gutter-md text-body-sm"></div>
         <div class="px-gutter-xl py-gutter-md border-t border-light-outline-variant flex flex-wrap items-center justify-end gap-gutter-sm">
+          <a id="qp-client-link" href="../clientes/Clientes.html" class="h-9 px-gutter-md rounded border border-light-outline-variant bg-light-surface-container-lowest text-label-lg text-light-on-surface hover:bg-light-surface-container-low inline-flex items-center gap-1.5">
+            <span class="material-symbols-outlined text-[18px]">group</span>
+            <span>Cliente</span>
+          </a>
+          <a id="qp-pet-link" href="../mascotas/Mascotas.html" class="h-9 px-gutter-md rounded border border-light-outline-variant bg-light-surface-container-lowest text-label-lg text-light-on-surface hover:bg-light-surface-container-low inline-flex items-center gap-1.5">
+            <span class="material-symbols-outlined text-[18px]">pets</span>
+            <span>Mascota</span>
+          </a>
           <a id="qp-history-link" href="../historial-clinico/HistorialClinico.html" class="h-9 px-gutter-md rounded border border-light-outline-variant bg-light-surface-container-lowest text-label-lg text-light-on-surface hover:bg-light-surface-container-low inline-flex items-center gap-1.5">
             <span class="material-symbols-outlined text-[18px]">medical_information</span>
             <span>Ver historial clínico</span>
@@ -815,6 +823,8 @@ ${renderCoreRuntimeJs()}
                 <span class="font-mono text-label-lg \${debt > 0 ? 'text-status-waiting-fg' : 'text-status-confirmed-fg'}">\${fmtEuro(debt)}</span>
               </div>
             \`;
+            document.getElementById('qp-client-link').href = '../clientes/Clientes.html?clientId=' + encodeURIComponent(apt.clientId);
+            document.getElementById('qp-pet-link').href = '../mascotas/Mascotas.html?petId=' + encodeURIComponent(apt.petId);
             document.getElementById('qp-history-link').href = '../historial-clinico/HistorialClinico.html?petId=' + apt.petId + '&from=agenda';
             document.getElementById('qp-cita-link').href = '../cita/Cita.html?appointmentId=' + apt.id;
             document.getElementById('quick-patient-modal').hidden = false;
@@ -1241,9 +1251,12 @@ ${renderHeader()}
               <section class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-xl space-y-gutter-md">
                 <div class="flex items-center justify-between gap-2">
                   <h2 class="font-headline text-headline-md text-light-on-surface">Cliente y paciente</h2>
-                  <div class="flex items-center gap-gutter-sm">
+                  <div class="flex flex-wrap items-center gap-gutter-sm">
                     <a id="cita-client-link" href="../clientes/Clientes.html" class="text-label-md text-light-primary hover:underline inline-flex items-center gap-1">
                       <span class="material-symbols-outlined text-[16px]">group</span><span>Propietario</span>
+                    </a>
+                    <a id="cita-pet-link" href="../mascotas/Mascotas.html" class="text-label-md text-light-primary hover:underline inline-flex items-center gap-1">
+                      <span class="material-symbols-outlined text-[16px]">pets</span><span>Mascota</span>
                     </a>
                     <a id="cita-history-link" href="../historial-clinico/HistorialClinico.html" class="text-label-md text-light-primary hover:underline inline-flex items-center gap-1">
                       <span class="material-symbols-outlined text-[16px]">medical_information</span><span>Ver historial clínico</span>
@@ -1531,6 +1544,7 @@ ${typeRuntime(true)}
           alertBox.hidden = true;
         }
         document.getElementById('cita-client-link').href = '../clientes/Clientes.html' + (cId ? '?clientId=' + cId : '');
+        document.getElementById('cita-pet-link').href = '../mascotas/Mascotas.html' + (pId ? '?petId=' + pId : '');
         document.getElementById('cita-history-link').href = '../historial-clinico/HistorialClinico.html' + (pId ? '?petId=' + pId + '&from=cita' : '?from=cita');
         const debt = cId ? getClientPendingDebt(cId) : 0;
         const debtEl = document.getElementById('cita-debt-amount');
@@ -1754,6 +1768,14 @@ ${renderHeader()}
             <div class="flex flex-wrap items-center gap-gutter-sm">
               <select id="visit-patient-select" aria-label="Cambiar entre las mascotas del propietario" title="Mascotas del cliente propietario" class="h-9 px-gutter-md rounded bg-light-surface-container-lowest border border-light-outline-variant text-body-sm text-light-on-surface"></select>
               <select id="visit-vet-select" aria-label="Profesional" class="h-9 px-gutter-md rounded bg-light-surface-container-lowest border border-light-outline-variant text-body-sm text-light-on-surface"></select>
+              <a id="visit-client-btn" href="../clientes/Clientes.html" class="h-9 px-gutter-md rounded border border-light-outline-variant bg-light-surface-container-lowest text-label-lg text-light-on-surface hover:bg-light-surface-container-low inline-flex items-center gap-1.5">
+                <span class="material-symbols-outlined text-[18px]">group</span>
+                <span>Cliente</span>
+              </a>
+              <a id="visit-pet-btn" href="../mascotas/Mascotas.html" class="h-9 px-gutter-md rounded border border-light-outline-variant bg-light-surface-container-lowest text-label-lg text-light-on-surface hover:bg-light-surface-container-low inline-flex items-center gap-1.5">
+                <span class="material-symbols-outlined text-[18px]">pets</span>
+                <span>Mascota</span>
+              </a>
               <a id="visit-history-btn" href="../historial-clinico/HistorialClinico.html?from=consulta" class="h-9 px-gutter-md rounded border border-light-outline-variant bg-light-surface-container-lowest text-label-lg text-light-on-surface hover:bg-light-surface-container-low inline-flex items-center gap-1.5">
                 <span class="material-symbols-outlined text-[18px]">medical_information</span>
                 <span>Historial clínico</span>
@@ -1919,7 +1941,7 @@ ${renderHeader()}
                   <span id="side-alert-text"></span>
                 </div>
                 <div class="space-y-gutter-xs text-body-sm">
-                  <div class="flex justify-between gap-2"><span class="text-light-outline">Paciente</span><span id="side-pet" class="font-medium text-light-on-surface text-right">—</span></div>
+                  <div class="flex justify-between gap-2"><span class="text-light-outline">Paciente</span><a id="side-pet" href="../mascotas/Mascotas.html" class="font-medium text-light-primary hover:underline text-right">—</a></div>
                   <div class="flex justify-between gap-2"><span class="text-light-outline">Propietario</span><a id="side-owner-link" href="../clientes/Clientes.html" class="text-light-primary hover:underline text-right">—</a></div>
                   <div class="flex justify-between gap-2"><span class="text-light-outline">Profesional</span><span id="side-vet" class="text-light-on-surface text-right">—</span></div>
                   <div class="flex justify-between gap-2"><span class="text-light-outline">Peso / Temp.</span><span id="side-vitals" class="font-mono text-light-on-surface text-right">—</span></div>
@@ -2345,8 +2367,12 @@ ${typeRuntime(true)}
         const owner = getClientById(visit.clientId);
         document.getElementById('visit-heading').textContent = 'Consulta / Visita · ' + (pet ? pet.name : 'Paciente');
         document.getElementById('visit-subtitle').textContent = 'Propietario: ' + owner.name + ' (' + owner.phone + ') · ' + visit.date + ' · ' + visit.time;
+        document.getElementById('visit-client-btn').href = '../clientes/Clientes.html?clientId=' + encodeURIComponent(owner.id);
+        document.getElementById('visit-pet-btn').href = '../mascotas/Mascotas.html?petId=' + encodeURIComponent(visit.petId);
         document.getElementById('visit-history-btn').href = '../historial-clinico/HistorialClinico.html?petId=' + visit.petId + '&from=consulta';
-        document.getElementById('side-pet').textContent = pet ? pet.name + ' (' + pet.breed + ')' : '—';
+        const sidePetLink = document.getElementById('side-pet');
+        sidePetLink.textContent = pet ? pet.name + ' (' + pet.breed + ')' : '—';
+        sidePetLink.href = '../mascotas/Mascotas.html?petId=' + encodeURIComponent(visit.petId);
         const ownerLink = document.getElementById('side-owner-link');
         ownerLink.textContent = owner.name;
         ownerLink.href = '../clientes/Clientes.html?clientId=' + owner.id;

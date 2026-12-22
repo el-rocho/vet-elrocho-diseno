@@ -380,3 +380,9 @@ Se muestran todos los seguimientos activos del paciente. Los cerrados se consult
 Se añade la pantalla `Peluquería` (`screens/peluqueria/Peluqueria.html`) entre `Consultas` y `Ventas` en el menú lateral, con el mismo patrón de listado a ancho completo y editor multi-línea de `Ventas`, orientado a los servicios de peluquería y bienestar (`state.groomings`). El catálogo de `Configuración → Servicios` incorpora 10 servicios de `Peluquería y bienestar` (`PEL-01` a `PEL-10`) con duración, PVP, tarifa protectora e IVA, que alimentan el editor de Peluquería y se integran con borradores, cobros y facturación (`economic_drafts.mjs`).
 
 Los accesos del menú lateral `Peluquería` (`grooming`) y `Ventas` (`shop`) se muestran únicamente cuando la actividad económica correspondiente está activada en `Configuración → Clínica → Actividades económicas`, actualizándose en vivo al guardar la configuración.
+
+## 2026-12-22 — Personal peluquero, gastos comunes configurables y accesos a ficha en citas y consultas
+
+- **Equipo por defecto:** se incorpora la empleada de ejemplo `Paula Serrano` (`pel1`, categoría `Peluquería`, sala `Peluquería`, agenda activa) en `CANONICAL_SEED.staff` con migración automática para estados previos.
+- **Opciones de gastos comunes:** `Configuración → Clínica → Facturación` incluye la sección *Opciones de gastos comunes* (`state.clinic.commonExpenseGroups`), donde se pueden crear o eliminar combinaciones de 2 o más actividades económicas (inicialmente *Gasto común (todas las actividades)*). Las combinaciones cuyas actividades están activas aparecen automáticamente en el desplegable de actividad económica al crear o editar facturas en `Almacén → Gastos`.
+- **Accesos directos a cliente y mascota:** todos los formularios y vistas rápidas de citas y consultas (`Cita.html`, `ConsultaVisita.html` y el modal *Vista rápida del paciente* en `AgendaPrincipal.html`) ofrecen enlaces directos a la ficha del cliente y a la ficha de la mascota.

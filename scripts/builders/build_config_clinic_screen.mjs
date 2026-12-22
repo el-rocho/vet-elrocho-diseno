@@ -267,6 +267,35 @@ ${renderHeader()}
                     </div>
                   </div>
 
+                  <!-- Bloque 1B: Opciones de gastos comunes -->
+                  <div id="cl-common-groups-card" class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-lg space-y-gutter-md">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                      <div>
+                        <h2 class="font-headline text-title-md text-light-on-surface">Opciones de gastos comunes</h2>
+                        <p class="text-[12px] leading-[16px] font-normal text-light-outline mt-0.5">Configura las combinaciones de actividades económicas que comparten gastos. Estarán disponibles automáticamente al registrar facturas en Almacén → Gastos.</p>
+                      </div>
+                      <span id="cl-common-groups-count" class="px-2 py-0.5 rounded-sm bg-light-surface-container text-light-on-surface-variant font-mono text-label-sm">0 opciones</span>
+                    </div>
+
+                    <div id="cl-common-groups-list" class="divide-y divide-light-outline-variant border border-light-outline-variant rounded overflow-hidden"></div>
+
+                    <div class="p-gutter-md rounded border border-light-outline-variant bg-light-surface-container-low/40 space-y-gutter-sm">
+                      <p class="text-label-md text-light-on-surface">Añadir combinación de gastos comunes</p>
+                      <div id="cl-cg-activities" class="flex flex-wrap gap-gutter-sm"></div>
+                      <div class="grid grid-cols-1 sm:grid-cols-[minmax(0,1fr)_auto] gap-gutter-sm items-end">
+                        <div>
+                          <label for="cl-cg-name" class="block text-label-sm text-light-outline mb-1">Nombre de la opción (opcional)</label>
+                          <input id="cl-cg-name" type="text" placeholder="Se genera automáticamente según las actividades marcadas..." class="w-full h-9 px-gutter-md rounded bg-light-surface-container-lowest border border-light-outline-variant text-body-sm text-light-on-surface" />
+                        </div>
+                        <button type="button" id="cl-cg-add-btn" class="h-9 px-gutter-lg rounded bg-light-primary text-light-on-primary text-label-lg hover:bg-light-primary-container inline-flex items-center justify-center gap-1.5 shrink-0">
+                          <span class="material-symbols-outlined text-[18px]">add</span>
+                          <span>Añadir combinación</span>
+                        </button>
+                      </div>
+                      <p id="cl-cg-error" hidden class="text-label-sm text-status-urgent-fg"></p>
+                    </div>
+                  </div>
+
                   <!-- Bloque 2: Series de facturación -->
                   <div class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-lg space-y-gutter-md">
                     <div class="flex flex-wrap items-center justify-between gap-2">
@@ -800,6 +829,7 @@ ${typeRuntime(true)}
 
         updateLegalFormHint(legalForm);
         syncActivitiesUiState();
+        renderCommonExpenseGroups();
         if (activeTab !== 'rooms') renderRightPanel();
         if (showToastMsg && window.showGlobalToast) window.showGlobalToast(showToastMsg);
       }
@@ -996,6 +1026,8 @@ ${typeRuntime(true)}
         });
       }
 
+      let draftCommonGroups = [];
+
       function populateFiscalForm() {
         const c = state.clinic || {};
         draftLogoDataUrl = c.logoDataUrl || '';
@@ -1033,12 +1065,114 @@ ${typeRuntime(true)}
         document.getElementById('cl-series-period-monthly').checked = periodicity === 'monthly';
         document.getElementById('cl-series-period-annual').checked = periodicity !== 'monthly';
         document.getElementById('cl-fiscal-notes').value = c.fiscalNotes || '';
+        draftCommonGroups = clone(Array.isArray(c.commonExpenseGroups) ? c.commonExpenseGroups : (SEED_DATA.clinic.commonExpenseGroups || []));
         updateLegalFormHint(legalForm);
         renderActivitiesEditor();
+        renderCommonExpenseGroups();
         syncAllPrefixInputsToPeriodicity(periodicity);
         syncActivitiesUiState();
         syncLogoPreviewBox();
       }
+
+      function getClinicActivitiesList() {
+        const fromForm = typeof readActivitiesFromForm === 'function' ? readActivitiesFromForm() : [];
+        if (fromForm.length) return fromForm;
+        return Array.isArray(state.clinic?.economicActivities) ? state.clinic.economicActivities : SEED_DATA.clinic.economicActivities;
+      }
+
+      function autoCommonGroupName(ids, acts) {
+        const enabledIds = acts.filter(a => a.enabled).map(a => a.id);
+        if (enabledIds.length >= 2 && enabledIds.length === ids.length && enabledIds.every(id => ids.includes(id))) {
+          return 'Gasto común (todas las actividades)';
+        }
+        const names = ids.map(id => acts.find(a => a.id === id)?.name || id);
+        return 'Gasto común (' + names.join(' + ') + ')';
+      }
+
+      function renderCommonExpenseGroups() {
+        const listEl = document.getElementById('cl-common-groups-list');
+        const checksEl = document.getElementById('cl-cg-activities');
+        const countEl = document.getElementById('cl-common-groups-count');
+        if (!listEl || !checksEl) return;
+        const acts = getClinicActivitiesList();
+        const actMap = new Map(acts.map(a => [a.id, a]));
+        if (countEl) countEl.textContent = draftCommonGroups.length + (draftCommonGroups.length === 1 ? ' opción' : ' opciones');
+
+        if (!draftCommonGroups.length) {
+          listEl.innerHTML = '<div class="px-gutter-md py-gutter-md text-body-sm text-light-outline">No hay combinaciones de gastos comunes configuradas. Añade una combinación inferior para utilizarla en Almacén → Gastos.</div>';
+        } else {
+          listEl.innerHTML = draftCommonGroups.map((g, idx) => {
+            const ids = Array.isArray(g.activityIds) ? g.activityIds : [];
+            const hasDisabled = ids.some(id => actMap.get(id)?.enabled === false);
+            const chips = ids.map(id => {
+              const a = actMap.get(id);
+              const off = a?.enabled === false;
+              return \`<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-sm text-[11px] font-medium \${off ? 'bg-light-surface-container-high text-light-outline line-through' : 'bg-light-secondary-container text-light-on-secondary-container'}">\${escHtml(a ? a.name : id)}</span>\`;
+            }).join('');
+            return \`<div class="px-gutter-md py-gutter-sm bg-light-surface-container-lowest flex flex-wrap items-center justify-between gap-gutter-sm">
+              <div class="min-w-0 space-y-1">
+                <p class="text-body-sm font-medium text-light-on-surface">\${escHtml(g.name)}</p>
+                <div class="flex flex-wrap items-center gap-1">\${chips}\${hasDisabled ? '<span class="text-[11px] text-status-waiting-fg ml-1">Incluye actividad desactivada (oculta en Gastos)</span>' : ''}</div>
+              </div>
+              <button type="button" data-del-cg="\${idx}" aria-label="Eliminar \${escHtml(g.name)}" title="Eliminar opción" class="w-8 h-8 rounded border border-light-outline-variant text-status-cancelled-fg hover:bg-status-cancelled-bg flex items-center justify-center shrink-0">
+                <span class="material-symbols-outlined text-[16px]">delete</span>
+              </button>
+            </div>\`;
+          }).join('');
+          listEl.querySelectorAll('[data-del-cg]').forEach(btn => {
+            btn.addEventListener('click', () => {
+              const idx = Number(btn.dataset.delCg);
+              const removed = draftCommonGroups[idx];
+              draftCommonGroups.splice(idx, 1);
+              state.clinic.commonExpenseGroups = clone(draftCommonGroups);
+              saveState(state);
+              renderCommonExpenseGroups();
+              if (removed && window.showGlobalToast) window.showGlobalToast('Opción eliminada: ' + removed.name);
+            });
+          });
+        }
+
+        const prevChecked = new Set(Array.from(checksEl.querySelectorAll('input[type="checkbox"]:checked')).map(i => i.value));
+        checksEl.innerHTML = acts.map(a => {
+          const checked = prevChecked.has(a.id);
+          return \`<label class="inline-flex items-center gap-2 px-gutter-md py-1.5 rounded border border-light-outline-variant bg-light-surface-container-lowest text-body-sm cursor-pointer \${a.enabled ? '' : 'opacity-65'}">
+            <input type="checkbox" value="\${escHtml(a.id)}" \${checked ? 'checked' : ''} class="cg-act-cb rounded border-light-outline-variant text-light-primary focus:ring-light-primary/30" />
+            <span>\${escHtml(a.name)}\${a.enabled ? '' : ' (inactiva)'}</span>
+          </label>\`;
+        }).join('');
+      }
+
+      document.getElementById('cl-cg-add-btn')?.addEventListener('click', () => {
+        const errEl = document.getElementById('cl-cg-error');
+        errEl.hidden = true;
+        const acts = getClinicActivitiesList();
+        const selectedIds = Array.from(document.querySelectorAll('#cl-cg-activities .cg-act-cb:checked')).map(cb => cb.value);
+        if (selectedIds.length < 2) {
+          errEl.textContent = 'Selecciona al menos dos actividades económicas para crear una combinación de gastos comunes.';
+          errEl.hidden = false;
+          return;
+        }
+        const sig = [...selectedIds].sort().join('|');
+        if (draftCommonGroups.some(g => [...(g.activityIds || [])].sort().join('|') === sig)) {
+          errEl.textContent = 'Ya existe una opción de gastos comunes con esa misma combinación de actividades.';
+          errEl.hidden = false;
+          return;
+        }
+        const customName = document.getElementById('cl-cg-name').value.trim();
+        const name = customName || autoCommonGroupName(selectedIds, acts);
+        const baseId = selectedIds.length === acts.length && !draftCommonGroups.some(g => g.id === 'common')
+          ? 'common'
+          : 'common-' + selectedIds.join('-');
+        let id = baseId, n = 2;
+        while (draftCommonGroups.some(g => g.id === id)) id = baseId + '-' + n++;
+        draftCommonGroups.push({ id, name, activityIds: selectedIds });
+        state.clinic.commonExpenseGroups = clone(draftCommonGroups);
+        saveState(state);
+        document.getElementById('cl-cg-name').value = '';
+        document.querySelectorAll('#cl-cg-activities .cg-act-cb').forEach(cb => { cb.checked = false; });
+        renderCommonExpenseGroups();
+        if (window.showGlobalToast) window.showGlobalToast('Opción de gastos comunes añadida: ' + name);
+      });
 
       document.getElementById('cl-legal-form').addEventListener('change', () => {
         const lf = document.getElementById('cl-legal-form').value;
@@ -1126,6 +1260,7 @@ ${typeRuntime(true)}
           legalForm: document.getElementById('cl-legal-form').value,
           differentiatedSectors: !!document.getElementById('cl-diff-sectors').checked,
           commonExpensesRule: document.getElementById('cl-common-expenses').value,
+          commonExpenseGroups: clone(draftCommonGroups),
           provisionalProrrata: Number.isFinite(prorrataRaw) ? Math.max(0, Math.min(100, prorrataRaw)) : 100,
           separateSeriesByActivity: !!document.getElementById('cl-series-mode-activity')?.checked,
           seriesPeriodicity: document.getElementById('cl-series-period-monthly')?.checked ? 'monthly' : 'annual',
@@ -1135,7 +1270,7 @@ ${typeRuntime(true)}
       }
 
       const handleFormChange = (e) => {
-        if (e && e.target && e.target.id === 'cl-legal-form') return;
+        if (e && e.target && (e.target.id === 'cl-legal-form' || e.target.id === 'cl-cg-name' || e.target.classList?.contains('cg-act-cb'))) return;
         if (e?.target && SERIES_INPUT_DEFAULTS.some(item => item.id === e.target.id)) {
           e.target.value = e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, '');
         }
@@ -1143,6 +1278,7 @@ ${typeRuntime(true)}
         document.getElementById('cl-cif').setAttribute('aria-invalid', 'false');
         setFormFeedback('');
         syncActivitiesUiState();
+        if (e?.target?.hasAttribute?.('data-act-toggle')) renderCommonExpenseGroups();
         if (activeTab !== 'rooms') renderRightPanel();
       };
       document.getElementById('clinic-fiscal-form').addEventListener('input', handleFormChange);

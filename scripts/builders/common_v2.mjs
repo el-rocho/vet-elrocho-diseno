@@ -35,6 +35,13 @@ export const CANONICAL_SEED = {
     legalForm: "Autónomo / Persona física (IRPF)",
     differentiatedSectors: true,
     commonExpensesRule: "Imputación directa por sector + prorrata general en comunes",
+    commonExpenseGroups: [
+      {
+        id: "common",
+        name: "Gasto común (todas las actividades)",
+        activityIds: ["vet", "shop", "grooming"],
+      },
+    ],
     provisionalProrrata: 100,
     separateSeriesByActivity: true,
     seriesPeriodicity: "annual",
@@ -221,6 +228,22 @@ export const CANONICAL_SEED = {
       agendaEnabled: true,
       active: true,
       notes: "Seguimiento de hospitalización, constantes, fluidoterapia y reposición de stock.",
+    },
+    {
+      id: "pel1",
+      name: "Paula Serrano",
+      category: "Peluquería",
+      role: "Peluquera Canina y Felina",
+      collegiateNumber: "",
+      dni: "52640193K",
+      phone: "661 482 109",
+      email: "paula.serrano@vetelrocho.es",
+      room: "Peluquería",
+      hireDate: "2023-04-03",
+      contractType: "Jornada completa",
+      agendaEnabled: true,
+      active: true,
+      notes: "Baños terapéuticos, arreglos de raza a tijera, deslanado y peluquería felina cat-friendly.",
     },
   ],
   tasks: [
@@ -4015,6 +4038,25 @@ export function renderCoreRuntimeJs() {
               }
               if (parsed.clinic && parsed.clinic.recapPrefix === undefined) {
                 parsed.clinic.recapPrefix = SEED_DATA.clinic.recapPrefix;
+                dirty = true;
+              }
+              if (!parsed._commonExpenseGroupsV1Migrated) {
+                parsed.clinic = parsed.clinic || clone(SEED_DATA.clinic);
+                if (!Array.isArray(parsed.clinic.commonExpenseGroups) || !parsed.clinic.commonExpenseGroups.length) {
+                  parsed.clinic.commonExpenseGroups = clone(SEED_DATA.clinic.commonExpenseGroups);
+                }
+                parsed._commonExpenseGroupsV1Migrated = true;
+                dirty = true;
+              }
+              if (!parsed._groomerStaffV1Migrated) {
+                const staffList = Array.isArray(parsed.staff) ? parsed.staff : [];
+                const hasGroomer = staffList.some(s => s.id === 'pel1' || /peluquer/i.test(String(s.category || '')));
+                if (!hasGroomer) {
+                  const seedGroomer = SEED_DATA.staff.find(s => s.id === 'pel1');
+                  if (seedGroomer) staffList.push(clone(seedGroomer));
+                  parsed.staff = staffList;
+                }
+                parsed._groomerStaffV1Migrated = true;
                 dirty = true;
               }
               if (dirty) saveState(parsed);
