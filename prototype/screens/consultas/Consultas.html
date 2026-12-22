@@ -52,61 +52,6 @@
     </style>
   </head>
 <body class="bg-light-surface text-light-on-surface font-body antialiased">
-<style>
-  #consultas {container-type:inline-size;font-size:14px;--rule:#dae2ec;--blue:#174e88;--pale:#edf5ff}
-  #consultas [hidden],dialog [hidden]{display:none!important}
-  #consultas .box{border:1px solid var(--rule);background:white;border-radius:9px}
-  #consultas .material-symbols-outlined,dialog .material-symbols-outlined{font-size:19px;vertical-align:middle}
-  #consultas button,.cd button{transition:background .12s,border-color .12s}
-  #consultas button:disabled{opacity:.45;cursor:default}
-  #consultas :focus-visible,.cd :focus-visible{outline:2px solid #337dc5;outline-offset:2px}
-  #consultas .btn,.cd .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:1px solid #ccd9e7;padding:0 12px;min-height:34px;background:white;color:#174e88;border-radius:6px;font-size:13px;font-weight:600}
-  #consultas .btn:hover:enabled,.cd .btn:hover{background:#edf5ff;border-color:#6292c6}
-  #consultas .primary,.cd .primary{color:white;background:#164f8c;border-color:#164f8c}
-  #consultas .primary:hover:enabled,.cd .primary:hover{color:white;background:#103e6f}
-  #consultation-summary{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
-  #consultation-summary button{padding:10px 14px;text-align:left;display:grid;gap:4px;grid-template-columns:1fr auto;align-items:baseline;color:#495f75}
-  #consultation-summary button:hover,#consultation-summary button[aria-pressed=true]{border-color:#5087bb;background:#f1f7ff}
-  #consultation-summary button[aria-pressed=true]{box-shadow:inset 0 0 0 1px #5087bb}
-  #consultation-summary strong{font-size:22px;line-height:1.15;color:#183852}
-  #consultation-summary span:first-child{grid-column:span 2;font-size:13px;font-weight:600}
-  #consultation-summary small{font-size:13px;font-variant-numeric:tabular-nums}
-  #filters :is(input,select){border:1px solid #cbd6e3;background:white;border-radius:6px;height:36px;font-size:13px;padding:0 9px;min-width:0;max-width:100%}
-  #filters input[type=search]{width:100%;padding-left:34px}
-  #filters label{font-size:13px;display:flex;align-items:center;gap:6px}
-  #filters [data-range]{font-size:13px;color:var(--blue);padding:6px 9px;border-radius:5px}
-  #filters [data-range]:hover,#filters [aria-pressed=true]{background:#dfedff}
-  .filter-grid{display:grid;grid-template-columns:1fr 1.15fr 1.3fr minmax(110px,.78fr) minmax(150px,1fr);gap:8px}
-  #filters .hits{width:max(100%,260px);max-width:85vw;top:40px;max-height:270px;overflow:auto;padding:4px}
-  .hits button{display:block;width:100%;padding:7px 10px;text-align:left;border-radius:4px;overflow-wrap:anywhere}
-  .hits button:hover,.hits button[aria-selected=true]{background:var(--pale)}
-  #consultas small{display:block;font-size:12px;color:#53677c}
-  #consultas input[type=checkbox],.cd input{width:16px;height:16px;accent-color:#164f8c;cursor:pointer}
-  .visit-row{display:grid;grid-template-columns:18px 90px minmax(0,1.5fr) minmax(0,1fr) 97px 83px 116px 80px;gap:10px;padding:10px 14px;align-items:center;border-top:1px solid var(--rule);font-size:13px}
-  .visit-row>*{min-width:0;overflow-wrap:anywhere}
-  .visit-row a:hover{text-decoration:underline}
-  .visit-row:has(input:checked){background:#f0f7ff}
-  .visit-row .price{font-variant-numeric:tabular-nums;text-align:right;font-weight:600}
-  .visit-row .bill{font-size:12px;font-weight:600}
-  .bill.pending{color:#925400}.bill.issued{color:#136948}.bill.other,.bill.free{color:#546579}
-  .monthly{color:var(--blue);font-size:11px;background:#e6f1ff;display:inline-flex;align-items:center;gap:3px;padding:1px 5px;border-radius:4px;margin-top:3px}
-  #consultas .actions button{width:35px;padding:0}
-  .cd{margin:auto;padding:22px;background:white;border-radius:12px;color:#203449;width:min(540px,94vw);max-height:92vh;box-shadow:0 15px 70px #11264633}
-  .cd::backdrop{background:#142c4766}.cd h2{font-size:19px;font-weight:700}
-  #pdf-dialog{width:min(980px,94vw);padding:14px}#pdf-dialog iframe{margin-top:12px;width:100%;height:75vh;background:#f1f4f8}
-  @container(max-width:980px){.filter-grid{grid-template-columns:repeat(6,1fr)}.filter-grid>*{grid-column:span 2}.filter-grid>select{grid-column:span 3}}
-  @container(max-width:865px){
-    #consultas .visit-head{display:none}.visit-row{grid-template-columns:18px 1.3fr 1fr 86px 80px;gap:6px 10px}
-    .visit-row input{grid-row:1/3}.visit-row .date{grid-column:2;grid-row:2}.visit-row .date small{display:inline;margin-left:5px}
-    .visit-row .clinical{grid-column:3;grid-row:2}.visit-row .bill{grid-column:4;grid-row:2;text-align:right}
-    .visit-row .actions{grid-column:5;grid-row:1/3}
-    #consultation-summary{grid-template-columns:repeat(2,minmax(0,1fr))}
-  }
-  @container(max-width:610px){.filter-grid{grid-template-columns:1fr 1fr}.filter-grid>*,.filter-grid>select{grid-column:span 1}.filter-grid>:nth-child(3){grid-column:span 2}
-    #filters .hits{width:100%;max-width:100%}.visit-row{grid-template-columns:18px 1fr 1fr;gap:6px 8px}
-    .visit-row input{grid-row:1/4}.visit-row .date,.visit-row .clinical,.visit-row .price,.visit-row .bill,.visit-row .actions{grid-column:auto;grid-row:auto;text-align:left}.visit-row .actions{grid-column:2/4}
-    #consultation-summary button{padding:9px;display:flex;flex-wrap:wrap;justify-content:space-between}#consultation-summary span:first-child{width:100%}}
-</style>
 <div class="min-h-screen flex">
       <aside id="app-sidebar" class="w-56 shrink-0 h-screen sticky top-0 bg-light-surface-container-lowest border-r border-light-outline-variant flex flex-col justify-between transition-colors duration-state-change relative">
         <div class="flex-1 min-h-0 flex flex-col">
@@ -397,6 +342,61 @@
           </div>
         </header>
 <main class="flex-1 p-page-margin">
+<style>
+  #consultas {container-type:inline-size;font-size:14px;--rule:#dae2ec;--blue:#174e88;--pale:#edf5ff}
+  #consultas [hidden],dialog [hidden]{display:none!important}
+  #consultas .box{border:1px solid var(--rule);background:white;border-radius:9px}
+  #consultas .material-symbols-outlined,dialog .material-symbols-outlined{font-size:19px;vertical-align:middle}
+  #consultas button,.cd button{transition:background .12s,border-color .12s}
+  #consultas button:disabled{opacity:.45;cursor:default}
+  #consultas :focus-visible,.cd :focus-visible{outline:2px solid #337dc5;outline-offset:2px}
+  #consultas .btn,.cd .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:1px solid #ccd9e7;padding:0 12px;min-height:34px;background:white;color:#174e88;border-radius:6px;font-size:13px;font-weight:600}
+  #consultas .btn:hover:enabled,.cd .btn:hover{background:#edf5ff;border-color:#6292c6}
+  #consultas .primary,.cd .primary{color:white;background:#164f8c;border-color:#164f8c}
+  #consultas .primary:hover:enabled,.cd .primary:hover{color:white;background:#103e6f}
+  #consultation-summary{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+  #consultation-summary button{padding:10px 14px;text-align:left;display:grid;gap:4px;grid-template-columns:1fr auto;align-items:baseline;color:#495f75}
+  #consultation-summary button:hover,#consultation-summary button[aria-pressed=true]{border-color:#5087bb;background:#f1f7ff}
+  #consultation-summary button[aria-pressed=true]{box-shadow:inset 0 0 0 1px #5087bb}
+  #consultation-summary strong{font-size:22px;line-height:1.15;color:#183852}
+  #consultation-summary span:first-child{grid-column:span 2;font-size:13px;font-weight:600}
+  #consultation-summary small{font-size:13px;font-variant-numeric:tabular-nums}
+  #filters :is(input,select){border:1px solid #cbd6e3;background:white;border-radius:6px;height:36px;font-size:13px;padding:0 9px;min-width:0;max-width:100%}
+  #filters input[type=search]{width:100%;padding-left:34px}
+  #filters label{font-size:13px;display:flex;align-items:center;gap:6px}
+  #filters [data-range]{font-size:13px;color:var(--blue);padding:6px 9px;border-radius:5px}
+  #filters [data-range]:hover,#filters [aria-pressed=true]{background:#dfedff}
+  .filter-grid{display:grid;grid-template-columns:1fr 1.15fr 1.3fr minmax(110px,.78fr) minmax(150px,1fr);gap:8px}
+  #filters .hits{width:max(100%,260px);max-width:85vw;top:40px;max-height:270px;overflow:auto;padding:4px}
+  .hits button{display:block;width:100%;padding:7px 10px;text-align:left;border-radius:4px;overflow-wrap:anywhere}
+  .hits button:hover,.hits button[aria-selected=true]{background:var(--pale)}
+  #consultas small{display:block;font-size:12px;color:#53677c}
+  #consultas input[type=checkbox],.cd input{width:16px;height:16px;accent-color:#164f8c;cursor:pointer}
+  .visit-row{display:grid;grid-template-columns:18px 90px minmax(0,1.5fr) minmax(0,1fr) 97px 83px 116px 80px;gap:10px;padding:10px 14px;align-items:center;border-top:1px solid var(--rule);font-size:13px}
+  .visit-row>*{min-width:0;overflow-wrap:anywhere}
+  .visit-row a:hover{text-decoration:underline}
+  .visit-row:has(input:checked){background:#f0f7ff}
+  .visit-row .price{font-variant-numeric:tabular-nums;text-align:right;font-weight:600}
+  .visit-row .bill{font-size:12px;font-weight:600}
+  .bill.pending{color:#925400}.bill.issued{color:#136948}.bill.other,.bill.free{color:#546579}
+  .monthly{color:var(--blue);font-size:11px;background:#e6f1ff;display:inline-flex;align-items:center;gap:3px;padding:1px 5px;border-radius:4px;margin-top:3px}
+  #consultas .actions button{width:35px;padding:0}
+  .cd{margin:auto;padding:22px;background:white;border-radius:12px;color:#203449;width:min(540px,94vw);max-height:92vh;box-shadow:0 15px 70px #11264633}
+  .cd::backdrop{background:#142c4766}.cd h2{font-size:19px;font-weight:700}
+  #pdf-dialog{width:min(980px,94vw);padding:14px}#pdf-dialog iframe{margin-top:12px;width:100%;height:75vh;background:#f1f4f8}
+  @container(max-width:980px){.filter-grid{grid-template-columns:repeat(6,1fr)}.filter-grid>*{grid-column:span 2}.filter-grid>select{grid-column:span 3}}
+  @container(max-width:865px){
+    #consultas .visit-head{display:none}.visit-row{grid-template-columns:18px 1.3fr 1fr 86px 80px;gap:6px 10px}
+    .visit-row input{grid-row:1/3}.visit-row .date{grid-column:2;grid-row:2}.visit-row .date small{display:inline;margin-left:5px}
+    .visit-row .clinical{grid-column:3;grid-row:2}.visit-row .bill{grid-column:4;grid-row:2;text-align:right}
+    .visit-row .actions{grid-column:5;grid-row:1/3}
+    #consultation-summary{grid-template-columns:repeat(2,minmax(0,1fr))}
+  }
+  @container(max-width:610px){.filter-grid{grid-template-columns:1fr 1fr}.filter-grid>*,.filter-grid>select{grid-column:span 1}.filter-grid>:nth-child(3){grid-column:span 2}
+    #filters .hits{width:100%;max-width:100%}.visit-row{grid-template-columns:18px 1fr 1fr;gap:6px 8px}
+    .visit-row input{grid-row:1/4}.visit-row .date,.visit-row .clinical,.visit-row .price,.visit-row .bill,.visit-row .actions{grid-column:auto;grid-row:auto;text-align:left}.visit-row .actions{grid-column:2/4}
+    #consultation-summary button{padding:9px;display:flex;flex-wrap:wrap;justify-content:space-between}#consultation-summary span:first-child{width:100%}}
+</style>
 <section id="consultas" class="max-w-[1600px] mx-auto space-y-3">
   <h1 class="font-headline text-headline-lg">Consultas</h1>
   <div id="consultation-summary" aria-label="Filtrar por facturación"></div>
@@ -405,6 +405,7 @@
       <label>Desde <input id="consultation-date-from" type="date"></label>
       <label>Hasta <input id="consultation-date-to" type="date"></label>
       <div class="flex flex-wrap gap-1"><button data-range="today">Hoy</button><button data-range="yesterday">Ayer</button><button data-range="week">Esta semana</button><button data-range="month">Este mes</button></div>
+
       <button id="consultation-reset" class="ml-auto text-light-primary font-medium text-label-md">Limpiar filtros</button>
     </div>
     <div class="filter-grid">
@@ -3496,10 +3497,11 @@ function consultationPdf(billing, notice) {
     finally {busy=false;}
   };
 }
-(function consultationsView() {
-  const $=id=>document.getElementById(id), billing=consultationBilling(), esc=escHtml;
-  const from=$('consultation-date-from'), to=$('consultation-date-to'), query=$('consultation-search');
-  const status=$('consultation-status-filter'), mode=$('mode'), list=$('consultations-list'), all=$('select-all');
+(function consultationsView(sales=false) {
+  const $=id=>document.getElementById(id), billing=sales?salesBilling():consultationBilling(), esc=escHtml;
+  const prefix=sales?'sale':'consultation', field=name=>$(prefix+'-'+name), association=$('sale-pet-filter');
+  const from=field('date-from'), to=field('date-to'), query=$(sales?'sale-search-input':'consultation-search');
+  const status=field('status-filter'), mode=$('mode'), list=$(prefix+'s-list'), all=$('select-all');
   const notice=msg=>{ $('notice').textContent=msg; $('notice').hidden=!msg; };
   const showPdf=consultationPdf(billing,notice);
   const norm=s=>String(s??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
@@ -3512,6 +3514,7 @@ function consultationPdf(billing, notice) {
     rows=billing.index(state);
     lookup=new Map(rows.map(r=>[r.v.id,r]));
     for(const r of rows){
+      if(sales){r.search=norm(r.search);continue;}
       const {v,pet,owner,payer,doc}=r;
       r.search=norm([v.id,v.date,v.type,v.reason,v.diagnosis,v.treatment,v.vet,v.status,v.billingStatus,pet?.name,owner?.name,payer?.name,doc?.id,...r.items.map(i=>i.desc)].join(' '));
     }
@@ -3520,7 +3523,7 @@ function consultationPdf(billing, notice) {
 
   // Resultados acotados, texto libre hasta elegir, ID exacto después de elegir.
   function finder(kind,records){
-    const input=$(`consultation-${kind}-filter`), box=$(kind+'-hits');
+    const input=sales&&kind==='pet'?$('sale-pet-search'):field(kind+'-filter'), box=$(kind+'-hits');
     const choices=new Map(records.map(rec=>[rec.id,{...rec,search:norm([rec.name,rec.detail,rec.extra].join(' '))}]));
     let id='',hits=[],active=-1;
     function close(){box.hidden=true;input.setAttribute('aria-expanded','false');input.removeAttribute('aria-activedescendant');active=-1;}
@@ -3554,11 +3557,13 @@ function consultationPdf(billing, notice) {
   }
   const clients=new Map(state.clients.map(c=>[c.id,c]));
   const petFinder=finder('pet',state.pets.map(p=>({id:p.id,name:p.name,detail:[p.species,clients.get(p.clientId)?.name,p.chip].filter(Boolean).join(' · ')})));
-  const clientFinder=finder('client',state.clients.map(c=>({id:c.id,name:c.name,detail:[c.phone,c.dni].filter(Boolean).join(' · '),extra:[c.phone2,...[c.phone,c.phone2,c.dni].map(s=>String(s||'').replace(/\W/g,''))].join(' ')})));
+  const clientFinder=finder('client',(sales?[getClientById('walkin'),...state.clients]:state.clients).map(c=>({id:c.id,name:c.name,detail:[c.phone,c.dni].filter(Boolean).join(' · '),extra:[c.phone2,...[c.phone,c.phone2,c.dni].map(s=>String(s||'').replace(/\W/g,''))].join(' ')})));
   function changeFilters(){page=1;selected.clear();notice('');render();}
+  if(association)association.onchange=changeFilters;
   for(const field of [from,to,query,mode,status])field.oninput=()=>{if(field===from||field===to)range='';changeFilters();};
-  $('consultation-reset').onclick=()=>{
+  field('reset').onclick=()=>{
     from.value=to.value=query.value=mode.value=status.value=range=''; card='all';
+    if(association)association.value='';
     petFinder.clear();clientFinder.clear();changeFilters();
   };
   const ranges=document.querySelectorAll('#filters [data-range]');
@@ -3569,10 +3574,10 @@ function consultationPdf(billing, notice) {
     if(range==='month'){a.setDate(1);z.setMonth(z.getMonth()+1,0);}
     from.value=billing.day(a);to.value=billing.day(z);changeFilters();
   };
-  $('consultation-summary').onclick=e=>{const b=e.target.closest('[data-card]');if(b){card=b.dataset.card;changeFilters();}};
+  field('summary').onclick=e=>{const b=e.target.closest('[data-card]');if(b){card=b.dataset.card;changeFilters();}};
   function summary(filtered){
-    const groups=[['all','Todas las consultas'],['pending','Borradores para facturar'],['issued','Facturadas'],['free','Sin cargo']];
-    $('consultation-summary').innerHTML=groups.map(([key,label])=>{
+    const groups=sales?[['all','Todas las ventas'],['pending','Borradores para facturar'],['issued','Facturadas'],['other','Revisar']]:[['all','Todas las consultas'],['pending','Borradores para facturar'],['issued','Facturadas'],['free','Sin cargo']];
+    field('summary').innerHTML=groups.map(([key,label])=>{
       const subset=key==='all'?filtered:filtered.filter(r=>r.kind===key);
       const total=subset.reduce((s,r)=>s+(r.kind==='free'?0:r.total),0);
       return `<button class="box" data-card="${key}" aria-pressed="${card===key}"><span>${label}</span><strong>${subset.length}</strong><small>${fmtEuro(total)}</small></button>`;
@@ -3582,6 +3587,7 @@ function consultationPdf(billing, notice) {
     return `<button class="btn ${key==='issue'?'primary':''}" data-${key} title="${esc(description)}" aria-label="${esc(description)}">${icon(symbol)}</button>`;
   }
   function rowHtml(r){
+    if(sales)return saleRow(r,selected.has(r.v.id),action);
     const {v,owner,payer,pet,monthly,doc,kind,reason}=r;
     const label=kind==='issued'?'Facturada':kind==='free'?'Sin cargo':doc?.isDraft || v.billingStatus==='Borrador'?'Borrador':'Revisar';
     const detail=kind==='issued'?[doc.id,doc.status==='Anulada'?'Anulada':doc.documentType==='Recapitulativa'?'Mensual':''].filter(Boolean).join(' · '):doc?.paidAmount>0?'Cobrado: '+fmtEuro(doc.paidAmount):kind==='other'&&reason!=='Consulta sin finalizar'?reason:'';
@@ -3602,22 +3608,23 @@ function consultationPdf(billing, notice) {
   function render(){
     const petOk=petFinder.filter(),clientOk=clientFinder.filter(),words=terms(query.value);
     const filtered=rows.filter(r=> (!from.value || r.date>=from.value) && (!to.value || r.date && r.date<=to.value)
-      && (!mode.value || r.monthly===(mode.value==='monthly')) && (!status.value || status.value===r.v.status)
+      && (!mode.value || r.monthly===(mode.value==='monthly')) && (!status.value || status.value===(sales?r.payment:r.v.status))
+      && (!association?.value || !!r.v.petId===(association.value==='with'))
       && petOk(r.v.petId) && (clientOk(r.v.clientId)||clientOk(r.payer?.id)) && matches(r.search,words));
     summary(filtered);
     results=card==='all'?filtered:filtered.filter(r=>r.kind===card);
     for(const b of ranges)b.setAttribute('aria-pressed',String(range===b.dataset.range));
-    $('consultation-filter-note').hidden=!(from.value && to.value && from.value>to.value);
+    field('filter-note').hidden=!(from.value && to.value && from.value>to.value);
     const n=results.length,pages=Math.max(1,Math.ceil(n/size));page=Math.min(pages,Math.max(1,page));
     const start=(page-1)*size;
     list.innerHTML=results.slice(start,start+size).map(rowHtml).join('');
-    $('consultations-empty').hidden=!!n;
-    $('consultation-pagination-count').textContent=n?`Mostrando ${start+1}–${Math.min(n,start+size)} de ${n}`:'Mostrando 0 de 0';
-    $('consultation-page').textContent=`${page} / ${pages}`;
-    $('consultation-next').disabled=page===pages;$('consultation-previous').disabled=page===1;
+    $(prefix+'s-empty').hidden=!!n;
+    field('pagination-count').textContent=n?`Mostrando ${start+1}–${Math.min(n,start+size)} de ${n}`:'Mostrando 0 de 0';
+    field('page').textContent=`${page} / ${pages}`;
+    field('next').disabled=page===pages;field('previous').disabled=page===1;
     selectionBar();
   }
-  $('consultation-previous').onclick=()=>{page--;render();};$('consultation-next').onclick=()=>{page++;render();};
+  field('previous').onclick=()=>{page--;render();};field('next').onclick=()=>{page++;render();};
   const chosen=()=>[...selected].map(id=>lookup.get(id)).filter(Boolean);
   const documents=()=>chosen().filter(r=>r.kind==='issued').map(r=>r.doc);
   function selectionBar(){
@@ -3635,12 +3642,14 @@ function consultationPdf(billing, notice) {
   $('clear-selection').onclick=()=>{selected.clear();render();};
   list.onchange=e=>{
     if(!e.target.matches('input[type=checkbox]'))return;
-    const id=e.target.closest('article').dataset.visitId;
+    const id=e.target.closest('article').dataset[sales?'saleId':'visitId'];
     if(e.target.checked)selected.add(id);else selected.delete(id);selectionBar();
   };
   list.onclick=e=>{
     const b=e.target.closest('button');if(!b)return;
-    const r=lookup.get(b.closest('article').dataset.visitId);
+    const r=lookup.get(b.closest('article').dataset[sales?'saleId':'visitId']);
+    if(sales&&b.hasAttribute('data-sid'))return showEditorView(r.v);
+    if(sales&&b.hasAttribute('data-pay'))return drafts.checkout(r.doc,refresh);
     if(b.hasAttribute('data-issue'))requestIssue([r]);
     else showPdf([r.doc],b.hasAttribute('data-view'));
   };
@@ -3658,7 +3667,7 @@ function consultationPdf(billing, notice) {
       const group=warnings.get(r.payer.id)||{name:r.payer.name,count:0};group.count++;warnings.set(r.payer.id,group);
     }
     if(!warnings.size)return issue(ready);
-    $('monthly-list').innerHTML=[...warnings.values()].map(g=>`<li><strong>${esc(g.name)}</strong> · ${g.count} ${g.count===1?'consulta':'consultas'}</li>`).join('');
+    $('monthly-list').innerHTML=[...warnings.values()].map(g=>`<li><strong>${esc(g.name)}</strong> · ${g.count} ${sales?(g.count===1?'venta':'ventas'):(g.count===1?'consulta':'consultas')}</li>`).join('');
     $('remember-label').textContent=`No volver a avisar para ${warnings.size===1?'este cliente':'estos clientes'} durante esta sesión.`;
     remember.checked=false;
     const ordinary=ready.filter(r=>!r.monthly);
@@ -3684,7 +3693,7 @@ function consultationPdf(billing, notice) {
       const raw=localStorage.getItem(STORAGE_KEY), next=JSON.parse(raw);
       const fresh=new Map(billing.index(next).map(r=>[r.v.id,r]));
       const actual=ready.map(r=>fresh.get(r.v.id));
-      const signature=r=>JSON.stringify([r.v.id,r.v.petId,r.v.clientId,r.date,r.payer?.id,r.monthly,r.doc?.id,r.items]);
+      const signature=r=>JSON.stringify([r.v.id,r.v.petId,r.v.clientId,r.date,r.payer?.id,r.monthly,r.doc?.id,r.items,r.doc?.paidAmount,r.doc?.items]);
       if(actual.some((r,i)=>r?.kind!=='pending'||signature(r)!==signature(ready[i]))){
         Object.assign(state,next);updateIndex();changeFilters();notice('Los datos han cambiado. Revisa la selección antes de facturar.');return false;
       }
@@ -3699,6 +3708,8 @@ function consultationPdf(billing, notice) {
     notice(ready.length===1?`Factura ${doc.id} emitida · ${drafts.summary(doc)}`:`${ready.length} facturas emitidas. Se han conservado los cobros.`);
     return true;
   }
+  function refresh(){updateIndex();selected.clear();notice('');render();}
   render();
+  return refresh;
 })();
 </script></body></html>

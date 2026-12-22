@@ -1105,8 +1105,12 @@ ${renderCoreRuntimeJs()}
 writeScreen("screens/mascotas/Mascotas.html", mascotasHtml);
 
 // ============================================================================
-// 7. VENTAS (Listado maestro-detalle 380px + Vista completa multi-línea Nueva/Editar venta 340px idéntica a Consulta / Visita)
-// ============================================================================
+// 7. VENTAS: listado común a todo el ancho y editor de mostrador.
+import { billingList, billingDialogs } from './billing_list.mjs';
+import { consultationBilling } from './consultation_billing.mjs';
+import { consultationPdf } from './consultation_pdf.mjs';
+import { consultationsView } from './consultations_view.mjs';
+import { salesBilling, saleRow } from './sales_view.mjs';
 const ventasHtml = `${renderHead("Ventas")}
   <body class="bg-light-surface text-light-on-surface font-body antialiased">
     <div class="min-h-screen flex">
@@ -1114,46 +1118,7 @@ ${renderSidebar("ventas")}
       <div class="flex-1 min-w-0 flex flex-col">
 ${renderHeader()}
         <main class="flex-1 p-page-margin">
-          <!-- VISTA 1: Listado de ventas (380px panel derecho) -->
-          <div id="sales-list-view" class="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_380px] gap-gutter-xl items-start">
-            <section class="min-w-0 space-y-gutter-lg">
-              <div class="flex flex-wrap items-center justify-between gap-gutter-md">
-                <div class="flex items-center gap-gutter-sm">
-                  <h1 class="font-headline text-headline-lg text-light-on-surface">Ventas</h1>
-                  <span id="sales-count" class="px-2 py-0.5 rounded-sm bg-light-surface-container text-light-on-surface-variant text-label-md font-mono">0 ventas</span>
-                </div>
-                <div class="flex flex-wrap items-center gap-gutter-sm">
-                  <input id="sale-search-input" type="search" placeholder="Venta, cliente, mascota o producto..." class="h-9 w-64 px-gutter-md rounded bg-light-surface-container-lowest border border-light-outline-variant text-body-sm" />
-                  <select id="sale-pet-filter" class="h-9 px-gutter-md rounded bg-light-surface-container-lowest border border-light-outline-variant text-body-sm">
-                    <option value="all">Todas las ventas</option>
-                    <option value="with-pet">Con mascota asociada</option>
-                    <option value="no-pet">Mostrador / sin mascota</option>
-                  </select>
-                  <button type="button" id="new-sale-btn" class="h-9 px-gutter-lg rounded bg-light-primary text-light-on-primary text-label-lg hover:bg-light-primary-container inline-flex items-center gap-1.5">
-                    <span class="material-symbols-outlined text-[18px]">add_shopping_cart</span>
-                    <span>Nueva venta</span>
-                  </button>
-                </div>
-              </div>
-
-              <div class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md overflow-hidden">
-                <div class="flex flex-wrap gap-gutter-md px-gutter-lg pt-gutter-sm border-b border-light-outline-variant bg-light-surface-container-low/40">
-                  <button type="button" data-stab="all" class="sale-tab-btn pb-gutter-sm border-b-2 border-light-primary text-light-primary text-label-lg">Todas</button>
-                  <button type="button" data-stab="Borrador" class="sale-tab-btn pb-gutter-sm border-b-2 border-transparent text-light-on-surface-variant text-label-lg">Borradores</button>
-                  <button type="button" data-stab="Facturada" class="sale-tab-btn pb-gutter-sm border-b-2 border-transparent text-light-on-surface-variant text-label-lg">Facturadas</button>
-                </div>
-                <div class="hidden xl:grid xl:grid-cols-[106px_96px_minmax(0,1fr)_minmax(0,1fr)_88px_136px] gap-gutter-sm px-gutter-md py-gutter-sm bg-light-surface-container-low border-b border-light-outline-variant text-label-sm uppercase tracking-wide text-light-outline">
-                  <span>Nº Venta</span><span>Fecha</span><span>Cliente</span><span>Productos</span><span class="text-right">Total</span><span class="text-right">Estado</span>
-                </div>
-                <div id="sales-list" class="divide-y divide-light-outline-variant"></div>
-                <div id="sales-pagination" class="px-gutter-md py-gutter-sm border-t border-light-outline-variant bg-light-surface-container-low/50 flex items-center justify-between text-label-md text-light-outline"></div>
-              </div>
-            </section>
-
-            <!-- Panel derecho (380px) -->
-            <aside id="sale-detail-panel" class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-lg space-y-gutter-md"></aside>
-          </div>
-
+${billingList(true)}
           <!-- VISTA 2: Vista completa de Nueva / Editar venta multi-línea (similar a Consulta / Visita · Conceptos y cobro) -->
           <div id="sale-editor-view" hidden class="space-y-gutter-lg">
             <div class="flex flex-wrap items-center justify-between gap-gutter-md">
@@ -1307,6 +1272,7 @@ ${renderHeader()}
     </div>
 
 ${renderCheckoutModalHtml()}
+${billingDialogs(true)}
 ${renderPreviewModalHtml()}
 
     <script>
@@ -1314,11 +1280,10 @@ ${renderCoreRuntimeJs()}
       initShell();
       initPreviewModal();
 
-      const PAGE_SIZE = 6;
-      let currentPage = 1;
-      let statusTab = 'all';
-      let selectedSaleId = state.sales[0]?.id || null;
-
+${consultationBilling.toString()}
+${consultationPdf.toString()}
+${salesBilling.toString()}
+${saleRow.toString()}
       // Editor state for full multi-line Nueva / Editar venta view
       let editingSale = null; // working copy: { id, isNew, clientId, payerClientId, petId, status, invoiceId, items: [], note }
 
@@ -1352,8 +1317,7 @@ ${renderCoreRuntimeJs()}
           };
         }
         if(!existingSale){const saved=clone(editingSale);delete saved.isNew;state.sales.unshift(saved);saveState(state);}
-        selectedSaleId=editingSale.id;
-        history.replaceState(null,'','?saleId='+encodeURIComponent(selectedSaleId));
+        history.replaceState(null,'','?saleId='+encodeURIComponent(editingSale.id));
         document.getElementById('sales-list-view').hidden = true;
         document.getElementById('sale-editor-view').hidden = false;
         document.getElementById('se-feedback').hidden = true;
@@ -1455,7 +1419,7 @@ ${renderCoreRuntimeJs()}
         const payer = getClientById(editingSale.payerClientId);
         const pet = editingSale.petId ? getPetById(editingSale.petId) : null;
 
-        document.getElementById('se-heading').textContent = (editingSale.isNew ? 'Nueva venta' : 'Editar venta') + ' · ' + editingSale.id;
+        document.getElementById('se-heading').textContent = (editingSale.isNew ? 'Nueva venta' : drafts.locked(editingSale)?'Venta':'Editar venta') + ' · ' + editingSale.id;
         const stBadge = document.getElementById('se-status-badge');
         stBadge.textContent = editingSale.status;
         stBadge.className = 'px-2 py-0.5 rounded-sm text-label-sm ' + badgeClassFor(editingSale.status);
@@ -1463,7 +1427,8 @@ ${renderCoreRuntimeJs()}
         document.getElementById('se-client-search').value = cli.name;
         document.getElementById('se-payer-search').value = payer.name;
         document.getElementById('se-payer-diff-note').hidden = (editingSale.clientId === editingSale.payerClientId);
-        const doc=drafts.docFor(editingSale),locked=drafts.locked(editingSale);
+        const unsafe=salesBilling().index(state).find(r=>r.v.id===editingSale.id)?.unsafe;
+        const doc=unsafe?null:drafts.docFor(editingSale),locked=unsafe||drafts.locked(editingSale);
         const remove=document.getElementById('se-delete-draft-btn');remove.hidden=false;
         remove.disabled=locked||!!drafts.paid(doc);
         remove.title=remove.disabled?'No se puede eliminar una venta facturada, compartida o con cobros.':'';
@@ -1547,10 +1512,10 @@ ${renderCoreRuntimeJs()}
         document.querySelectorAll('#se-client-search,#se-payer-search,#se-pet-select').forEach(el=>el.disabled=remove.disabled);
         document.getElementById('se-gen-invoice-btn').disabled=!drafts.canIssue(doc);
         document.getElementById('se-checkout-btn').disabled=!doc||!getInvoicePending(doc)||drafts.shared(doc);
-        document.getElementById('se-payment').textContent=drafts.summary(doc)||'Añade un producto para verlo en Facturación.';
+        document.getElementById('se-payment').textContent=unsafe?'Revisa el vínculo en Facturación antes de continuar.':drafts.summary(doc)||'Añade un producto para verlo en Facturación.';
         document.getElementById('se-feedback').hidden=false;
-        document.getElementById('se-feedback-msg').textContent=locked?'Venta facturada · '+editingSale.invoiceId:'Venta guardada automáticamente';
-        const link=document.getElementById('se-go-billing-link');link.hidden=!doc;
+        document.getElementById('se-feedback-msg').textContent=unsafe?'Revisar documento':locked?'Venta facturada · '+editingSale.invoiceId:'Venta guardada automáticamente';
+        const link=document.getElementById('se-go-billing-link');link.hidden=!doc&&!unsafe;if(unsafe)link.href='../facturacion/Facturacion.html';
         if(doc)link.href='../facturacion/Facturacion.html?invoiceId='+encodeURIComponent(doc.id);
       }
 
@@ -1598,67 +1563,6 @@ ${renderCoreRuntimeJs()}
       document.getElementById('se-delete-draft-btn').onclick=()=>deleteSale(currentSale());
       document.getElementById('back-to-sales-btn').addEventListener('click', showListView);
 
-      function getFilteredSales() {
-        const q = document.getElementById('sale-search-input').value.trim().toLowerCase();
-        const pf = document.getElementById('sale-pet-filter').value;
-        return state.sales.filter(s => {
-          if (statusTab !== 'all' && s.status !== statusTab) return false;
-          if (pf === 'with-pet' && !s.petId) return false;
-          if (pf === 'no-pet' && s.petId) return false;
-          if (!q) return true;
-          const cli = getClientById(s.clientId);
-          const pet = s.petId ? getPetById(s.petId) : null;
-          return s.id.toLowerCase().includes(q) || cli.name.toLowerCase().includes(q) || (pet && pet.name.toLowerCase().includes(q)) || s.items.some(it => it.name.toLowerCase().includes(q));
-        });
-      }
-
-      function renderSales() {
-        const rows = getFilteredSales();
-        document.getElementById('sales-count').textContent = rows.length + (rows.length === 1 ? ' venta' : ' ventas');
-        const totalPages = Math.max(1, Math.ceil(rows.length / PAGE_SIZE));
-        if (currentPage > totalPages) currentPage = totalPages;
-        const pageRows = rows.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE);
-        if (!rows.some(s => s.id === selectedSaleId) && rows[0]) selectedSaleId = rows[0].id;
-
-        const list = document.getElementById('sales-list');
-        list.innerHTML = pageRows.length ? pageRows.map(s => {
-          const cli = getClientById(s.clientId);
-          const pet = s.petId ? getPetById(s.petId) : null;
-          const tot = calcInvoiceBreakdown(s.items).total;
-          const sel = s.id === selectedSaleId;
-          return \`<button type="button" data-sid="\${s.id}" class="sale-row w-full text-left grid grid-cols-1 xl:grid-cols-[106px_96px_minmax(0,1fr)_minmax(0,1fr)_88px_136px] gap-gutter-sm px-gutter-md py-gutter-sm items-center transition-colors \${sel ? 'bg-light-secondary-container/45' : 'hover:bg-light-surface-container-low/70'}">
-            <span class="font-mono text-label-md text-light-on-surface">\${escHtml(s.id)}</span>
-            <span class="font-mono text-label-sm text-light-outline">\${escHtml(s.date)}</span>
-            <div class="min-w-0">
-              <p class="text-body-sm font-medium text-light-on-surface truncate">\${escHtml(cli.name)}</p>
-              <p class="text-label-sm text-light-outline truncate">\${pet ? escHtml(pet.name) : 'Mostrador'}</p>
-            </div>
-            <p class="text-body-sm text-light-on-surface-variant truncate">\${escHtml(s.items.map(i => i.qty + '× ' + i.name).join(', '))}</p>
-            <span class="font-mono text-label-lg text-right text-light-primary">\${fmtEuro(tot)}</span>
-            <div class="xl:text-right"><span class="inline-flex px-2 py-0.5 rounded-sm text-label-sm \${badgeClassFor(s.status)}">\${escHtml(s.status)}</span></div>
-          </button>\`;
-        }).join('') : '<div class="p-gutter-xl text-center text-body-sm text-light-outline">Sin ventas para este filtro.</div>';
-
-        list.querySelectorAll('.sale-row').forEach(btn => {
-          btn.addEventListener('click', () => { selectedSaleId = btn.dataset.sid; renderSales(); });
-        });
-
-        const pag = document.getElementById('sales-pagination');
-        const start = rows.length ? (currentPage - 1) * PAGE_SIZE + 1 : 0;
-        const end = Math.min(rows.length, currentPage * PAGE_SIZE);
-        pag.innerHTML = \`
-          <span>Mostrando \${start}–\${end} de \${rows.length}</span>
-          <div class="flex items-center gap-1">
-            <button type="button" id="sale-prev" \${currentPage <= 1 ? 'disabled' : ''} class="h-7 px-2 rounded border border-light-outline-variant bg-light-surface-container-lowest disabled:opacity-40">Anterior</button>
-            <span class="px-2 font-mono text-label-sm">\${currentPage}/\${totalPages}</span>
-            <button type="button" id="sale-next" \${currentPage >= totalPages ? 'disabled' : ''} class="h-7 px-2 rounded border border-light-outline-variant bg-light-surface-container-lowest disabled:opacity-40">Siguiente</button>
-          </div>
-        \`;
-        document.getElementById('sale-prev')?.addEventListener('click', () => { if (currentPage > 1) { currentPage--; renderSales(); } });
-        document.getElementById('sale-next')?.addEventListener('click', () => { if (currentPage < totalPages) { currentPage++; renderSales(); } });
-        renderSaleDetail();
-      }
-
       function saveSale(s,next){
         if(drafts.locked(s)||!drafts.fresh())return;
         const paid=drafts.paid(drafts.docFor(s));
@@ -1675,132 +1579,12 @@ ${renderCoreRuntimeJs()}
       function deleteSale(s){
         if(drafts.locked(s)||drafts.paid(drafts.docFor(s))||!confirm('¿Eliminar la venta '+s.id+' y devolver sus productos al almacén?'))return;
         if(!saveSale(s,{...s,items:[]}))return;
-        state.sales=state.sales.filter(item=>item!==s);selectedSaleId=state.sales[0]?.id||null;
+        state.sales=state.sales.filter(item=>item!==s);
         saveState(state);showListView();
       }
 
-      function renderSaleDetail() {
-        const s = state.sales.find(x => x.id === selectedSaleId) || state.sales[0];
-        const panel = document.getElementById('sale-detail-panel');
-        if (!s) {
-          panel.innerHTML = '<p class="text-body-sm text-light-outline">Sin ventas registradas.</p>';
-          return;
-        }
-        const cli = getClientById(s.clientId);
-        const pet = s.petId ? getPetById(s.petId) : null;
-        const br = calcInvoiceBreakdown(s.items);
-        const editable = !drafts.locked(s),doc=drafts.docFor(s);
-
-        panel.innerHTML = \`
-          <div class="flex items-start justify-between gap-2">
-            <div>
-              <p class="font-mono text-label-sm text-light-outline">\${escHtml(s.id)} · \${escHtml(s.date)} \${escHtml(s.time)}</p>
-              <h2 class="font-headline text-headline-md text-light-on-surface mt-0.5">\${escHtml(cli.name)}</h2>
-              \${pet ? '<p class="text-label-md text-light-outline">Mascota: ' + escHtml(pet.name) + '</p>' : ''}
-            </div>
-            <span class="px-2 py-0.5 rounded-sm text-label-sm \${badgeClassFor(s.status)}">\${escHtml(s.status)}</span>
-          </div>
-
-          <div class="p-gutter-sm rounded bg-light-surface-container-low border border-light-outline-variant">
-            <label for="sale-payer-sel" class="block text-label-sm text-light-outline mb-1">Cliente pagador (puede diferir del cliente/propietario)</label>
-            <select id="sale-payer-sel" class="w-full h-8 px-2 rounded bg-light-surface-container-lowest border border-light-outline-variant text-body-sm">
-              \${[...state.clients].sort((a, b) => a.name.localeCompare(b.name, 'es')).map(c => \`<option value="\${c.id}" \${(s.payerClientId || s.clientId) === c.id ? 'selected' : ''}>\${escHtml(c.name)}</option>\`).join('')}
-              <option value="walkin" \${(s.payerClientId || s.clientId) === 'walkin' ? 'selected' : ''}>Cliente de paso (Mostrador)</option>
-            </select>
-          </div>
-
-          <div class="space-y-gutter-xs border-t border-light-outline-variant pt-gutter-md">
-            <div class="flex items-center justify-between">
-              <h3 class="text-title-md text-light-on-surface">Conceptos (\${s.items.length})</h3>
-              \${editable ? '<button type="button" id="open-full-sale-editor-btn" class="text-label-sm text-light-primary hover:underline inline-flex items-center gap-0.5"><span class="material-symbols-outlined text-[14px]">open_in_full</span><span>Abrir vista completa</span></button>' : ''}
-            </div>
-            <div class="divide-y divide-light-outline-variant border border-light-outline-variant rounded overflow-hidden">
-              \${s.items.map((it, idx) => \`<div class="px-gutter-sm py-gutter-xs flex items-center justify-between gap-2 text-body-sm">
-                <div class="min-w-0">
-                  <p class="text-light-on-surface truncate">\${escHtml(it.name)}</p>
-                  <p class="text-label-sm font-mono text-light-outline">\${it.qty} × \${fmtEuro(it.pvp)} · IVA \${it.iva}%</p>
-                </div>
-                <div class="flex items-center gap-1.5 shrink-0">
-                  <span class="font-mono font-semibold">\${fmtEuro(it.qty * it.pvp)}</span>
-                  \${editable ? \`<button type="button" data-del-line="\${idx}" class="text-light-outline hover:text-status-cancelled-fg"><span class="material-symbols-outlined text-[16px]">delete</span></button>\` : ''}
-                </div>
-              </div>\`).join('')}
-            </div>
-            \${editable ? \`<form id="sale-add-line-form" class="flex gap-gutter-xs pt-gutter-xs">
-              <select id="sale-add-prod" class="min-w-0 flex-1 h-8 px-2 rounded bg-light-surface-container-low border border-light-outline-variant text-body-sm">
-                \${state.products.map(p => \`<option value="\${p.id}">\${escHtml(p.name)} (\${fmtEuro(p.pvp)})</option>\`).join('')}
-              </select>
-              <button type="submit" class="h-8 px-2.5 rounded border border-light-outline-variant text-label-md text-light-primary hover:bg-light-surface-container-low shrink-0">+ Añadir</button>
-            </form>\` : ''}
-          </div>
-
-          <div class="p-gutter-md rounded bg-light-surface-container-low border border-light-outline-variant space-y-1 text-body-sm">
-            \${br.base10 > 0 ? \`<div class="flex justify-between"><span class="text-light-outline">Base / IVA 10%</span><span class="font-mono">\${fmtEuro(br.base10)} / \${fmtEuro(br.iva10)}</span></div>\` : ''}
-            \${br.base21 > 0 ? \`<div class="flex justify-between"><span class="text-light-outline">Base / IVA 21%</span><span class="font-mono">\${fmtEuro(br.base21)} / \${fmtEuro(br.iva21)}</span></div>\` : ''}
-            <div class="flex justify-between items-center pt-1 border-t border-light-outline-variant">
-              <span class="text-title-md">Total IVA incluido</span>
-              <span class="font-mono text-headline-md text-light-primary">\${fmtEuro(br.total)}</span>
-            </div>
-          </div>
-
-          <div class="space-y-gutter-xs pt-gutter-xs">
-            <p class="text-label-md">\${drafts.summary(doc)||'Sin productos'}</p>
-            \${editable ? \`<div class="grid gap-gutter-xs">
-              <button type="button" id="sale-gen-invoice-btn" class="h-9 rounded border border-light-primary text-label-md text-light-primary hover:bg-light-secondary-container/40">Generar factura</button>
-            </div>\` : ''}
-            <button type="button" id="sale-checkout-btn" class="w-full h-10 rounded bg-light-primary text-light-on-primary text-label-lg hover:bg-light-primary-container flex items-center justify-center gap-1.5">
-              <span class="material-symbols-outlined text-[18px]">payments</span>
-              <span>Cobrar ahora</span>
-            </button>
-            <button type="button" id="sale-delete-btn" class="w-full h-8 rounded border border-light-outline-variant text-label-md text-status-cancelled-fg hover:bg-status-cancelled-bg inline-flex items-center justify-center gap-1">
-              <span class="material-symbols-outlined text-[16px]">delete</span><span>Eliminar venta</span>
-            </button>
-            \${s.invoiceId ? \`<a href="../facturacion/Facturacion.html?invoiceId=\${s.invoiceId}" class="w-full h-8 rounded border border-light-outline-variant text-label-md text-light-on-surface-variant hover:bg-light-surface-container-low inline-flex items-center justify-center gap-1">
-              <span class="material-symbols-outlined text-[16px]">receipt_long</span><span>Ver en Facturación (\${escHtml(s.invoiceId)})</span>
-            </a>\` : ''}
-          </div>
-        \`;
-
-        document.getElementById('open-full-sale-editor-btn')?.addEventListener('click', () => showEditorView(s));
-        const change=fn=>{const next=clone(s);fn(next);saveSale(s,next);renderSales();};
-        const payerSelect=document.getElementById('sale-payer-sel');
-        if(payerSelect){payerSelect.disabled=!editable||!!drafts.paid(doc);payerSelect.onchange=e=>change(n=>n.payerClientId=e.target.value);}
-        panel.querySelectorAll('[data-del-line]').forEach(btn => {
-          btn.addEventListener('click', () => {
-            change(n=>n.items.splice(Number(btn.dataset.delLine),1));
-          });
-        });
-        document.getElementById('sale-add-line-form')?.addEventListener('submit', (e) => {
-          e.preventDefault();
-          const prod = state.products.find(p => p.id === document.getElementById('sale-add-prod').value);
-          if (!prod) return;
-          change(n=>{const item=n.items.find(i=>i.prodId===prod.id && i.pvp===prod.pvp && i.iva===prod.iva);
-            if(item)item.qty++;else n.items.push({prodId:prod.id,name:prod.name,qty:1,pvp:prod.pvp,iva:prod.iva});});
-        });
-        const emit=document.getElementById('sale-gen-invoice-btn');
-        if(emit){emit.disabled=!drafts.canIssue(doc);emit.onclick=()=>drafts.issue(doc,renderSales);}
-        const remove=document.getElementById('sale-delete-btn');remove.disabled=!editable||!!drafts.paid(doc);remove.onclick=()=>deleteSale(s);
-        const pay=document.getElementById('sale-checkout-btn');pay.disabled=!doc||!getInvoicePending(doc)||drafts.shared(doc);pay.onclick=()=>drafts.checkout(doc,renderSales);
-      }
-
       document.getElementById('new-sale-btn').addEventListener('click', () => showEditorView(null));
-
-      document.querySelectorAll('.sale-tab-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
-          statusTab = btn.dataset.stab; currentPage = 1;
-          document.querySelectorAll('.sale-tab-btn').forEach(b => {
-            const on = b === btn;
-            b.className = on
-              ? 'sale-tab-btn pb-gutter-sm border-b-2 border-light-primary text-light-primary text-label-lg'
-              : 'sale-tab-btn pb-gutter-sm border-b-2 border-transparent text-light-on-surface-variant text-label-lg';
-          });
-          renderSales();
-        });
-      });
-      document.getElementById('sale-search-input').addEventListener('input', () => { currentPage = 1; renderSales(); });
-      document.getElementById('sale-pet-filter').addEventListener('change', () => { currentPage = 1; renderSales(); });
-
-      renderSales();
+      const renderSales=(${consultationsView.toString()})(true);
       const requestedSale=state.sales.find(s=>s.id===new URLSearchParams(location.search).get('saleId'));
       if(requestedSale)showEditorView(requestedSale);
     </script>

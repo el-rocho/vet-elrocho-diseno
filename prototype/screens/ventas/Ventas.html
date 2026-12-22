@@ -342,46 +342,101 @@
           </div>
         </header>
         <main class="flex-1 p-page-margin">
-          <!-- VISTA 1: Listado de ventas (380px panel derecho) -->
-          <div id="sales-list-view" class="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_380px] gap-gutter-xl items-start">
-            <section class="min-w-0 space-y-gutter-lg">
-              <div class="flex flex-wrap items-center justify-between gap-gutter-md">
-                <div class="flex items-center gap-gutter-sm">
-                  <h1 class="font-headline text-headline-lg text-light-on-surface">Ventas</h1>
-                  <span id="sales-count" class="px-2 py-0.5 rounded-sm bg-light-surface-container text-light-on-surface-variant text-label-md font-mono">0 ventas</span>
-                </div>
-                <div class="flex flex-wrap items-center gap-gutter-sm">
-                  <input id="sale-search-input" type="search" placeholder="Venta, cliente, mascota o producto..." class="h-9 w-64 px-gutter-md rounded bg-light-surface-container-lowest border border-light-outline-variant text-body-sm" />
-                  <select id="sale-pet-filter" class="h-9 px-gutter-md rounded bg-light-surface-container-lowest border border-light-outline-variant text-body-sm">
-                    <option value="all">Todas las ventas</option>
-                    <option value="with-pet">Con mascota asociada</option>
-                    <option value="no-pet">Mostrador / sin mascota</option>
-                  </select>
-                  <button type="button" id="new-sale-btn" class="h-9 px-gutter-lg rounded bg-light-primary text-light-on-primary text-label-lg hover:bg-light-primary-container inline-flex items-center gap-1.5">
-                    <span class="material-symbols-outlined text-[18px]">add_shopping_cart</span>
-                    <span>Nueva venta</span>
-                  </button>
-                </div>
-              </div>
-
-              <div class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md overflow-hidden">
-                <div class="flex flex-wrap gap-gutter-md px-gutter-lg pt-gutter-sm border-b border-light-outline-variant bg-light-surface-container-low/40">
-                  <button type="button" data-stab="all" class="sale-tab-btn pb-gutter-sm border-b-2 border-light-primary text-light-primary text-label-lg">Todas</button>
-                  <button type="button" data-stab="Borrador" class="sale-tab-btn pb-gutter-sm border-b-2 border-transparent text-light-on-surface-variant text-label-lg">Borradores</button>
-                  <button type="button" data-stab="Facturada" class="sale-tab-btn pb-gutter-sm border-b-2 border-transparent text-light-on-surface-variant text-label-lg">Facturadas</button>
-                </div>
-                <div class="hidden xl:grid xl:grid-cols-[106px_96px_minmax(0,1fr)_minmax(0,1fr)_88px_136px] gap-gutter-sm px-gutter-md py-gutter-sm bg-light-surface-container-low border-b border-light-outline-variant text-label-sm uppercase tracking-wide text-light-outline">
-                  <span>Nº Venta</span><span>Fecha</span><span>Cliente</span><span>Productos</span><span class="text-right">Total</span><span class="text-right">Estado</span>
-                </div>
-                <div id="sales-list" class="divide-y divide-light-outline-variant"></div>
-                <div id="sales-pagination" class="px-gutter-md py-gutter-sm border-t border-light-outline-variant bg-light-surface-container-low/50 flex items-center justify-between text-label-md text-light-outline"></div>
-              </div>
-            </section>
-
-            <!-- Panel derecho (380px) -->
-            <aside id="sale-detail-panel" class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-lg space-y-gutter-md"></aside>
-          </div>
-
+<style>
+  #sales-list-view {container-type:inline-size;font-size:14px;--rule:#dae2ec;--blue:#174e88;--pale:#edf5ff}
+  #sales-list-view [hidden],dialog [hidden]{display:none!important}
+  #sales-list-view .box{border:1px solid var(--rule);background:white;border-radius:9px}
+  #sales-list-view .material-symbols-outlined,dialog .material-symbols-outlined{font-size:19px;vertical-align:middle}
+  #sales-list-view button,.cd button{transition:background .12s,border-color .12s}
+  #sales-list-view button:disabled{opacity:.45;cursor:default}
+  #sales-list-view :focus-visible,.cd :focus-visible{outline:2px solid #337dc5;outline-offset:2px}
+  #sales-list-view .btn,.cd .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:1px solid #ccd9e7;padding:0 12px;min-height:34px;background:white;color:#174e88;border-radius:6px;font-size:13px;font-weight:600}
+  #sales-list-view .btn:hover:enabled,.cd .btn:hover{background:#edf5ff;border-color:#6292c6}
+  #sales-list-view .primary,.cd .primary{color:white;background:#164f8c;border-color:#164f8c}
+  #sales-list-view .primary:hover:enabled,.cd .primary:hover{color:white;background:#103e6f}
+  #sale-summary{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+  #sale-summary button{padding:10px 14px;text-align:left;display:grid;gap:4px;grid-template-columns:1fr auto;align-items:baseline;color:#495f75}
+  #sale-summary button:hover,#sale-summary button[aria-pressed=true]{border-color:#5087bb;background:#f1f7ff}
+  #sale-summary button[aria-pressed=true]{box-shadow:inset 0 0 0 1px #5087bb}
+  #sale-summary strong{font-size:22px;line-height:1.15;color:#183852}
+  #sale-summary span:first-child{grid-column:span 2;font-size:13px;font-weight:600}
+  #sale-summary small{font-size:13px;font-variant-numeric:tabular-nums}
+  #filters :is(input,select){border:1px solid #cbd6e3;background:white;border-radius:6px;height:36px;font-size:13px;padding:0 9px;min-width:0;max-width:100%}
+  #filters input[type=search]{width:100%;padding-left:34px}
+  #filters label{font-size:13px;display:flex;align-items:center;gap:6px}
+  #filters [data-range]{font-size:13px;color:var(--blue);padding:6px 9px;border-radius:5px}
+  #filters [data-range]:hover,#filters [aria-pressed=true]{background:#dfedff}
+  .filter-grid{display:grid;grid-template-columns:1fr 1.15fr 1.3fr minmax(110px,.78fr) minmax(150px,1fr);gap:8px}
+  #filters .hits{width:max(100%,260px);max-width:85vw;top:40px;max-height:270px;overflow:auto;padding:4px}
+  .hits button{display:block;width:100%;padding:7px 10px;text-align:left;border-radius:4px;overflow-wrap:anywhere}
+  .hits button:hover,.hits button[aria-selected=true]{background:var(--pale)}
+  #sales-list-view small{display:block;font-size:12px;color:#53677c}
+  #sales-list-view input[type=checkbox],.cd input{width:16px;height:16px;accent-color:#164f8c;cursor:pointer}
+  .visit-row{display:grid;grid-template-columns:18px 90px minmax(0,1.5fr) minmax(0,1fr) 97px 83px 116px 115px;gap:10px;padding:10px 14px;align-items:center;border-top:1px solid var(--rule);font-size:13px}
+  .visit-row>*{min-width:0;overflow-wrap:anywhere}
+  .visit-row a:hover{text-decoration:underline}
+  .visit-row:has(input:checked){background:#f0f7ff}
+  .visit-row .price{font-variant-numeric:tabular-nums;text-align:right;font-weight:600}
+  .visit-row .bill{font-size:12px;font-weight:600}
+  .bill.pending{color:#925400}.bill.issued{color:#136948}.bill.other,.bill.free{color:#546579}
+  .monthly{color:var(--blue);font-size:11px;background:#e6f1ff;display:inline-flex;align-items:center;gap:3px;padding:1px 5px;border-radius:4px;margin-top:3px}
+  #sales-list-view .actions button{width:35px;padding:0}
+  .cd{margin:auto;padding:22px;background:white;border-radius:12px;color:#203449;width:min(540px,94vw);max-height:92vh;box-shadow:0 15px 70px #11264633}
+  .cd::backdrop{background:#142c4766}.cd h2{font-size:19px;font-weight:700}
+  #pdf-dialog{width:min(980px,94vw);padding:14px}#pdf-dialog iframe{margin-top:12px;width:100%;height:75vh;background:#f1f4f8}
+  @container(max-width:980px){.filter-grid{grid-template-columns:repeat(6,1fr)}.filter-grid>*{grid-column:span 2}.filter-grid>select{grid-column:span 3}}
+  @container(max-width:865px){
+    #sales-list-view .visit-head{display:none}.visit-row{grid-template-columns:18px 1.3fr 1fr 86px 115px;gap:6px 10px}
+    .visit-row input{grid-row:1/3}.visit-row .date{grid-column:2;grid-row:2}.visit-row .date small{display:inline;margin-left:5px}
+    .visit-row .clinical{grid-column:3;grid-row:2}.visit-row .bill{grid-column:4;grid-row:2;text-align:right}
+    .visit-row .actions{grid-column:5;grid-row:1/3}
+    #sale-summary{grid-template-columns:repeat(2,minmax(0,1fr))}
+  }
+  @container(max-width:610px){.filter-grid{grid-template-columns:1fr 1fr}.filter-grid>*,.filter-grid>select{grid-column:span 1}.filter-grid>:nth-child(3){grid-column:span 2}
+    #filters .hits{width:100%;max-width:100%}.visit-row{grid-template-columns:18px 1fr 1fr;gap:6px 8px}
+    .visit-row input{grid-row:1/4}.visit-row .date,.visit-row .clinical,.visit-row .price,.visit-row .bill,.visit-row .actions{grid-column:auto;grid-row:auto;text-align:left}.visit-row .actions{grid-column:2/4}
+    #sale-summary button{padding:9px;display:flex;flex-wrap:wrap;justify-content:space-between}#sale-summary span:first-child{width:100%}}
+</style>
+<section id="sales-list-view" class="max-w-[1600px] mx-auto space-y-3">
+  <div class="flex items-center justify-between"><h1 class="font-headline text-headline-lg">Ventas</h1><button id="new-sale-btn" class="btn primary"><span class="material-symbols-outlined">add_shopping_cart</span>Nueva venta</button></div>
+  <div id="sale-summary" aria-label="Filtrar por facturación"></div>
+  <section id="filters" class="box p-3 space-y-2" aria-label="Filtros de ventas">
+    <div class="flex gap-2 flex-wrap items-center">
+      <label>Desde <input id="sale-date-from" type="date"></label>
+      <label>Hasta <input id="sale-date-to" type="date"></label>
+      <div class="flex flex-wrap gap-1"><button data-range="today">Hoy</button><button data-range="yesterday">Ayer</button><button data-range="week">Esta semana</button><button data-range="month">Este mes</button></div>
+      <select id="sale-pet-filter" aria-label="Asociación con mascota"><option value="">Con o sin mascota</option><option value="with">Con mascota</option><option value="without">Mostrador / sin mascota</option></select>
+      <button id="sale-reset" class="ml-auto text-light-primary font-medium text-label-md">Limpiar filtros</button>
+    </div>
+    <div class="filter-grid">
+      <div class="relative min-w-0">
+  <span class="material-symbols-outlined absolute left-2 top-2 text-light-outline pointer-events-none" aria-hidden="true">pets</span>
+  <input type="search" id="sale-pet-search" aria-label="Buscar mascota" placeholder="Mascota" role="combobox" autocomplete="off" aria-autocomplete="list" aria-expanded="false" aria-controls="pet-hits">
+  <div hidden id="pet-hits" class="hits absolute z-30 bg-white border border-light-outline-variant rounded shadow-lg" role="listbox" aria-label="Buscar mascota"></div></div>
+      <div class="relative min-w-0">
+  <span class="material-symbols-outlined absolute left-2 top-2 text-light-outline pointer-events-none" aria-hidden="true">person_search</span>
+  <input type="search" id="sale-client-filter" aria-label="Buscar cliente" placeholder="Cliente, teléfono o NIF" role="combobox" autocomplete="off" aria-autocomplete="list" aria-expanded="false" aria-controls="client-hits">
+  <div hidden id="client-hits" class="hits absolute z-30 bg-white border border-light-outline-variant rounded shadow-lg" role="listbox" aria-label="Buscar cliente"></div></div>
+      <div class="relative min-w-0"><span class="material-symbols-outlined absolute left-2 top-2 text-light-outline" aria-hidden="true">search</span><input id="sale-search-input" type="search" aria-label="Buscar ventas" placeholder="Venta, producto, factura…"></div>
+      <select id="sale-status-filter" aria-label="Estado de cobro"><option value="">Todos los cobros</option><option>Pendiente</option><option>Parcial</option><option>Pagada</option><option>Anulada</option></select>
+      <select id="mode" aria-label="Modalidad de facturación"><option value="">Todas las modalidades</option><option value="ordinary">Ordinaria</option><option value="monthly">Recapitulativa mensual</option></select>
+    </div>
+    <p id="sale-filter-note" class="text-amber-800 text-sm" role="status" hidden>La fecha inicial es posterior a la fecha final.</p>
+  </section>
+  <section class="box" aria-label="Listado de ventas">
+    <div class="px-3 py-2 flex flex-wrap items-center gap-3 text-label-md">
+      <label class="flex items-center gap-2 cursor-pointer"><input id="select-all" type="checkbox"><span id="select-label"></span></label>
+      <div id="batch" hidden class="flex flex-wrap items-center gap-2 ml-auto">
+        <span id="selected-count" aria-live="polite"></span><button class="btn primary" id="batch-issue"></button><button class="btn" id="batch-download"></button><button id="clear-selection" class="text-light-primary">Deseleccionar</button>
+      </div>
+    </div>
+    <div id="notice" role="status" hidden class="bg-blue-50 text-blue-900 px-4 py-2 text-sm"></div>
+    <div class="visit-row visit-head bg-light-surface-container-low text-light-outline font-medium"><span></span><span>Fecha</span><span>Venta y productos</span><span>Cliente</span><span>Cobro</span><span class="text-right">Total</span><span>Facturación</span><span class="text-right">Acciones</span></div>
+    <div id="sales-list"></div>
+    <div id="sales-empty" hidden class="border-t py-8 text-center"><strong>No hay ventas con estos filtros</strong><small>Prueba otras fechas o limpia los filtros.</small></div>
+    <footer class="px-4 py-2 flex gap-2 flex-wrap justify-between items-center border-t text-label-md text-light-outline"><span id="sale-pagination-count"></span><div class="flex items-center gap-2"><button class="btn" id="sale-previous">Anterior</button><span id="sale-page"></span><button class="btn" id="sale-next">Siguiente</button></div></footer>
+  </section>
+</section>
           <!-- VISTA 2: Vista completa de Nueva / Editar venta multi-línea (similar a Consulta / Visita · Conceptos y cobro) -->
           <div id="sale-editor-view" hidden class="space-y-gutter-lg">
             <div class="flex flex-wrap items-center justify-between gap-gutter-md">
@@ -660,6 +715,15 @@
         </form>
       </div>
     </div>
+<dialog id="monthly-dialog" class="cd" aria-labelledby="monthly-title">
+  <h2 id="monthly-title">Facturación recapitulativa mensual</h2>
+  <p class="mt-3 text-sm">Estos clientes tienen configurada la facturación mensual:</p>
+  <ul id="monthly-list" class="my-3 p-3 rounded bg-blue-50 text-sm max-h-44 overflow-auto"></ul>
+  <p class="text-sm">Si continúas, se emitirá una factura por venta. Estos trabajos no se incluirán en la próxima recapitulativa.</p>
+  <label class="flex items-center gap-2 my-4 text-sm"><input type="checkbox" id="remember-monthly"><span id="remember-label"></span></label>
+  <div class="flex flex-wrap justify-end gap-2"><button class="btn" id="cancel-monthly" autofocus>Cancelar</button><button class="btn" id="exclude-monthly">Excluir mensuales</button><button class="btn primary" id="issue-monthly">Facturar individualmente</button></div>
+</dialog>
+<dialog id="pdf-dialog" class="cd" aria-labelledby="pdf-title"><div class="flex items-center gap-2 flex-wrap"><h2 id="pdf-title" class="mr-auto"></h2><button class="btn primary" id="save-pdf">Descargar PDF</button><button id="close-pdf" class="btn">Cerrar</button></div><iframe title="Vista PDF de la factura"></iframe></dialog>
     <!-- Modal reutilizable: Previsualización de documento / receta / informe -->
     <div id="preview-modal" hidden class="modal-surface fixed inset-0 z-50 bg-light-on-surface/35 flex items-center justify-center p-gutter-lg">
       <div role="dialog" aria-modal="true" aria-labelledby="preview-modal-title" class="w-full max-w-2xl bg-light-surface-container-lowest border border-light-outline-variant rounded-md overflow-hidden max-h-[90vh] flex flex-col">
@@ -3556,11 +3620,238 @@
       initShell();
       initPreviewModal();
 
-      const PAGE_SIZE = 6;
-      let currentPage = 1;
-      let statusTab = 'all';
-      let selectedSaleId = state.sales[0]?.id || null;
-
+function consultationBilling() {
+  const months = 'ene feb mar abr may jun jul ago sep oct nov dic'.split(' ');
+  function iso(value) {
+    const s = String(value || '').trim().toLowerCase();
+    const es = s.match(/^(\d{1,2})[ /-]([a-záéíóú]+|\d{1,2})\.?[ /-](\d{4})$/);
+    const n = es && (Number(es[2]) || months.indexOf(es[2].slice(0,3))+1);
+    const key = es ? `${es[3]}-${String(n).padStart(2,'0')}-${es[1].padStart(2,'0')}` : s.slice(0,10);
+    const date = new Date(key+'T12:00:00Z');
+    return Number.isFinite(+date) && date.toISOString().slice(0,10)===key ? key : '';
+  }
+  function day(d = new Date()) {
+    return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');
+  }
+  function identities(st, payer) {
+    const c=st.clinic;
+    return {issuer:[c.name,[c.legalName,c.cif].filter(Boolean).join(' · '),c.address || [c.streetAddress,c.postalCode,c.city].filter(Boolean).join(' ')],
+      recipient:[payer?.name,payer?.dni,formatClientAddress(payer)],footer:c.invoiceFooter};
+  }
+  function index(st) {
+    const clients=new Map(st.clients.map(c=>[c.id,c])), pets=new Map(st.pets.map(p=>[p.id,p]));
+    const invoices=new Map(), byVisit=new Map(), counts=new Map(), ids=new Set(), duplicates=new Set();
+    for(const v of st.visits){if(ids.has(v.id))duplicates.add(v.id);ids.add(v.id);}
+    function link(id,doc) {
+      if(!id)return;
+      if(!byVisit.has(id)) byVisit.set(id,new Set());
+      byVisit.get(id).add(doc);
+    }
+    for(const doc of st.invoices) {
+      invoices.set(doc.id,doc); link(doc.visitId,doc);
+      link(doc.origin?.match(/^(?:Consulta \/ Visita|Hospitalización) · (.+)$/)?.[1],doc);
+      for(const it of doc.items || []) link(it.visitId,doc);
+    }
+    for(const v of st.visits) {
+      if(invoices.has(v.invoiceId)) link(v.id,invoices.get(v.invoiceId));
+      for(const doc of byVisit.get(v.id)||[]) counts.set(doc,(counts.get(doc)||0)+1);
+    }
+    return st.visits.filter(v=>v.type!=='Gestión administrativa').map(v=>{
+      const docs=byVisit.get(v.id), doc=docs?.size===1 ? [...docs][0] : null;
+      const owner=clients.get(v.clientId), pet=pets.get(v.petId), payer=clients.get(v.payerClientId || doc?.payerClientId || v.clientId);
+      const date=iso(v.date), monthly=!!payer?.monthlyRecapBilling;
+      const issued=doc && !doc.isDraft;
+      const shared=doc && (counts.get(doc)>1 || doc.items?.some(i=>i.visitId) || doc.origin?.startsWith('Tareas en lote'));
+      const source=v.concepts?.length ? v.concepts : v.billingItems?.length ? v.billingItems : v.items || [];
+      const own=source.map(i=>({desc:i.name || i.desc,qty:Number(i.qty??1),unitPrice:Number(i.unitPrice??i.pvp??i.total),iva:Number(i.iva??21)}));
+      const tagged=doc?.items?.filter(i=>i.visitId===v.id) || [];
+      const items=shared ? (tagged.length ? tagged : own) : doc ? doc.items || [] : own;
+      const total=items.length ? calcInvoiceBreakdown(items).total : Number(v.total)||0;
+      let reason='';
+      if(!v.id || duplicates.has(v.id)) reason='Revisar identificador de consulta';
+      else if(docs?.size>1) reason='Varios documentos vinculados';
+      else if(v.invoiceId && !doc) reason='Documento no localizado';
+      else if(!doc && ['Cobrada','Pagada','Parcial','Facturada','Emitida','Anulada','Pendiente'].includes(v.billingStatus)) reason='Revisar vínculo de factura';
+      else if(doc?.paidAmount>0 && (shared || doc.paidAmount>total+0.005)) reason='Revisar cobro del borrador';
+      else if(v.status!=='Finalizada') reason='Consulta sin finalizar';
+      else if(!date || !payer || !pet) reason='Faltan datos de la consulta';
+      else if(doc?.payerClientId && doc.payerClientId!==payer.id) reason='Revisar pagador del borrador';
+      else if(shared && !tagged.length) reason='Revisar borrador compartido';
+      else if(!items.length || total<=0 || items.some(i=>!i.desc?.trim() || !(i.qty>0) || !Number.isFinite(Number(i.unitPrice)) || ![10,21].includes(Number(i.iva)))) reason='Revisar conceptos';
+      const kind=issued ? 'issued' : v.billingStatus==='Sin cargo' ? 'free' : reason ? 'other' : 'pending';
+      return {v,doc,owner,pet,payer,date,monthly,shared,items,total,reason,kind};
+    }).sort((a,b)=>b.date.localeCompare(a.date)||String(b.v.time||'').localeCompare(String(a.v.time||'')));
+  }
+  function emit(st, rows) {
+    const today=day(), used=new Set(st.invoices.map(d=>d.id));
+    if(!Number.isSafeInteger(st.nextInvoiceSeq) || st.nextInvoiceSeq<1)throw new Error('Numeración no disponible');
+    const created=[], retired=new Set();
+    for(const r of rows) {
+      if(r.kind!=='pending') continue;
+      const {v,doc,items,pet,payer}=r;
+      let id;
+      do { id=`F-${today.slice(0,4)}-${st.nextInvoiceSeq++}`; } while(used.has(id));
+      used.add(id);
+      // Nunca emitir otras líneas de un borrador combinado al seleccionar una mascota.
+      if(r.shared) {
+        doc.items=doc.items.filter(i=>i.visitId!==v.id);
+        if(!doc.items.length) retired.add(doc);
+      }
+      const inv=doc && !r.shared ? doc : {};
+      if(inv!==doc) created.push(inv);
+        if(inv===doc)inv.draftRef=doc.id;
+        Object.assign(inv,{id,isDraft:false,documentType:'Ordinaria',date:today,operationDate:r.date,visitId:v.id,
+          origin:'Consulta / Visita · '+v.id,ownerClientId:v.clientId,payerClientId:payer.id,
+          petId:v.petId,petLabel:[pet.name,pet.species].filter(Boolean).join(' · '),
+          method:inv.method||'—',paidAmount:Number(inv.paidAmount)||0,items,parties:identities(st,payer)});
+        inv.status=drafts.settlement(inv);
+        v.invoiceId=id; v.billingStatus='Facturada'; v.total=r.total;
+    }
+    st.invoices=created.concat(st.invoices.filter(d=>!retired.has(d)));
+  }
+  return {index,emit,day,iso,identities};
+}
+function consultationPdf(billing, notice) {
+  const dialog=document.getElementById('pdf-dialog'), frame=dialog.querySelector('iframe');
+  const pending=new Map();
+  function load(key,path) {
+    if(window[key]) return Promise.resolve();
+    if(!pending.has(key)) pending.set(key,new Promise((resolve,reject)=>{
+      const script=document.createElement('script');
+      script.src='https://cdn.jsdelivr.net/npm/'+path;
+      script.onload=resolve; script.onerror=reject; document.head.append(script);
+    }).finally(()=>pending.delete(key)));
+    return pending.get(key);
+  }
+  function pdf(inv) {
+    const doc=new jspdf.jsPDF({unit:'mm',format:'a4'});
+    doc.setProperties({title:'Factura '+inv.id});
+    const parties=inv.parties || billing.identities(state,getClientById(inv.payerClientId));
+    const date=d=>formatIsoDateEs(billing.iso(d)) || d || '—';
+    let y;
+    function start() {
+      doc.setFillColor(22,67,113).rect(0,0,210,25,'F');
+      doc.setFont('helvetica','bold').setFontSize(15).setTextColor(255).text('FACTURA',15,16).text(inv.id,195,16,{align:'right'});
+      doc.setFont('helvetica','normal').setFontSize(10).setTextColor(40,54,75); y=36;
+    }
+    function space(h) { if(y+h>275){doc.addPage();start();} }
+    function text(value,x=15,width=179) {
+      for(const part of doc.splitTextToSize(String(value||''),width)){space(5);doc.text(part,x,y);y+=5;}
+    }
+    function fields(values){
+      doc.text(values[0],15,y);
+      values.slice(1).forEach((value,i)=>doc.text(String(value),[111,141,160,195][i],y,{align:'right'})); y+=6;
+    }
+    function heading(){doc.setFillColor(235,242,250).rect(12,y-5,186,8,'F');fields(['Concepto','Ud.','PVP','IVA','Importe']);y+=3;}
+    start();
+    const recap=inv.documentType==='Recapitulativa';
+    text('Expedición: '+date(inv.date)+(recap?'     /     Recapitulativa mensual':'     /     Operación: '+date(inv.operationDate||inv.date)));
+    if(inv.status==='Anulada')text('FACTURA ANULADA');
+    y+=4;
+    for(const [label,lines] of [['Emisor',parties.issuer],['Destinatario',parties.recipient]]) {
+      doc.setFont('helvetica','bold'); text(label); doc.setFont('helvetica','normal');
+      lines.filter(Boolean).forEach(line=>text(line)); y+=3;
+    }
+    text('Paciente: '+(inv.petLabel || '—'));y+=6;heading();
+    for(const it of inv.items) {
+      const desc=doc.splitTextToSize(String(it.desc || it.name || '—'),87),price=Number(it.unitPrice??it.pvp??it.total),qty=Number(it.qty||1);
+      if(y+Math.min(desc.length*6+4,219)>275){doc.addPage();start();heading();}
+      fields([desc.shift()||'',qty,fmtEuro(price),it.iva+' %',fmtEuro(qty*price)]);
+      for(const line of desc){space(6);doc.text(line,15,y);y+=6;}y+=1;
+    }
+    space(37);y+=4;
+    const br=calcInvoiceBreakdown(inv.items);
+    for(const rate of [10,21]) if(br['base'+rate]) text(`Base ${rate} %: ${fmtEuro(br['base'+rate])}     /     IVA: ${fmtEuro(br['iva'+rate])}`,90,105);
+    y+=5; doc.setFont('helvetica','bold').setFontSize(13).text('Total   '+fmtEuro(br.total),195,y,{align:'right'});
+    y+=12;doc.setFont('helvetica','normal').setTextColor(95).setFontSize(8);text(parties.footer);
+    const count=doc.getNumberOfPages();
+    for(let i=1;i<=count;i++){doc.setPage(i);doc.setFontSize(8).text(`${inv.id}   ·   ${i} / ${count}`,195,287,{align:'right'});}
+    return doc.output('blob');
+  }
+  function save(blob,name) {
+    const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000);
+  }
+  const name=inv=>inv.id.replace(/[^\w.-]/g,'_')+'.pdf';
+  dialog.querySelector('#close-pdf').onclick=()=>dialog.close();
+  dialog.onclose=()=>{URL.revokeObjectURL(frame.src);frame.removeAttribute('src');};
+  let busy=false;
+  return async function show(invoices,preview=false) {
+    const docs=[...new Map(invoices.filter(i=>i && !i.isDraft).map(i=>[i.id,i])).values()];
+    if(!docs.length || busy) return;
+    busy=true;
+    try {
+      notice('Preparando PDF…');
+      await Promise.all([load('jspdf','jspdf@3.0.4/dist/jspdf.umd.min.js'),docs.length>1 && load('JSZip','jszip@3.10.1/dist/jszip.min.js')]);
+      if(docs.length===1){
+        const inv=docs[0], blob=pdf(inv);
+        if(preview){
+          dialog.querySelector('h2').textContent='Factura '+inv.id;
+          dialog.querySelector('#save-pdf').onclick=()=>save(blob,name(inv));
+          frame.src=URL.createObjectURL(blob);dialog.showModal();
+        }else save(blob,name(inv));
+      }else{
+        const zip=new JSZip();
+        for(const [i,inv] of docs.entries()){
+          zip.file(name(inv),await pdf(inv).arrayBuffer());
+          if(i%20===0){notice(`Preparando ${i+1} de ${docs.length}…`);await new Promise(r=>setTimeout(r,0));}
+        }
+        save(await zip.generateAsync({type:'blob'}),'Facturas-'+billing.day()+'.zip');
+      }
+      notice('');
+    } catch {notice('No se pudo preparar el PDF. Comprueba la conexión e inténtalo de nuevo.');}
+    finally {busy=false;}
+  };
+}
+function salesBilling(){
+  const base=consultationBilling();
+  function index(st){
+    const api=economicDrafts(st), clients=new Map(st.clients.map(c=>[c.id,c])), pets=new Map(st.pets.map(p=>[p.id,p]));
+    clients.set('walkin',getClientById('walkin'));
+    return st.sales.map(v=>{
+      const owner=clients.get(v.clientId), pet=pets.get(v.petId), items=v.items||[], total=calcInvoiceBreakdown(items).total;
+      const doc=api.docFor(v), payer=clients.get(v.payerClientId||v.clientId), date=base.iso(v.date);
+      const conflict=st.invoices.some(d=>d!==doc&&(d.saleId===v.id||d.origin==='Venta mostrador · '+v.id||d.id===v.invoiceId));
+      const valid=doc && payer && !conflict && !api.shared(doc) && !doc.visitId && !doc.origin?.startsWith('Consulta') &&
+        (!doc.saleId||doc.saleId===v.id) && (doc.saleId===v.id||doc.origin==='Venta mostrador · '+v.id) &&
+        doc.payerClientId===payer.id && Math.abs(getInvoiceTotal(doc)-total)<.005;
+      const empty=!items.length&&!doc&&!conflict&&!api.locked(v);
+      const kind=valid&&!doc.isDraft?'issued':valid&&date&&api.canIssue(doc)?'pending':empty?'empty':'other';
+      const payment=!valid?'':doc.status==='Anulada'?'Anulada':api.settlement(doc);
+      return {v,pet,owner,payer,items,total,date,kind,doc:valid?doc:null,payment,monthly:!!payer?.monthlyRecapBilling,
+        unsafe:!valid&&!empty,search:[v.id,v.date,owner?.name,payer?.name,pet?.name,v.note,v.invoiceId,...items.map(i=>i.name)].join(' ')};
+    }).sort((a,b)=>b.date.localeCompare(a.date)||String(b.v.time||'').localeCompare(a.v.time||''));
+  }
+  function emit(st,rows){
+    const api=economicDrafts(st), today=base.day();
+    for(const r of rows){
+      if(!api.canIssue(r.doc)||!Number.isSafeInteger(st.nextInvoiceSeq))throw new Error('Revisar borrador');
+      const previous=r.doc.id;
+      let id;do{id='F-'+today.slice(0,4)+'-'+st.nextInvoiceSeq++;}while(st.invoices.some(d=>d!==r.doc&&d.id===id));
+      Object.assign(r.doc,{id,date:today,operationDate:r.date,isDraft:false,documentType:'Ordinaria',status:api.settlement(r.doc),draftRef:previous,parties:base.identities(st,r.payer)});
+      r.v.invoiceId=id;r.v.status='Facturada';
+    }
+  }
+  return {...base,index,emit};
+}
+function saleRow(r,selected,action){
+  const {v,owner,payer,pet,items,date,doc,payment,monthly,kind}=r,esc=escHtml;
+  const products=items.map(i=>`${i.qty}× ${i.name}`).join(', ')||'Sin productos';
+  const status={issued:'Facturada',pending:'Borrador',empty:'Sin productos',other:'Revisar'}[kind];
+  const detail=kind==='issued'?doc.id:kind==='other'?'Comprobar vínculo':doc?.paidAmount?'Cobrado: '+fmtEuro(doc.paidAmount):'';
+  const pay=doc&&getInvoicePending(doc)?action('pay','Cobrar · '+v.id,'payments'):'';
+  const buttons=kind==='pending'?action('issue','Facturar · '+v.id,'receipt_long'):kind==='issued'?action('view','Ver factura '+doc.id,'visibility')+action('download','Descargar PDF '+doc.id,'download'):'';
+  const client=owner&&owner.id!=='walkin'?`<a class="block truncate" href="../clientes/Clientes.html?clientId=${encodeURIComponent(owner.id)}" title="${esc(owner.name)}">${esc(owner.name)}</a>`:esc(owner?.name||'Sin cliente');
+  return `<article data-sale-id="${esc(v.id)}" class="visit-row hover:bg-light-surface-container-low">
+    <input type="checkbox" aria-label="Seleccionar ${esc(v.id)}" ${selected?'checked':''}>
+    <div class="date">${esc(formatIsoDateEs(date)||v.date||'Sin fecha')}<small>${esc(v.time||'')}</small></div>
+    <button class="text-left text-light-primary font-medium hover:underline" data-sid="${esc(v.id)}"><span>${esc(v.id)}</span><small class="truncate" title="${esc(products)}">${esc(products)}</small><small class="truncate">${esc(pet?.name||'Mostrador')}</small></button>
+    <div>${client}${payer&&payer.id!==v.clientId?`<small class="truncate" title="${esc(payer.name)}">Paga: ${esc(payer.name)}</small>`:''}${monthly?'<span class="monthly"><span class="material-symbols-outlined">calendar_month</span> Mensual</span>':''}</div>
+    <div class="clinical">${payment?`<span class="text-label-sm rounded px-1.5 py-0.5 ${badgeClassFor(payment)}">${payment}</span>`:'—'}</div>
+    <span class="price">${fmtEuro(r.total)}</span>
+    <div class="bill ${kind}">${status}<small class="font-normal">${esc(detail)}</small></div>
+    <div class="actions flex justify-end gap-1">${pay}${buttons}</div>
+  </article>`;
+}
       // Editor state for full multi-line Nueva / Editar venta view
       let editingSale = null; // working copy: { id, isNew, clientId, payerClientId, petId, status, invoiceId, items: [], note }
 
@@ -3594,8 +3885,7 @@
           };
         }
         if(!existingSale){const saved=clone(editingSale);delete saved.isNew;state.sales.unshift(saved);saveState(state);}
-        selectedSaleId=editingSale.id;
-        history.replaceState(null,'','?saleId='+encodeURIComponent(selectedSaleId));
+        history.replaceState(null,'','?saleId='+encodeURIComponent(editingSale.id));
         document.getElementById('sales-list-view').hidden = true;
         document.getElementById('sale-editor-view').hidden = false;
         document.getElementById('se-feedback').hidden = true;
@@ -3697,7 +3987,7 @@
         const payer = getClientById(editingSale.payerClientId);
         const pet = editingSale.petId ? getPetById(editingSale.petId) : null;
 
-        document.getElementById('se-heading').textContent = (editingSale.isNew ? 'Nueva venta' : 'Editar venta') + ' · ' + editingSale.id;
+        document.getElementById('se-heading').textContent = (editingSale.isNew ? 'Nueva venta' : drafts.locked(editingSale)?'Venta':'Editar venta') + ' · ' + editingSale.id;
         const stBadge = document.getElementById('se-status-badge');
         stBadge.textContent = editingSale.status;
         stBadge.className = 'px-2 py-0.5 rounded-sm text-label-sm ' + badgeClassFor(editingSale.status);
@@ -3705,7 +3995,8 @@
         document.getElementById('se-client-search').value = cli.name;
         document.getElementById('se-payer-search').value = payer.name;
         document.getElementById('se-payer-diff-note').hidden = (editingSale.clientId === editingSale.payerClientId);
-        const doc=drafts.docFor(editingSale),locked=drafts.locked(editingSale);
+        const unsafe=salesBilling().index(state).find(r=>r.v.id===editingSale.id)?.unsafe;
+        const doc=unsafe?null:drafts.docFor(editingSale),locked=unsafe||drafts.locked(editingSale);
         const remove=document.getElementById('se-delete-draft-btn');remove.hidden=false;
         remove.disabled=locked||!!drafts.paid(doc);
         remove.title=remove.disabled?'No se puede eliminar una venta facturada, compartida o con cobros.':'';
@@ -3789,10 +4080,10 @@
         document.querySelectorAll('#se-client-search,#se-payer-search,#se-pet-select').forEach(el=>el.disabled=remove.disabled);
         document.getElementById('se-gen-invoice-btn').disabled=!drafts.canIssue(doc);
         document.getElementById('se-checkout-btn').disabled=!doc||!getInvoicePending(doc)||drafts.shared(doc);
-        document.getElementById('se-payment').textContent=drafts.summary(doc)||'Añade un producto para verlo en Facturación.';
+        document.getElementById('se-payment').textContent=unsafe?'Revisa el vínculo en Facturación antes de continuar.':drafts.summary(doc)||'Añade un producto para verlo en Facturación.';
         document.getElementById('se-feedback').hidden=false;
-        document.getElementById('se-feedback-msg').textContent=locked?'Venta facturada · '+editingSale.invoiceId:'Venta guardada automáticamente';
-        const link=document.getElementById('se-go-billing-link');link.hidden=!doc;
+        document.getElementById('se-feedback-msg').textContent=unsafe?'Revisar documento':locked?'Venta facturada · '+editingSale.invoiceId:'Venta guardada automáticamente';
+        const link=document.getElementById('se-go-billing-link');link.hidden=!doc&&!unsafe;if(unsafe)link.href='../facturacion/Facturacion.html';
         if(doc)link.href='../facturacion/Facturacion.html?invoiceId='+encodeURIComponent(doc.id);
       }
 
@@ -3840,67 +4131,6 @@
       document.getElementById('se-delete-draft-btn').onclick=()=>deleteSale(currentSale());
       document.getElementById('back-to-sales-btn').addEventListener('click', showListView);
 
-      function getFilteredSales() {
-        const q = document.getElementById('sale-search-input').value.trim().toLowerCase();
-        const pf = document.getElementById('sale-pet-filter').value;
-        return state.sales.filter(s => {
-          if (statusTab !== 'all' && s.status !== statusTab) return false;
-          if (pf === 'with-pet' && !s.petId) return false;
-          if (pf === 'no-pet' && s.petId) return false;
-          if (!q) return true;
-          const cli = getClientById(s.clientId);
-          const pet = s.petId ? getPetById(s.petId) : null;
-          return s.id.toLowerCase().includes(q) || cli.name.toLowerCase().includes(q) || (pet && pet.name.toLowerCase().includes(q)) || s.items.some(it => it.name.toLowerCase().includes(q));
-        });
-      }
-
-      function renderSales() {
-        const rows = getFilteredSales();
-        document.getElementById('sales-count').textContent = rows.length + (rows.length === 1 ? ' venta' : ' ventas');
-        const totalPages = Math.max(1, Math.ceil(rows.length / PAGE_SIZE));
-        if (currentPage > totalPages) currentPage = totalPages;
-        const pageRows = rows.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE);
-        if (!rows.some(s => s.id === selectedSaleId) && rows[0]) selectedSaleId = rows[0].id;
-
-        const list = document.getElementById('sales-list');
-        list.innerHTML = pageRows.length ? pageRows.map(s => {
-          const cli = getClientById(s.clientId);
-          const pet = s.petId ? getPetById(s.petId) : null;
-          const tot = calcInvoiceBreakdown(s.items).total;
-          const sel = s.id === selectedSaleId;
-          return `<button type="button" data-sid="${s.id}" class="sale-row w-full text-left grid grid-cols-1 xl:grid-cols-[106px_96px_minmax(0,1fr)_minmax(0,1fr)_88px_136px] gap-gutter-sm px-gutter-md py-gutter-sm items-center transition-colors ${sel ? 'bg-light-secondary-container/45' : 'hover:bg-light-surface-container-low/70'}">
-            <span class="font-mono text-label-md text-light-on-surface">${escHtml(s.id)}</span>
-            <span class="font-mono text-label-sm text-light-outline">${escHtml(s.date)}</span>
-            <div class="min-w-0">
-              <p class="text-body-sm font-medium text-light-on-surface truncate">${escHtml(cli.name)}</p>
-              <p class="text-label-sm text-light-outline truncate">${pet ? escHtml(pet.name) : 'Mostrador'}</p>
-            </div>
-            <p class="text-body-sm text-light-on-surface-variant truncate">${escHtml(s.items.map(i => i.qty + '× ' + i.name).join(', '))}</p>
-            <span class="font-mono text-label-lg text-right text-light-primary">${fmtEuro(tot)}</span>
-            <div class="xl:text-right"><span class="inline-flex px-2 py-0.5 rounded-sm text-label-sm ${badgeClassFor(s.status)}">${escHtml(s.status)}</span></div>
-          </button>`;
-        }).join('') : '<div class="p-gutter-xl text-center text-body-sm text-light-outline">Sin ventas para este filtro.</div>';
-
-        list.querySelectorAll('.sale-row').forEach(btn => {
-          btn.addEventListener('click', () => { selectedSaleId = btn.dataset.sid; renderSales(); });
-        });
-
-        const pag = document.getElementById('sales-pagination');
-        const start = rows.length ? (currentPage - 1) * PAGE_SIZE + 1 : 0;
-        const end = Math.min(rows.length, currentPage * PAGE_SIZE);
-        pag.innerHTML = `
-          <span>Mostrando ${start}–${end} de ${rows.length}</span>
-          <div class="flex items-center gap-1">
-            <button type="button" id="sale-prev" ${currentPage <= 1 ? 'disabled' : ''} class="h-7 px-2 rounded border border-light-outline-variant bg-light-surface-container-lowest disabled:opacity-40">Anterior</button>
-            <span class="px-2 font-mono text-label-sm">${currentPage}/${totalPages}</span>
-            <button type="button" id="sale-next" ${currentPage >= totalPages ? 'disabled' : ''} class="h-7 px-2 rounded border border-light-outline-variant bg-light-surface-container-lowest disabled:opacity-40">Siguiente</button>
-          </div>
-        `;
-        document.getElementById('sale-prev')?.addEventListener('click', () => { if (currentPage > 1) { currentPage--; renderSales(); } });
-        document.getElementById('sale-next')?.addEventListener('click', () => { if (currentPage < totalPages) { currentPage++; renderSales(); } });
-        renderSaleDetail();
-      }
-
       function saveSale(s,next){
         if(drafts.locked(s)||!drafts.fresh())return;
         const paid=drafts.paid(drafts.docFor(s));
@@ -3917,132 +4147,226 @@
       function deleteSale(s){
         if(drafts.locked(s)||drafts.paid(drafts.docFor(s))||!confirm('¿Eliminar la venta '+s.id+' y devolver sus productos al almacén?'))return;
         if(!saveSale(s,{...s,items:[]}))return;
-        state.sales=state.sales.filter(item=>item!==s);selectedSaleId=state.sales[0]?.id||null;
+        state.sales=state.sales.filter(item=>item!==s);
         saveState(state);showListView();
       }
 
-      function renderSaleDetail() {
-        const s = state.sales.find(x => x.id === selectedSaleId) || state.sales[0];
-        const panel = document.getElementById('sale-detail-panel');
-        if (!s) {
-          panel.innerHTML = '<p class="text-body-sm text-light-outline">Sin ventas registradas.</p>';
-          return;
-        }
-        const cli = getClientById(s.clientId);
-        const pet = s.petId ? getPetById(s.petId) : null;
-        const br = calcInvoiceBreakdown(s.items);
-        const editable = !drafts.locked(s),doc=drafts.docFor(s);
-
-        panel.innerHTML = `
-          <div class="flex items-start justify-between gap-2">
-            <div>
-              <p class="font-mono text-label-sm text-light-outline">${escHtml(s.id)} · ${escHtml(s.date)} ${escHtml(s.time)}</p>
-              <h2 class="font-headline text-headline-md text-light-on-surface mt-0.5">${escHtml(cli.name)}</h2>
-              ${pet ? '<p class="text-label-md text-light-outline">Mascota: ' + escHtml(pet.name) + '</p>' : ''}
-            </div>
-            <span class="px-2 py-0.5 rounded-sm text-label-sm ${badgeClassFor(s.status)}">${escHtml(s.status)}</span>
-          </div>
-
-          <div class="p-gutter-sm rounded bg-light-surface-container-low border border-light-outline-variant">
-            <label for="sale-payer-sel" class="block text-label-sm text-light-outline mb-1">Cliente pagador (puede diferir del cliente/propietario)</label>
-            <select id="sale-payer-sel" class="w-full h-8 px-2 rounded bg-light-surface-container-lowest border border-light-outline-variant text-body-sm">
-              ${[...state.clients].sort((a, b) => a.name.localeCompare(b.name, 'es')).map(c => `<option value="${c.id}" ${(s.payerClientId || s.clientId) === c.id ? 'selected' : ''}>${escHtml(c.name)}</option>`).join('')}
-              <option value="walkin" ${(s.payerClientId || s.clientId) === 'walkin' ? 'selected' : ''}>Cliente de paso (Mostrador)</option>
-            </select>
-          </div>
-
-          <div class="space-y-gutter-xs border-t border-light-outline-variant pt-gutter-md">
-            <div class="flex items-center justify-between">
-              <h3 class="text-title-md text-light-on-surface">Conceptos (${s.items.length})</h3>
-              ${editable ? '<button type="button" id="open-full-sale-editor-btn" class="text-label-sm text-light-primary hover:underline inline-flex items-center gap-0.5"><span class="material-symbols-outlined text-[14px]">open_in_full</span><span>Abrir vista completa</span></button>' : ''}
-            </div>
-            <div class="divide-y divide-light-outline-variant border border-light-outline-variant rounded overflow-hidden">
-              ${s.items.map((it, idx) => `<div class="px-gutter-sm py-gutter-xs flex items-center justify-between gap-2 text-body-sm">
-                <div class="min-w-0">
-                  <p class="text-light-on-surface truncate">${escHtml(it.name)}</p>
-                  <p class="text-label-sm font-mono text-light-outline">${it.qty} × ${fmtEuro(it.pvp)} · IVA ${it.iva}%</p>
-                </div>
-                <div class="flex items-center gap-1.5 shrink-0">
-                  <span class="font-mono font-semibold">${fmtEuro(it.qty * it.pvp)}</span>
-                  ${editable ? `<button type="button" data-del-line="${idx}" class="text-light-outline hover:text-status-cancelled-fg"><span class="material-symbols-outlined text-[16px]">delete</span></button>` : ''}
-                </div>
-              </div>`).join('')}
-            </div>
-            ${editable ? `<form id="sale-add-line-form" class="flex gap-gutter-xs pt-gutter-xs">
-              <select id="sale-add-prod" class="min-w-0 flex-1 h-8 px-2 rounded bg-light-surface-container-low border border-light-outline-variant text-body-sm">
-                ${state.products.map(p => `<option value="${p.id}">${escHtml(p.name)} (${fmtEuro(p.pvp)})</option>`).join('')}
-              </select>
-              <button type="submit" class="h-8 px-2.5 rounded border border-light-outline-variant text-label-md text-light-primary hover:bg-light-surface-container-low shrink-0">+ Añadir</button>
-            </form>` : ''}
-          </div>
-
-          <div class="p-gutter-md rounded bg-light-surface-container-low border border-light-outline-variant space-y-1 text-body-sm">
-            ${br.base10 > 0 ? `<div class="flex justify-between"><span class="text-light-outline">Base / IVA 10%</span><span class="font-mono">${fmtEuro(br.base10)} / ${fmtEuro(br.iva10)}</span></div>` : ''}
-            ${br.base21 > 0 ? `<div class="flex justify-between"><span class="text-light-outline">Base / IVA 21%</span><span class="font-mono">${fmtEuro(br.base21)} / ${fmtEuro(br.iva21)}</span></div>` : ''}
-            <div class="flex justify-between items-center pt-1 border-t border-light-outline-variant">
-              <span class="text-title-md">Total IVA incluido</span>
-              <span class="font-mono text-headline-md text-light-primary">${fmtEuro(br.total)}</span>
-            </div>
-          </div>
-
-          <div class="space-y-gutter-xs pt-gutter-xs">
-            <p class="text-label-md">${drafts.summary(doc)||'Sin productos'}</p>
-            ${editable ? `<div class="grid gap-gutter-xs">
-              <button type="button" id="sale-gen-invoice-btn" class="h-9 rounded border border-light-primary text-label-md text-light-primary hover:bg-light-secondary-container/40">Generar factura</button>
-            </div>` : ''}
-            <button type="button" id="sale-checkout-btn" class="w-full h-10 rounded bg-light-primary text-light-on-primary text-label-lg hover:bg-light-primary-container flex items-center justify-center gap-1.5">
-              <span class="material-symbols-outlined text-[18px]">payments</span>
-              <span>Cobrar ahora</span>
-            </button>
-            <button type="button" id="sale-delete-btn" class="w-full h-8 rounded border border-light-outline-variant text-label-md text-status-cancelled-fg hover:bg-status-cancelled-bg inline-flex items-center justify-center gap-1">
-              <span class="material-symbols-outlined text-[16px]">delete</span><span>Eliminar venta</span>
-            </button>
-            ${s.invoiceId ? `<a href="../facturacion/Facturacion.html?invoiceId=${s.invoiceId}" class="w-full h-8 rounded border border-light-outline-variant text-label-md text-light-on-surface-variant hover:bg-light-surface-container-low inline-flex items-center justify-center gap-1">
-              <span class="material-symbols-outlined text-[16px]">receipt_long</span><span>Ver en Facturación (${escHtml(s.invoiceId)})</span>
-            </a>` : ''}
-          </div>
-        `;
-
-        document.getElementById('open-full-sale-editor-btn')?.addEventListener('click', () => showEditorView(s));
-        const change=fn=>{const next=clone(s);fn(next);saveSale(s,next);renderSales();};
-        const payerSelect=document.getElementById('sale-payer-sel');
-        if(payerSelect){payerSelect.disabled=!editable||!!drafts.paid(doc);payerSelect.onchange=e=>change(n=>n.payerClientId=e.target.value);}
-        panel.querySelectorAll('[data-del-line]').forEach(btn => {
-          btn.addEventListener('click', () => {
-            change(n=>n.items.splice(Number(btn.dataset.delLine),1));
-          });
-        });
-        document.getElementById('sale-add-line-form')?.addEventListener('submit', (e) => {
-          e.preventDefault();
-          const prod = state.products.find(p => p.id === document.getElementById('sale-add-prod').value);
-          if (!prod) return;
-          change(n=>{const item=n.items.find(i=>i.prodId===prod.id && i.pvp===prod.pvp && i.iva===prod.iva);
-            if(item)item.qty++;else n.items.push({prodId:prod.id,name:prod.name,qty:1,pvp:prod.pvp,iva:prod.iva});});
-        });
-        const emit=document.getElementById('sale-gen-invoice-btn');
-        if(emit){emit.disabled=!drafts.canIssue(doc);emit.onclick=()=>drafts.issue(doc,renderSales);}
-        const remove=document.getElementById('sale-delete-btn');remove.disabled=!editable||!!drafts.paid(doc);remove.onclick=()=>deleteSale(s);
-        const pay=document.getElementById('sale-checkout-btn');pay.disabled=!doc||!getInvoicePending(doc)||drafts.shared(doc);pay.onclick=()=>drafts.checkout(doc,renderSales);
-      }
-
       document.getElementById('new-sale-btn').addEventListener('click', () => showEditorView(null));
+      const renderSales=(function consultationsView(sales=false) {
+  const $=id=>document.getElementById(id), billing=sales?salesBilling():consultationBilling(), esc=escHtml;
+  const prefix=sales?'sale':'consultation', field=name=>$(prefix+'-'+name), association=$('sale-pet-filter');
+  const from=field('date-from'), to=field('date-to'), query=$(sales?'sale-search-input':'consultation-search');
+  const status=field('status-filter'), mode=$('mode'), list=$(prefix+'s-list'), all=$('select-all');
+  const notice=msg=>{ $('notice').textContent=msg; $('notice').hidden=!msg; };
+  const showPdf=consultationPdf(billing,notice);
+  const norm=s=>String(s??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
+  const terms=s=>norm(s).split(/\s+/).filter(Boolean);
+  const matches=(text,words)=>words.every(w=>text.includes(w));
+  const icon=text=>`<span aria-hidden="true" class="material-symbols-outlined">${text}</span>`;
+  const selected=new Set(), size=12;
+  let page=1, card='all', range='', rows=[], results=[], lookup;
+  function updateIndex(){
+    rows=billing.index(state);
+    lookup=new Map(rows.map(r=>[r.v.id,r]));
+    for(const r of rows){
+      if(sales){r.search=norm(r.search);continue;}
+      const {v,pet,owner,payer,doc}=r;
+      r.search=norm([v.id,v.date,v.type,v.reason,v.diagnosis,v.treatment,v.vet,v.status,v.billingStatus,pet?.name,owner?.name,payer?.name,doc?.id,...r.items.map(i=>i.desc)].join(' '));
+    }
+  }
+  updateIndex();
 
-      document.querySelectorAll('.sale-tab-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
-          statusTab = btn.dataset.stab; currentPage = 1;
-          document.querySelectorAll('.sale-tab-btn').forEach(b => {
-            const on = b === btn;
-            b.className = on
-              ? 'sale-tab-btn pb-gutter-sm border-b-2 border-light-primary text-light-primary text-label-lg'
-              : 'sale-tab-btn pb-gutter-sm border-b-2 border-transparent text-light-on-surface-variant text-label-lg';
-          });
-          renderSales();
-        });
-      });
-      document.getElementById('sale-search-input').addEventListener('input', () => { currentPage = 1; renderSales(); });
-      document.getElementById('sale-pet-filter').addEventListener('change', () => { currentPage = 1; renderSales(); });
+  // Resultados acotados, texto libre hasta elegir, ID exacto después de elegir.
+  function finder(kind,records){
+    const input=sales&&kind==='pet'?$('sale-pet-search'):field(kind+'-filter'), box=$(kind+'-hits');
+    const choices=new Map(records.map(rec=>[rec.id,{...rec,search:norm([rec.name,rec.detail,rec.extra].join(' '))}]));
+    let id='',hits=[],active=-1;
+    function close(){box.hidden=true;input.setAttribute('aria-expanded','false');input.removeAttribute('aria-activedescendant');active=-1;}
+    function open(){
+      close();const words=terms(input.value);if(!words.length || id)return;
+      hits=[];
+      for(const entry of choices.values()){
+        if(matches(entry.search,words)) hits.push(entry);
+        if(hits.length===8)break;
+      }
+      box.innerHTML=hits.map((h,i)=>`<button role="option" id="${kind}-hit-${i}" data-hit="${i}" tabindex="-1"><b>${esc(h.name)}</b><small>${esc(h.detail)}</small></button>`).join('') || '<small class="p-2">Sin coincidencias</small>';
+      box.hidden=false;input.setAttribute('aria-expanded','true');
+    }
+    function choose(i){ const h=hits[i]; if(!h)return;id=h.id;input.value=h.name;close();changeFilters(); }
+    input.oninput=()=>{id='';open();changeFilters();};input.onfocus=open;input.onblur=close;
+    input.onkeydown=e=>{
+      if(e.key==='Escape' && !box.hidden){e.preventDefault();close();}
+      if(e.key==='Enter' && active>=0){e.preventDefault();choose(active);}
+      if(!['ArrowDown','ArrowUp'].includes(e.key))return;
+      if(box.hidden)open(); if(box.hidden || !hits.length)return;
+      e.preventDefault();active=(active+(e.key==='ArrowDown'?1:-1)+hits.length)%hits.length;
+      Array.from(box.children).forEach((el,i)=>el.setAttribute('aria-selected',String(i===active)));
+      input.setAttribute('aria-activedescendant',box.children[active].id);box.children[active].scrollIntoView({block:'nearest'});
+    };
+    box.onmousedown=e=>e.preventDefault();
+    box.onclick=e=>{const el=e.target.closest('[data-hit]');if(el)choose(Number(el.dataset.hit));};
+    return {clear(){input.value='';id='';close();},filter(){
+      const words=terms(input.value);
+      return key=>id ? key===id : matches(choices.get(key)?.search || '',words);
+    }};
+  }
+  const clients=new Map(state.clients.map(c=>[c.id,c]));
+  const petFinder=finder('pet',state.pets.map(p=>({id:p.id,name:p.name,detail:[p.species,clients.get(p.clientId)?.name,p.chip].filter(Boolean).join(' · ')})));
+  const clientFinder=finder('client',(sales?[getClientById('walkin'),...state.clients]:state.clients).map(c=>({id:c.id,name:c.name,detail:[c.phone,c.dni].filter(Boolean).join(' · '),extra:[c.phone2,...[c.phone,c.phone2,c.dni].map(s=>String(s||'').replace(/\W/g,''))].join(' ')})));
+  function changeFilters(){page=1;selected.clear();notice('');render();}
+  if(association)association.onchange=changeFilters;
+  for(const field of [from,to,query,mode,status])field.oninput=()=>{if(field===from||field===to)range='';changeFilters();};
+  field('reset').onclick=()=>{
+    from.value=to.value=query.value=mode.value=status.value=range=''; card='all';
+    if(association)association.value='';
+    petFinder.clear();clientFinder.clear();changeFilters();
+  };
+  const ranges=document.querySelectorAll('#filters [data-range]');
+  for(const b of ranges)b.onclick=()=>{
+    const a=new Date(),z=new Date(a);range=b.dataset.range;
+    if(range==='yesterday'){a.setDate(a.getDate()-1);z.setTime(+a);}
+    if(range==='week'){a.setDate(a.getDate()-(a.getDay()+6)%7);z.setTime(+a);z.setDate(z.getDate()+6);}
+    if(range==='month'){a.setDate(1);z.setMonth(z.getMonth()+1,0);}
+    from.value=billing.day(a);to.value=billing.day(z);changeFilters();
+  };
+  field('summary').onclick=e=>{const b=e.target.closest('[data-card]');if(b){card=b.dataset.card;changeFilters();}};
+  function summary(filtered){
+    const groups=sales?[['all','Todas las ventas'],['pending','Borradores para facturar'],['issued','Facturadas'],['other','Revisar']]:[['all','Todas las consultas'],['pending','Borradores para facturar'],['issued','Facturadas'],['free','Sin cargo']];
+    field('summary').innerHTML=groups.map(([key,label])=>{
+      const subset=key==='all'?filtered:filtered.filter(r=>r.kind===key);
+      const total=subset.reduce((s,r)=>s+(r.kind==='free'?0:r.total),0);
+      return `<button class="box" data-card="${key}" aria-pressed="${card===key}"><span>${label}</span><strong>${subset.length}</strong><small>${fmtEuro(total)}</small></button>`;
+    }).join('');
+  }
+  function action(key,description,symbol){
+    return `<button class="btn ${key==='issue'?'primary':''}" data-${key} title="${esc(description)}" aria-label="${esc(description)}">${icon(symbol)}</button>`;
+  }
+  function rowHtml(r){
+    if(sales)return saleRow(r,selected.has(r.v.id),action);
+    const {v,owner,payer,pet,monthly,doc,kind,reason}=r;
+    const label=kind==='issued'?'Facturada':kind==='free'?'Sin cargo':doc?.isDraft || v.billingStatus==='Borrador'?'Borrador':'Revisar';
+    const detail=kind==='issued'?[doc.id,doc.status==='Anulada'?'Anulada':doc.documentType==='Recapitulativa'?'Mensual':''].filter(Boolean).join(' · '):doc?.paidAmount>0?'Cobrado: '+fmtEuro(doc.paidAmount):kind==='other'&&reason!=='Consulta sin finalizar'?reason:'';
+    const buttons=kind==='pending'?action('issue','Facturar · '+(pet?.name||v.id),'receipt_long'):
+      kind==='issued'?action('view','Ver factura '+doc.id,'visibility')+action('download','Descargar PDF '+doc.id,'download'):'';
+    const petText=[pet?.name,pet?.species].filter(Boolean).join(' · ');
+    return `<article data-visit-id="${esc(v.id)}" class="visit-row hover:bg-light-surface-container-low">
+      <input type="checkbox" aria-label="Seleccionar ${esc(pet?.name)} · ${esc(v.id)}" ${selected.has(v.id)?'checked':''}>
+      <div class="date">${esc(formatIsoDateEs(r.date)||v.date||'Sin fecha')}<small>${esc(v.time)}</small></div>
+      <a data-open-consultation href="../consulta-visita/ConsultaVisita.html?visitId=${encodeURIComponent(v.id)}&from=consultas" class="block text-light-primary font-medium" title="${esc(v.reason || v.diagnosis || v.type)}"><span class="block truncate">${esc(v.type || 'Consulta / Visita')}</span><small class="truncate">${esc(petText||'Sin mascota')}</small><small class="truncate">${esc(v.reason || v.diagnosis)}</small></a>
+      <div><a class="block truncate" title="${esc(owner?.name)}" href="../clientes/Clientes.html?clientId=${encodeURIComponent(v.clientId)}">${esc(owner?.name||'Sin cliente')}</a>${payer && payer.id!==v.clientId?`<small title="${esc(payer.name)}" class="truncate">Paga: ${esc(payer.name)}</small>`:''}${monthly?`<span class="monthly" title="Facturación recapitulativa mensual">${icon('calendar_month')} Mensual</span>`:''}</div>
+      <span class="clinical text-label-sm justify-self-start rounded px-1.5 py-0.5 ${badgeClassFor(v.status||'')}">${esc(v.status||'Sin estado')}</span>
+      <span class="price">${fmtEuro(kind==='free'?0:r.total)}</span>
+      <div class="bill ${kind}" data-invoice-status>${label}<small class="font-normal">${esc(detail)}</small></div>
+      <div class="actions flex justify-end gap-1">${buttons}</div>
+    </article>`;
+  }
+  function render(){
+    const petOk=petFinder.filter(),clientOk=clientFinder.filter(),words=terms(query.value);
+    const filtered=rows.filter(r=> (!from.value || r.date>=from.value) && (!to.value || r.date && r.date<=to.value)
+      && (!mode.value || r.monthly===(mode.value==='monthly')) && (!status.value || status.value===(sales?r.payment:r.v.status))
+      && (!association?.value || !!r.v.petId===(association.value==='with'))
+      && petOk(r.v.petId) && (clientOk(r.v.clientId)||clientOk(r.payer?.id)) && matches(r.search,words));
+    summary(filtered);
+    results=card==='all'?filtered:filtered.filter(r=>r.kind===card);
+    for(const b of ranges)b.setAttribute('aria-pressed',String(range===b.dataset.range));
+    field('filter-note').hidden=!(from.value && to.value && from.value>to.value);
+    const n=results.length,pages=Math.max(1,Math.ceil(n/size));page=Math.min(pages,Math.max(1,page));
+    const start=(page-1)*size;
+    list.innerHTML=results.slice(start,start+size).map(rowHtml).join('');
+    $(prefix+'s-empty').hidden=!!n;
+    field('pagination-count').textContent=n?`Mostrando ${start+1}–${Math.min(n,start+size)} de ${n}`:'Mostrando 0 de 0';
+    field('page').textContent=`${page} / ${pages}`;
+    field('next').disabled=page===pages;field('previous').disabled=page===1;
+    selectionBar();
+  }
+  field('previous').onclick=()=>{page--;render();};field('next').onclick=()=>{page++;render();};
+  const chosen=()=>[...selected].map(id=>lookup.get(id)).filter(Boolean);
+  const documents=()=>chosen().filter(r=>r.kind==='issued').map(r=>r.doc);
+  function selectionBar(){
+    const count=results.filter(r=>selected.has(r.v.id)).length;
+    all.checked=!!count && count===results.length;all.indeterminate=!!count && !all.checked;all.disabled=!results.length;
+    $('select-label').textContent=`Seleccionar todo (${results.length})`;
+    $('batch').hidden=!selected.size;
+    const ready=chosen().filter(r=>r.kind==='pending').length;
+    const files=new Set(documents().map(d=>d.id)).size;
+    $('selected-count').textContent=`${selected.size} seleccionadas`+(count<selected.size?` · ${selected.size-count} fuera del filtro`:'');
+    $('batch-issue').textContent=`Facturar (${ready})`;$('batch-issue').disabled=!ready;
+    $('batch-download').textContent=`Descargar (${files})`;$('batch-download').disabled=!files;
+  }
+  all.onchange=()=>{selected.clear();if(all.checked)results.forEach(r=>selected.add(r.v.id));render();};
+  $('clear-selection').onclick=()=>{selected.clear();render();};
+  list.onchange=e=>{
+    if(!e.target.matches('input[type=checkbox]'))return;
+    const id=e.target.closest('article').dataset[sales?'saleId':'visitId'];
+    if(e.target.checked)selected.add(id);else selected.delete(id);selectionBar();
+  };
+  list.onclick=e=>{
+    const b=e.target.closest('button');if(!b)return;
+    const r=lookup.get(b.closest('article').dataset[sales?'saleId':'visitId']);
+    if(sales&&b.hasAttribute('data-sid'))return showEditorView(r.v);
+    if(sales&&b.hasAttribute('data-pay'))return drafts.checkout(r.doc,refresh);
+    if(b.hasAttribute('data-issue'))requestIssue([r]);
+    else showPdf([r.doc],b.hasAttribute('data-view'));
+  };
+  $('batch-download').onclick=()=>showPdf(documents());
+  $('batch-issue').onclick=()=>requestIssue(chosen());
 
-      renderSales();
+  const modal=$('monthly-dialog'), remember=$('remember-monthly');
+  const sessionKey=drafts.keyFor;
+  function requestIssue(requested){
+    const ready=requested.filter(r=>r.kind==='pending');
+    if(!ready.length)return;
+    const warnings=new Map();
+    for(const r of ready){
+      if(!r.monthly || sessionStorage.getItem(sessionKey(r.payer.id))==='yes')continue;
+      const group=warnings.get(r.payer.id)||{name:r.payer.name,count:0};group.count++;warnings.set(r.payer.id,group);
+    }
+    if(!warnings.size)return issue(ready);
+    $('monthly-list').innerHTML=[...warnings.values()].map(g=>`<li><strong>${esc(g.name)}</strong> · ${g.count} ${sales?(g.count===1?'venta':'ventas'):(g.count===1?'consulta':'consultas')}</li>`).join('');
+    $('remember-label').textContent=`No volver a avisar para ${warnings.size===1?'este cliente':'estos clientes'} durante esta sesión.`;
+    remember.checked=false;
+    const ordinary=ready.filter(r=>!r.monthly);
+    $('exclude-monthly').hidden=!ordinary.length;
+    $('exclude-monthly').textContent=`Solo ordinarias (${ordinary.length})`;
+    $('cancel-monthly').onclick=()=>modal.close();
+    $('exclude-monthly').onclick=()=>{
+      modal.close();
+      if(issue(ordinary)){
+        for(const r of ready)if(r.monthly)selected.delete(r.v.id);
+        render();
+      }
+    };
+    $('issue-monthly').onclick=()=>{
+      modal.close();
+      if(issue(ready) && remember.checked)for(const id of warnings.keys())sessionStorage.setItem(sessionKey(id),'yes');
+    };
+    modal.showModal();
+  }
+  function issue(ready){
+    // Revalidar los vínculos y el importe antes de escribir, incluso tras dejar un diálogo abierto.
+    try {
+      const raw=localStorage.getItem(STORAGE_KEY), next=JSON.parse(raw);
+      const fresh=new Map(billing.index(next).map(r=>[r.v.id,r]));
+      const actual=ready.map(r=>fresh.get(r.v.id));
+      const signature=r=>JSON.stringify([r.v.id,r.v.petId,r.v.clientId,r.date,r.payer?.id,r.monthly,r.doc?.id,r.items,r.doc?.paidAmount,r.doc?.items]);
+      if(actual.some((r,i)=>r?.kind!=='pending'||signature(r)!==signature(ready[i]))){
+        Object.assign(state,next);updateIndex();changeFilters();notice('Los datos han cambiado. Revisa la selección antes de facturar.');return false;
+      }
+      billing.emit(next,actual);
+      if(raw!==localStorage.getItem(STORAGE_KEY))throw new Error('conflicto');
+      localStorage.setItem(STORAGE_KEY,JSON.stringify(next));
+      Object.assign(state,next);updateIndex();
+    } catch {notice('No se pudo guardar la facturación. Recarga la vista y revisa los datos.');return false;}
+    if(card==='pending')for(const r of ready)selected.add(r.v.id);
+    render();
+    const doc=lookup.get(ready[0].v.id).doc;
+    notice(ready.length===1?`Factura ${doc.id} emitida · ${drafts.summary(doc)}`:`${ready.length} facturas emitidas. Se han conservado los cobros.`);
+    return true;
+  }
+  function refresh(){updateIndex();selected.clear();notice('');render();}
+  render();
+  return refresh;
+})(true);
       const requestedSale=state.sales.find(s=>s.id===new URLSearchParams(location.search).get('saleId'));
       if(requestedSale)showEditorView(requestedSale);
     </script>

@@ -16,6 +16,13 @@
 - La venta se registra al crearla y su documento aparece con el primer producto. Las líneas, cantidades y el pagador se actualizan desde el origen. Con cobros se protege el titular y no se admite reducir el total por debajo de lo abonado. Eliminar una venta sin emitir ni cobrar retira el borrador y repone unidades.
 - Facturación remite al origen; los borradores compartidos se desglosan desde Consultas. La migración preserva los documentos anteriores y separa el material de mostrador identificado del lote clínico de ejemplo. Prueba: `node scripts/test-auto-drafts.mjs`.
 
+## Ventas · listado unificado · 22 dic 2026
+
+- El listado ocupa el ancho disponible y reutiliza el estilo, filtros combinables, selección y paginación de Consultas. Se filtra por fechas inclusivas, mascota asociada/mostrador, mascota y cliente/pagador mediante buscadores acotados, texto libre (venta, producto y factura), estado de cobro y modalidad de facturación. Las tarjetas resumen Todas, Borradores, Facturadas y Revisar.
+- Pulsar el número de venta abre el editor existente. El listado permite cobrar sin emitir; distingue el estado del documento del cobro parcial/total y ofrece ver/descargar la factura existente. Seleccionar todo abarca los filtros entre páginas; las facturas emitidas se descargan en PDF o ZIP, sin duplicados. Las recapitulativas del pagador requieren una advertencia y pueden excluirse del lote ordinario.
+- Se marcan `Revisar` las relaciones ausentes, compartidas, duplicadas o discordantes entre venta y factura; no se ofrecen acciones de emisión, cobro ni descarga que puedan duplicar o atribuir un documento de otra operación. No se modifican los registros existentes.
+- `node scripts/test-sales.mjs` verifica filtros, paginación multi-página, editor, cobro parcial, emisión mensual, PDF/ZIP, casos ambiguos y anchuras 1100–1440 px. También se adaptó `test-auto-drafts.mjs` al acceso por fila.
+
 ## Consultas · 22 dic 2026
 
 - Se añade `Consultas` al menú principal entre `Hospitalización` y `Ventas`, y como pantalla de listado completa (sin panel lateral) para conservar espacio en la tabla.

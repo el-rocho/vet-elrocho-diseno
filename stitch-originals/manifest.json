@@ -3,7 +3,7 @@
     "id": "16590354596508879268",
     "title": "Gestión Clínica Veterinaria"
   },
-  "syncedAt": "2026-12-22T18:57:14.951Z",
+  "syncedAt": "2026-12-22T20:26:48.720Z",
   "screens": [
     {
       "index": 1,
@@ -64,9 +64,9 @@
       "title": "Ventas — VetElRocho",
       "id": "node_7500900841984800813",
       "file": "screens/ventas/Ventas.html",
-      "etag": "\"970c1e29d47e800f0df3aafe5243c2f8deac32cf040ec9e08cdbff3b1a0bf4f8\"",
-      "updateTime": "2026-12-22T18:14:27.419773Z",
-      "sizeBytes": 361905
+      "etag": "\"926a0a45ce0c094c5eeb0b3570da7f40c316dd03191679106364fe1c29fdf0ed\"",
+      "updateTime": "2026-12-22T20:24:38.361332Z",
+      "sizeBytes": 386157
     },
     {
       "index": 8,
@@ -222,9 +222,9 @@
       "index": 25,
       "id": "node_4517114344969443931",
       "file": "screens/consultas/Consultas.html",
-      "etag": "\"7a429425a90c092a4a8a0dc84b425988af7df971ef9a877facc52d257a2dd219\"",
-      "updateTime": "2026-12-22T18:56:54.588333Z",
-      "sizeBytes": 335290
+      "etag": "\"63dd5cb9cd7215e9d28b0997b0a266f886ee069e7ef9308359001be54f8a4829\"",
+      "updateTime": "2026-12-22T20:24:34.927243Z",
+      "sizeBytes": 336178
     }
   ],
   "designSystem": [

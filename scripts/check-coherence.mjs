@@ -17,7 +17,7 @@ const activeMap = {
   "HistorialClinico.html": { active: "Mascotas", rail: "340px" },
   "Clientes.html": { active: "Clientes", rail: "380px" },
   "Mascotas.html": { active: "Mascotas", rail: "380px" },
-  "Ventas.html": { active: "Ventas", rail: "380px" },
+  "Ventas.html": { active: "Ventas", rail: "340px" },
   "Facturacion.html": { active: "Facturación", rail: "380px" },
   "Medicamentos.html": { active: "Medicamentos", rail: "380px" },
   "Productos.html": { active: "Productos", rail: "380px" },

@@ -13,7 +13,7 @@ const screens = [
   { file: "screens/historial-clinico/HistorialClinico.html", expectedActive: "Mascotas", expectedRail: "340px" },
   { file: "screens/clientes/Clientes.html", expectedActive: "Clientes", expectedRail: "380px" },
   { file: "screens/mascotas/Mascotas.html", expectedActive: "Mascotas", expectedRail: "380px" },
-  { file: "screens/ventas/Ventas.html", expectedActive: "Ventas", expectedRail: "380px" },
+  { file: "screens/ventas/Ventas.html", expectedActive: "Ventas", expectedRail: "340px" },
   { file: "screens/facturacion/Facturacion.html", expectedActive: "Facturación", expectedRail: "380px" },
   { file: "screens/medicamentos/Medicamentos.html", expectedActive: "Medicamentos", expectedRail: "380px" },
   { file: "screens/productos/Productos.html", expectedActive: "Productos", expectedRail: "380px" },

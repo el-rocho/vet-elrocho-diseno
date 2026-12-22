@@ -1,7 +1,8 @@
-export function consultationsView() {
-  const $=id=>document.getElementById(id), billing=consultationBilling(), esc=escHtml;
-  const from=$('consultation-date-from'), to=$('consultation-date-to'), query=$('consultation-search');
-  const status=$('consultation-status-filter'), mode=$('mode'), list=$('consultations-list'), all=$('select-all');
+export function consultationsView(sales=false) {
+  const $=id=>document.getElementById(id), billing=sales?salesBilling():consultationBilling(), esc=escHtml;
+  const prefix=sales?'sale':'consultation', field=name=>$(prefix+'-'+name), association=$('sale-pet-filter');
+  const from=field('date-from'), to=field('date-to'), query=$(sales?'sale-search-input':'consultation-search');
+  const status=field('status-filter'), mode=$('mode'), list=$(prefix+'s-list'), all=$('select-all');
   const notice=msg=>{ $('notice').textContent=msg; $('notice').hidden=!msg; };
   const showPdf=consultationPdf(billing,notice);
   const norm=s=>String(s??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
@@ -14,6 +15,7 @@ export function consultationsView() {
     rows=billing.index(state);
     lookup=new Map(rows.map(r=>[r.v.id,r]));
     for(const r of rows){
+      if(sales){r.search=norm(r.search);continue;}
       const {v,pet,owner,payer,doc}=r;
       r.search=norm([v.id,v.date,v.type,v.reason,v.diagnosis,v.treatment,v.vet,v.status,v.billingStatus,pet?.name,owner?.name,payer?.name,doc?.id,...r.items.map(i=>i.desc)].join(' '));
     }
@@ -22,7 +24,7 @@ export function consultationsView() {
 
   // Resultados acotados, texto libre hasta elegir, ID exacto después de elegir.
   function finder(kind,records){
-    const input=$(`consultation-${kind}-filter`), box=$(kind+'-hits');
+    const input=sales&&kind==='pet'?$('sale-pet-search'):field(kind+'-filter'), box=$(kind+'-hits');
     const choices=new Map(records.map(rec=>[rec.id,{...rec,search:norm([rec.name,rec.detail,rec.extra].join(' '))}]));
     let id='',hits=[],active=-1;
     function close(){box.hidden=true;input.setAttribute('aria-expanded','false');input.removeAttribute('aria-activedescendant');active=-1;}
@@ -56,11 +58,13 @@ export function consultationsView() {
   }
   const clients=new Map(state.clients.map(c=>[c.id,c]));
   const petFinder=finder('pet',state.pets.map(p=>({id:p.id,name:p.name,detail:[p.species,clients.get(p.clientId)?.name,p.chip].filter(Boolean).join(' · ')})));
-  const clientFinder=finder('client',state.clients.map(c=>({id:c.id,name:c.name,detail:[c.phone,c.dni].filter(Boolean).join(' · '),extra:[c.phone2,...[c.phone,c.phone2,c.dni].map(s=>String(s||'').replace(/\W/g,''))].join(' ')})));
+  const clientFinder=finder('client',(sales?[getClientById('walkin'),...state.clients]:state.clients).map(c=>({id:c.id,name:c.name,detail:[c.phone,c.dni].filter(Boolean).join(' · '),extra:[c.phone2,...[c.phone,c.phone2,c.dni].map(s=>String(s||'').replace(/\W/g,''))].join(' ')})));
   function changeFilters(){page=1;selected.clear();notice('');render();}
+  if(association)association.onchange=changeFilters;
   for(const field of [from,to,query,mode,status])field.oninput=()=>{if(field===from||field===to)range='';changeFilters();};
-  $('consultation-reset').onclick=()=>{
+  field('reset').onclick=()=>{
     from.value=to.value=query.value=mode.value=status.value=range=''; card='all';
+    if(association)association.value='';
     petFinder.clear();clientFinder.clear();changeFilters();
   };
   const ranges=document.querySelectorAll('#filters [data-range]');
@@ -71,10 +75,10 @@ export function consultationsView() {
     if(range==='month'){a.setDate(1);z.setMonth(z.getMonth()+1,0);}
     from.value=billing.day(a);to.value=billing.day(z);changeFilters();
   };
-  $('consultation-summary').onclick=e=>{const b=e.target.closest('[data-card]');if(b){card=b.dataset.card;changeFilters();}};
+  field('summary').onclick=e=>{const b=e.target.closest('[data-card]');if(b){card=b.dataset.card;changeFilters();}};
   function summary(filtered){
-    const groups=[['all','Todas las consultas'],['pending','Borradores para facturar'],['issued','Facturadas'],['free','Sin cargo']];
-    $('consultation-summary').innerHTML=groups.map(([key,label])=>{
+    const groups=sales?[['all','Todas las ventas'],['pending','Borradores para facturar'],['issued','Facturadas'],['other','Revisar']]:[['all','Todas las consultas'],['pending','Borradores para facturar'],['issued','Facturadas'],['free','Sin cargo']];
+    field('summary').innerHTML=groups.map(([key,label])=>{
       const subset=key==='all'?filtered:filtered.filter(r=>r.kind===key);
       const total=subset.reduce((s,r)=>s+(r.kind==='free'?0:r.total),0);
       return `<button class="box" data-card="${key}" aria-pressed="${card===key}"><span>${label}</span><strong>${subset.length}</strong><small>${fmtEuro(total)}</small></button>`;
@@ -84,6 +88,7 @@ export function consultationsView() {
     return `<button class="btn ${key==='issue'?'primary':''}" data-${key} title="${esc(description)}" aria-label="${esc(description)}">${icon(symbol)}</button>`;
   }
   function rowHtml(r){
+    if(sales)return saleRow(r,selected.has(r.v.id),action);
     const {v,owner,payer,pet,monthly,doc,kind,reason}=r;
     const label=kind==='issued'?'Facturada':kind==='free'?'Sin cargo':doc?.isDraft || v.billingStatus==='Borrador'?'Borrador':'Revisar';
     const detail=kind==='issued'?[doc.id,doc.status==='Anulada'?'Anulada':doc.documentType==='Recapitulativa'?'Mensual':''].filter(Boolean).join(' · '):doc?.paidAmount>0?'Cobrado: '+fmtEuro(doc.paidAmount):kind==='other'&&reason!=='Consulta sin finalizar'?reason:'';
@@ -104,22 +109,23 @@ export function consultationsView() {
   function render(){
     const petOk=petFinder.filter(),clientOk=clientFinder.filter(),words=terms(query.value);
     const filtered=rows.filter(r=> (!from.value || r.date>=from.value) && (!to.value || r.date && r.date<=to.value)
-      && (!mode.value || r.monthly===(mode.value==='monthly')) && (!status.value || status.value===r.v.status)
+      && (!mode.value || r.monthly===(mode.value==='monthly')) && (!status.value || status.value===(sales?r.payment:r.v.status))
+      && (!association?.value || !!r.v.petId===(association.value==='with'))
       && petOk(r.v.petId) && (clientOk(r.v.clientId)||clientOk(r.payer?.id)) && matches(r.search,words));
     summary(filtered);
     results=card==='all'?filtered:filtered.filter(r=>r.kind===card);
     for(const b of ranges)b.setAttribute('aria-pressed',String(range===b.dataset.range));
-    $('consultation-filter-note').hidden=!(from.value && to.value && from.value>to.value);
+    field('filter-note').hidden=!(from.value && to.value && from.value>to.value);
     const n=results.length,pages=Math.max(1,Math.ceil(n/size));page=Math.min(pages,Math.max(1,page));
     const start=(page-1)*size;
     list.innerHTML=results.slice(start,start+size).map(rowHtml).join('');
-    $('consultations-empty').hidden=!!n;
-    $('consultation-pagination-count').textContent=n?`Mostrando ${start+1}–${Math.min(n,start+size)} de ${n}`:'Mostrando 0 de 0';
-    $('consultation-page').textContent=`${page} / ${pages}`;
-    $('consultation-next').disabled=page===pages;$('consultation-previous').disabled=page===1;
+    $(prefix+'s-empty').hidden=!!n;
+    field('pagination-count').textContent=n?`Mostrando ${start+1}–${Math.min(n,start+size)} de ${n}`:'Mostrando 0 de 0';
+    field('page').textContent=`${page} / ${pages}`;
+    field('next').disabled=page===pages;field('previous').disabled=page===1;
     selectionBar();
   }
-  $('consultation-previous').onclick=()=>{page--;render();};$('consultation-next').onclick=()=>{page++;render();};
+  field('previous').onclick=()=>{page--;render();};field('next').onclick=()=>{page++;render();};
   const chosen=()=>[...selected].map(id=>lookup.get(id)).filter(Boolean);
   const documents=()=>chosen().filter(r=>r.kind==='issued').map(r=>r.doc);
   function selectionBar(){
@@ -137,12 +143,14 @@ export function consultationsView() {
   $('clear-selection').onclick=()=>{selected.clear();render();};
   list.onchange=e=>{
     if(!e.target.matches('input[type=checkbox]'))return;
-    const id=e.target.closest('article').dataset.visitId;
+    const id=e.target.closest('article').dataset[sales?'saleId':'visitId'];
     if(e.target.checked)selected.add(id);else selected.delete(id);selectionBar();
   };
   list.onclick=e=>{
     const b=e.target.closest('button');if(!b)return;
-    const r=lookup.get(b.closest('article').dataset.visitId);
+    const r=lookup.get(b.closest('article').dataset[sales?'saleId':'visitId']);
+    if(sales&&b.hasAttribute('data-sid'))return showEditorView(r.v);
+    if(sales&&b.hasAttribute('data-pay'))return drafts.checkout(r.doc,refresh);
     if(b.hasAttribute('data-issue'))requestIssue([r]);
     else showPdf([r.doc],b.hasAttribute('data-view'));
   };
@@ -160,7 +168,7 @@ export function consultationsView() {
       const group=warnings.get(r.payer.id)||{name:r.payer.name,count:0};group.count++;warnings.set(r.payer.id,group);
     }
     if(!warnings.size)return issue(ready);
-    $('monthly-list').innerHTML=[...warnings.values()].map(g=>`<li><strong>${esc(g.name)}</strong> · ${g.count} ${g.count===1?'consulta':'consultas'}</li>`).join('');
+    $('monthly-list').innerHTML=[...warnings.values()].map(g=>`<li><strong>${esc(g.name)}</strong> · ${g.count} ${sales?(g.count===1?'venta':'ventas'):(g.count===1?'consulta':'consultas')}</li>`).join('');
     $('remember-label').textContent=`No volver a avisar para ${warnings.size===1?'este cliente':'estos clientes'} durante esta sesión.`;
     remember.checked=false;
     const ordinary=ready.filter(r=>!r.monthly);
@@ -186,7 +194,7 @@ export function consultationsView() {
       const raw=localStorage.getItem(STORAGE_KEY), next=JSON.parse(raw);
       const fresh=new Map(billing.index(next).map(r=>[r.v.id,r]));
       const actual=ready.map(r=>fresh.get(r.v.id));
-      const signature=r=>JSON.stringify([r.v.id,r.v.petId,r.v.clientId,r.date,r.payer?.id,r.monthly,r.doc?.id,r.items]);
+      const signature=r=>JSON.stringify([r.v.id,r.v.petId,r.v.clientId,r.date,r.payer?.id,r.monthly,r.doc?.id,r.items,r.doc?.paidAmount,r.doc?.items]);
       if(actual.some((r,i)=>r?.kind!=='pending'||signature(r)!==signature(ready[i]))){
         Object.assign(state,next);updateIndex();changeFilters();notice('Los datos han cambiado. Revisa la selección antes de facturar.');return false;
       }
@@ -201,5 +209,7 @@ export function consultationsView() {
     notice(ready.length===1?`Factura ${doc.id} emitida · ${drafts.summary(doc)}`:`${ready.length} facturas emitidas. Se han conservado los cobros.`);
     return true;
   }
+  function refresh(){updateIndex();selected.clear();notice('');render();}
   render();
+  return refresh;
 }

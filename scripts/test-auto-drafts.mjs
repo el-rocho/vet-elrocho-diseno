@@ -29,7 +29,7 @@ try{
  const sold=async()=>(await state()).sales.find(x=>x.id===saleId);
  const partial=await invoice(await sold());assert.equal(partial.paidAmount,10);assert.equal(partial.status,'Borrador');assert.ok(await disabled('#se-delete-draft-btn'));
  await bill(partial.id);await click('#emit-invoice-btn');assert.equal((await sold()).status,'Facturada');const issued=await invoice(await sold());assert.equal(issued.status,'Parcial');assert.equal(issued.paidAmount,10);
- await go(sales);await click(`[data-sid="${saleId}"]`);assert.ok(await disabled('#sale-delete-btn'));await click('#sale-checkout-btn');assert.match(await p.innerText('#co-current-amount'),/54,90/);
+ await go(sales);await click(`[data-sid="${saleId}"]`);assert.ok(await disabled('#se-delete-draft-btn'));await click('#back-to-sales-btn');await click(`[data-sale-id="${saleId}"] [data-pay]`);assert.match(await p.innerText('#co-current-amount'),/54,90/);
  await go('consulta-visita/ConsultaVisita.html?mode=new&petId=pet1');await click('#confirm-visit-start');await p.waitForURL('**/*visitId=*');
  const vid=new URL(p.url()).searchParams.get('visitId');const visit=async()=>(await state()).visits.find(v=>v.id===vid);
  const first=await invoice(await visit());assert.equal(first.isDraft,true);assert.equal(first.items.length,1);
