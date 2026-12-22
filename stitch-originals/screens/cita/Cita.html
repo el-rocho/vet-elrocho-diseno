@@ -222,7 +222,7 @@
               <span id="global-search-selected-pill" hidden class="px-gutter-xs py-0.5 rounded-sm bg-light-secondary-container text-light-on-secondary-container text-label-sm shrink-0 max-w-[110px] truncate"></span>
               <span class="px-gutter-xs py-0.5 rounded-sm bg-light-surface-container text-light-outline text-label-sm font-mono shrink-0">Ctrl K</span>
             </form>
-            <div id="global-search-results" hidden class="absolute left-0 right-0 mt-gutter-xs bg-light-surface-container-lowest border border-light-outline-variant rounded-md z-40 overflow-hidden"></div>
+            <div id="global-search-results" hidden style="min-width:min(400px, calc(100vw - 32px))" class="absolute left-0 right-0 mt-gutter-xs bg-light-surface-container-lowest border border-light-outline-variant rounded-md z-40 overflow-hidden"></div>
           </div>
           <div class="flex items-center gap-gutter-sm shrink-0">
             <button type="button" id="header-new-task-btn" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-gutter-sm rounded bg-light-primary text-light-on-primary text-label-lg hover:bg-light-primary-container transition-colors duration-state-change whitespace-nowrap">
@@ -397,7 +397,7 @@
               </a>
               <a id="start-visit-btn" href="../consulta-visita/ConsultaVisita.html" class="h-9 px-gutter-lg rounded bg-light-primary text-light-on-primary text-label-lg hover:bg-light-primary-container inline-flex items-center gap-1.5">
                 <span class="material-symbols-outlined text-[18px]">stethoscope</span>
-                <span>Iniciar Consulta / Visita</span>
+                <span>Abrir Consulta / Visita</span>
               </a>
             </div>
           </div>
@@ -1641,7 +1641,7 @@
                   </button>
                   <div class="flex items-center gap-1 shrink-0">
                     <a href="../historial-clinico/HistorialClinico.html?petId=${p.id}" class="px-2 py-1 rounded border border-light-outline-variant text-label-sm text-light-on-surface-variant hover:bg-light-surface-container-lowest">Historial</a>
-                    <a href="../consulta-visita/ConsultaVisita.html?mode=new&petId=${p.id}&clientId=${owner.id}" class="px-2 py-1 rounded bg-light-primary text-light-on-primary text-label-sm hover:bg-light-primary-container">Consulta</a>
+                    <a href="../consulta-visita/ConsultaVisita.html?mode=new&petId=${p.id}&clientId=${owner.id}" class="px-2 py-1 rounded bg-light-primary text-light-on-primary text-label-sm hover:bg-light-primary-container whitespace-nowrap">Nueva consulta</a>
                   </div>
                 </div>`;
               }).join('') + '</div>';
@@ -3666,15 +3666,13 @@ function typeShortcut(select,record) {
           showFeedback('Selecciona primero un cliente y una mascota para iniciar Consulta / Visita.');
           return;
         }
-        if (currentApt) {
-          currentApt.status = 'En consulta';
-          currentApt.clientId = clientSel.value;
-          currentApt.petId = petSel.value;
-          currentApt.vet = vetSel.value;
-          currentApt.followupId = followSel.value || '';
-          Object.assign(currentApt,catalog.read(typeSel,currentApt));
-          currentApt.reason = document.getElementById('c-reason').value.trim() || currentApt.reason;
-          saveState(state);
+        if (currentApt && (currentApt.petId !== petSel.value || currentApt.clientId !== clientSel.value ||
+            currentApt.vet !== vetSel.value || (currentApt.followupId || '') !== followSel.value ||
+            (currentApt.reason || '') !== document.getElementById('c-reason').value.trim() ||
+            currentApt.date !== document.getElementById('c-date').value || currentApt.time !== document.getElementById('c-time').value ||
+            catalog.read(typeSel,currentApt).typeId !== currentApt.typeId)) {
+          e.preventDefault();
+          showFeedback('Guarda los cambios de la cita antes de continuar.');
         }
       });
 

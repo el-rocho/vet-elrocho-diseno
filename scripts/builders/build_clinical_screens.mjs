@@ -1,4 +1,5 @@
 import { typeRuntime } from './visit_types.mjs';
+import { reviewVisitStart } from './visit_start.mjs';
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -1227,7 +1228,7 @@ ${renderHeader()}
               </a>
               <a id="start-visit-btn" href="../consulta-visita/ConsultaVisita.html" class="h-9 px-gutter-lg rounded bg-light-primary text-light-on-primary text-label-lg hover:bg-light-primary-container inline-flex items-center gap-1.5">
                 <span class="material-symbols-outlined text-[18px]">stethoscope</span>
-                <span>Iniciar Consulta / Visita</span>
+                <span>Abrir Consulta / Visita</span>
               </a>
             </div>
           </div>
@@ -1648,15 +1649,13 @@ ${typeRuntime(true)}
           showFeedback('Selecciona primero un cliente y una mascota para iniciar Consulta / Visita.');
           return;
         }
-        if (currentApt) {
-          currentApt.status = 'En consulta';
-          currentApt.clientId = clientSel.value;
-          currentApt.petId = petSel.value;
-          currentApt.vet = vetSel.value;
-          currentApt.followupId = followSel.value || '';
-          Object.assign(currentApt,catalog.read(typeSel,currentApt));
-          currentApt.reason = document.getElementById('c-reason').value.trim() || currentApt.reason;
-          saveState(state);
+        if (currentApt && (currentApt.petId !== petSel.value || currentApt.clientId !== clientSel.value ||
+            currentApt.vet !== vetSel.value || (currentApt.followupId || '') !== followSel.value ||
+            (currentApt.reason || '') !== document.getElementById('c-reason').value.trim() ||
+            currentApt.date !== document.getElementById('c-date').value || currentApt.time !== document.getElementById('c-time').value ||
+            catalog.read(typeSel,currentApt).typeId !== currentApt.typeId)) {
+          e.preventDefault();
+          showFeedback('Guarda los cambios de la cita antes de continuar.');
         }
       });
 
@@ -2178,8 +2177,8 @@ ${typeRuntime(true)}
           petId: chosenPet.id,
           clientId: apt ? apt.clientId : chosenPet.clientId,
           payerClientId: apt ? apt.clientId : chosenPet.clientId,
-          date: '17 dic 2026',
-          time: apt ? apt.time : '12:00',
+          date: apt ? new Date(apt.date + 'T12:00:00').toLocaleDateString('es-ES', {day:'2-digit', month:'short', year:'numeric'}).replace('.', '') : '17 dic 2026',
+          time: apt ? apt.time : new Date().toTimeString().slice(0,5),
           ...catalog.fields(apt && catalog.byId(apt.typeId)?.active ? catalog.byId(apt.typeId) : undefined),
           vet: apt ? apt.vet : getActiveUserStaff().name,
           status: 'En consulta',
@@ -2203,50 +2202,33 @@ ${typeRuntime(true)}
           billingStatus: 'Borrador',
           total: 38.0,
         };
-        state.visits.unshift(newVisit);
-        saveState(state);
         return newVisit;
       }
 
+      const apt = state.appointments.find(a => a.id === paramAptId);
+      const follow = state.followups.find(f => f.id === paramFollowupId);
+      const patient = getPetById(paramPetId || apt?.petId || follow?.petId);
+      const linkedId = paramFollowupId || apt?.followupId || null;
+      const validContext = patient && (!paramClientId || paramClientId === patient.clientId)
+        && (!paramAptId || (apt && apt.petId === patient.id))
+        && (!linkedId || findFollowupForPet(linkedId, patient.id));
       let visit = null;
       if (paramVisitId) {
         visit = state.visits.find(v => v.id === paramVisitId);
-        if (visit && paramFollowupId) {
-          const explicitFollow = findFollowupForPet(paramFollowupId, visit.petId);
-          if (explicitFollow) visit.followupId = explicitFollow.id;
-        }
+      } else if (validContext && apt) {
+        visit = state.visits.find(v => v.appointmentId === apt.id && v.petId === patient.id);
+      } else if (validContext && follow) {
+        visit = state.visits.find(v => v.followupId === follow.id && v.petId === patient.id && v.status === 'En consulta');
+      } else if (!isNew && !paramAptId && !paramPetId && !paramClientId && !paramFollowupId) {
+        visit = state.visits[0];
       }
-      if (!visit && paramAptId) {
-        const apt = state.appointments.find(a => a.id === paramAptId);
-        // Reuse existing visit for this exact appointment if one exists
-        visit = state.visits.find(v => v.appointmentId === paramAptId);
-        if (!visit && apt) {
-          const aptPet = getPetById(paramPetId || apt.petId);
-          const petIdForApt = aptPet ? aptPet.id : '';
-          const explicitFollow = findFollowupForPet(paramFollowupId, petIdForApt);
-          const aptFollow = findFollowupForPet(apt.followupId, petIdForApt);
-          visit = createVisitFor({ pet: aptPet, apt, followupId: explicitFollow ? explicitFollow.id : (aptFollow ? aptFollow.id : null) });
-        }
+      if (visit) {
+        openVisitEditor(visit);
+      } else {
+        (${reviewVisitStart.toString()})({ pet: validContext && !paramVisitId ? patient : null, apt, followupId: linkedId, createVisitFor, backBtn });
       }
-      if (!visit && paramFollowupId) {
-        const targetFollowup = state.followups.find(f => f.id === paramFollowupId);
-        const targetPet = targetFollowup ? getPetById(targetFollowup.petId) : null;
-        if (targetFollowup && targetPet) {
-          // Reuse an open visit already linked to this follow-up to avoid duplicating it on reload
-          visit = state.visits.find(v => v.followupId === targetFollowup.id && v.petId === targetPet.id && v.status !== 'Finalizada');
-          if (!visit) visit = createVisitFor({ pet: targetPet, apt: null, followupId: targetFollowup.id });
-        }
-      }
-      if (!visit && (isNew || paramPetId || paramClientId)) {
-        const chosenPet = (paramPetId && getPetById(paramPetId)) || (paramClientId && state.pets.find(p => p.clientId === paramClientId)) || state.pets[0];
-        if (!isNew && chosenPet) {
-          visit = state.visits.find(v => v.petId === chosenPet.id && v.status === 'En consulta') || createVisitFor({ pet: chosenPet, apt: null, followupId: null });
-        } else {
-          // Independent by default: never associate a follow-up by pet or date coincidence
-          visit = createVisitFor({ pet: chosenPet, apt: null, followupId: null });
-        }
-      }
-      if (!visit) visit = state.visits[0];
+
+      function openVisitEditor(visit) {
 
       // Only an explicit link (followupId in URL or apt.followupId) binds the visit to a follow-up.
       if (visit) {
@@ -2285,7 +2267,7 @@ ${typeRuntime(true)}
       }
       populateOwnerPetsSelect();
 
-      // Ensure the explicitly linked appointment reflects 'En consulta' when opened (unless already Finalizada).
+      // Solo al finalizar o reabrir una consulta ya vinculada.
       // Never link by date or pet coincidence: an independent visit has no appointment.
       function syncLinkedAppointmentStatus(newStatus) {
         const apt = visit.appointmentId
@@ -2298,10 +2280,7 @@ ${typeRuntime(true)}
           saveState(state);
         }
       }
-      if (visit.status !== 'Finalizada') {
-        syncLinkedAppointmentStatus('En consulta');
-      }
-
+      // El inicio ya actualizó la cita. Abrir o recargar no modifica su estado.
       const vetSel = document.getElementById('visit-vet-select');
       vetSel.innerHTML = buildStaffOptionsHtml(getClinicalStaff(), visit.vet, { valueField: 'name' });
       vetSel.value = visit.vet;
@@ -3201,6 +3180,7 @@ ${typeRuntime(true)}
       renderPrescriptions();
       renderTests();
       renderConcepts();
+      }
     </script>
   </body>
 </html>`;

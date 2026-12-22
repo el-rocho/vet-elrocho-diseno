@@ -322,3 +322,7 @@ La cabecera de 56 px muestra el logotipo y el nombre comercial guardados en Conf
 ## 2026-12-22 — Registro de actividad
 
 Configuración → Aplicación → Mantenimiento → Gestión de registros (logs). Consulta de solo lectura con filtros, paginación y detalle del cambio antes y después. `?tab=logs` abre el visor. Los eventos son ficticios e independientes del uso del prototipo. Quedan para el desarrollo real la captura de eventos, los permisos, la integridad, la conservación y la validación de requisitos administrativos.
+
+## 2026-12-22 — Inicio explícito de consultas
+
+`Nueva consulta` en Ctrl K abre la revisión del paciente, no crea una visita. Se pueden retomar consultas abiertas o ver citas pendientes desde hoy según el calendario de Agenda. Solo `Iniciar consulta` registra la visita y, si procede, cambia el estado de la cita elegida. Una consulta independiente no hereda vínculos por coincidencia. Las visitas directas usan la hora del navegador en el día del prototipo. La recarga abre el identificador confirmado. Se controla doble clic y se exige revisar si otra pestaña cambió el almacenamiento. No se eliminan duplicados históricos. Para concurrencia entre equipos se necesitará control transaccional en servidor.

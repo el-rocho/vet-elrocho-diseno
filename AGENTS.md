@@ -19,6 +19,7 @@
 |---|---|
 | `scripts/builders/common_v2.mjs` | Datos semilla compartidos (`CANONICAL_SEED`), migraciones de `localStorage`, cabecera global (buscador, `Nueva tarea`, `Nueva cita`, `Nueva Consulta / Visita`, campana), menú lateral y modales reutilizables (`Cobro y Deudas`, `Editar mascota`, `Vista previa / PDF`, `Nueva / Editar tarea`). |
 | `scripts/builders/followup_runtime.mjs` | Seguimientos por paciente y problema, situación, evolución, gestión y tareas. Probar `node scripts/test-followups.mjs` con Playwright. No deducir apertura ni alta de medicación, facturación o estado de cita. |
+| `scripts/builders/visit_start.mjs` | Revisión previa de consultas abiertas y citas pendientes. Solo `Iniciar consulta` crea el registro y cambia la cita vinculada a `En consulta`. Probar `node scripts/test-visit-start.mjs` con Playwright. |
 | `scripts/builders/build_clinical_screens.mjs` | `AgendaPrincipal.html` (`Citas` \| `Tareas` \| `Seguimientos`), `Cita.html`, `ConsultaVisita.html`, `HistorialClinico.html`. |
 | `scripts/builders/build_crm_commerce_screens.mjs` | `Clientes.html`, `Mascotas.html`, `Ventas.html`, `Facturacion.html` (`Facturación` \| `Presupuestos`), `Medicamentos.html` (`Medicamentos` \| `Recetas`), `Productos.html`. |
 | `scripts/builders/build_batch_screen.mjs` | `OperacionLote.html` (*Realizar tareas en lote* multi-tarea). |

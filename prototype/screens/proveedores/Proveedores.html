@@ -222,7 +222,7 @@
               <span id="global-search-selected-pill" hidden class="px-gutter-xs py-0.5 rounded-sm bg-light-secondary-container text-light-on-secondary-container text-label-sm shrink-0 max-w-[110px] truncate"></span>
               <span class="px-gutter-xs py-0.5 rounded-sm bg-light-surface-container text-light-outline text-label-sm font-mono shrink-0">Ctrl K</span>
             </form>
-            <div id="global-search-results" hidden class="absolute left-0 right-0 mt-gutter-xs bg-light-surface-container-lowest border border-light-outline-variant rounded-md z-40 overflow-hidden"></div>
+            <div id="global-search-results" hidden style="min-width:min(400px, calc(100vw - 32px))" class="absolute left-0 right-0 mt-gutter-xs bg-light-surface-container-lowest border border-light-outline-variant rounded-md z-40 overflow-hidden"></div>
           </div>
           <div class="flex items-center gap-gutter-sm shrink-0">
             <button type="button" id="header-new-task-btn" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-gutter-sm rounded bg-light-primary text-light-on-primary text-label-lg hover:bg-light-primary-container transition-colors duration-state-change whitespace-nowrap">
@@ -1736,7 +1736,7 @@
                   </button>
                   <div class="flex items-center gap-1 shrink-0">
                     <a href="../historial-clinico/HistorialClinico.html?petId=${p.id}" class="px-2 py-1 rounded border border-light-outline-variant text-label-sm text-light-on-surface-variant hover:bg-light-surface-container-lowest">Historial</a>
-                    <a href="../consulta-visita/ConsultaVisita.html?mode=new&petId=${p.id}&clientId=${owner.id}" class="px-2 py-1 rounded bg-light-primary text-light-on-primary text-label-sm hover:bg-light-primary-container">Consulta</a>
+                    <a href="../consulta-visita/ConsultaVisita.html?mode=new&petId=${p.id}&clientId=${owner.id}" class="px-2 py-1 rounded bg-light-primary text-light-on-primary text-label-sm hover:bg-light-primary-container whitespace-nowrap">Nueva consulta</a>
                   </div>
                 </div>`;
               }).join('') + '</div>';

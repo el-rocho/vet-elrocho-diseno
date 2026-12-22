@@ -222,7 +222,7 @@
               <span id="global-search-selected-pill" hidden class="px-gutter-xs py-0.5 rounded-sm bg-light-secondary-container text-light-on-secondary-container text-label-sm shrink-0 max-w-[110px] truncate"></span>
               <span class="px-gutter-xs py-0.5 rounded-sm bg-light-surface-container text-light-outline text-label-sm font-mono shrink-0">Ctrl K</span>
             </form>
-            <div id="global-search-results" hidden class="absolute left-0 right-0 mt-gutter-xs bg-light-surface-container-lowest border border-light-outline-variant rounded-md z-40 overflow-hidden"></div>
+            <div id="global-search-results" hidden style="min-width:min(400px, calc(100vw - 32px))" class="absolute left-0 right-0 mt-gutter-xs bg-light-surface-container-lowest border border-light-outline-variant rounded-md z-40 overflow-hidden"></div>
           </div>
           <div class="flex items-center gap-gutter-sm shrink-0">
             <button type="button" id="header-new-task-btn" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-gutter-sm rounded bg-light-primary text-light-on-primary text-label-lg hover:bg-light-primary-container transition-colors duration-state-change whitespace-nowrap">
@@ -2027,7 +2027,7 @@
                   </button>
                   <div class="flex items-center gap-1 shrink-0">
                     <a href="../historial-clinico/HistorialClinico.html?petId=${p.id}" class="px-2 py-1 rounded border border-light-outline-variant text-label-sm text-light-on-surface-variant hover:bg-light-surface-container-lowest">Historial</a>
-                    <a href="../consulta-visita/ConsultaVisita.html?mode=new&petId=${p.id}&clientId=${owner.id}" class="px-2 py-1 rounded bg-light-primary text-light-on-primary text-label-sm hover:bg-light-primary-container">Consulta</a>
+                    <a href="../consulta-visita/ConsultaVisita.html?mode=new&petId=${p.id}&clientId=${owner.id}" class="px-2 py-1 rounded bg-light-primary text-light-on-primary text-label-sm hover:bg-light-primary-container whitespace-nowrap">Nueva consulta</a>
                   </div>
                 </div>`;
               }).join('') + '</div>';
@@ -3817,8 +3817,8 @@ function typeShortcut(select,record) {
           petId: chosenPet.id,
           clientId: apt ? apt.clientId : chosenPet.clientId,
           payerClientId: apt ? apt.clientId : chosenPet.clientId,
-          date: '17 dic 2026',
-          time: apt ? apt.time : '12:00',
+          date: apt ? new Date(apt.date + 'T12:00:00').toLocaleDateString('es-ES', {day:'2-digit', month:'short', year:'numeric'}).replace('.', '') : '17 dic 2026',
+          time: apt ? apt.time : new Date().toTimeString().slice(0,5),
           ...catalog.fields(apt && catalog.byId(apt.typeId)?.active ? catalog.byId(apt.typeId) : undefined),
           vet: apt ? apt.vet : getActiveUserStaff().name,
           status: 'En consulta',
@@ -3842,50 +3842,102 @@ function typeShortcut(select,record) {
           billingStatus: 'Borrador',
           total: 38.0,
         };
-        state.visits.unshift(newVisit);
-        saveState(state);
         return newVisit;
       }
 
+      const apt = state.appointments.find(a => a.id === paramAptId);
+      const follow = state.followups.find(f => f.id === paramFollowupId);
+      const patient = getPetById(paramPetId || apt?.petId || follow?.petId);
+      const linkedId = paramFollowupId || apt?.followupId || null;
+      const validContext = patient && (!paramClientId || paramClientId === patient.clientId)
+        && (!paramAptId || (apt && apt.petId === patient.id))
+        && (!linkedId || findFollowupForPet(linkedId, patient.id));
       let visit = null;
       if (paramVisitId) {
         visit = state.visits.find(v => v.id === paramVisitId);
-        if (visit && paramFollowupId) {
-          const explicitFollow = findFollowupForPet(paramFollowupId, visit.petId);
-          if (explicitFollow) visit.followupId = explicitFollow.id;
-        }
+      } else if (validContext && apt) {
+        visit = state.visits.find(v => v.appointmentId === apt.id && v.petId === patient.id);
+      } else if (validContext && follow) {
+        visit = state.visits.find(v => v.followupId === follow.id && v.petId === patient.id && v.status === 'En consulta');
+      } else if (!isNew && !paramAptId && !paramPetId && !paramClientId && !paramFollowupId) {
+        visit = state.visits[0];
       }
-      if (!visit && paramAptId) {
-        const apt = state.appointments.find(a => a.id === paramAptId);
-        // Reuse existing visit for this exact appointment if one exists
-        visit = state.visits.find(v => v.appointmentId === paramAptId);
-        if (!visit && apt) {
-          const aptPet = getPetById(paramPetId || apt.petId);
-          const petIdForApt = aptPet ? aptPet.id : '';
-          const explicitFollow = findFollowupForPet(paramFollowupId, petIdForApt);
-          const aptFollow = findFollowupForPet(apt.followupId, petIdForApt);
-          visit = createVisitFor({ pet: aptPet, apt, followupId: explicitFollow ? explicitFollow.id : (aptFollow ? aptFollow.id : null) });
-        }
+      if (visit) {
+        openVisitEditor(visit);
+      } else {
+        (function reviewVisitStart({ pet, apt, followupId, createVisitFor, backBtn }) {
+  const editor = document.querySelector('main');
+  editor.hidden = true;
+  const review = document.createElement('section');
+  review.id = 'visit-review';
+  review.className = 'flex-1 p-page-margin bg-[#FCF7DF]';
+  editor.before(review);
+  const owner = pet && state.clients.find(c => c.id === pet.clientId);
+  const today = '2026-12-17'; // Reloj de la agenda del prototipo
+  const pending = ['Programada', 'Confirmada', 'En espera', 'En consulta'];
+  const invalid = !owner || (apt && (!pending.includes(apt.status) || apt.petId !== pet.id || apt.clientId !== owner.id));
+  const open = state.visits.filter(v => v.petId === pet?.id && v.status === 'En consulta');
+  const appointments = state.appointments.filter(a => a.petId === pet?.id && a.id !== apt?.id &&
+    pending.includes(a.status) && a.date >= today && !open.some(v => v.appointmentId === a.id))
+    .sort((a,b) => (a.date + a.time).localeCompare(b.date + b.time));
+  const row = (text, href, label) => `<div class="flex items-center justify-between gap-3 py-3 border-b border-light-outline-variant"><span class="text-body-sm">${escHtml(text)}</span><a class="text-light-primary text-label-lg shrink-0 hover:underline" href="${escHtml(href)}">${label}</a></div>`;
+  const follow = state.followups.find(f => f.id === followupId);
+  const relevant = open.length || appointments.some(a => a.date === today);
+  const source = apt ? 'Cita ' + formatIsoDateEs(apt.date) + ' · ' + apt.time + ' · ' + apt.vet + ' · ' + apt.reason : 'Sin cita · ' + getActiveUserStaff().name;
+  review.innerHTML = `<div class="mx-auto rounded-md border border-light-outline-variant bg-light-surface-container-lowest overflow-hidden" style="max-width:760px">
+    <h1 class="p-gutter-lg font-headline text-headline-md bg-[#F4E07F]">Nueva consulta${pet ? ' · ' + escHtml(pet.name) : ''}</h1>
+    <div class="p-gutter-lg space-y-gutter-md">
+    ${invalid ? '<p role="alert">No se puede iniciar esta consulta. Revisa el paciente y el estado de la cita.</p>' : `
+      <p class="text-body-md">${escHtml(owner.name)} · ${escHtml(pet.species)} · ${escHtml(pet.chip || 'Sin microchip')}</p>
+      ${open.length ? `<div><h2 class="text-title-md">Consultas abiertas</h2>${open.map(v => row([v.date, v.time, v.vet, v.reason || 'Sin motivo indicado', v.id].join(' · '), 'ConsultaVisita.html?visitId=' + encodeURIComponent(v.id), 'Retomar consulta')).join('')}</div>` : ''}
+      ${appointments.length ? `<div><h2 class="text-title-md">Citas pendientes</h2>${appointments.map(a => row([a.date === today ? 'Hoy' : formatIsoDateEs(a.date), a.time, a.vet, a.reason, a.status].join(' · '), '../cita/Cita.html?appointmentId=' + encodeURIComponent(a.id), 'Ver cita')).join('')}</div>` : ''}
+      <div class="rounded bg-light-surface-container-low p-gutter-md space-y-1"><h2 class="text-title-md">${apt ? 'Consulta de la cita seleccionada' : follow ? 'Consulta de seguimiento' : 'Consulta independiente'}</h2>
+      <p class="text-body-sm">${escHtml(source)}</p>${follow ? `<p class="text-body-sm">Seguimiento: ${escHtml(follow.reason || follow.id)}</p>` : ''}
+      ${relevant ? '<p class="text-body-sm font-semibold">Iniciar consulta creará un registro nuevo. No cerrará las consultas abiertas ni modificará otras citas.</p>' : ''}</div>`}
+      <div id="start-error" hidden></div>
+      <div class="flex justify-end gap-3"><a id="cancel-visit-start" class="rounded border border-light-outline-variant px-4 py-2 text-label-lg" href="${escHtml(backBtn.href)}">Cancelar</a>
+      ${invalid ? '' : '<button type="button" id="confirm-visit-start" class="rounded bg-light-primary text-light-on-primary px-4 py-2 text-label-lg hover:bg-light-primary-container">Iniciar consulta</button>'}</div>
+    </div></div>`;
+  if (invalid) return;
+  const button = review.querySelector('#confirm-visit-start');
+  const revision = localStorage.getItem(STORAGE_KEY);
+  function warn(message) {
+    const alert = review.querySelector('#start-error');
+    alert.hidden = false;
+    alert.setAttribute('role','alert');
+    alert.textContent = message + ' ';
+    const reload = document.createElement('button');
+    reload.className = 'text-light-primary underline';
+    reload.textContent = 'Revisar de nuevo';
+    reload.onclick = () => location.reload();
+    alert.append(reload);
+  }
+  function start() {
+    if (localStorage.getItem(STORAGE_KEY) !== revision) {
+      warn('Los datos han cambiado. Comprueba las consultas y citas antes de continuar.');
+      return;
+    }
+    const visit = createVisitFor({pet, apt, followupId});
+    const next = { ...state, visits: [visit, ...state.visits], appointments: state.appointments.map(a => a.id === apt?.id ? {...a, status:'En consulta'} : a) };
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
+    const query = new URLSearchParams(location.search);
+    query.delete('mode');
+    query.delete('followupId');
+    query.set('visitId',visit.id);
+    location.replace('ConsultaVisita.html?' + query);
+  }
+  button.addEventListener('click', async () => {
+    if (button.disabled) return;
+    button.disabled = true;
+    try {
+      if (navigator.locks) await navigator.locks.request(STORAGE_KEY + ':start-visit', start);
+      else start();
+    } catch { warn('No se pudo confirmar el inicio de la consulta.'); }
+  });
+})({ pet: validContext && !paramVisitId ? patient : null, apt, followupId: linkedId, createVisitFor, backBtn });
       }
-      if (!visit && paramFollowupId) {
-        const targetFollowup = state.followups.find(f => f.id === paramFollowupId);
-        const targetPet = targetFollowup ? getPetById(targetFollowup.petId) : null;
-        if (targetFollowup && targetPet) {
-          // Reuse an open visit already linked to this follow-up to avoid duplicating it on reload
-          visit = state.visits.find(v => v.followupId === targetFollowup.id && v.petId === targetPet.id && v.status !== 'Finalizada');
-          if (!visit) visit = createVisitFor({ pet: targetPet, apt: null, followupId: targetFollowup.id });
-        }
-      }
-      if (!visit && (isNew || paramPetId || paramClientId)) {
-        const chosenPet = (paramPetId && getPetById(paramPetId)) || (paramClientId && state.pets.find(p => p.clientId === paramClientId)) || state.pets[0];
-        if (!isNew && chosenPet) {
-          visit = state.visits.find(v => v.petId === chosenPet.id && v.status === 'En consulta') || createVisitFor({ pet: chosenPet, apt: null, followupId: null });
-        } else {
-          // Independent by default: never associate a follow-up by pet or date coincidence
-          visit = createVisitFor({ pet: chosenPet, apt: null, followupId: null });
-        }
-      }
-      if (!visit) visit = state.visits[0];
+
+      function openVisitEditor(visit) {
 
       // Only an explicit link (followupId in URL or apt.followupId) binds the visit to a follow-up.
       if (visit) {
@@ -3924,7 +3976,7 @@ function typeShortcut(select,record) {
       }
       populateOwnerPetsSelect();
 
-      // Ensure the explicitly linked appointment reflects 'En consulta' when opened (unless already Finalizada).
+      // Solo al finalizar o reabrir una consulta ya vinculada.
       // Never link by date or pet coincidence: an independent visit has no appointment.
       function syncLinkedAppointmentStatus(newStatus) {
         const apt = visit.appointmentId
@@ -3937,10 +3989,7 @@ function typeShortcut(select,record) {
           saveState(state);
         }
       }
-      if (visit.status !== 'Finalizada') {
-        syncLinkedAppointmentStatus('En consulta');
-      }
-
+      // El inicio ya actualizó la cita. Abrir o recargar no modifica su estado.
       const vetSel = document.getElementById('visit-vet-select');
       vetSel.innerHTML = buildStaffOptionsHtml(getClinicalStaff(), visit.vet, { valueField: 'name' });
       vetSel.value = visit.vet;
@@ -4840,6 +4889,7 @@ function typeShortcut(select,record) {
       renderPrescriptions();
       renderTests();
       renderConcepts();
+      }
     </script>
   </body>
 </html>
