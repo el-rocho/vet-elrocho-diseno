@@ -1208,7 +1208,7 @@ ${typeRuntime(false)}
         // Create or append lines in Facturación
         let targetInv = null;
         if (dest === 'append-draft') {
-          targetInv = state.invoices.find(inv => inv.isDraft && inv.payerClientId === batchPayerId);
+          targetInv = state.invoices.find(inv => inv.isDraft && !inv.paidAmount && inv.payerClientId === batchPayerId && inv.origin?.startsWith('Tareas en lote') && !inv.saleId);
         }
         if (targetInv) {
           targetInv.items.push(...newLines);
@@ -1235,7 +1235,7 @@ ${typeRuntime(false)}
           const visit = state.visits.find(item => item.id === id);
           if (visit) {
             visit.invoiceId = targetInv.id;
-            visit.billingStatus = targetInv.isDraft ? 'Borrador' : targetInv.status;
+            visit.billingStatus = targetInv.isDraft ? 'Borrador' : 'Facturada';
           }
         });
 

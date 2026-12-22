@@ -50,7 +50,8 @@ export function consultationBilling() {
       if(!v.id || duplicates.has(v.id)) reason='Revisar identificador de consulta';
       else if(docs?.size>1) reason='Varios documentos vinculados';
       else if(v.invoiceId && !doc) reason='Documento no localizado';
-      else if(['Cobrada','Pagada','Parcial','Facturada','Emitida','Anulada','Pendiente'].includes(v.billingStatus) || doc?.paidAmount>0) reason='Revisar vínculo de factura';
+      else if(!doc && ['Cobrada','Pagada','Parcial','Facturada','Emitida','Anulada','Pendiente'].includes(v.billingStatus)) reason='Revisar vínculo de factura';
+      else if(doc?.paidAmount>0 && (shared || doc.paidAmount>total+0.005)) reason='Revisar cobro del borrador';
       else if(v.status!=='Finalizada') reason='Consulta sin finalizar';
       else if(!date || !payer || !pet) reason='Faltan datos de la consulta';
       else if(doc?.payerClientId && doc.payerClientId!==payer.id) reason='Revisar pagador del borrador';
@@ -77,11 +78,13 @@ export function consultationBilling() {
       }
       const inv=doc && !r.shared ? doc : {};
       if(inv!==doc) created.push(inv);
-      Object.assign(inv,{id,isDraft:false,documentType:'Ordinaria',date:today,operationDate:r.date,visitId:v.id,
-        origin:'Consulta / Visita · '+v.id,ownerClientId:v.clientId,payerClientId:payer.id,
-        petId:v.petId,petLabel:[pet.name,pet.species].filter(Boolean).join(' · '),
-        status:'Pendiente',method:'—',paidAmount:0,items,parties:identities(st,payer)});
-      v.invoiceId=id; v.billingStatus='Pendiente'; v.total=r.total;
+        if(inv===doc)inv.draftRef=doc.id;
+        Object.assign(inv,{id,isDraft:false,documentType:'Ordinaria',date:today,operationDate:r.date,visitId:v.id,
+          origin:'Consulta / Visita · '+v.id,ownerClientId:v.clientId,payerClientId:payer.id,
+          petId:v.petId,petLabel:[pet.name,pet.species].filter(Boolean).join(' · '),
+          method:inv.method||'—',paidAmount:Number(inv.paidAmount)||0,items,parties:identities(st,payer)});
+        inv.status=drafts.settlement(inv);
+        v.invoiceId=id; v.billingStatus='Facturada'; v.total=r.total;
     }
     st.invoices=created.concat(st.invoices.filter(d=>!retired.has(d)));
   }

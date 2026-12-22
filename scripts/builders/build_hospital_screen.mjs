@@ -765,13 +765,14 @@ ${renderCoreRuntimeJs()}
                 treatment: 'Pautas administradas: ' + (stay.treatments || []).filter(t => t.done).length + '/' + (stay.treatments || []).length + '. Dieta: ' + (stay.dietPlan || '—'),
                 prescriptions: [],
                 attachments: [],
-                billingItems: [{ desc: 'Hospitalización ' + (cage ? cage.area.split('/')[0].trim() : '') + ' (' + stay.id + ')', qty: 1, unitPrice: Number(stay.estimatedDailyRate) || 58, iva: 21 }],
-                items: [{ desc: 'Hospitalización (' + stay.id + ')', qty: 1, unitPrice: Number(stay.estimatedDailyRate) || 58, iva: 21 }],
+                concepts: [{id:dischargeVisitId+'-1',kind:'Servicio',name:'Estancia hospitalización · ' + stay.id + ' (' + (cage ? cage.code : '') + ')',qty:1,unitPrice:Number(stay.estimatedDailyRate)||58,iva:21}],
+                total:Number(stay.estimatedDailyRate)||58,
                 vitals: { weight: pet.weight || '', temp: stay.vitalsLog?.[0]?.temp || '', fc: stay.vitalsLog?.[0]?.hr || '', fr: stay.vitalsLog?.[0]?.rr || '', trc: '', mucosas: '' },
               });
               // Crear borrador en facturación
               state.invoices.unshift({
                 id: draftId,
+                visitId: dischargeVisitId,
                 isDraft: true,
                 date: '17 dic 2026',
                 origin: 'Hospitalización · ' + dischargeVisitId,

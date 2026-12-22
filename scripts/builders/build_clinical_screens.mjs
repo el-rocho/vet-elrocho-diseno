@@ -1902,7 +1902,7 @@ ${renderHeader()}
                 <div class="flex flex-wrap items-end justify-between gap-gutter-lg pt-gutter-md border-t border-light-outline-variant">
                   <div id="visit-tax-breakdown" class="space-y-1 text-body-sm text-light-on-surface-variant"></div>
                   <div class="flex flex-wrap items-center gap-gutter-sm">
-                    <button type="button" id="save-draft-btn" class="h-9 px-gutter-md rounded border border-light-outline-variant bg-light-surface-container-lowest text-label-lg text-light-on-surface hover:bg-light-surface-container-low">Guardar borrador</button>
+                    <span id="visit-payment-info" class="text-label-md text-light-on-surface-variant"></span>
                     <button type="button" id="create-invoice-btn" class="h-9 px-gutter-lg rounded bg-light-primary text-light-on-primary text-label-lg hover:bg-light-primary-container">Generar factura</button>
                   </div>
                 </div>
@@ -2253,7 +2253,7 @@ ${typeRuntime(true)}
       }
       if (!visit.prescriptions) visit.prescriptions = [];
       if (!visit.tests) visit.tests = [];
-      if (!visit.concepts) visit.concepts = [{ id: 'con-def', kind: 'Servicio', name: 'Consulta clínica general', qty: 1, unitPrice: 38.0, iva: 21, refId: null }];
+      if (!visit.concepts) visit.concepts = (drafts.docFor(visit)?.items||visit.billingItems||[]).filter(l=>!l.visitId||l.visitId===visit.id).map((l,i)=>({id:visit.id+'-'+i,kind:'Servicio',name:l.desc,qty:l.qty,unitPrice:l.unitPrice,iva:l.iva}));
 
       // Populate patient selector EXCLUSIVELY with the pets of the current owner (scales cleanly to thousands of pets)
       const patSel = document.getElementById('visit-patient-select');
@@ -2352,9 +2352,7 @@ ${typeRuntime(true)}
           alertBox.hidden = false;
         } else alertBox.hidden = true;
 
-        const bBadge = document.getElementById('side-billing-badge');
-        bBadge.textContent = visit.billingStatus || 'Borrador';
-        bBadge.className = 'px-2 py-0.5 rounded-sm text-label-sm ' + badgeClassFor(visit.billingStatus || 'Borrador');
+        updateEconomy();
 
         const vBadge = document.getElementById('visit-status-badge');
         const vStatus = visit.status || 'En consulta';
@@ -2564,14 +2562,21 @@ ${typeRuntime(true)}
 
         tbl.querySelectorAll('[data-del-con]').forEach(btn => {
           btn.addEventListener('click', () => {
-            visit.concepts.splice(Number(btn.dataset.delCon), 1);
+            if(drafts.locked(visit)||!drafts.fresh())return;
+            const idx=Number(btn.dataset.delCon), line=visit.concepts[idx];
+            if(visit.total-line.qty*line.unitPrice+0.005<drafts.paid(drafts.docFor(visit)))return window.showGlobalToast('No se puede reducir el total por debajo de lo cobrado.');
+            const product=(line.kind==='Medicamento'?state.medications:state.products).find(p=>p.id===line.refId);
+            if(product && line.stockTaken){product.stock+=line.stockTaken;if(line.kind==='Medicamento')product.status=computeMedStatus(product);}
+            visit.concepts.splice(idx,1);
+            drafts.sync(visit);
             saveState(state);
             renderConcepts();
           });
         });
 
         const br = calcInvoiceBreakdown(visit.concepts);
-        visit.total = Number(br.total.toFixed(2));
+        if(!drafts.locked(visit))visit.total = Number(br.total.toFixed(2));
+        updateEconomy();
         document.getElementById('side-total').textContent = fmtEuro(br.total);
         document.getElementById('visit-tax-breakdown').innerHTML = \`
           \${br.base10 > 0 ? \`<p>Base 10%: <strong class="font-mono">\${fmtEuro(br.base10)}</strong> · IVA 10%: <strong class="font-mono">\${fmtEuro(br.iva10)}</strong></p>\` : ''}
@@ -2596,7 +2601,7 @@ ${typeRuntime(true)}
 
       patSel.addEventListener('change', () => {
         const p = getPetById(patSel.value);
-        if (!p || p.id === visit.petId) return;
+        if (!p || p.id === visit.petId || patSel.disabled || !drafts.fresh()) return;
         if (visit.appointmentId || visit.status !== 'En consulta' || ['weight','temp','hr','rr','trc','mucosa'].some(k=>visit[k])) {
           patSel.value = visit.petId;
           window.showGlobalToast('No se puede cambiar de paciente en una consulta vinculada, finalizada o con constantes registradas.');
@@ -2605,7 +2610,7 @@ ${typeRuntime(true)}
         visit.followupId = null;
         visit.petId = p.id;
         closeFollowStartForm();
-        saveState(state);
+        drafts.sync(visit);saveState(state);
         syncVisitHeaderAndSide();
         renderFollowupCard();
       });
@@ -2630,18 +2635,21 @@ ${typeRuntime(true)}
         }
       });
       vetSel.addEventListener('change', () => { visit.vet = vetSel.value; saveState(state); syncVisitHeaderAndSide(); });
-      payerSel.addEventListener('change', () => { visit.payerClientId = payerSel.value; saveState(state); });
+      payerSel.addEventListener('change', () => { if(payerSel.disabled||!drafts.fresh())return;visit.payerClientId = payerSel.value; drafts.sync(visit);saveState(state); });
 
       // Add concept + auto stock deduction!
       document.getElementById('add-concept-form').addEventListener('submit', (e) => {
         e.preventDefault();
+        if(drafts.locked(visit)||!drafts.fresh())return;
         const kind = document.getElementById('c-kind').value;
         const opt = document.getElementById('c-preset').selectedOptions[0];
         const qty = Math.max(1, parseInt(document.getElementById('c-qty').value, 10) || 1);
         const price = Math.max(0, parseFloat(document.getElementById('c-price').value) || 0);
         const iva = Number(opt?.dataset.iva) === 10 ? 10 : 21;
         const refId = opt?.dataset.ref || null;
-        visit.concepts.push({ id: 'con-' + Date.now(), kind, name: opt?.dataset.name || 'Concepto', qty, unitPrice: price, iva, refId });
+        const stockItem=(kind==='Medicamento'?state.medications:kind==='Venta'?state.products:[]).find(p=>p.id===refId);
+        visit.concepts.push({ id: 'con-' + Date.now(), kind, name: opt?.dataset.name || 'Concepto', qty, unitPrice: price, iva, refId,stockTaken:Math.min(qty,stockItem?.stock||0) });
+        drafts.sync(visit);
 
         // Automatic stock deduction for Medicamento or Producto
         if (kind === 'Medicamento' && refId) {
@@ -2655,82 +2663,28 @@ ${typeRuntime(true)}
         renderConcepts();
       });
 
-      function upsertVisitInvoice(asDraft) {
-        const pet = getPetById(visit.petId);
-        let inv = visit.invoiceId ? state.invoices.find(x => x.id === visit.invoiceId) : null;
-        if (inv && !inv.isDraft) {
-          window.showGlobalToast('Ya existe la factura ' + inv.id + '. Se conserva sin cambios.');
-          return inv;
-        }
-        if (inv && (inv.items.some(item => item.visitId) || state.visits.some(v => v.id !== visit.id && v.invoiceId === inv.id))) {
-          window.showGlobalToast('Borrador compartido. Usa Consultas para facturar solo esta visita.');
-          return inv;
-        }
-        const items = visit.concepts.map(c => ({ desc: c.name, qty: c.qty, unitPrice: c.unitPrice, iva: c.iva }));
-        if (!inv) {
-          const newId = asDraft ? 'draft-' + Date.now() : 'F-2026-' + (state.nextInvoiceSeq++);
-          inv = {
-            id: newId,
-            isDraft: asDraft,
-            date: visit.date,
-            origin: 'Consulta / Visita · ' + visit.id,
-            ownerClientId: visit.clientId,
-            payerClientId: visit.payerClientId || visit.clientId,
-            petId: visit.petId,
-            petLabel: pet ? pet.name + ' (' + pet.species + ')' : '—',
-            status: asDraft ? 'Borrador' : 'Pendiente',
-            method: '—',
-            paidAmount: 0,
-            items,
-          };
-          state.invoices.unshift(inv);
-          visit.invoiceId = inv.id;
-        } else {
-          if (!asDraft && inv.isDraft) {
-            inv.id = 'F-2026-' + (state.nextInvoiceSeq++);
-            inv.isDraft = false;
-            inv.documentType = 'Ordinaria';
-            inv.status = 'Pendiente';
-            visit.invoiceId = inv.id;
-          }
-          inv.payerClientId = visit.payerClientId || visit.clientId;
-          inv.items = items;
-        }
-        visit.billingStatus = inv.isDraft ? 'Borrador' : inv.status;
-        if (!asDraft) {
-          markVisitCompleted();
-        } else {
-          saveState(state);
-          syncVisitHeaderAndSide();
-        }
-        const fb = document.getElementById('visit-billing-feedback');
-        fb.textContent = inv.isDraft
-          ? 'Borrador guardado en Facturación (' + inv.id + '). El cobro sigue disponible de forma independiente.'
-          : 'Factura ' + inv.id + ' emitida en Facturación y cita marcada automáticamente como Finalizada.';
-        fb.hidden = false;
-        return inv;
+      function updateEconomy() {
+        const doc=drafts.docFor(visit), locked=drafts.locked(visit);
+        const badge=document.getElementById('side-billing-badge');
+        const text=doc?drafts.stateOf(doc):locked?'Sin documento':'Borrador';
+        badge.textContent=text;
+        badge.className='px-2 py-0.5 rounded-sm text-label-sm '+badgeClassFor(text);
+        const issue=document.getElementById('create-invoice-btn');
+        issue.disabled=!drafts.canIssue(doc);issue.hidden=!!doc&&!doc.isDraft;
+        issue.title=visit.status!=='Finalizada'?'Finaliza la consulta antes de facturar':drafts.shared(doc)?'Emite esta visita desde Consultas':'';
+        const checkout=document.getElementById('side-checkout-btn');
+        checkout.disabled=!doc || drafts.shared(doc) || !getInvoicePending(doc);
+        payerSel.disabled=locked || !!drafts.paid(doc);
+        patSel.disabled=locked || !!drafts.paid(doc) || patSel.options.length<=1;
+        document.getElementById('delete-visit-btn').disabled=!!drafts.paid(doc);
+        document.querySelectorAll('#add-concept-form input,#add-concept-form select,#add-concept-form button,[data-del-con]').forEach(el=>{el.disabled=locked;});
+        const msg=document.getElementById('visit-billing-feedback');
+        msg.textContent=drafts.shared(doc)?'Documento compartido. Gestiona la emisión desde Consultas.':locked && !doc?'Registro histórico sin documento vinculado.':doc && !doc.isDraft?'Factura '+doc.id:'Los conceptos se guardan automáticamente. Solo se puede facturar una consulta finalizada.';
+        msg.hidden=false;
+        document.getElementById('visit-payment-info').textContent=drafts.shared(doc)?'Documento compartido':drafts.summary(doc);
       }
-
-      document.getElementById('save-draft-btn').addEventListener('click', () => upsertVisitInvoice(true));
-      document.getElementById('create-invoice-btn').addEventListener('click', () => upsertVisitInvoice(false));
-
-      document.getElementById('side-checkout-btn').addEventListener('click', () => {
-        const pet = getPetById(visit.petId);
-        const br = calcInvoiceBreakdown(visit.concepts);
-        openCheckoutModal({
-          payerClientId: visit.payerClientId || visit.clientId,
-          ownerClientId: visit.clientId,
-          petName: pet ? pet.name : '',
-          currentDocId: visit.invoiceId || visit.id,
-          currentDocLabel: 'Consulta / Visita · ' + (pet ? pet.name : ''),
-          currentAmount: br.total,
-          onConfirmed: ({ totalApplied }) => {
-            if (totalApplied >= br.total - 0.009) visit.billingStatus = 'Cobrada';
-            else if (totalApplied > 0) visit.billingStatus = 'Parcial';
-            markVisitCompleted();
-          },
-        });
-      });
+      document.getElementById('create-invoice-btn').onclick=()=>drafts.issue(drafts.docFor(visit),()=>{syncVisitHeaderAndSide();renderConcepts();});
+      document.getElementById('side-checkout-btn').onclick=()=>drafts.checkout(drafts.docFor(visit),updateEconomy);
 
       // Prescribe modal
       document.getElementById('open-prescribe-modal-btn').addEventListener('click', () => { document.getElementById('prescribe-modal').hidden = false; });
@@ -3189,6 +3143,7 @@ ${typeRuntime(true)}
       renderPrescriptions();
       renderTests();
       renderConcepts();
+      if(new URLSearchParams(location.search).get('tab')==='billing')document.querySelector('[data-vtab="billing"]').click();
       }
     </script>
   </body>
@@ -3562,7 +3517,7 @@ ${typeRuntime(false)}
               <span class="px-2 py-0.5 rounded-sm text-label-sm bg-status-scheduled-bg text-status-scheduled-fg">\${escHtml(v.type)}</span>
               <span class="text-label-sm text-light-outline">\${escHtml(v.vet)}</span>
             </div>
-            <span class="px-2 py-0.5 rounded-sm text-label-sm font-mono \${badgeClassFor(v.billingStatus || 'Cobrada')}">\${escHtml(v.billingStatus || 'Cobrada')} · \${fmtEuro(v.total || 0)}</span>
+            <span class="px-2 py-0.5 rounded-sm text-label-sm font-mono \${badgeClassFor(v.billingStatus)}">\${escHtml(drafts.docFor(v)?drafts.stateOf(drafts.docFor(v)):v.billingStatus==='Sin cargo'?'Sin cargo':v.billingStatus==='Borrador'?'Borrador':'Sin documento')} · \${fmtEuro(v.total || 0)}</span>
           </div>
           <p class="text-body-sm text-light-on-surface"><strong>Motivo:</strong> \${escHtml(v.reason)}</p>
           \${v.diagnosis ? '<p class="text-body-sm text-light-on-surface-variant"><strong>Diagnóstico:</strong> ' + escHtml(v.diagnosis) + '</p>' : ''}

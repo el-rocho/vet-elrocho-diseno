@@ -1279,8 +1279,8 @@ ${renderHeader()}
                   <div id="se-tax-breakdown" class="p-gutter-md rounded bg-light-surface-container-low border border-light-outline-variant space-y-1 text-body-sm"></div>
 
                   <div class="space-y-gutter-xs">
-                    <div class="grid grid-cols-2 gap-gutter-xs">
-                      <button type="button" id="se-save-draft-btn" class="h-9 rounded border border-light-outline-variant bg-light-surface-container-lowest text-label-md text-light-on-surface hover:bg-light-surface-container-low">Guardar borrador</button>
+                    <p id="se-payment" class="text-label-md text-light-on-surface-variant"></p>
+                    <div class="grid gap-gutter-xs">
                       <button type="button" id="se-gen-invoice-btn" class="h-9 rounded border border-light-primary text-label-md text-light-primary hover:bg-light-secondary-container/40">Generar factura</button>
                     </div>
                     <button type="button" id="se-checkout-btn" class="w-full h-10 rounded bg-light-primary text-light-on-primary text-label-lg hover:bg-light-primary-container flex items-center justify-center gap-1.5">
@@ -1288,7 +1288,7 @@ ${renderHeader()}
                       <span>Cobrar ahora</span>
                     </button>
                     <button type="button" id="se-delete-draft-btn" hidden class="w-full h-8 rounded border border-light-outline-variant text-label-md text-status-cancelled-fg hover:bg-status-cancelled-bg inline-flex items-center justify-center gap-1">
-                      <span class="material-symbols-outlined text-[16px]">delete</span><span>Eliminar borrador</span>
+                      <span class="material-symbols-outlined text-[16px]">delete</span><span>Eliminar venta</span>
                     </button>
                   </div>
 
@@ -1323,6 +1323,8 @@ ${renderCoreRuntimeJs()}
       let editingSale = null; // working copy: { id, isNew, clientId, payerClientId, petId, status, invoiceId, items: [], note }
 
       function showListView() {
+        history.replaceState(null,'',location.pathname);
+        editingSale=null;
         document.getElementById('sale-editor-view').hidden = true;
         document.getElementById('sales-list-view').hidden = false;
         renderSales();
@@ -1332,12 +1334,14 @@ ${renderCoreRuntimeJs()}
         if (existingSale) {
           editingSale = { ...clone(existingSale), isNew: false };
         } else {
-          const nextId = 'V-2026-' + String(state.nextSaleSeq).padStart(3, '0');
+          if(!drafts.fresh())return;
+          const now=new Date();let nextId;
+          do {nextId='V-'+now.getFullYear()+'-'+String(state.nextSaleSeq++).padStart(3,'0');}while(state.sales.some(s=>s.id===nextId));
           editingSale = {
             id: nextId,
             isNew: true,
-            date: '17 dic 2026',
-            time: '12:15',
+            date: now.toLocaleDateString('sv-SE'),
+            time: now.toTimeString().slice(0,5),
             clientId: 'walkin',
             payerClientId: 'walkin',
             petId: null,
@@ -1347,6 +1351,9 @@ ${renderCoreRuntimeJs()}
             note: '',
           };
         }
+        if(!existingSale){const saved=clone(editingSale);delete saved.isNew;state.sales.unshift(saved);saveState(state);}
+        selectedSaleId=editingSale.id;
+        history.replaceState(null,'','?saleId='+encodeURIComponent(selectedSaleId));
         document.getElementById('sales-list-view').hidden = true;
         document.getElementById('sale-editor-view').hidden = false;
         document.getElementById('se-feedback').hidden = true;
@@ -1426,7 +1433,7 @@ ${renderCoreRuntimeJs()}
             editingSale.payerClientId = cid;
             editingSale.petId = null;
             populateEditorPets();
-            renderEditor();
+            persistEditingSale();
           }
         );
         bindSaleClientSearch(
@@ -1435,7 +1442,7 @@ ${renderCoreRuntimeJs()}
           () => editingSale.payerClientId,
           (cid) => {
             editingSale.payerClientId = cid;
-            renderEditor();
+            persistEditingSale();
           }
         );
         populateEditorPets();
@@ -1456,7 +1463,10 @@ ${renderCoreRuntimeJs()}
         document.getElementById('se-client-search').value = cli.name;
         document.getElementById('se-payer-search').value = payer.name;
         document.getElementById('se-payer-diff-note').hidden = (editingSale.clientId === editingSale.payerClientId);
-        document.getElementById('se-delete-draft-btn').hidden = editingSale.isNew || editingSale.status !== 'Borrador';
+        const doc=drafts.docFor(editingSale),locked=drafts.locked(editingSale);
+        const remove=document.getElementById('se-delete-draft-btn');remove.hidden=false;
+        remove.disabled=locked||!!drafts.paid(doc);
+        remove.title=remove.disabled?'No se puede eliminar una venta facturada, compartida o con cobros.':'';
 
         document.getElementById('se-lines-count').textContent = String(editingSale.items.length);
         const tbl = document.getElementById('se-lines-table');
@@ -1488,19 +1498,19 @@ ${renderCoreRuntimeJs()}
           tbl.querySelectorAll('[data-qdec]').forEach(b => {
             b.addEventListener('click', () => {
               const it = editingSale.items[Number(b.dataset.qdec)];
-              if (it.qty > 1) { it.qty -= 1; renderEditor(); }
+              if (it.qty > 1) { it.qty -= 1; persistEditingSale(); }
             });
           });
           tbl.querySelectorAll('[data-qinc]').forEach(b => {
             b.addEventListener('click', () => {
               const it = editingSale.items[Number(b.dataset.qinc)];
-              it.qty += 1; renderEditor();
+              it.qty += 1; persistEditingSale();
             });
           });
           tbl.querySelectorAll('[data-sdel]').forEach(b => {
             b.addEventListener('click', () => {
               editingSale.items.splice(Number(b.dataset.sdel), 1);
-              renderEditor();
+              persistEditingSale();
             });
           });
         }
@@ -1509,7 +1519,7 @@ ${renderCoreRuntimeJs()}
         const stockIssues = [];
         editingSale.items.forEach(it => {
           const prod = state.products.find(p => p.id === it.prodId);
-          if (prod && prod.stock < it.qty) stockIssues.push(prod.name + ' (stock ' + prod.stock + ', pedido ' + it.qty + ')');
+          if (prod && prod.stock===0) stockIssues.push(prod.name + ' (sin unidades disponibles)');
         });
         const sw = document.getElementById('se-stock-warn');
         if (stockIssues.length) {
@@ -1533,49 +1543,23 @@ ${renderCoreRuntimeJs()}
           </div>
         \`;
 
-        const disabled = editingSale.items.length === 0;
-        document.getElementById('se-save-draft-btn').disabled = disabled;
-        document.getElementById('se-gen-invoice-btn').disabled = disabled;
-        document.getElementById('se-checkout-btn').disabled = disabled;
+        document.querySelectorAll('#se-add-line-form input,#se-add-line-form select,#se-add-line-form button,#se-lines-table button,#se-note').forEach(el=>el.disabled=locked);
+        document.querySelectorAll('#se-client-search,#se-payer-search,#se-pet-select').forEach(el=>el.disabled=remove.disabled);
+        document.getElementById('se-gen-invoice-btn').disabled=!drafts.canIssue(doc);
+        document.getElementById('se-checkout-btn').disabled=!doc||!getInvoicePending(doc)||drafts.shared(doc);
+        document.getElementById('se-payment').textContent=drafts.summary(doc)||'Añade un producto para verlo en Facturación.';
+        document.getElementById('se-feedback').hidden=false;
+        document.getElementById('se-feedback-msg').textContent=locked?'Venta facturada · '+editingSale.invoiceId:'Venta guardada automáticamente';
+        const link=document.getElementById('se-go-billing-link');link.hidden=!doc;
+        if(doc)link.href='../facturacion/Facturacion.html?invoiceId='+encodeURIComponent(doc.id);
       }
 
       function persistEditingSale() {
-        editingSale.note = document.getElementById('se-note').value.trim();
-        let saved = state.sales.find(x => x.id === editingSale.id);
-        if (!saved) {
-          state.nextSaleSeq++;
-          saved = {
-            id: editingSale.id,
-            date: editingSale.date,
-            time: editingSale.time,
-            clientId: editingSale.clientId,
-            payerClientId: editingSale.payerClientId,
-            petId: editingSale.petId,
-            status: editingSale.status,
-            invoiceId: editingSale.invoiceId,
-            items: clone(editingSale.items),
-            note: editingSale.note,
-          };
-          // Deduct stock on initial save
-          saved.items.forEach(it => {
-            const prod = state.products.find(p => p.id === it.prodId);
-            if (prod) prod.stock = Math.max(0, prod.stock - it.qty);
-          });
-          state.sales.unshift(saved);
-          editingSale.isNew = false;
-        } else {
-          Object.assign(saved, {
-            clientId: editingSale.clientId,
-            payerClientId: editingSale.payerClientId,
-            petId: editingSale.petId,
-            items: clone(editingSale.items),
-            note: editingSale.note,
-          });
-        }
-        selectedSaleId = saved.id;
-        saveState(state);
-        populateEditorProducts(true);
-        return saved;
+        const saved=state.sales.find(s=>s.id===editingSale.id);
+        editingSale.note=document.getElementById('se-note').value;
+        saveSale(saved,editingSale);
+        editingSale={...clone(saved),isNew:editingSale.isNew};
+        populateEditorProducts(true);renderEditor();
       }
 
       document.getElementById('se-cat-filter').addEventListener('change', () => populateEditorProducts(false));
@@ -1588,7 +1572,7 @@ ${renderCoreRuntimeJs()}
       });
       document.getElementById('se-pet-select').addEventListener('change', (e) => {
         editingSale.petId = e.target.value || null;
-        renderEditor();
+        persistEditingSale();
       });
       document.getElementById('se-add-line-form').addEventListener('submit', (e) => {
         e.preventDefault();
@@ -1601,50 +1585,17 @@ ${renderCoreRuntimeJs()}
         if (existing) existing.qty += qty;
         else editingSale.items.push({ prodId: prod.id, name: prod.name, qty, pvp, iva });
         document.getElementById('se-qty').value = '1';
-        renderEditor();
+        persistEditingSale();
       });
 
-      document.getElementById('se-save-draft-btn').addEventListener('click', () => {
-        const saved = persistEditingSale();
-        const inv = upsertSaleInvoice(saved, true);
-        editingSale.status = saved.status;
-        editingSale.invoiceId = inv.id;
-        renderEditor();
-        document.getElementById('se-feedback-msg').textContent = 'Venta ' + saved.id + ' guardada como borrador en Facturación (' + inv.id + ').';
-        document.getElementById('se-go-billing-link').href = '../facturacion/Facturacion.html?invoiceId=' + inv.id;
-        document.getElementById('se-feedback').hidden = false;
-      });
-      document.getElementById('se-gen-invoice-btn').addEventListener('click', () => {
-        const saved = persistEditingSale();
-        const inv = upsertSaleInvoice(saved, false);
-        editingSale.status = saved.status;
-        editingSale.invoiceId = inv.id;
-        renderEditor();
-        document.getElementById('se-feedback-msg').textContent = 'Factura ' + inv.id + ' generada para la venta ' + saved.id + '.';
-        document.getElementById('se-go-billing-link').href = '../facturacion/Facturacion.html?invoiceId=' + inv.id;
-        document.getElementById('se-feedback').hidden = false;
-      });
-      document.getElementById('se-checkout-btn').addEventListener('click', () => {
-        const saved = persistEditingSale();
-        const br = calcInvoiceBreakdown(saved.items);
-        const pet = saved.petId ? getPetById(saved.petId) : null;
-        openCheckoutModal({
-          payerClientId: saved.payerClientId || saved.clientId,
-          ownerClientId: saved.clientId,
-          petName: pet ? pet.name : '',
-          currentDocId: saved.invoiceId || saved.id,
-          currentDocLabel: 'Venta mostrador · ' + saved.id,
-          currentAmount: br.total,
-          onConfirmed: () => renderEditor(),
-        });
-      });
-      document.getElementById('se-delete-draft-btn').addEventListener('click', () => {
-        if (!confirm('¿Eliminar el borrador de venta ' + editingSale.id + '?')) return;
-        state.sales = state.sales.filter(x => x.id !== editingSale.id);
-        selectedSaleId = state.sales[0]?.id || null;
-        saveState(state);
-        showListView();
-      });
+      const currentSale=()=>state.sales.find(s=>s.id===editingSale.id);
+      document.getElementById('se-note').oninput=()=>{
+        const s=currentSale();if(drafts.locked(s)||!drafts.fresh())return;
+        s.note=editingSale.note=document.getElementById('se-note').value;drafts.sync(s,true);saveState(state);
+      };
+      document.getElementById('se-gen-invoice-btn').onclick=()=>drafts.issue(drafts.docFor(currentSale()),()=>showEditorView(currentSale()));
+      document.getElementById('se-checkout-btn').onclick=()=>drafts.checkout(drafts.docFor(currentSale()),renderEditor);
+      document.getElementById('se-delete-draft-btn').onclick=()=>deleteSale(currentSale());
       document.getElementById('back-to-sales-btn').addEventListener('click', showListView);
 
       function getFilteredSales() {
@@ -1708,42 +1659,24 @@ ${renderCoreRuntimeJs()}
         renderSaleDetail();
       }
 
-      function upsertSaleInvoice(sale, asDraft) {
-        const pet = sale.petId ? getPetById(sale.petId) : null;
-        let inv = sale.invoiceId ? state.invoices.find(x => x.id === sale.invoiceId) : null;
-        const items = sale.items.map(i => ({ desc: i.name, qty: i.qty, unitPrice: i.pvp, iva: i.iva }));
-        if (!inv) {
-          const newId = asDraft ? 'draft-v-' + Date.now() : 'F-2026-' + (state.nextInvoiceSeq++);
-          inv = {
-            id: newId,
-            isDraft: asDraft,
-            date: sale.date,
-            origin: 'Venta mostrador · ' + sale.id,
-            ownerClientId: sale.clientId,
-            payerClientId: sale.payerClientId || sale.clientId,
-            petId: sale.petId,
-            petLabel: pet ? pet.name + ' (' + pet.species + ')' : '—',
-            status: asDraft ? 'Borrador' : 'Pendiente',
-            method: '—',
-            paidAmount: 0,
-            items,
-          };
-          state.invoices.unshift(inv);
-          sale.invoiceId = inv.id;
-        } else {
-          if (!asDraft && inv.isDraft) {
-            inv.id = 'F-2026-' + (state.nextInvoiceSeq++);
-            inv.isDraft = false;
-            inv.status = 'Pendiente';
-            sale.invoiceId = inv.id;
-          }
-          inv.payerClientId = sale.payerClientId || sale.clientId;
-          inv.items = items;
-        }
-        sale.status = asDraft ? 'Borrador' : 'Facturada';
-        saveState(state);
-        if (!document.getElementById('sales-list-view').hidden) renderSales();
-        return inv;
+      function saveSale(s,next){
+        if(drafts.locked(s)||!drafts.fresh())return;
+        const paid=drafts.paid(drafts.docFor(s));
+        if(calcInvoiceBreakdown(next.items).total+0.005<paid)return window.showGlobalToast('No se puede reducir el total por debajo de lo cobrado.');
+        if(paid && ['clientId','payerClientId','petId'].some(k=>s[k]!==next[k]))return;
+        const delta=new Map();
+        for(const it of s.items)delta.set(it.prodId,(delta.get(it.prodId)||0)+it.qty);
+        for(const it of next.items)delta.set(it.prodId,(delta.get(it.prodId)||0)-it.qty);
+        if(state.products.some(p=>p.stock+(delta.get(p.id)||0)<0))return window.showGlobalToast('No hay suficientes unidades disponibles.');
+        for(const p of state.products)if(delta.has(p.id))p.stock+=delta.get(p.id);
+        Object.assign(s,clone(next));delete s.isNew;
+        drafts.sync(s,true);saveState(state);return true;
+      }
+      function deleteSale(s){
+        if(drafts.locked(s)||drafts.paid(drafts.docFor(s))||!confirm('¿Eliminar la venta '+s.id+' y devolver sus productos al almacén?'))return;
+        if(!saveSale(s,{...s,items:[]}))return;
+        state.sales=state.sales.filter(item=>item!==s);selectedSaleId=state.sales[0]?.id||null;
+        saveState(state);showListView();
       }
 
       function renderSaleDetail() {
@@ -1756,7 +1689,7 @@ ${renderCoreRuntimeJs()}
         const cli = getClientById(s.clientId);
         const pet = s.petId ? getPetById(s.petId) : null;
         const br = calcInvoiceBreakdown(s.items);
-        const editable = s.status === 'Borrador';
+        const editable = !drafts.locked(s),doc=drafts.docFor(s);
 
         panel.innerHTML = \`
           <div class="flex items-start justify-between gap-2">
@@ -1811,17 +1744,17 @@ ${renderCoreRuntimeJs()}
           </div>
 
           <div class="space-y-gutter-xs pt-gutter-xs">
-            \${editable ? \`<div class="grid grid-cols-2 gap-gutter-xs">
-              <button type="button" id="sale-save-draft-btn" class="h-9 rounded border border-light-outline-variant bg-light-surface-container-lowest text-label-md text-light-on-surface hover:bg-light-surface-container-low">Guardar borrador</button>
+            <p class="text-label-md">\${drafts.summary(doc)||'Sin productos'}</p>
+            \${editable ? \`<div class="grid gap-gutter-xs">
               <button type="button" id="sale-gen-invoice-btn" class="h-9 rounded border border-light-primary text-label-md text-light-primary hover:bg-light-secondary-container/40">Generar factura</button>
             </div>\` : ''}
             <button type="button" id="sale-checkout-btn" class="w-full h-10 rounded bg-light-primary text-light-on-primary text-label-lg hover:bg-light-primary-container flex items-center justify-center gap-1.5">
               <span class="material-symbols-outlined text-[18px]">payments</span>
               <span>Cobrar ahora</span>
             </button>
-            \${editable ? \`<button type="button" id="sale-delete-btn" class="w-full h-8 rounded border border-light-outline-variant text-label-md text-status-cancelled-fg hover:bg-status-cancelled-bg inline-flex items-center justify-center gap-1">
-              <span class="material-symbols-outlined text-[16px]">delete</span><span>Eliminar borrador</span>
-            </button>\` : ''}
+            <button type="button" id="sale-delete-btn" class="w-full h-8 rounded border border-light-outline-variant text-label-md text-status-cancelled-fg hover:bg-status-cancelled-bg inline-flex items-center justify-center gap-1">
+              <span class="material-symbols-outlined text-[16px]">delete</span><span>Eliminar venta</span>
+            </button>
             \${s.invoiceId ? \`<a href="../facturacion/Facturacion.html?invoiceId=\${s.invoiceId}" class="w-full h-8 rounded border border-light-outline-variant text-label-md text-light-on-surface-variant hover:bg-light-surface-container-low inline-flex items-center justify-center gap-1">
               <span class="material-symbols-outlined text-[16px]">receipt_long</span><span>Ver en Facturación (\${escHtml(s.invoiceId)})</span>
             </a>\` : ''}
@@ -1829,44 +1762,25 @@ ${renderCoreRuntimeJs()}
         \`;
 
         document.getElementById('open-full-sale-editor-btn')?.addEventListener('click', () => showEditorView(s));
-        document.getElementById('sale-payer-sel')?.addEventListener('change', (e) => { s.payerClientId = e.target.value; saveState(state); });
+        const change=fn=>{const next=clone(s);fn(next);saveSale(s,next);renderSales();};
+        const payerSelect=document.getElementById('sale-payer-sel');
+        if(payerSelect){payerSelect.disabled=!editable||!!drafts.paid(doc);payerSelect.onchange=e=>change(n=>n.payerClientId=e.target.value);}
         panel.querySelectorAll('[data-del-line]').forEach(btn => {
           btn.addEventListener('click', () => {
-            if (s.items.length <= 1) return;
-            s.items.splice(Number(btn.dataset.delLine), 1);
-            saveState(state); renderSales();
+            change(n=>n.items.splice(Number(btn.dataset.delLine),1));
           });
         });
         document.getElementById('sale-add-line-form')?.addEventListener('submit', (e) => {
           e.preventDefault();
           const prod = state.products.find(p => p.id === document.getElementById('sale-add-prod').value);
           if (!prod) return;
-          const existing = s.items.find(i => i.prodId === prod.id);
-          if (existing) existing.qty += 1;
-          else s.items.push({ prodId: prod.id, name: prod.name, qty: 1, pvp: prod.pvp, iva: prod.iva });
-          prod.stock = Math.max(0, prod.stock - 1);
-          saveState(state); renderSales();
+          change(n=>{const item=n.items.find(i=>i.prodId===prod.id && i.pvp===prod.pvp && i.iva===prod.iva);
+            if(item)item.qty++;else n.items.push({prodId:prod.id,name:prod.name,qty:1,pvp:prod.pvp,iva:prod.iva});});
         });
-        document.getElementById('sale-save-draft-btn')?.addEventListener('click', () => upsertSaleInvoice(s, true));
-        document.getElementById('sale-gen-invoice-btn')?.addEventListener('click', () => upsertSaleInvoice(s, false));
-        document.getElementById('sale-delete-btn')?.addEventListener('click', () => {
-          if (!confirm('¿Eliminar el borrador de venta ' + s.id + '?')) return;
-          if (s.invoiceId) state.invoices = state.invoices.filter(x => !(x.id === s.invoiceId && x.isDraft));
-          state.sales = state.sales.filter(x => x.id !== s.id);
-          selectedSaleId = state.sales[0]?.id || null;
-          saveState(state); renderSales();
-        });
-        document.getElementById('sale-checkout-btn')?.addEventListener('click', () => {
-          openCheckoutModal({
-            payerClientId: s.payerClientId || s.clientId,
-            ownerClientId: s.clientId,
-            petName: pet ? pet.name : '',
-            currentDocId: s.invoiceId || s.id,
-            currentDocLabel: 'Venta mostrador · ' + s.id,
-            currentAmount: br.total,
-            onConfirmed: () => renderSales(),
-          });
-        });
+        const emit=document.getElementById('sale-gen-invoice-btn');
+        if(emit){emit.disabled=!drafts.canIssue(doc);emit.onclick=()=>drafts.issue(doc,renderSales);}
+        const remove=document.getElementById('sale-delete-btn');remove.disabled=!editable||!!drafts.paid(doc);remove.onclick=()=>deleteSale(s);
+        const pay=document.getElementById('sale-checkout-btn');pay.disabled=!doc||!getInvoicePending(doc)||drafts.shared(doc);pay.onclick=()=>drafts.checkout(doc,renderSales);
       }
 
       document.getElementById('new-sale-btn').addEventListener('click', () => showEditorView(null));
@@ -1887,6 +1801,8 @@ ${renderCoreRuntimeJs()}
       document.getElementById('sale-pet-filter').addEventListener('change', () => { currentPage = 1; renderSales(); });
 
       renderSales();
+      const requestedSale=state.sales.find(s=>s.id===new URLSearchParams(location.search).get('saleId'));
+      if(requestedSale)showEditorView(requestedSale);
     </script>
   </body>
 </html>`;
@@ -2148,6 +2064,9 @@ ${renderCoreRuntimeJs()}
         const owner = getClientById(inv.ownerClientId || inv.payerClientId);
         const br = calcInvoiceBreakdown(inv.items);
         const pending = getInvoicePending(inv);
+        const [origin]=drafts.sources(inv),shared=inv.isDraft&&drafts.shared(inv);
+        const independent=!origin&&!shared&&!inv.paidAmount;
+        if(!independent)isEditingDoc=false;
         const diffPayer = inv.payerClientId !== (inv.ownerClientId || inv.payerClientId);
         const panel = document.getElementById('invoice-detail-panel');
 
@@ -2165,7 +2084,7 @@ ${renderCoreRuntimeJs()}
               <span class="text-label-sm text-light-outline">Cliente pagador (titular factura)</span>
               \${inv.isDraft ? '' : '<a href="../clientes/Clientes.html?clientId=' + payer.id + '" class="text-label-sm text-light-primary hover:underline inline-flex items-center gap-1"><span class="material-symbols-outlined text-[14px]">group</span><span>Cliente</span></a>'}
             </div>
-            \${inv.isDraft ? \`<select id="inv-payer-select" class="w-full h-8 px-2 rounded bg-light-surface-container-lowest border border-light-outline-variant text-body-sm">
+            \${inv.isDraft && independent ? \`<select id="inv-payer-select" class="w-full h-8 px-2 rounded bg-light-surface-container-lowest border border-light-outline-variant text-body-sm">
               \${[...state.clients].sort((a, b) => a.name.localeCompare(b.name, 'es')).map(c => \`<option value="\${c.id}" \${c.id === inv.payerClientId ? 'selected' : ''}>\${escHtml(c.name)} (\${escHtml(c.dni)})</option>\`).join('')}
               <option value="walkin" \${inv.payerClientId === 'walkin' ? 'selected' : ''}>Cliente de paso</option>
             </select>\` : \`<p class="text-title-md text-light-on-surface">\${escHtml(payer.name)}</p><p class="text-label-sm font-mono text-light-outline">\${escHtml(payer.dni)} · \${escHtml(payer.address)}</p>\`}
@@ -2193,7 +2112,7 @@ ${renderCoreRuntimeJs()}
                 </div>
               </div>\`).join('')}
             </div>
-            \${inv.isDraft ? \`<form id="inv-add-concept-form" class="grid grid-cols-[minmax(0,1fr)_64px_62px_auto] gap-1 pt-1">
+            \${inv.isDraft && independent ? \`<form id="inv-add-concept-form" class="grid grid-cols-[minmax(0,1fr)_64px_62px_auto] gap-1 pt-1">
               <input id="ic-desc" type="text" required placeholder="Añadir concepto..." class="min-w-0 w-full h-8 px-2 rounded bg-light-surface-container-low border border-light-outline-variant text-body-sm" />
               <input id="ic-price" type="number" step="0.01" min="0" required placeholder="€" class="min-w-0 w-full h-8 px-2 rounded bg-light-surface-container-low border border-light-outline-variant font-mono text-body-sm text-right" />
               <select id="ic-iva" class="min-w-0 w-full h-8 px-1 rounded bg-light-surface-container-low border border-light-outline-variant text-label-sm"><option value="21">21%</option><option value="10">10%</option></select>
@@ -2208,7 +2127,7 @@ ${renderCoreRuntimeJs()}
               <span class="text-title-md">Total factura</span>
               <span class="font-mono text-headline-md text-light-on-surface">\${fmtEuro(br.total)}</span>
             </div>
-            \${!inv.isDraft && inv.status !== 'Anulada' ? \`<div class="flex justify-between text-label-md pt-1 border-t border-light-outline-variant">
+            \${inv.status !== 'Anulada' ? \`<div class="flex justify-between text-label-md pt-1 border-t border-light-outline-variant">
               <span class="text-light-outline">Cobrado: <strong class="font-mono text-status-confirmed-fg">\${fmtEuro(inv.paidAmount || 0)}</strong></span>
               <span class="text-light-outline">Pendiente: <strong class="font-mono \${pending > 0 ? 'text-status-waiting-fg' : 'text-status-confirmed-fg'}">\${fmtEuro(pending)}</strong></span>
             </div>\` : ''}
@@ -2224,7 +2143,7 @@ ${renderCoreRuntimeJs()}
                   <span class="material-symbols-outlined text-[16px]">delete</span><span>Eliminar borrador</span>
                 </button>
               </div>\` : ''}
-            \${!inv.isDraft && (inv.status === 'Pendiente' || inv.status === 'Parcial') ? \`<button type="button" id="inv-checkout-btn" class="w-full h-10 rounded bg-light-primary text-light-on-primary text-label-lg hover:bg-light-primary-container flex items-center justify-center gap-1.5">
+            \${pending>0 && !shared ? \`<button type="button" id="inv-checkout-btn" class="w-full h-10 rounded bg-light-primary text-light-on-primary text-label-lg hover:bg-light-primary-container flex items-center justify-center gap-1.5">
               <span class="material-symbols-outlined text-[18px]">payments</span><span>Cobrar ahora</span>
             </button>\` : ''}
             \${!inv.isDraft ? \`<div class="grid grid-cols-2 gap-gutter-xs">
@@ -2241,7 +2160,17 @@ ${renderCoreRuntimeJs()}
         document.getElementById('inv-payer-select')?.addEventListener('change', (e) => {
           inv.payerClientId = e.target.value; saveState(state); renderCurrentSection();
         });
+        if(inv.isDraft){
+          const edit=document.getElementById('toggle-edit-draft-btn');
+          if(origin)edit.textContent=shared?'Ir a Consultas':state.sales.includes(origin)?'Editar venta':'Editar consulta';
+          edit.disabled=!origin&&!independent;
+          const emit=document.getElementById('emit-invoice-btn');emit.disabled=!drafts.canIssue(inv);
+          if(emit.disabled && origin)emit.textContent=shared?'Facturar desde Consultas':'Finaliza la consulta para facturar';
+          document.getElementById('delete-draft-btn').disabled=!independent;
+        }
         document.getElementById('toggle-edit-draft-btn')?.addEventListener('click', () => {
+          if(shared)return location.assign('../consultas/Consultas.html');
+          if(origin)return location.assign(state.sales.includes(origin)?'../ventas/Ventas.html?saleId='+encodeURIComponent(origin.id):'../consulta-visita/ConsultaVisita.html?tab=billing&visitId='+encodeURIComponent(origin.id));
           isEditingDoc = !isEditingDoc; renderInvoiceDetail();
         });
         panel.querySelectorAll('[data-del-item]').forEach(btn => {
@@ -2262,22 +2191,10 @@ ${renderCoreRuntimeJs()}
           saveState(state); renderCurrentSection();
         });
         document.getElementById('emit-invoice-btn')?.addEventListener('click', () => {
-          const draftId = inv.id;
-          inv.id = 'F-2026-' + (state.nextInvoiceSeq++);
-          inv.isDraft = false;
-          inv.documentType = 'Ordinaria';
-          inv.status = 'Pendiente';
-          for (const visit of state.visits) {
-            if (visit.invoiceId !== draftId) continue;
-            visit.invoiceId = inv.id;
-            visit.billingStatus = inv.status;
-          }
-          selectedInvId = inv.id;
-          isEditingDoc = false;
-          saveState(state); renderCurrentSection();
+          drafts.issue(inv,()=>{selectedInvId=inv.id;isEditingDoc=false;renderCurrentSection();});
         });
         document.getElementById('delete-draft-btn')?.addEventListener('click', () => {
-          if (!confirm('¿Seguro que deseas eliminar este borrador?')) return;
+          if (!independent || !drafts.fresh() || !confirm('¿Seguro que deseas eliminar este borrador?')) return;
           state.invoices = state.invoices.filter(x => x.id !== inv.id);
           selectedInvId = state.invoices[0]?.id || null;
           isEditingDoc = false;

@@ -3,6 +3,7 @@
 
 import { renderFollowupRuntimeJs } from "./followup_runtime.mjs";
 import { addInvoiceExamples } from './invoice_examples.mjs';
+import { economicDrafts } from './economic_drafts.mjs';
 
 export const CANONICAL_SEED = {
   clinic: {
@@ -2723,6 +2724,7 @@ export function renderHead(pageTitle) {
       .sidebar-collapsed .nav-submenu-indent { margin-left: 0; padding-left: 0; border-left-width: 0; }
       .modal-surface { transition: opacity 180ms cubic-bezier(0.2, 0, 0, 1); }
       [hidden] { display: none !important; }
+      :is(#sale-delete-btn,#se-delete-draft-btn,#sale-checkout-btn,#se-checkout-btn,#delete-draft-btn,#emit-invoice-btn,#side-checkout-btn,#create-invoice-btn,#se-gen-invoice-btn,#sale-gen-invoice-btn,#delete-visit-btn,#add-concept-form button,[data-del-con]):disabled { opacity:.45; cursor:not-allowed; }
       .visually-hidden { position: absolute !important; clip-path: inset(50%) !important; overflow: hidden !important; width: 1px !important; height: 1px !important; margin: -1px !important; padding: 0 !important; border: 0 !important; white-space: nowrap !important; }
       :is(input, select, textarea):is(:user-invalid, [aria-invalid="true"]) { border-color: #BA1A1A !important; background-color: #FEF2F2 !important; }
       .bg-status-inasistencia-bg { background-color: #FFE4DA; }
@@ -3885,8 +3887,11 @@ export function renderCoreRuntimeJs() {
       }
 
       ${addInvoiceExamples.toString()}
+      ${economicDrafts.toString()}
       const state = loadState();
-      if (addInvoiceExamples(state)) saveState(state);
+      const drafts = economicDrafts(state);
+      const examplesAdded = addInvoiceExamples(state);
+      if (drafts.migrate() || examplesAdded) saveState(state);
       function nextClinicalId(kind, prefix, floor) {
         state.clinicalCounters ??= {};
         let last = Math.max(state.clinicalCounters[kind] || 0, floor);
@@ -4777,6 +4782,7 @@ export function renderCoreRuntimeJs() {
         const modal = document.getElementById('checkout-modal');
         if (!modal) return;
         const payerInput = document.getElementById('co-payer-search-input');
+        payerInput.disabled=!!currentDocId;
         const payerResults = document.getElementById('co-payer-results');
         const payerMeta = document.getElementById('co-payer-selected-meta');
         const ownerCli = getClientById(ownerClientId || payerClientId || 'cli1');
@@ -5033,7 +5039,9 @@ export function renderCoreRuntimeJs() {
 
         document.getElementById('checkout-form').onsubmit = (e) => {
           e.preventDefault();
+          if(!drafts.fresh())return;
           const appliedRows = checkoutCtx.rows.filter(r => r.alloc > 0);
+          if(!appliedRows.length || appliedRows.some(r=>r.alloc>r.pending+0.005))return;
           const totalApplied = appliedRows.reduce((s, r) => s + r.alloc, 0);
           // Apply deductions to real invoices in state!
           appliedRows.forEach(r => {
@@ -5042,8 +5050,7 @@ export function renderCoreRuntimeJs() {
               inv.payerClientId = checkoutCtx.payerClientId;
               inv.paidAmount = Number(((Number(inv.paidAmount) || 0) + r.alloc).toFixed(2));
               inv.method = checkoutCtx.method;
-              const tot = getInvoiceTotal(inv);
-              inv.status = inv.paidAmount >= tot - 0.009 ? 'Pagada' : 'Parcial';
+              inv.status = inv.isDraft ? 'Borrador' : drafts.settlement(inv);
             }
           });
           // Registrar automáticamente el cobro en la caja del día si está abierta

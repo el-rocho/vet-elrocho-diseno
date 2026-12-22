@@ -56,6 +56,7 @@ export function reviewVisitStart({ pet, apt, followupId, createVisitFor, backBtn
     }
     const visit = createVisitFor({pet, apt, followupId});
     const next = { ...state, visits: [visit, ...state.visits], appointments: state.appointments.map(a => a.id === apt?.id ? {...a, status:'En consulta'} : a) };
+    economicDrafts(next).sync(visit);
     localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
     const query = new URLSearchParams(location.search);
     query.delete('mode');

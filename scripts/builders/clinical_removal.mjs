@@ -36,7 +36,12 @@ export function clinicalRemoval(kind, record) {
         const hasWork = fields.some(k=>String(item[k]??'').trim()) || item.prescriptions?.length || item.tests?.length ||
           item.concepts?.some(c=>c.name!=='Consulta clínica general' || c.qty!==1 || c.unitPrice!==38 || c.refId) || item.concepts?.length>1 ||
           (item.reason && item.reason!==apt?.reason) || item.createdFollowupId || data.followups?.some(f=>f.events?.some(e=>e.visitId===item.id));
-        if (item.status!=='En consulta' || item.invoiceId || item.billingStatus!=='Borrador' || hasWork || data.invoices?.some(i=>i.visitId===item.id || i.origin==='Consulta / Visita · '+item.id)) return stop('Solo se pueden eliminar consultas abiertas por error, sin datos clínicos, recetas, pruebas ni facturación.');
+        const docs=data.invoices.filter(i=>i.id===item.invoiceId || i.visitId===item.id || i.origin==='Consulta / Visita · '+item.id);
+        const draft=docs[0];
+        const safe=!item.invoiceId && !draft || docs.length===1 && draft.id===item.invoiceId && draft.visitId===item.id && draft.isDraft && !draft.paidAmount &&
+          !data.sales.some(s=>s.invoiceId===draft.id) && !data.visits.some(v=>v!==item && v.invoiceId===draft.id) && draft.items.length===1 && draft.items[0].desc==='Consulta clínica general' && draft.items[0].qty===1 && draft.items[0].unitPrice===38;
+        if (item.status!=='En consulta' || !safe || item.billingStatus!=='Borrador' || hasWork) return stop('Solo se pueden eliminar consultas abiertas por error, sin datos clínicos, recetas, pruebas, cobros ni facturas emitidas.');
+        if(draft) data.invoices=data.invoices.filter(i=>i!==draft);
         if (item.appointmentId) {
           if (!apt || apt.petId!==item.petId || apt.status!=='En consulta' || !['Programada','Confirmada','En espera'].includes(item.previousAppointmentStatus) || data.visits.some(v=>v.id!==item.id && v.appointmentId===apt.id)) return stop('No se puede recuperar con seguridad el estado anterior de la cita.');
           apt.status = item.previousAppointmentStatus;

@@ -43,6 +43,7 @@
       .sidebar-collapsed .nav-submenu-indent { margin-left: 0; padding-left: 0; border-left-width: 0; }
       .modal-surface { transition: opacity 180ms cubic-bezier(0.2, 0, 0, 1); }
       [hidden] { display: none !important; }
+      :is(#sale-delete-btn,#se-delete-draft-btn,#sale-checkout-btn,#se-checkout-btn,#delete-draft-btn,#emit-invoice-btn,#side-checkout-btn,#create-invoice-btn,#se-gen-invoice-btn,#sale-gen-invoice-btn,#delete-visit-btn,#add-concept-form button,[data-del-con]):disabled { opacity:.45; cursor:not-allowed; }
       .visually-hidden { position: absolute !important; clip-path: inset(50%) !important; overflow: hidden !important; width: 1px !important; height: 1px !important; margin: -1px !important; padding: 0 !important; border: 0 !important; white-space: nowrap !important; }
       :is(input, select, textarea):is(:user-invalid, [aria-invalid="true"]) { border-color: #BA1A1A !important; background-color: #FEF2F2 !important; }
       .bg-status-inasistencia-bg { background-color: #FFE4DA; }
@@ -516,7 +517,7 @@
                 <div class="flex flex-wrap items-end justify-between gap-gutter-lg pt-gutter-md border-t border-light-outline-variant">
                   <div id="visit-tax-breakdown" class="space-y-1 text-body-sm text-light-on-surface-variant"></div>
                   <div class="flex flex-wrap items-center gap-gutter-sm">
-                    <button type="button" id="save-draft-btn" class="h-9 px-gutter-md rounded border border-light-outline-variant bg-light-surface-container-lowest text-label-lg text-light-on-surface hover:bg-light-surface-container-low">Guardar borrador</button>
+                    <span id="visit-payment-info" class="text-label-md text-light-on-surface-variant"></span>
                     <button type="button" id="create-invoice-btn" class="h-9 px-gutter-lg rounded bg-light-primary text-light-on-primary text-label-lg hover:bg-light-primary-container">Generar factura</button>
                   </div>
                 </div>
@@ -1495,8 +1496,128 @@
   st.invoices.unshift(...docs);st.visits.push(...visits);st._billingExamplesV1=true;
   return true;
 }
+      function economicDrafts(st) {
+  const docFor = record => st.invoices.find(i => i.id===record?.invoiceId);
+  const sources = doc => !doc ? [] : [...st.visits,...st.sales].filter(r=>r.invoiceId===doc.id);
+  const shared = doc => !!doc && (sources(doc).length>1 || doc.items.some(l=>l.visitId && l.visitId!==doc.visitId));
+  const paid = doc => Number(doc?.paidAmount)||0;
+  const stateOf = doc => doc?.isDraft ? 'Borrador' : 'Facturada';
+  const settlement = doc => paid(doc)>0 ? (paid(doc)>=getInvoiceTotal(doc)-0.005?'Pagada':'Parcial') : 'Pendiente';
+  const summary = doc => !doc ? '' : doc.status==='Anulada' ? 'Factura anulada' : `Cobrado: ${fmtEuro(paid(doc))} · Por cobrar: ${fmtEuro(getInvoicePending(doc))}`;
+  const keyFor = id => `vetelrocho:individual:${getActiveUserStaff()?.id||'local'}:${id}`;
+  function fresh(){
+    const stored=JSON.parse(localStorage.getItem(STORAGE_KEY));
+    if(stored && ['invoices','sales','products','medications','nextInvoiceSeq','nextSaleSeq'].every(k=>JSON.stringify(stored[k])===JSON.stringify(st[k])))return true;
+    window.showGlobalToast?.('Los datos han cambiado en otra pestaña. Recarga antes de continuar.');return false;
+  }
+  function locked(r){
+    const doc=docFor(r);
+    if(doc) return !doc.isDraft || shared(doc);
+    return !!r.invoiceId || r.status==='Facturada' || ['Facturada','Pagada','Cobrada','Parcial','Pendiente','Sin cargo','Anulada'].includes(r.billingStatus);
+  }
+  function sync(r, sale=false){
+    if(locked(r))return docFor(r);
+    let doc=docFor(r);
+    const lines=sale?r.items:r.concepts;
+    const items=(lines||[]).map(i=>({desc:i.name||i.desc,qty:i.qty,unitPrice:i.unitPrice??i.pvp,iva:i.iva}));
+    const total=Number(calcInvoiceBreakdown(items).total.toFixed(2));
+    if(total<paid(doc))throw new Error('El total no puede ser inferior al importe ya cobrado.');
+    if(!sale){r.billingStatus='Borrador';r.total=total;}
+    if(!items.length){
+      if(doc)st.invoices.splice(st.invoices.indexOf(doc),1);
+      r.invoiceId=null;return null;
+    }
+    if(!doc){
+      const prefix='draft-'+(sale?'sale-':'visit-')+r.id;
+      let id=prefix, n=1;while(st.invoices.some(x=>x.id===id))id=prefix+'-'+n++;
+      doc={id,isDraft:true,method:'—',paidAmount:0,date:r.date,origin:(sale?'Venta mostrador · ':'Consulta / Visita · ')+r.id};
+      st.invoices.unshift(doc);r.invoiceId=id;
+    }
+    const pet=st.pets.find(p=>p.id===r.petId);
+    Object.assign(doc,{[sale?'saleId':'visitId']:r.id,documentType:'Borrador',status:'Borrador',
+      ownerClientId:r.clientId,payerClientId:r.payerClientId||r.clientId,petId:r.petId,
+      petLabel:pet ? `${pet.name} (${pet.species})` : '—',items});
+    if(sale)doc.note=r.note;
+    return doc;
+  }
+  function migrate(){
+    if(st._economicDraftsV1)return false;
+    // Los borradores anteriores pudieron editarse en Facturación. Recuperar sus líneas antes de editar el origen.
+    const doc=st.invoices.find(d=>d.id==='draft-1' && d.isDraft && !paid(d));
+    const sale=st.sales.find(s=>s.id==='V-2026-087' && s.invoiceId===doc?.id && s.status==='Borrador');
+    // La semilla antigua agrupaba material de mostrador y tres consultas en un único borrador.
+    if(doc && sale && shared(doc) && doc.items.filter(l=>!l.visitId).length===1){
+      const material=doc.items.find(l=>!l.visitId);
+      if(material.desc==='Gasas estériles + vendas cohesivas (botiquín)' && Math.abs(calcInvoiceBreakdown(sale.items).total-material.unitPrice)<0.005){
+        doc.items=doc.items.filter(l=>l!==material);sale.invoiceId=null;
+      }
+    }
+    for(const sale of [false,true])for(const r of sale?st.sales:st.visits){
+      if(!sale && (r.type==='Gestión administrativa'||r.billingStatus==='Sin cargo'))continue;
+      const link=sale?'saleId':'visitId';
+      const candidates=st.invoices.filter(d=>d.id===r.invoiceId || d[link]===r.id || d.origin===(sale?'Venta mostrador · ':'Consulta / Visita · ')+r.id);
+      if(candidates.length>1)continue;
+      const d=candidates[0];
+      if(!d){
+        if(!r.invoiceId && (sale?r.status==='Borrador':r.billingStatus==='Borrador') && (sale?r.items:r.concepts)?.length)sync(r,sale);
+        continue;
+      }
+      r.invoiceId=d.id;r[sale?'status':'billingStatus']=stateOf(d);
+      if(!d.isDraft)continue;
+      d.status='Borrador';
+      if(shared(d))continue;
+      d[link]=r.id;r.payerClientId=d.payerClientId||r.clientId;
+      const prev=(sale?r.items:r.concepts)||[];
+      const restored=d.items.map((it,i)=>{
+        const name=it.desc||it.name;
+        const match=prev.find(l=>l.name===name);
+        const common={name,qty:it.qty,iva:it.iva};
+        return sale?{...match,...common,pvp:it.unitPrice??it.pvp}:{id:r.id+'-'+i,kind:'Servicio',...match,...common,unitPrice:it.unitPrice??it.pvp};
+      });
+      if(sale)r.items=restored;
+      else {r.concepts=restored;r.total=Number(getInvoiceTotal(d).toFixed(2));}
+    }
+    st._economicDraftsV1=true;return true;
+  }
+  function canIssue(doc){
+    if(!doc?.isDraft || !doc.items.length || getInvoiceTotal(doc)<=0 || paid(doc)>getInvoiceTotal(doc)+0.005)return false;
+    return !shared(doc) && !st.visits.some(v=>v.invoiceId===doc.id && v.status!=='Finalizada');
+  }
+  function number(data,doc,operationDate){
+    const today=new Date(),date=[today.getFullYear(),String(today.getMonth()+1).padStart(2,'0'),String(today.getDate()).padStart(2,'0')].join('-');
+    if(!Number.isSafeInteger(data.nextInvoiceSeq))throw new Error('Numeración no disponible');
+    const previous=doc.id;
+    let id;do{id='F-'+date.slice(0,4)+'-'+data.nextInvoiceSeq++;}while(data.invoices.some(d=>d.id===id));
+    Object.assign(doc,{id,date,operationDate:operationDate||doc.operationDate||doc.date,isDraft:false,documentType:'Ordinaria',status:settlement(doc),draftRef:previous});
+    for(const v of data.visits)if(v.invoiceId===previous){v.invoiceId=id;v.billingStatus='Facturada';}
+    for(const s of data.sales)if(s.invoiceId===previous){s.invoiceId=id;s.status='Facturada';}
+    return id;
+  }
+  function issue(doc,done){
+    if(!canIssue(doc)||!fresh())return;
+    const payer=getClientById(doc.payerClientId);
+    function commit(remember){
+      if(!canIssue(doc)||!fresh())return;
+      number(st,doc);saveState(st);
+      if(remember)sessionStorage.setItem(keyFor(payer.id),'yes');done(doc);
+    }
+    if(!payer.monthlyRecapBilling || sessionStorage.getItem(keyFor(payer.id))==='yes')return commit(false);
+    const modal=document.createElement('dialog');modal.className='m-auto p-6 rounded-lg shadow-xl max-w-md text-body-md';
+    modal.innerHTML=`<h2 class="text-title-lg">Facturación recapitulativa mensual</h2><p class="my-3">${escHtml(payer.name)} · Si facturas ahora, este trabajo quedará fuera de la recapitulativa.</p><label><input type="checkbox"> No avisar para este cliente durante esta sesión</label><div class="mt-5 flex justify-end gap-4"><button autofocus>Cancelar</button><button class="rounded px-3 py-2 bg-light-primary text-white">Facturar individualmente</button></div>`;
+    const [cancel,accept]=modal.querySelectorAll('button');cancel.onclick=()=>modal.close();accept.onclick=()=>{modal.close();commit(modal.querySelector('input').checked);};
+    modal.onclose=()=>modal.remove();document.body.append(modal);modal.showModal();
+  }
+  function checkout(doc,done){
+    if(!doc||(doc.isDraft&&shared(doc))||!getInvoicePending(doc)||!fresh())return;
+    openCheckoutModal({payerClientId:doc.payerClientId,ownerClientId:doc.ownerClientId,petName:doc.petLabel,
+      currentDocId:doc.id,currentDocLabel:doc.origin,currentAmount:getInvoicePending(doc),onConfirmed:done});
+  }
+  return {docFor,sources,shared,locked,paid,summary,stateOf,settlement,sync,migrate,canIssue,issue,checkout,fresh,keyFor};
+}
       const state = loadState();
-      if (addInvoiceExamples(state)) saveState(state);
+      const drafts = economicDrafts(state);
+      const examplesAdded = addInvoiceExamples(state);
+      if (drafts.migrate() || examplesAdded) saveState(state);
       function nextClinicalId(kind, prefix, floor) {
         state.clinicalCounters ??= {};
         let last = Math.max(state.clinicalCounters[kind] || 0, floor);
@@ -2387,6 +2508,7 @@
         const modal = document.getElementById('checkout-modal');
         if (!modal) return;
         const payerInput = document.getElementById('co-payer-search-input');
+        payerInput.disabled=!!currentDocId;
         const payerResults = document.getElementById('co-payer-results');
         const payerMeta = document.getElementById('co-payer-selected-meta');
         const ownerCli = getClientById(ownerClientId || payerClientId || 'cli1');
@@ -2643,7 +2765,9 @@
 
         document.getElementById('checkout-form').onsubmit = (e) => {
           e.preventDefault();
+          if(!drafts.fresh())return;
           const appliedRows = checkoutCtx.rows.filter(r => r.alloc > 0);
+          if(!appliedRows.length || appliedRows.some(r=>r.alloc>r.pending+0.005))return;
           const totalApplied = appliedRows.reduce((s, r) => s + r.alloc, 0);
           // Apply deductions to real invoices in state!
           appliedRows.forEach(r => {
@@ -2652,8 +2776,7 @@
               inv.payerClientId = checkoutCtx.payerClientId;
               inv.paidAmount = Number(((Number(inv.paidAmount) || 0) + r.alloc).toFixed(2));
               inv.method = checkoutCtx.method;
-              const tot = getInvoiceTotal(inv);
-              inv.status = inv.paidAmount >= tot - 0.009 ? 'Pagada' : 'Parcial';
+              inv.status = inv.isDraft ? 'Borrador' : drafts.settlement(inv);
             }
           });
           // Registrar automáticamente el cobro en la caja del día si está abierta
@@ -3965,6 +4088,7 @@ function typeShortcut(select,record) {
     }
     const visit = createVisitFor({pet, apt, followupId});
     const next = { ...state, visits: [visit, ...state.visits], appointments: state.appointments.map(a => a.id === apt?.id ? {...a, status:'En consulta'} : a) };
+    economicDrafts(next).sync(visit);
     localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
     const query = new URLSearchParams(location.search);
     query.delete('mode');
@@ -4024,7 +4148,12 @@ function typeShortcut(select,record) {
         const hasWork = fields.some(k=>String(item[k]??'').trim()) || item.prescriptions?.length || item.tests?.length ||
           item.concepts?.some(c=>c.name!=='Consulta clínica general' || c.qty!==1 || c.unitPrice!==38 || c.refId) || item.concepts?.length>1 ||
           (item.reason && item.reason!==apt?.reason) || item.createdFollowupId || data.followups?.some(f=>f.events?.some(e=>e.visitId===item.id));
-        if (item.status!=='En consulta' || item.invoiceId || item.billingStatus!=='Borrador' || hasWork || data.invoices?.some(i=>i.visitId===item.id || i.origin==='Consulta / Visita · '+item.id)) return stop('Solo se pueden eliminar consultas abiertas por error, sin datos clínicos, recetas, pruebas ni facturación.');
+        const docs=data.invoices.filter(i=>i.id===item.invoiceId || i.visitId===item.id || i.origin==='Consulta / Visita · '+item.id);
+        const draft=docs[0];
+        const safe=!item.invoiceId && !draft || docs.length===1 && draft.id===item.invoiceId && draft.visitId===item.id && draft.isDraft && !draft.paidAmount &&
+          !data.sales.some(s=>s.invoiceId===draft.id) && !data.visits.some(v=>v!==item && v.invoiceId===draft.id) && draft.items.length===1 && draft.items[0].desc==='Consulta clínica general' && draft.items[0].qty===1 && draft.items[0].unitPrice===38;
+        if (item.status!=='En consulta' || !safe || item.billingStatus!=='Borrador' || hasWork) return stop('Solo se pueden eliminar consultas abiertas por error, sin datos clínicos, recetas, pruebas, cobros ni facturas emitidas.');
+        if(draft) data.invoices=data.invoices.filter(i=>i!==draft);
         if (item.appointmentId) {
           if (!apt || apt.petId!==item.petId || apt.status!=='En consulta' || !['Programada','Confirmada','En espera'].includes(item.previousAppointmentStatus) || data.visits.some(v=>v.id!==item.id && v.appointmentId===apt.id)) return stop('No se puede recuperar con seguridad el estado anterior de la cita.');
           apt.status = item.previousAppointmentStatus;
@@ -4077,7 +4206,7 @@ function typeShortcut(select,record) {
       }
       if (!visit.prescriptions) visit.prescriptions = [];
       if (!visit.tests) visit.tests = [];
-      if (!visit.concepts) visit.concepts = [{ id: 'con-def', kind: 'Servicio', name: 'Consulta clínica general', qty: 1, unitPrice: 38.0, iva: 21, refId: null }];
+      if (!visit.concepts) visit.concepts = (drafts.docFor(visit)?.items||visit.billingItems||[]).filter(l=>!l.visitId||l.visitId===visit.id).map((l,i)=>({id:visit.id+'-'+i,kind:'Servicio',name:l.desc,qty:l.qty,unitPrice:l.unitPrice,iva:l.iva}));
 
       // Populate patient selector EXCLUSIVELY with the pets of the current owner (scales cleanly to thousands of pets)
       const patSel = document.getElementById('visit-patient-select');
@@ -4176,9 +4305,7 @@ function typeShortcut(select,record) {
           alertBox.hidden = false;
         } else alertBox.hidden = true;
 
-        const bBadge = document.getElementById('side-billing-badge');
-        bBadge.textContent = visit.billingStatus || 'Borrador';
-        bBadge.className = 'px-2 py-0.5 rounded-sm text-label-sm ' + badgeClassFor(visit.billingStatus || 'Borrador');
+        updateEconomy();
 
         const vBadge = document.getElementById('visit-status-badge');
         const vStatus = visit.status || 'En consulta';
@@ -4388,14 +4515,21 @@ function typeShortcut(select,record) {
 
         tbl.querySelectorAll('[data-del-con]').forEach(btn => {
           btn.addEventListener('click', () => {
-            visit.concepts.splice(Number(btn.dataset.delCon), 1);
+            if(drafts.locked(visit)||!drafts.fresh())return;
+            const idx=Number(btn.dataset.delCon), line=visit.concepts[idx];
+            if(visit.total-line.qty*line.unitPrice+0.005<drafts.paid(drafts.docFor(visit)))return window.showGlobalToast('No se puede reducir el total por debajo de lo cobrado.');
+            const product=(line.kind==='Medicamento'?state.medications:state.products).find(p=>p.id===line.refId);
+            if(product && line.stockTaken){product.stock+=line.stockTaken;if(line.kind==='Medicamento')product.status=computeMedStatus(product);}
+            visit.concepts.splice(idx,1);
+            drafts.sync(visit);
             saveState(state);
             renderConcepts();
           });
         });
 
         const br = calcInvoiceBreakdown(visit.concepts);
-        visit.total = Number(br.total.toFixed(2));
+        if(!drafts.locked(visit))visit.total = Number(br.total.toFixed(2));
+        updateEconomy();
         document.getElementById('side-total').textContent = fmtEuro(br.total);
         document.getElementById('visit-tax-breakdown').innerHTML = `
           ${br.base10 > 0 ? `<p>Base 10%: <strong class="font-mono">${fmtEuro(br.base10)}</strong> · IVA 10%: <strong class="font-mono">${fmtEuro(br.iva10)}</strong></p>` : ''}
@@ -4420,7 +4554,7 @@ function typeShortcut(select,record) {
 
       patSel.addEventListener('change', () => {
         const p = getPetById(patSel.value);
-        if (!p || p.id === visit.petId) return;
+        if (!p || p.id === visit.petId || patSel.disabled || !drafts.fresh()) return;
         if (visit.appointmentId || visit.status !== 'En consulta' || ['weight','temp','hr','rr','trc','mucosa'].some(k=>visit[k])) {
           patSel.value = visit.petId;
           window.showGlobalToast('No se puede cambiar de paciente en una consulta vinculada, finalizada o con constantes registradas.');
@@ -4429,7 +4563,7 @@ function typeShortcut(select,record) {
         visit.followupId = null;
         visit.petId = p.id;
         closeFollowStartForm();
-        saveState(state);
+        drafts.sync(visit);saveState(state);
         syncVisitHeaderAndSide();
         renderFollowupCard();
       });
@@ -4454,18 +4588,21 @@ function typeShortcut(select,record) {
         }
       });
       vetSel.addEventListener('change', () => { visit.vet = vetSel.value; saveState(state); syncVisitHeaderAndSide(); });
-      payerSel.addEventListener('change', () => { visit.payerClientId = payerSel.value; saveState(state); });
+      payerSel.addEventListener('change', () => { if(payerSel.disabled||!drafts.fresh())return;visit.payerClientId = payerSel.value; drafts.sync(visit);saveState(state); });
 
       // Add concept + auto stock deduction!
       document.getElementById('add-concept-form').addEventListener('submit', (e) => {
         e.preventDefault();
+        if(drafts.locked(visit)||!drafts.fresh())return;
         const kind = document.getElementById('c-kind').value;
         const opt = document.getElementById('c-preset').selectedOptions[0];
         const qty = Math.max(1, parseInt(document.getElementById('c-qty').value, 10) || 1);
         const price = Math.max(0, parseFloat(document.getElementById('c-price').value) || 0);
         const iva = Number(opt?.dataset.iva) === 10 ? 10 : 21;
         const refId = opt?.dataset.ref || null;
-        visit.concepts.push({ id: 'con-' + Date.now(), kind, name: opt?.dataset.name || 'Concepto', qty, unitPrice: price, iva, refId });
+        const stockItem=(kind==='Medicamento'?state.medications:kind==='Venta'?state.products:[]).find(p=>p.id===refId);
+        visit.concepts.push({ id: 'con-' + Date.now(), kind, name: opt?.dataset.name || 'Concepto', qty, unitPrice: price, iva, refId,stockTaken:Math.min(qty,stockItem?.stock||0) });
+        drafts.sync(visit);
 
         // Automatic stock deduction for Medicamento or Producto
         if (kind === 'Medicamento' && refId) {
@@ -4479,82 +4616,28 @@ function typeShortcut(select,record) {
         renderConcepts();
       });
 
-      function upsertVisitInvoice(asDraft) {
-        const pet = getPetById(visit.petId);
-        let inv = visit.invoiceId ? state.invoices.find(x => x.id === visit.invoiceId) : null;
-        if (inv && !inv.isDraft) {
-          window.showGlobalToast('Ya existe la factura ' + inv.id + '. Se conserva sin cambios.');
-          return inv;
-        }
-        if (inv && (inv.items.some(item => item.visitId) || state.visits.some(v => v.id !== visit.id && v.invoiceId === inv.id))) {
-          window.showGlobalToast('Borrador compartido. Usa Consultas para facturar solo esta visita.');
-          return inv;
-        }
-        const items = visit.concepts.map(c => ({ desc: c.name, qty: c.qty, unitPrice: c.unitPrice, iva: c.iva }));
-        if (!inv) {
-          const newId = asDraft ? 'draft-' + Date.now() : 'F-2026-' + (state.nextInvoiceSeq++);
-          inv = {
-            id: newId,
-            isDraft: asDraft,
-            date: visit.date,
-            origin: 'Consulta / Visita · ' + visit.id,
-            ownerClientId: visit.clientId,
-            payerClientId: visit.payerClientId || visit.clientId,
-            petId: visit.petId,
-            petLabel: pet ? pet.name + ' (' + pet.species + ')' : '—',
-            status: asDraft ? 'Borrador' : 'Pendiente',
-            method: '—',
-            paidAmount: 0,
-            items,
-          };
-          state.invoices.unshift(inv);
-          visit.invoiceId = inv.id;
-        } else {
-          if (!asDraft && inv.isDraft) {
-            inv.id = 'F-2026-' + (state.nextInvoiceSeq++);
-            inv.isDraft = false;
-            inv.documentType = 'Ordinaria';
-            inv.status = 'Pendiente';
-            visit.invoiceId = inv.id;
-          }
-          inv.payerClientId = visit.payerClientId || visit.clientId;
-          inv.items = items;
-        }
-        visit.billingStatus = inv.isDraft ? 'Borrador' : inv.status;
-        if (!asDraft) {
-          markVisitCompleted();
-        } else {
-          saveState(state);
-          syncVisitHeaderAndSide();
-        }
-        const fb = document.getElementById('visit-billing-feedback');
-        fb.textContent = inv.isDraft
-          ? 'Borrador guardado en Facturación (' + inv.id + '). El cobro sigue disponible de forma independiente.'
-          : 'Factura ' + inv.id + ' emitida en Facturación y cita marcada automáticamente como Finalizada.';
-        fb.hidden = false;
-        return inv;
+      function updateEconomy() {
+        const doc=drafts.docFor(visit), locked=drafts.locked(visit);
+        const badge=document.getElementById('side-billing-badge');
+        const text=doc?drafts.stateOf(doc):locked?'Sin documento':'Borrador';
+        badge.textContent=text;
+        badge.className='px-2 py-0.5 rounded-sm text-label-sm '+badgeClassFor(text);
+        const issue=document.getElementById('create-invoice-btn');
+        issue.disabled=!drafts.canIssue(doc);issue.hidden=!!doc&&!doc.isDraft;
+        issue.title=visit.status!=='Finalizada'?'Finaliza la consulta antes de facturar':drafts.shared(doc)?'Emite esta visita desde Consultas':'';
+        const checkout=document.getElementById('side-checkout-btn');
+        checkout.disabled=!doc || drafts.shared(doc) || !getInvoicePending(doc);
+        payerSel.disabled=locked || !!drafts.paid(doc);
+        patSel.disabled=locked || !!drafts.paid(doc) || patSel.options.length<=1;
+        document.getElementById('delete-visit-btn').disabled=!!drafts.paid(doc);
+        document.querySelectorAll('#add-concept-form input,#add-concept-form select,#add-concept-form button,[data-del-con]').forEach(el=>{el.disabled=locked;});
+        const msg=document.getElementById('visit-billing-feedback');
+        msg.textContent=drafts.shared(doc)?'Documento compartido. Gestiona la emisión desde Consultas.':locked && !doc?'Registro histórico sin documento vinculado.':doc && !doc.isDraft?'Factura '+doc.id:'Los conceptos se guardan automáticamente. Solo se puede facturar una consulta finalizada.';
+        msg.hidden=false;
+        document.getElementById('visit-payment-info').textContent=drafts.shared(doc)?'Documento compartido':drafts.summary(doc);
       }
-
-      document.getElementById('save-draft-btn').addEventListener('click', () => upsertVisitInvoice(true));
-      document.getElementById('create-invoice-btn').addEventListener('click', () => upsertVisitInvoice(false));
-
-      document.getElementById('side-checkout-btn').addEventListener('click', () => {
-        const pet = getPetById(visit.petId);
-        const br = calcInvoiceBreakdown(visit.concepts);
-        openCheckoutModal({
-          payerClientId: visit.payerClientId || visit.clientId,
-          ownerClientId: visit.clientId,
-          petName: pet ? pet.name : '',
-          currentDocId: visit.invoiceId || visit.id,
-          currentDocLabel: 'Consulta / Visita · ' + (pet ? pet.name : ''),
-          currentAmount: br.total,
-          onConfirmed: ({ totalApplied }) => {
-            if (totalApplied >= br.total - 0.009) visit.billingStatus = 'Cobrada';
-            else if (totalApplied > 0) visit.billingStatus = 'Parcial';
-            markVisitCompleted();
-          },
-        });
-      });
+      document.getElementById('create-invoice-btn').onclick=()=>drafts.issue(drafts.docFor(visit),()=>{syncVisitHeaderAndSide();renderConcepts();});
+      document.getElementById('side-checkout-btn').onclick=()=>drafts.checkout(drafts.docFor(visit),updateEconomy);
 
       // Prescribe modal
       document.getElementById('open-prescribe-modal-btn').addEventListener('click', () => { document.getElementById('prescribe-modal').hidden = false; });
@@ -5013,6 +5096,7 @@ function typeShortcut(select,record) {
       renderPrescriptions();
       renderTests();
       renderConcepts();
+      if(new URLSearchParams(location.search).get('tab')==='billing')document.querySelector('[data-vtab="billing"]').click();
       }
     </script>
   </body>

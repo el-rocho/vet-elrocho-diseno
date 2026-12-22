@@ -73,7 +73,7 @@ export function consultationsView() {
   };
   $('consultation-summary').onclick=e=>{const b=e.target.closest('[data-card]');if(b){card=b.dataset.card;changeFilters();}};
   function summary(filtered){
-    const groups=[['all','Todas las consultas'],['pending','Pendientes de facturar'],['issued','Facturadas'],['free','Sin cargo']];
+    const groups=[['all','Todas las consultas'],['pending','Borradores para facturar'],['issued','Facturadas'],['free','Sin cargo']];
     $('consultation-summary').innerHTML=groups.map(([key,label])=>{
       const subset=key==='all'?filtered:filtered.filter(r=>r.kind===key);
       const total=subset.reduce((s,r)=>s+(r.kind==='free'?0:r.total),0);
@@ -85,9 +85,8 @@ export function consultationsView() {
   }
   function rowHtml(r){
     const {v,owner,payer,pet,monthly,doc,kind,reason}=r;
-    const label=kind==='issued'?(doc.status==='Anulada'?'Anulada':doc.documentType==='Recapitulativa'?'Recapitulativa':'Facturada'):kind==='free'?'Sin cargo':kind==='pending'?(doc?'Borrador':'Por facturar'):
-      ['Cobrada','Pagada','Parcial'].includes(v.billingStatus)?v.billingStatus:v.status!=='Finalizada'?'En curso':'Revisar';
-    const detail=kind==='issued'?doc.id:kind==='other' && label===v.billingStatus?'Factura sin vincular':kind==='other'&&reason!=='Consulta sin finalizar'?reason:'';
+    const label=kind==='issued'?'Facturada':kind==='free'?'Sin cargo':doc?.isDraft || v.billingStatus==='Borrador'?'Borrador':'Revisar';
+    const detail=kind==='issued'?[doc.id,doc.status==='Anulada'?'Anulada':doc.documentType==='Recapitulativa'?'Mensual':''].filter(Boolean).join(' · '):doc?.paidAmount>0?'Cobrado: '+fmtEuro(doc.paidAmount):kind==='other'&&reason!=='Consulta sin finalizar'?reason:'';
     const buttons=kind==='pending'?action('issue','Facturar · '+(pet?.name||v.id),'receipt_long'):
       kind==='issued'?action('view','Ver factura '+doc.id,'visibility')+action('download','Descargar PDF '+doc.id,'download'):'';
     const petText=[pet?.name,pet?.species].filter(Boolean).join(' · ');
@@ -151,7 +150,7 @@ export function consultationsView() {
   $('batch-issue').onclick=()=>requestIssue(chosen());
 
   const modal=$('monthly-dialog'), remember=$('remember-monthly');
-  const sessionKey=clientId=>`vetelrocho:individual:${getActiveUserStaff()?.id||'local'}:${clientId}`;
+  const sessionKey=drafts.keyFor;
   function requestIssue(requested){
     const ready=requested.filter(r=>r.kind==='pending');
     if(!ready.length)return;
@@ -198,7 +197,8 @@ export function consultationsView() {
     } catch {notice('No se pudo guardar la facturación. Recarga la vista y revisa los datos.');return false;}
     if(card==='pending')for(const r of ready)selected.add(r.v.id);
     render();
-    notice(ready.length===1?`Factura ${lookup.get(ready[0].v.id).doc.id} emitida · Pendiente de cobro`:`${ready.length} facturas emitidas · Pendientes de cobro`);
+    const doc=lookup.get(ready[0].v.id).doc;
+    notice(ready.length===1?`Factura ${doc.id} emitida · ${drafts.summary(doc)}`:`${ready.length} facturas emitidas. Se han conservado los cobros.`);
     return true;
   }
   render();

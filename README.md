@@ -22,7 +22,7 @@ Prototipo web navegable del diseño de **VetElRocho**, una aplicación de gesti�
     5. `Clientes` (particulares y protectoras con 100+ mascotas paginadas y buscador)
     6. `Mascotas` (censo, notas y transferencia de propietario protegida)
     7. `Ventas` (vista completa multi-línea de mostrador y cobro independiente)
-    8. `Facturación` (pestañas `Facturación` y `Presupuestos`, borradores con PDF/borrado y Modal de Cobro y Deudas)
+    8. `Facturación` (borradores automáticos de consultas y ventas, edición en origen, PDF, cobros independientes y presupuestos)
     9. `Medicamentos` (pestañas `Medicamentos` y `Recetas` con clasificación regulatoria y filtros simultáneos)
     10. `Productos` (catálogo y control de stock sincronizado)
     11. `Realizar tareas en lote` (lotes multi-tarea: vacunas, microchips, pasaportes, servicios y productos)

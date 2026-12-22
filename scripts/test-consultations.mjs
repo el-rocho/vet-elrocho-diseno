@@ -45,7 +45,10 @@ try {
   const demoBills=demo.invoices.filter(i=>['V-2026-0409','V-2026-0410','V-2026-0411','V-2026-0412'].includes(i.visitId));
   assert.equal(demoBills.length,4);assert.ok(demoBills.every(i=>!i.isDraft && i.status==='Pendiente'));
   assert.deepEqual(demoBills.map(i=>i.items.length).sort(),[1,1,1,2]);
-  assert.deepEqual(demo.invoices.find(i=>i.id==='draft-1').items.map(i=>i.desc),['Gasas estériles + vendas cohesivas (botiquín)']);
+  assert.ok(!demo.invoices.some(i=>i.id==='draft-1'));
+  const material=demo.sales.find(s=>s.id==='V-2026-087');
+  const shopDraft=demo.invoices.find(i=>i.id===material.invoiceId);
+  assert.ok(shopDraft.isDraft);assert.deepEqual(shopDraft.items.map(i=>i.desc),material.items.map(i=>i.name));
   await click('[data-card="all"]');
   await $('#consultation-date-from').fill('2026-12-18');
   assert.equal(await $('#consultations-empty').isVisible(),true);

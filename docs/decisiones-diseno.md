@@ -1,5 +1,11 @@
 # Registro de Decisiones de Diseño y Plan de Evolución — VetElRocho
 
+## Autoguardado económico · 22 dic 2026
+
+- Borrador → Facturada. El estado clínico y el importe cobrado no determinan la emisión. Cobrar no cierra la consulta. Al emitir se conserva lo abonado y se calcula el saldo; «Pendiente» solo describe cobro. La emisión requiere una visita finalizada.
+- La venta se registra al crearla y su documento aparece con el primer producto. Las líneas, cantidades y el pagador se actualizan desde el origen. Con cobros se protege el titular y no se admite reducir el total por debajo de lo abonado. Eliminar una venta sin emitir ni cobrar retira el borrador y repone unidades.
+- Facturación remite al origen; los borradores compartidos se desglosan desde Consultas. La migración preserva los documentos anteriores y separa el material de mostrador identificado del lote clínico de ejemplo. Prueba: `node scripts/test-auto-drafts.mjs`.
+
 ## Consultas · 22 dic 2026
 
 - Se añade `Consultas` al menú principal entre `Hospitalización` y `Ventas`, y como pantalla de listado completa (sin panel lateral) para conservar espacio en la tabla.
