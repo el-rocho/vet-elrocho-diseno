@@ -56,10 +56,22 @@ try {
     await search.fill(type); assert.equal(await page.innerText('#invoices-count'),'2 documentos');
   }
   await search.fill('demo');
-  for(const [status,n] of Object.entries(group(docs,'status'))){
-    await page.selectOption('#invoice-status-filter',status==='Borrador'?'drafts':status);
-    assert.equal(parseInt(await page.innerText('#invoices-count')),n);
+  assert.equal(await page.getByText('Nuevo borrador',{exact:true}).count(),0);
+  const typeFilter=page.locator('#invoice-status-filter'), payment=page.locator('#invoice-payment-filter');
+  assert.deepEqual(await typeFilter.locator('option').allTextContents(),['Todos los documentos','Borrador','Factura','Factura anulada']);
+  for(const type of ['all','drafts','numbered','cancelled']){
+    await typeFilter.selectOption(type);
+    for(const pay of ['all','unpaid','partial','paid']){
+      await payment.selectOption(pay);
+      const expected=docs.filter(d=>(type==='all'||type===(d.isDraft?'drafts':d.status==='Anulada'?'cancelled':'numbered')) && (pay==='all'||(d.status!=='Anulada' && pay===(d.paidAmount===0?'unpaid':d.paidAmount<total(d)?'partial':'paid'))));
+      assert.equal(parseInt(await page.innerText('#invoices-count')),expected.length,type+'/'+pay);
+      if(!expected.length)assert.equal(await page.locator('#invoice-detail-panel button').count(),0);
+    }
   }
+  await page.click('[data-section=presupuestos]');assert.ok(await payment.isHidden());assert.ok(await page.getByRole('button',{name:/Nuevo presupuesto/}).isVisible());
+  await page.click('[data-section=facturacion]');assert.ok(await page.getByRole('button',{name:/Nuevo presupuesto/}).isHidden());
+  assert.equal(await payment.inputValue(),'all');assert.equal(await typeFilter.inputValue(),'all');
+  assert.deepEqual((await saved()).invoices,st.invoices);
   // Reproducir un navegador anterior con cambios privados sin tocar la sesión de escritorio.
   const old=await saved();
   old.invoices=old.invoices.filter(d=>!d.exampleSet);old.visits=old.visits.filter(v=>!v.exampleSet);delete old._billingExamplesV1;

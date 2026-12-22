@@ -1840,12 +1840,19 @@ ${renderHeader()}
                 <div class="flex flex-wrap items-center justify-between gap-gutter-sm">
                   <div class="flex flex-wrap items-center gap-gutter-sm">
                     <input id="invoice-search-input" type="search" placeholder="Nº documento, cliente, NIF o mascota..." class="h-9 w-64 px-gutter-md rounded bg-light-surface-container-lowest border border-light-outline-variant text-body-sm" />
-                    <select id="invoice-status-filter" aria-label="Filtrar por tipo o estado" class="h-9 px-gutter-md rounded bg-light-surface-container-lowest border border-light-outline-variant text-body-sm"></select>
+                    <select id="invoice-status-filter" aria-label="Tipo de documento" class="h-9 px-2 rounded bg-light-surface-container-lowest border border-light-outline-variant text-body-sm"></select>
+                    <select id="invoice-payment-filter" aria-label="Estado del cobro" class="h-9 px-2 rounded bg-light-surface-container-lowest border border-light-outline-variant text-body-sm">
+                      <option value="all">Todos los cobros</option>
+                      <option value="unpaid">Sin cobrar</option>
+                      <option value="partial">Cobro parcial</option>
+                      <option value="paid">Cobro completo</option>
+                    </select>
+                    <button id="billing-reset" type="button" class="text-label-md text-light-primary hover:underline">Limpiar filtros</button>
                     <span id="invoices-count" class="px-2 py-0.5 rounded-sm bg-light-surface-container text-light-on-surface-variant text-label-sm font-mono">0 documentos</span>
                   </div>
-                  <button type="button" id="new-doc-btn" class="h-9 px-gutter-lg rounded bg-light-primary text-light-on-primary text-label-lg hover:bg-light-primary-container inline-flex items-center gap-1.5">
+                  <button hidden type="button" id="new-quote-btn" class="h-9 px-gutter-lg rounded bg-light-primary text-light-on-primary text-label-lg hover:bg-light-primary-container inline-flex items-center gap-1.5">
                     <span class="material-symbols-outlined text-[18px]">note_add</span>
-                    <span id="new-doc-btn-label">Nuevo borrador</span>
+                    <span>Nuevo presupuesto</span>
                   </button>
                 </div>
 
@@ -1889,20 +1896,29 @@ ${renderCoreRuntimeJs()}
       }
 
       const statusFilterSel = document.getElementById('invoice-status-filter');
+      const paymentFilter=document.getElementById('invoice-payment-filter');
+      const searchBox=document.getElementById('invoice-search-input');
+      const documentLabels={drafts:'Borrador',numbered:'Factura',cancelled:'Factura anulada'};
+      const paymentLabels={unpaid:'Sin cobrar',partial:'Parcial',paid:'Completo',none:'—'};
+      function documentKind(inv){return inv.isDraft?'drafts':inv.status==='Anulada'?'cancelled':'numbered';}
+      function paymentKind(inv){
+        if(documentKind(inv)==='cancelled'||getInvoiceTotal(inv)<=0)return 'none';
+        return !getInvoicePending(inv)?'paid':drafts.paid(inv)>0?'partial':'unpaid';
+      }
 
       function populateStatusFilterForSection() {
+        const billing=activeSection==='facturacion';
+        paymentFilter.hidden=!billing;paymentFilter.value='all';
+        statusFilterSel.setAttribute('aria-label',billing?'Tipo de documento':'Estado del presupuesto');
+        document.getElementById('new-quote-btn').hidden=billing;
         if (activeSection === 'facturacion') {
           statusFilterSel.innerHTML = \`
             <option value="all">Todos los documentos</option>
-            <option value="drafts">Solo borradores</option>
-            <option value="numbered">Solo facturas numeradas</option>
-            <option value="Pendiente">Pendiente</option>
-            <option value="Parcial">Parcial</option>
-            <option value="Pagada">Pagada</option>
-            <option value="Anulada">Anulada</option>
+            <option value="drafts">Borrador</option>
+            <option value="numbered">Factura</option>
+            <option value="cancelled">Factura anulada</option>
           \`;
-          document.getElementById('new-doc-btn-label').textContent = 'Nuevo borrador';
-          document.getElementById('billing-table-header').innerHTML = '<span>Documento</span><span>Fecha</span><span>Cliente pagador</span><span>Paciente / Origen</span><span class="text-right">Total</span><span class="text-right">Estado</span>';
+          document.getElementById('billing-table-header').innerHTML = '<span>Documento</span><span>Fecha</span><span>Cliente pagador</span><span>Paciente / Origen</span><span class="text-right">Total</span><span class="text-right">Cobro</span>';
         } else {
           statusFilterSel.innerHTML = \`
             <option value="all">Todos los presupuestos</option>
@@ -1912,7 +1928,6 @@ ${renderCoreRuntimeJs()}
             <option value="Rechazado">Rechazado</option>
             <option value="Caducado">Caducado</option>
           \`;
-          document.getElementById('new-doc-btn-label').textContent = 'Nuevo presupuesto';
           document.getElementById('billing-table-header').innerHTML = '<span>Presupuesto</span><span>Validez</span><span>Cliente</span><span>Paciente / Concepto</span><span class="text-right">Total</span><span class="text-right">Estado</span>';
         }
       }
@@ -1939,9 +1954,8 @@ ${renderCoreRuntimeJs()}
         const q = document.getElementById('invoice-search-input').value.trim().toLowerCase();
         const st = statusFilterSel.value;
         return state.invoices.filter(inv => {
-          if (st === 'drafts' && !inv.isDraft) return false;
-          if (st === 'numbered' && inv.isDraft) return false;
-          if (['Pendiente', 'Parcial', 'Pagada', 'Anulada'].includes(st) && inv.status !== st) return false;
+          if(st!=='all' && documentKind(inv)!==st)return false;
+          if(paymentFilter.value!=='all' && paymentKind(inv)!==paymentFilter.value)return false;
           if (!q) return true;
           const payer = getClientById(inv.payerClientId);
           return [inv.id, payer.name, payer.dni, inv.petLabel, inv.documentType, inv.origin, inv.exampleSet==='billing-v1'?'demo':''].some(value => String(value || '').toLowerCase().includes(q));
@@ -1971,7 +1985,7 @@ ${renderCoreRuntimeJs()}
         const totalPages = Math.max(1, Math.ceil(rows.length / PAGE_SIZE));
         if (currentPage > totalPages) currentPage = totalPages;
         const pageRows = rows.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE);
-        if (!rows.some(i => i.id === selectedInvId) && rows[0]) { selectedInvId = rows[0].id; isEditingDoc = false; }
+        if(!pageRows.some(i=>i.id===selectedInvId)){selectedInvId=pageRows[0]?.id||null;isEditingDoc=false;}
 
         const list = document.getElementById('invoices-list');
         list.innerHTML = pageRows.length ? pageRows.map(inv => {
@@ -1979,7 +1993,7 @@ ${renderCoreRuntimeJs()}
           const tot = getInvoiceTotal(inv);
           const sel = inv.id === selectedInvId;
           return \`<button type="button" data-iid="\${inv.id}" class="inv-row w-full text-left grid grid-cols-1 xl:grid-cols-[118px_96px_minmax(0,1.2fr)_minmax(0,1fr)_92px_100px] gap-gutter-sm px-gutter-md py-gutter-sm items-center transition-colors \${sel ? 'bg-light-secondary-container/45' : 'hover:bg-light-surface-container-low/70'}">
-            <span class="font-mono text-label-md text-light-on-surface">\${inv.isDraft ? 'Borrador' : escHtml(inv.id)}</span>
+            <span class="min-w-0"><span class="block text-label-md \${inv.status==='Anulada'?'text-status-cancelled-fg':'text-light-on-surface'}">\${documentLabels[documentKind(inv)]}</span>\${inv.isDraft?'':'<span class="block font-mono text-label-sm break-all">'+escHtml(inv.id)+'</span>'}</span>
             <span class="font-mono text-label-sm text-light-outline">\${escHtml(inv.date)}</span>
             <div class="min-w-0">
               <p class="text-body-sm font-medium text-light-on-surface truncate">\${escHtml(payer.name)}</p>
@@ -1987,7 +2001,7 @@ ${renderCoreRuntimeJs()}
             </div>
             <p class="text-body-sm text-light-on-surface-variant truncate">\${escHtml(inv.petLabel || inv.origin)}</p>
             <span class="font-mono text-label-lg text-right text-light-on-surface">\${fmtEuro(tot)}</span>
-            <div class="xl:text-right"><span class="inline-flex px-2 py-0.5 rounded-sm text-label-sm \${badgeClassFor(inv.status)}">\${escHtml(inv.status)}</span></div>
+            <div class="xl:text-right"><span class="xl:hidden text-label-sm">Cobro: </span><span class="inline-flex px-2 py-0.5 rounded-sm text-label-sm \${paymentKind(inv)==='none'?'text-light-outline':badgeClassFor(drafts.settlement(inv))}">\${paymentLabels[paymentKind(inv)]}</span></div>
           </button>\`;
         }).join('') : '<div class="p-gutter-xl text-center text-body-sm text-light-outline">Sin documentos para este filtro.</div>';
 
@@ -2000,7 +2014,8 @@ ${renderCoreRuntimeJs()}
         });
 
         renderPagination(rows.length, totalPages);
-        renderInvoiceDetail();
+        if(pageRows.length)renderInvoiceDetail();
+        else document.getElementById('invoice-detail-panel').textContent='No hay documentos que coincidan. Prueba a limpiar los filtros.';
       }
 
       function renderQuotes() {
@@ -2076,7 +2091,7 @@ ${renderCoreRuntimeJs()}
               <p class="text-label-sm text-light-outline">\${escHtml(inv.origin)} · \${escHtml(inv.date)}</p>
               <h2 class="font-headline text-headline-md text-light-on-surface mt-0.5">\${inv.isDraft ? 'Borrador sin numerar' : escHtml(inv.id)}</h2>
             </div>
-            <span class="px-2 py-0.5 rounded-sm text-label-sm \${badgeClassFor(inv.status)}">\${escHtml(inv.status)}</span>
+            <span class="px-2 py-0.5 rounded-sm text-label-sm \${badgeClassFor(inv.status==='Anulada'?'Anulada':drafts.stateOf(inv))}">\${documentLabels[documentKind(inv)]}</span>
           </div>
 
           <div class="p-gutter-md rounded bg-light-surface-container-low border border-light-outline-variant space-y-gutter-xs text-body-sm">
@@ -2129,7 +2144,7 @@ ${renderCoreRuntimeJs()}
             </div>
             \${inv.status !== 'Anulada' ? \`<div class="flex justify-between text-label-md pt-1 border-t border-light-outline-variant">
               <span class="text-light-outline">Cobrado: <strong class="font-mono text-status-confirmed-fg">\${fmtEuro(inv.paidAmount || 0)}</strong></span>
-              <span class="text-light-outline">Pendiente: <strong class="font-mono \${pending > 0 ? 'text-status-waiting-fg' : 'text-status-confirmed-fg'}">\${fmtEuro(pending)}</strong></span>
+              <span class="text-light-outline">Por cobrar: <strong class="font-mono \${pending > 0 ? 'text-status-waiting-fg' : 'text-status-confirmed-fg'}">\${fmtEuro(pending)}</strong></span>
             </div>\` : ''}
           </div>
 
@@ -2213,13 +2228,13 @@ ${renderCoreRuntimeJs()}
         });
         document.getElementById('inv-print-btn')?.addEventListener('click', () => {
           openPreviewModal({
-            title: inv.isDraft ? 'Borrador sin numerar' : 'Factura ' + inv.id,
+            title: inv.isDraft ? 'Borrador sin numerar' : documentLabels[documentKind(inv)]+' '+inv.id,
             subtitle: state.clinic.name + ' · CIF ' + state.clinic.cif + ' · ' + state.clinic.address,
             html: \`
               \${inv.isDraft ? '<div class="p-gutter-sm rounded bg-status-scheduled-bg text-status-scheduled-fg text-label-md">Documento en borrador (sin numeración ni validez fiscal definitiva).</div>' : ''}
               <div class="grid grid-cols-2 gap-gutter-md p-gutter-md rounded bg-light-surface-container-low border border-light-outline-variant">
                 <div><p class="text-label-sm text-light-outline">Cliente pagador</p><p class="text-title-md">\${escHtml(payer.name)}</p><p class="text-label-sm font-mono">\${escHtml(payer.dni)}</p><p class="text-label-sm text-light-outline">\${escHtml(payer.address)}</p></div>
-                <div class="text-right"><p class="text-label-sm text-light-outline">Fecha emisión</p><p class="font-mono text-title-md">\${escHtml(inv.date)}</p><p class="text-label-sm text-light-outline mt-1">Paciente: \${escHtml(inv.petLabel || '—')}</p></div>
+                <div class="text-right"><p class="text-label-sm text-light-outline">\${inv.isDraft?'Fecha del borrador':'Fecha de emisión'}</p><p class="font-mono text-title-md">\${escHtml(inv.date)}</p><p class="text-label-sm text-light-outline mt-1">Paciente: \${escHtml(inv.petLabel || '—')}</p></div>
               </div>
               <div class="border border-light-outline-variant rounded overflow-hidden">
                 <div class="px-gutter-md py-gutter-sm bg-light-surface-container-low grid grid-cols-[1fr_50px_54px_90px] text-label-sm uppercase text-light-outline">
@@ -2431,29 +2446,9 @@ ${renderCoreRuntimeJs()}
         });
       }
 
-      document.getElementById('new-doc-btn').addEventListener('click', () => {
-        if (activeSection === 'facturacion') {
-          const draft = {
-            id: 'draft-' + Date.now(),
-            isDraft: true,
-            date: '17 dic 2026',
-            origin: 'Borrador manual',
-            ownerClientId: state.clients[0].id,
-            payerClientId: state.clients[0].id,
-            petId: state.pets[0].id,
-            petLabel: state.pets[0].name + ' (' + state.pets[0].species + ')',
-            status: 'Borrador',
-            method: '—',
-            paidAmount: 0,
-            items: [{ desc: 'Consulta clínica general', qty: 1, unitPrice: 38.0, iva: 21 }],
-          };
-          state.invoices.unshift(draft);
-          selectedInvId = draft.id;
-          isEditingDoc = true;
-          currentPage = 1;
-          saveState(state);
-          renderCurrentSection();
-        } else {
+      document.getElementById('new-quote-btn').addEventListener('click', () => {
+        if (activeSection === 'presupuestos') {
+          searchBox.value='';statusFilterSel.value='all';
           const newQt = {
             id: 'P-2026-' + String(state.nextQuoteSeq++).padStart(4, '0'),
             date: '17 dic 2026',
@@ -2477,7 +2472,8 @@ ${renderCoreRuntimeJs()}
 
       document.querySelectorAll('.section-tab-btn').forEach(btn => {
         btn.addEventListener('click', () => {
-          activeSection = btn.dataset.section;
+          if(activeSection===btn.dataset.section)return;
+          activeSection = btn.dataset.section;searchBox.value='';
           currentPage = 1;
           isEditingDoc = false;
           populateStatusFilterForSection();
@@ -2486,8 +2482,13 @@ ${renderCoreRuntimeJs()}
       });
       document.getElementById('invoice-search-input').addEventListener('input', () => { currentPage = 1; renderCurrentSection(); });
       statusFilterSel.addEventListener('change', () => { currentPage = 1; renderCurrentSection(); });
+      paymentFilter.onchange=()=>{currentPage=1;renderCurrentSection();};
+      document.getElementById('billing-reset').onclick=()=>{
+        searchBox.value='';statusFilterSel.value=paymentFilter.value='all';currentPage=1;renderCurrentSection();
+      };
 
       populateStatusFilterForSection();
+      if(paramInvId && activeSection==='facturacion')currentPage=1+Math.floor(Math.max(0,getFilteredInvoices().findIndex(i=>i.id===paramInvId))/PAGE_SIZE);
       renderCurrentSection();
     </script>
   </body>

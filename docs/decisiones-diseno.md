@@ -1,5 +1,10 @@
 # Registro de Decisiones de Diseño y Plan de Evolución — VetElRocho
 
+## Facturación: documento y cobro · 22 dic 2026
+
+- Se elimina el alta manual de borradores sin origen. Los presupuestos conservan su propio botón y sus estados. No se eliminan documentos existentes.
+- Documento: Borrador, Factura o Factura anulada. Cobro: Sin cobrar, Cobro parcial o Cobro completo, también para borradores. Las anuladas no se clasifican por cobro. Los filtros se combinan con la búsqueda y se pueden limpiar juntos. El detalle se limita a la página visible y se vacía cuando no hay resultados.
+
 ## Autoguardado económico · 22 dic 2026
 
 - Borrador → Facturada. El estado clínico y el importe cobrado no determinan la emisión. Cobrar no cierra la consulta. Al emitir se conserva lo abonado y se calcula el saldo; «Pendiente» solo describe cobro. La emisión requiere una visita finalizada.

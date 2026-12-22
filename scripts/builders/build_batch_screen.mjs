@@ -272,9 +272,9 @@ ${renderHeader()}
                 <div class="space-y-1">
                   <label for="b-billing-dest" class="block text-label-sm text-light-outline">Destino en Facturación (1 línea / tarea y mascota)</label>
                   <select id="b-billing-dest" class="w-full h-9 px-2 rounded bg-light-surface-container-low border border-light-outline-variant text-body-sm">
-                    <option value="append-draft">Añadir a borrador abierto del pagador</option>
-                    <option value="new-draft">Crear nuevo borrador en Facturación</option>
-                    <option value="new-invoice">Generar factura numerada</option>
+                    <option value="append-draft">Agrupar con otros lotes del pagador en borrador</option>
+                    <option value="new-draft">Borrador independiente para este lote</option>
+                    <option value="new-invoice">Emitir factura del lote</option>
                   </select>
                 </div>
 
@@ -1187,7 +1187,7 @@ ${typeRuntime(false)}
             rxText: petDetails.join(' · '),
             tests: petTests,
             concepts: petConcepts,
-            billingStatus: dest === 'new-invoice' ? 'Pendiente' : 'Borrador',
+            billingStatus: dest === 'new-invoice' ? 'Facturada' : 'Borrador',
             total: petTotal,
           });
         });
