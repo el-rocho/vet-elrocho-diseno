@@ -1970,7 +1970,96 @@ export const CANONICAL_SEED = {
   ],
   nextInvoiceSeq: 1043,
   nextSaleSeq: 90,
+  nextGroomingSeq: 47,
   nextQuoteSeq: 19,
+  groomings: [
+    {
+      id: "PEL-2026-046",
+      date: "17 dic 2026",
+      time: "12:15",
+      clientId: "cli1",
+      payerClientId: "cli1",
+      petId: "pet1",
+      status: "Borrador",
+      invoiceId: null,
+      items: [
+        { srvId: "srv23", code: "PEL-02", name: "Peluquería completa canina (baño + corte)", qty: 1, pvp: 45.0, iva: 21 },
+        { srvId: "srv30", code: "PEL-09", name: "Corte de uñas y limpieza auricular de peluquería", qty: 1, pvp: 14.0, iva: 21 },
+      ],
+      note: "Corte de mantenimiento a tijera en patas y faldón. Muy tranquila durante el secado.",
+    },
+    {
+      id: "PEL-2026-045",
+      date: "17 dic 2026",
+      time: "10:30",
+      clientId: "cli4",
+      payerClientId: "cli4",
+      petId: "pet6",
+      status: "Borrador",
+      invoiceId: null,
+      items: [
+        { srvId: "srv22", code: "PEL-01", name: "Baño terapéutico dermatológico + secado", qty: 1, pvp: 34.0, iva: 21 },
+      ],
+      note: "Champú dermatológico pautado · 10 min de contacto y secado a baja temperatura.",
+    },
+    {
+      id: "PEL-2026-044",
+      date: "17 dic 2026",
+      time: "09:15",
+      clientId: "cli-shelter",
+      payerClientId: "cli-shelter",
+      petId: "pet5",
+      status: "Borrador",
+      invoiceId: null,
+      items: [
+        { srvId: "srv24", code: "PEL-03", name: "Baño higiénico y cepillado (perro pequeño < 10 kg)", qty: 1, pvp: 18.0, iva: 21 },
+        { srvId: "srv31", code: "PEL-10", name: "Suplemento por nudos / manto muy enredado", qty: 1, pvp: 15.0, iva: 21 },
+      ],
+      note: "Tarifa protectora · Desenredado previo a sesión de fotos para adopción.",
+    },
+    {
+      id: "PEL-2026-043",
+      date: "16 dic 2026",
+      time: "17:30",
+      clientId: "cli2",
+      payerClientId: "cli2",
+      petId: "pet3",
+      status: "Facturada",
+      invoiceId: "FP-2026-018",
+      items: [
+        { srvId: "srv27", code: "PEL-06", name: "Deslanado y retirada de subpelo", qty: 1, pvp: 38.0, iva: 21 },
+      ],
+      note: "Retirada de muda invernal completa.",
+    },
+    {
+      id: "PEL-2026-042",
+      date: "16 dic 2026",
+      time: "11:45",
+      clientId: "cli3",
+      payerClientId: "cli3",
+      petId: "pet4",
+      status: "Facturada",
+      invoiceId: "FP-2026-017",
+      items: [
+        { srvId: "srv28", code: "PEL-07", name: "Peluquería felina (cepillado, desenredado e higiene)", qty: 1, pvp: 42.0, iva: 21 },
+      ],
+      note: "Manejo cat-friendly sin sedación, buena tolerancia al cepillado.",
+    },
+    {
+      id: "PEL-2026-041",
+      date: "15 dic 2026",
+      time: "16:00",
+      clientId: "cli6",
+      payerClientId: "cli6",
+      petId: "pet10",
+      status: "Borrador",
+      invoiceId: null,
+      items: [
+        { srvId: "srv29", code: "PEL-08", name: "Corte higiénico parcial (almohadillas, zona perianal y ojos)", qty: 1, pvp: 18.0, iva: 21 },
+      ],
+      note: "Repaso higiénico rápido.",
+    },
+  ],
   batchDrafts: [],
   quotes: [
     {
@@ -2070,6 +2159,44 @@ export const CANONICAL_SEED = {
       items: [
         { desc: "Ecografía abdominal completa", qty: 1, unitPrice: 68.0, iva: 21 },
         { desc: "Maropitant 10 mg/ml (aplicación clínica)", qty: 1, unitPrice: 16.0, iva: 10 },
+      ],
+    },
+    {
+      id: "FP-2026-018",
+      isDraft: false,
+      groomingId: "PEL-2026-043",
+      date: "16 dic 2026",
+      operationDate: "2026-12-16",
+      documentType: "Ordinaria",
+      origin: "Peluquería · PEL-2026-043",
+      ownerClientId: "cli2",
+      payerClientId: "cli2",
+      petId: "pet3",
+      petLabel: "Thor (Perro)",
+      status: "Pagada",
+      method: "Tarjeta",
+      paidAmount: 38.0,
+      items: [
+        { desc: "Deslanado y retirada de subpelo", qty: 1, unitPrice: 38.0, iva: 21 },
+      ],
+    },
+    {
+      id: "FP-2026-017",
+      isDraft: false,
+      groomingId: "PEL-2026-042",
+      date: "16 dic 2026",
+      operationDate: "2026-12-16",
+      documentType: "Ordinaria",
+      origin: "Peluquería · PEL-2026-042",
+      ownerClientId: "cli3",
+      payerClientId: "cli3",
+      petId: "pet4",
+      petLabel: "Misu (Gato)",
+      status: "Pagada",
+      method: "Efectivo",
+      paidAmount: 42.0,
+      items: [
+        { desc: "Peluquería felina (cepillado, desenredado e higiene)", qty: 1, unitPrice: 42.0, iva: 21 },
       ],
     },
     {
@@ -2419,8 +2546,16 @@ export const CANONICAL_SEED = {
     { id: "srv20", code: "HOS-01", name: "Estancia hospitalaria estándar (24 h)", type: "Hospitalización", duration: 0, pvp: 58.0, shelterPvp: 38.0, iva: 21, requiresVet: true, requiresConsent: true, active: true, notes: "Alojamiento en jaula/box climatizado, monitorización de constantes, paseos y alimentación básica." },
     { id: "srv21", code: "HOS-02", name: "Hospitalización UCI / vigilancia intensiva (24 h)", type: "Hospitalización", duration: 0, pvp: 95.0, shelterPvp: 68.0, iva: 21, requiresVet: true, requiresConsent: true, active: true, notes: "Box con oxigenoterapia/calor controlado, bomba de infusión continua y control horario." },
     // 8. Peluquería y bienestar
-    { id: "srv22", code: "PEL-01", name: "Baño terapéutico dermatológico + secado", type: "Peluquería y bienestar", duration: 45, pvp: 34.0, shelterPvp: null, iva: 21, requiresVet: false, requiresConsent: false, active: true, notes: "Baño con champú medicado pautado, tiempo de contacto 10 min y secado templado." },
-    { id: "srv23", code: "PEL-02", name: "Peluquería completa canina (baño + corte)", type: "Peluquería y bienestar", duration: 90, pvp: 45.0, shelterPvp: null, iva: 21, requiresVet: false, requiresConsent: false, active: true, notes: "Baño hidratante, cepillado, corte a tijera/máquina, limpieza de oídos y corte de uñas." },
+    { id: "srv22", code: "PEL-01", name: "Baño terapéutico dermatológico + secado", type: "Peluquería y bienestar", duration: 45, pvp: 34.0, shelterPvp: 24.0, iva: 21, requiresVet: false, requiresConsent: false, active: true, notes: "Baño con champú medicado pautado, tiempo de contacto 10 min y secado templado." },
+    { id: "srv23", code: "PEL-02", name: "Peluquería completa canina (baño + corte)", type: "Peluquería y bienestar", duration: 90, pvp: 45.0, shelterPvp: 30.0, iva: 21, requiresVet: false, requiresConsent: false, active: true, notes: "Baño hidratante, cepillado, corte a tijera/máquina, limpieza de oídos y corte de uñas." },
+    { id: "srv24", code: "PEL-03", name: "Baño higiénico y cepillado (perro pequeño < 10 kg)", type: "Peluquería y bienestar", duration: 45, pvp: 24.0, shelterPvp: 18.0, iva: 21, requiresVet: false, requiresConsent: false, active: true, notes: "Baño con cosmética suave adaptada al manto, secado, cepillado y perfume hipoalergénico." },
+    { id: "srv25", code: "PEL-04", name: "Baño higiénico y cepillado (perro mediano / grande)", type: "Peluquería y bienestar", duration: 60, pvp: 34.0, shelterPvp: 24.0, iva: 21, requiresVet: false, requiresConsent: false, active: true, notes: "Baño profundo, acondicionador, expulsado de agua, secado y cepillado completo." },
+    { id: "srv26", code: "PEL-05", name: "Corte a tijera / arreglo de raza", type: "Peluquería y bienestar", duration: 90, pvp: 52.0, shelterPvp: null, iva: 21, requiresVet: false, requiresConsent: false, active: true, notes: "Baño previo, moldeado a tijera según estándar o preferencia del cliente y acabado de patas y cara." },
+    { id: "srv27", code: "PEL-06", name: "Deslanado y retirada de subpelo", type: "Peluquería y bienestar", duration: 60, pvp: 38.0, shelterPvp: 26.0, iva: 21, requiresVet: false, requiresConsent: false, active: true, notes: "Baño desprendedor de muda, expulsado a presión y cepillado con carda/rake para razas de doble capa." },
+    { id: "srv28", code: "PEL-07", name: "Peluquería felina (cepillado, desenredado e higiene)", type: "Peluquería y bienestar", duration: 60, pvp: 42.0, shelterPvp: 28.0, iva: 21, requiresVet: false, requiresConsent: false, active: true, notes: "Manejo cat-friendly de bajo estrés, desenredado, corte de uñas y limpieza ocular/auricular." },
+    { id: "srv29", code: "PEL-08", name: "Corte higiénico parcial (almohadillas, zona perianal y ojos)", type: "Peluquería y bienestar", duration: 25, pvp: 18.0, shelterPvp: 12.0, iva: 21, requiresVet: false, requiresConsent: false, active: true, notes: "Despeje higiénico de almohadillas, ingles, zona perianal y contorno ocular entre baños." },
+    { id: "srv30", code: "PEL-09", name: "Corte de uñas y limpieza auricular de peluquería", type: "Peluquería y bienestar", duration: 15, pvp: 14.0, shelterPvp: 9.0, iva: 21, requiresVet: false, requiresConsent: false, active: true, notes: "Recorte y limado de uñas, depilación suave del canal externo si procede y limpiador ótico." },
+    { id: "srv31", code: "PEL-10", name: "Suplemento por nudos / manto muy enredado", type: "Peluquería y bienestar", duration: 30, pvp: 15.0, shelterPvp: 10.0, iva: 21, requiresVet: false, requiresConsent: false, active: true, notes: "Tiempo adicional y mascarilla desenredante intensiva para mantos con nudos severos o apelmazados." },
   ],
   supplierTypes: [
     { id: "supt-med", name: "Medicamentos / Distribuidor" },
@@ -2741,7 +2876,8 @@ export function renderSidebar(activeKey) {
     { key: "mascotas", label: "Mascotas", icon: "pets", href: "../mascotas/Mascotas.html" },
     { key: "hospitalizacion", label: "Hospitalización", icon: "local_hospital", href: "../hospitalizacion/Hospitalizacion.html" },
     { key: "consultas", label: "Consultas", icon: "medical_information", href: "../consultas/Consultas.html" },
-    { key: "ventas", label: "Ventas", icon: "point_of_sale", href: "../ventas/Ventas.html" },
+    { key: "peluqueria", label: "Peluquería", icon: "content_cut", href: "../peluqueria/Peluqueria.html", activityId: "grooming" },
+    { key: "ventas", label: "Ventas", icon: "point_of_sale", href: "../ventas/Ventas.html", activityId: "shop" },
     { key: "facturacion", label: "Facturación", icon: "receipt_long", href: "../facturacion/Facturacion.html" },
     { key: "caja", label: "Caja", icon: "account_balance_wallet", href: "../caja/Caja.html" },
   ];
@@ -2761,7 +2897,8 @@ ${indent}</span>`;
       ? "nav-item w-full flex items-center gap-gutter-md px-gutter-md py-gutter-sm rounded bg-light-secondary-container text-light-on-secondary-container text-label-lg transition-colors duration-state-change"
       : "nav-item w-full flex items-center gap-gutter-md px-gutter-md py-gutter-sm rounded text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-on-surface text-label-lg transition-colors duration-state-change";
     const aria = isActive ? ' aria-current="page"' : "";
-    return `${indent}<a href="${item.href}"${aria} class="${cls}">
+    const actAttr = item.activityId ? ` data-nav-activity="${item.activityId}"` : "";
+    return `${indent}<a href="${item.href}"${aria}${actAttr} class="${cls}">
 ${indent}  <span class="material-symbols-outlined text-[20px] shrink-0">${item.icon}</span>
 ${indent}  <span class="nav-label truncate">${item.label}</span>
 ${indent}</a>`;
@@ -3704,6 +3841,33 @@ export function renderCoreRuntimeJs() {
                 parsed.services = clone(SEED_DATA.services);
                 dirty = true;
               }
+              if (!parsed._groomingServicesV1Migrated) {
+                const existingIds = new Set((parsed.services || []).map(s => s.id));
+                const existingCodes = new Set((parsed.services || []).map(s => String(s.code || '').toUpperCase()));
+                SEED_DATA.services.filter(s => s.type === 'Peluquería y bienestar').forEach(s => {
+                  if (!existingIds.has(s.id) && !existingCodes.has(String(s.code || '').toUpperCase())) {
+                    parsed.services.push(clone(s));
+                  }
+                });
+                parsed._groomingServicesV1Migrated = true;
+                dirty = true;
+              }
+              if (!Array.isArray(parsed.groomings)) {
+                parsed.groomings = clone(SEED_DATA.groomings);
+                dirty = true;
+              }
+              if (!Number.isSafeInteger(parsed.nextGroomingSeq)) {
+                parsed.nextGroomingSeq = SEED_DATA.nextGroomingSeq;
+                dirty = true;
+              }
+              if (!parsed._groomingSeedV1Migrated) {
+                const existingInvIds = new Set((parsed.invoices || []).map(i => i.id));
+                SEED_DATA.invoices.filter(i => i.groomingId).forEach(inv => {
+                  if (!existingInvIds.has(inv.id)) parsed.invoices.push(clone(inv));
+                });
+                parsed._groomingSeedV1Migrated = true;
+                dirty = true;
+              }
               if (!Array.isArray(parsed.supplierTypes) || !parsed.supplierTypes.length) {
                 parsed.supplierTypes = clone(SEED_DATA.supplierTypes);
                 dirty = true;
@@ -4295,7 +4459,21 @@ export function renderCoreRuntimeJs() {
       // --- Shared Shell Behaviors (Sidebar, More Functions, Global Search + Selected Handoff, Notifications, Esc/Backdrop Close) ---
       let selectedSearchContext = null;
 
+      function syncActivityNav() {
+        const acts = Array.isArray(state.clinic?.economicActivities) ? state.clinic.economicActivities : [];
+        if (!acts.length) return;
+        const enabledById = new Map(acts.map(a => [a.id, a.enabled !== false]));
+        document.querySelectorAll('#app-sidebar [data-nav-activity]').forEach(el => {
+          const actId = el.getAttribute('data-nav-activity');
+          if (!enabledById.has(actId)) return;
+          const visible = enabledById.get(actId);
+          el.hidden = !visible;
+          el.classList.toggle('hidden', !visible);
+        });
+      }
+
       function syncClinicBrand() {
+        syncActivityNav();
         const link = document.querySelector('.brand-wrap a');
         if (!link) return;
         const name = state.clinic?.name?.trim() || 'VetElRocho';

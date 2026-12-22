@@ -30,7 +30,7 @@ try {
   });
   await page.reload();
   assert.equal(await page.title(),'Consultas — VetElRocho');
-  assert.deepEqual(await $('#app-sidebar nav a .nav-label').evaluateAll(ns=>ns.slice(3,6).map(n=>n.textContent.trim())),['Hospitalización','Consultas','Ventas']);
+  assert.deepEqual(await $('#app-sidebar nav a .nav-label').evaluateAll(ns=>ns.slice(3,7).map(n=>n.textContent.trim())),['Hospitalización','Consultas','Peluquería','Ventas']);
   assert.equal(await $('a[aria-current="page"] .nav-label').innerText(),'Consultas');
   assert.equal(await $('main select#consultation-pet-filter,main select#consultation-client-filter,main a[href*="AgendaPrincipal"]').count(),0,'sin listados masivos ni atajo a Agenda');
   assert.equal(await $('#consultations-list article').count(),9);

@@ -374,3 +374,9 @@ Ctrl K conserva su ancho a la izquierda con el margen de página. Nueva tarea qu
 ## 2026-12-22 — Seguimientos en Historial clínico → Visitas
 
 Se muestran todos los seguimientos activos del paciente. Los cerrados se consultan mediante «Ver seguimientos anteriores (N)» en una ventana con desplazamiento propio, del cierre más reciente al más antiguo, con evolución y reapertura. Si solo hay cerrados queda la cabecera con el acceso; sin casos no se muestra el bloque.
+
+## 2026-12-22 — Módulo Peluquería y visibilidad del menú por actividades económicas
+
+Se añade la pantalla `Peluquería` (`screens/peluqueria/Peluqueria.html`) entre `Consultas` y `Ventas` en el menú lateral, con el mismo patrón de listado a ancho completo y editor multi-línea de `Ventas`, orientado a los servicios de peluquería y bienestar (`state.groomings`). El catálogo de `Configuración → Servicios` incorpora 10 servicios de `Peluquería y bienestar` (`PEL-01` a `PEL-10`) con duración, PVP, tarifa protectora e IVA, que alimentan el editor de Peluquería y se integran con borradores, cobros y facturación (`economic_drafts.mjs`).
+
+Los accesos del menú lateral `Peluquería` (`grooming`) y `Ventas` (`shop`) se muestran únicamente cuando la actividad económica correspondiente está activada en `Configuración → Clínica → Actividades económicas`, actualizándose en vivo al guardar la configuración.

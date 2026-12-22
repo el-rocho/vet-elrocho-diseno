@@ -1961,7 +1961,7 @@ ${renderCoreRuntimeJs()}
         });
         if(inv.isDraft){
           const edit=document.getElementById('toggle-edit-draft-btn');
-          if(origin)edit.textContent=shared?'Ir a Consultas':state.sales.includes(origin)?'Editar venta':'Editar consulta';
+          if(origin)edit.textContent=shared?'Ir a Consultas':state.sales.includes(origin)?'Editar venta':(state.groomings||[]).includes(origin)?'Editar peluquería':'Editar consulta';
           edit.disabled=!origin&&!independent;
           const emit=document.getElementById('emit-invoice-btn');emit.disabled=!drafts.canIssue(inv);
           if(emit.disabled && origin)emit.textContent=shared?'Facturar desde Consultas':'Finaliza la consulta para facturar';
@@ -1969,7 +1969,7 @@ ${renderCoreRuntimeJs()}
         }
         document.getElementById('toggle-edit-draft-btn')?.addEventListener('click', () => {
           if(shared)return location.assign('../consultas/Consultas.html');
-          if(origin)return location.assign(state.sales.includes(origin)?'../ventas/Ventas.html?saleId='+encodeURIComponent(origin.id):'../consulta-visita/ConsultaVisita.html?tab=billing&visitId='+encodeURIComponent(origin.id)+'&from=facturacion');
+          if(origin)return location.assign(state.sales.includes(origin)?'../ventas/Ventas.html?saleId='+encodeURIComponent(origin.id):(state.groomings||[]).includes(origin)?'../peluqueria/Peluqueria.html?groomingId='+encodeURIComponent(origin.id):'../consulta-visita/ConsultaVisita.html?tab=billing&visitId='+encodeURIComponent(origin.id)+'&from=facturacion');
           isEditingDoc = !isEditingDoc; renderInvoiceDetail();
         });
         panel.querySelectorAll('[data-del-item]').forEach(btn => {

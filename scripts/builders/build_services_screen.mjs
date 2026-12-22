@@ -36,7 +36,7 @@ ${renderHeader()}
                     <h1 class="font-headline text-headline-lg text-light-on-surface">Servicios</h1>
                     <span id="srv-summary-count" class="px-2 py-0.5 rounded-sm bg-light-surface-container text-light-on-surface-variant text-label-md font-mono">0 activos</span>
                   </div>
-                  <p class="text-body-sm text-light-outline">Catálogo de actos clínicos y servicios clasificados por tipo. Alimenta Consulta / Visita, Lotes y Hospitalización.</p>
+                  <p class="text-body-sm text-light-outline">Catálogo de actos clínicos y servicios clasificados por tipo. Alimenta Consulta / Visita, Peluquería, Lotes y Hospitalización.</p>
                 </div>
                 <div class="flex flex-wrap items-center gap-gutter-sm">
                   <input id="srv-search-input" type="search" placeholder="Buscar código, servicio o protocolo..." class="h-9 w-56 px-gutter-md rounded bg-light-surface-container-lowest border border-light-outline-variant text-body-sm focus:border-light-primary focus:ring-2 focus:ring-light-primary/20" />
@@ -222,6 +222,7 @@ ${renderCoreRuntimeJs()}
           case 'Cirugía y anestesia': return 'bg-light-error-container text-light-on-error-container';
           case 'Curas y procedimientos': return 'bg-status-waiting-bg text-status-waiting-fg';
           case 'Hospitalización': return 'bg-status-waiting-bg text-status-waiting-fg';
+          case 'Peluquería y bienestar': return 'bg-status-scheduled-bg text-status-scheduled-fg';
           default: return 'bg-light-surface-container text-light-on-surface-variant';
         }
       }

@@ -1,9 +1,14 @@
 // Marcado común: mantener el editor y las acciones propias de cada origen fuera de la tabla.
-export function billingList(sales=false){
-  const root=sales?'sales-list-view':'consultas', prefix=sales?'sale':'consultation', plural=sales?'ventas':'consultas';
+export function billingList(mode=false){
+  const kind=mode==='grooming'?'grooming':mode?'sales':'consultations';
+  const isCommerce=kind!=='consultations', isGrooming=kind==='grooming';
+  const root=isGrooming?'grooming-list-view':isCommerce?'sales-list-view':'consultas';
+  const prefix=isGrooming?'grooming':isCommerce?'sale':'consultation';
+  const plural=isGrooming?'servicios de peluquería':isCommerce?'ventas':'consultas';
+  const title=isGrooming?'Peluquería':isCommerce?'Ventas':'Consultas';
 const search = (id,label,placeholder,icon) => `<div class="relative min-w-0">
   <span class="material-symbols-outlined absolute left-2 top-2 text-light-outline pointer-events-none" aria-hidden="true">${icon}</span>
-  <input type="search" id="${sales&&id==='pet'?'sale-pet-search':prefix+'-'+id+'-filter'}" aria-label="${label}" placeholder="${placeholder}" role="combobox" autocomplete="off" aria-autocomplete="list" aria-expanded="false" aria-controls="${id}-hits">
+  <input type="search" id="${isCommerce&&id==='pet'?prefix+'-pet-search':prefix+'-'+id+'-filter'}" aria-label="${label}" placeholder="${placeholder}" role="combobox" autocomplete="off" aria-autocomplete="list" aria-expanded="false" aria-controls="${id}-hits">
   <div hidden id="${id}-hits" class="hits absolute z-30 bg-white border border-light-outline-variant rounded shadow-lg" role="listbox" aria-label="${label}"></div></div>`;
   return `<style>
   #${root} {container-type:inline-size;font-size:14px;--rule:#dae2ec;--blue:#174e88;--pale:#edf5ff}
@@ -35,7 +40,7 @@ const search = (id,label,placeholder,icon) => `<div class="relative min-w-0">
   .hits button:hover,.hits button[aria-selected=true]{background:var(--pale)}
   #${root} small{display:block;font-size:12px;color:#53677c}
   #${root} input[type=checkbox],.cd input{width:16px;height:16px;accent-color:#164f8c;cursor:pointer}
-  .visit-row{display:grid;grid-template-columns:18px 90px minmax(0,1.5fr) minmax(0,1fr) 97px 83px 116px ${sales?'115px':'80px'};gap:10px;padding:10px 14px;align-items:center;border-top:1px solid var(--rule);font-size:13px}
+  .visit-row{display:grid;grid-template-columns:18px 90px minmax(0,1.5fr) minmax(0,1fr) 97px 83px 116px ${isCommerce?'115px':'80px'};gap:10px;padding:10px 14px;align-items:center;border-top:1px solid var(--rule);font-size:13px}
   .visit-row>*{min-width:0;overflow-wrap:anywhere}
   .visit-row a:hover{text-decoration:underline}
   .visit-row:has(input:checked){background:#f0f7ff}
@@ -49,7 +54,7 @@ const search = (id,label,placeholder,icon) => `<div class="relative min-w-0">
   #pdf-dialog{width:min(980px,94vw);padding:14px}#pdf-dialog iframe{margin-top:12px;width:100%;height:75vh;background:#f1f4f8}
   @container(max-width:980px){.filter-grid{grid-template-columns:repeat(6,1fr)}.filter-grid>*{grid-column:span 2}.filter-grid>select{grid-column:span 3}}
   @container(max-width:865px){
-    #${root} .visit-head{display:none}.visit-row{grid-template-columns:18px 1.3fr 1fr 86px ${sales?'115px':'80px'};gap:6px 10px}
+    #${root} .visit-head{display:none}.visit-row{grid-template-columns:18px 1.3fr 1fr 86px ${isCommerce?'115px':'80px'};gap:6px 10px}
     .visit-row input{grid-row:1/3}.visit-row .date{grid-column:2;grid-row:2}.visit-row .date small{display:inline;margin-left:5px}
     .visit-row .clinical{grid-column:3;grid-row:2}.visit-row .bill{grid-column:4;grid-row:2;text-align:right}
     .visit-row .actions{grid-column:5;grid-row:1/3}
@@ -60,22 +65,22 @@ const search = (id,label,placeholder,icon) => `<div class="relative min-w-0">
     .visit-row input{grid-row:1/4}.visit-row .date,.visit-row .clinical,.visit-row .price,.visit-row .bill,.visit-row .actions{grid-column:auto;grid-row:auto;text-align:left}.visit-row .actions{grid-column:2/4}
     #${prefix}-summary button{padding:9px;display:flex;flex-wrap:wrap;justify-content:space-between}#${prefix}-summary span:first-child{width:100%}}
 </style>
-<section id="${sales?'sales-list-view':'consultas'}" class="max-w-[1600px] mx-auto space-y-3">
-  ${sales?'<div class="flex items-center justify-between"><h1 class="font-headline text-headline-lg">Ventas</h1><button id="new-sale-btn" class="btn primary"><span class="material-symbols-outlined">add_shopping_cart</span>Nueva venta</button></div>':'<h1 class="font-headline text-headline-lg">Consultas</h1>'}
+<section id="${root}" class="max-w-[1600px] mx-auto space-y-3">
+  ${isGrooming?'<div class="flex items-center justify-between"><h1 class="font-headline text-headline-lg">Peluquería</h1><button id="new-grooming-btn" class="btn primary"><span class="material-symbols-outlined">content_cut</span>Nuevo servicio</button></div>':isCommerce?'<div class="flex items-center justify-between"><h1 class="font-headline text-headline-lg">Ventas</h1><button id="new-sale-btn" class="btn primary"><span class="material-symbols-outlined">add_shopping_cart</span>Nueva venta</button></div>':'<h1 class="font-headline text-headline-lg">Consultas</h1>'}
   <div id="${prefix}-summary" aria-label="Filtrar por facturación"></div>
   <section id="filters" class="box p-3 space-y-2" aria-label="Filtros de ${plural}">
     <div class="flex gap-2 flex-wrap items-center">
       <label>Desde <input id="${prefix}-date-from" type="date"></label>
       <label>Hasta <input id="${prefix}-date-to" type="date"></label>
-      <div class="flex flex-wrap gap-1">${[['today','Hoy'],['yesterday','Ayer'],['week','Esta semana'],['month','Este mes']].map(([key,title])=>`<button data-range="${key}">${title}</button>`).join('')}</div>
-      ${sales?'<select id="sale-pet-filter" aria-label="Asociación con mascota"><option value="">Con o sin mascota</option><option value="with">Con mascota</option><option value="without">Mostrador / sin mascota</option></select>':''}
+      <div class="flex flex-wrap gap-1">${[['today','Hoy'],['yesterday','Ayer'],['week','Esta semana'],['month','Este mes']].map(([key,label])=>`<button data-range="${key}">${label}</button>`).join('')}</div>
+      ${isCommerce?`<select id="${prefix}-pet-filter" aria-label="Asociación con mascota"><option value="">Con o sin mascota</option><option value="with">Con mascota</option><option value="without">${isGrooming?'Sin mascota asociada':'Mostrador / sin mascota'}</option></select>`:''}
       <button id="${prefix}-reset" class="ml-auto text-light-primary font-medium text-label-md">Limpiar filtros</button>
     </div>
     <div class="filter-grid">
       ${search('pet','Buscar mascota','Mascota','pets')}
       ${search('client','Buscar cliente','Cliente, teléfono o NIF','person_search')}
-      <div class="relative min-w-0"><span class="material-symbols-outlined absolute left-2 top-2 text-light-outline" aria-hidden="true">search</span><input id="${sales?'sale-search-input':'consultation-search'}" type="search" aria-label="Buscar ${plural}" placeholder="${sales?'Venta, producto, factura…':'Motivo, diagnóstico, factura…'}"></div>
-      ${sales?`<select id="sale-status-filter" aria-label="Estado de cobro"><option value="">Todos los cobros</option><option>Pendiente</option><option>Parcial</option><option>Pagada</option><option>Anulada</option></select>`:`<select id="${prefix}-status-filter" aria-label="Estado clínico"><option value="">Todos los estados</option><option>En consulta</option><option>Finalizada</option></select>`}
+      <div class="relative min-w-0"><span class="material-symbols-outlined absolute left-2 top-2 text-light-outline" aria-hidden="true">search</span><input id="${isCommerce?prefix+'-search-input':'consultation-search'}" type="search" aria-label="Buscar ${plural}" placeholder="${isGrooming?'Servicio, peluquería, factura…':isCommerce?'Venta, producto, factura…':'Motivo, diagnóstico, factura…'}"></div>
+      ${isCommerce?`<select id="${prefix}-status-filter" aria-label="Estado de cobro"><option value="">Todos los cobros</option><option>Pendiente</option><option>Parcial</option><option>Pagada</option><option>Anulada</option></select>`:`<select id="${prefix}-status-filter" aria-label="Estado clínico"><option value="">Todos los estados</option><option>En consulta</option><option>Finalizada</option></select>`}
       <select id="mode" aria-label="Modalidad de facturación"><option value="">Todas las modalidades</option><option value="ordinary">Ordinaria</option><option value="monthly">Recapitulativa mensual</option></select>
     </div>
     <p id="${prefix}-filter-note" class="text-amber-800 text-sm" role="status" hidden>La fecha inicial es posterior a la fecha final.</p>
@@ -88,19 +93,21 @@ const search = (id,label,placeholder,icon) => `<div class="relative min-w-0">
       </div>
     </div>
     <div id="notice" role="status" hidden class="bg-blue-50 text-blue-900 px-4 py-2 text-sm"></div>
-    <div class="visit-row visit-head bg-light-surface-container-low text-light-outline font-medium"><span></span><span>Fecha</span><span>${sales?'Venta y productos':'Consulta y mascota'}</span><span>Cliente</span><span>${sales?'Cobro':'Estado'}</span><span class="text-right">Total</span><span>Facturación</span><span class="text-right">Acciones</span></div>
+    <div class="visit-row visit-head bg-light-surface-container-low text-light-outline font-medium"><span></span><span>Fecha</span><span>${isGrooming?'Servicio y conceptos':isCommerce?'Venta y productos':'Consulta y mascota'}</span><span>Cliente</span><span>${isCommerce?'Cobro':'Estado'}</span><span class="text-right">Total</span><span>Facturación</span><span class="text-right">Acciones</span></div>
     <div id="${prefix}s-list"></div>
     <div id="${prefix}s-empty" hidden class="border-t py-8 text-center"><strong>No hay ${plural} con estos filtros</strong><small>Prueba otras fechas o limpia los filtros.</small></div>
     <footer class="px-4 py-2 flex gap-2 flex-wrap justify-between items-center border-t text-label-md text-light-outline"><span id="${prefix}-pagination-count"></span><div class="flex items-center gap-2"><button class="btn" id="${prefix}-previous">Anterior</button><span id="${prefix}-page"></span><button class="btn" id="${prefix}-next">Siguiente</button></div></footer>
   </section>
 </section>`;
 }
-export function billingDialogs(sales=false){
+export function billingDialogs(mode=false){
+  const kind=mode==='grooming'?'grooming':mode?'sales':'consultations';
+  const noun=kind==='grooming'?'servicio de peluquería':kind==='sales'?'venta':'consulta';
   return `<dialog id="monthly-dialog" class="cd" aria-labelledby="monthly-title">
   <h2 id="monthly-title">Facturación recapitulativa mensual</h2>
   <p class="mt-3 text-sm">Estos clientes tienen configurada la facturación mensual:</p>
   <ul id="monthly-list" class="my-3 p-3 rounded bg-blue-50 text-sm max-h-44 overflow-auto"></ul>
-  <p class="text-sm">Si continúas, se emitirá una factura por ${sales?'venta':'consulta'}. Estos trabajos no se incluirán en la próxima recapitulativa.</p>
+  <p class="text-sm">Si continúas, se emitirá una factura por ${noun}. Estos trabajos no se incluirán en la próxima recapitulativa.</p>
   <label class="flex items-center gap-2 my-4 text-sm"><input type="checkbox" id="remember-monthly"><span id="remember-label"></span></label>
   <div class="flex flex-wrap justify-end gap-2"><button class="btn" id="cancel-monthly" autofocus>Cancelar</button><button class="btn" id="exclude-monthly">Excluir mensuales</button><button class="btn primary" id="issue-monthly">Facturar individualmente</button></div>
 </dialog>
