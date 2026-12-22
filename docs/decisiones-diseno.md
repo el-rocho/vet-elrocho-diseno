@@ -336,3 +336,7 @@ Eliminar consulta y Eliminar cita piden confirmación. Solo se permite eliminar 
 ## 2026-12-22 — Cabecera, Agenda y señales clínicas
 
 Ctrl K conserva su ancho a la izquierda con el margen de página. Nueva tarea queda junto a la campana. Agenda: Citas, Seguimientos, Tareas. En Control de cita las siete opciones mantienen los colores de Agenda, con borde negro y seminegrita solo en la elegida. En Cita y Consulta / Visita, la tarjeta de seguimiento tiene fondo rosa pálido `#FFF0F5` si el paciente tiene algún seguimiento activo, aunque no esté vinculado. Sin seguimientos activos vuelve al blanco.
+
+## 2026-12-22 — Seguimientos en Historial clínico → Visitas
+
+Se muestran todos los seguimientos activos del paciente. Los cerrados se consultan mediante «Ver seguimientos anteriores (N)» en una ventana con desplazamiento propio, del cierre más reciente al más antiguo, con evolución y reapertura. Si solo hay cerrados queda la cabecera con el acceso; sin casos no se muestra el bloque.

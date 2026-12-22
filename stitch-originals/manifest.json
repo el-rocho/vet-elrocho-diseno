@@ -3,7 +3,7 @@
     "id": "16590354596508879268",
     "title": "Gestión Clínica Veterinaria"
   },
-  "syncedAt": "2026-12-22T11:06:54.299Z",
+  "syncedAt": "2026-12-22T11:29:17.966Z",
   "screens": [
     {
       "index": 1,
@@ -91,9 +91,9 @@
       "title": "Historial Clínico — VetElRocho",
       "id": "node_13569194266756355039",
       "file": "screens/historial-clinico/HistorialClinico.html",
-      "etag": "\"2cbbf543ca2f3d3f5a206da7006eaae7b43cabdcf46f2a3392065e85f904c7e5\"",
-      "updateTime": "2026-12-22T11:06:08.503589Z",
-      "sizeBytes": 343068
+      "etag": "\"4b3ab49dc6fed997d079b597d03e11766b660b229b5699508554a00d2d5ba49b\"",
+      "updateTime": "2026-12-22T11:29:12.034578Z",
+      "sizeBytes": 345391
     },
     {
       "index": 11,

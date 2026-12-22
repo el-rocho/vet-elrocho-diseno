@@ -3251,10 +3251,20 @@ ${renderHeader()}
 
               <!-- Tab 1: Visitas -->
               <div id="hctab-visitas" class="hc-panel p-gutter-lg space-y-gutter-md">
-                <details id="hc-follow" hidden class="rounded-md border border-light-outline-variant">
-                  <summary class="cursor-pointer p-gutter-md text-label-lg text-light-primary"></summary>
+                <section id="hc-follow" hidden class="rounded-md border border-light-outline-variant" aria-labelledby="hc-follow-title">
+                  <div class="flex flex-wrap items-center justify-between gap-2 px-gutter-md py-2" style="min-height:50px">
+                    <h2 id="hc-follow-title" class="text-label-lg text-light-on-surface"></h2>
+                    <button id="hc-follow-previous" type="button" hidden aria-haspopup="dialog" aria-controls="hc-follow-history" class="h-8 px-3 rounded border border-light-outline-variant text-label-md text-light-primary hover:bg-light-surface-container-low"></button>
+                  </div>
                   <div id="hc-follow-list" class="divide-y divide-light-outline-variant"></div>
-                </details>
+                  <dialog id="hc-follow-history" aria-labelledby="hc-history-title" class="rounded-md text-light-on-surface shadow-lg p-0" style="margin:auto;width:min(760px,92vw);max-height:88vh">
+                    <div class="flex items-center justify-between gap-3 p-gutter-lg border-b border-light-outline-variant">
+                      <h2 class="font-headline text-title-md" id="hc-history-title"></h2>
+                      <form method="dialog"><button type="submit" autofocus class="h-9 px-4 rounded border border-light-outline-variant text-label-lg hover:bg-light-surface-container-low">Cerrar</button></form>
+                    </div>
+                    <div id="hc-previous-list" class="divide-y divide-light-outline-variant overflow-y-auto" style="max-height:calc(88vh - 90px)"></div>
+                  </dialog>
+                </section>
                 <div class="flex flex-wrap items-center justify-between gap-gutter-sm">
                   <div class="flex flex-wrap items-center gap-gutter-sm">
                     <input id="hc-search" type="search" placeholder="Buscar motivo, diagnóstico o medicación..." class="h-9 w-64 px-gutter-md rounded bg-light-surface-container-low border border-light-outline-variant text-body-sm" />
@@ -3460,13 +3470,27 @@ ${typeRuntime(false)}
         const apts = state.appointments.filter(a => a.petId === pet.id && !['Finalizada','Cancelada','Inasistencia'].includes(a.status) && a.date >= followToday());
         const box = document.getElementById('hc-follow');
         const active = activeFollowups(pet.id);
-        const cases = active.concat(state.followups.filter(f => f.petId === pet.id && f.status !== 'En seguimiento'));
-        box.hidden = !cases.length;
-        box.open = active.length > 0 || new URLSearchParams(location.search).get('tab') === 'seguimientos';
-        box.querySelector('summary').textContent = 'Seguimientos clínicos · ' + active.length + ' en curso de ' + cases.length;
-        const area = document.getElementById('hc-follow-list');
-        area.replaceChildren();
-        cases.forEach(f => {
+        const previous = state.followups.filter(f => f.petId === pet.id && f.status !== 'En seguimiento');
+        box.hidden = !active.length && !previous.length;
+        document.getElementById('hc-follow-title').textContent = 'Seguimientos clínicos · ' + active.length + ' en curso';
+        const history = document.getElementById('hc-follow-history');
+        const button = document.getElementById('hc-follow-previous');
+        button.hidden = !previous.length;
+        button.textContent = 'Ver seguimientos anteriores (' + previous.length + ')';
+        button.onclick = () => {
+          document.getElementById('hc-history-title').textContent = 'Seguimientos anteriores · ' + pet.name;
+          const list = document.getElementById('hc-previous-list');
+          const ordered = previous.map(f => {
+            const event = f.events?.findLast(e => /alta|cierre|cerrad/i.test(e.type || e.kind || e.event || e.label || ''));
+            const end = f.closedAt || followEventWhen(event);
+            return { f, end, date: end || f.start || '' };
+          }).sort((a,b) => b.date.localeCompare(a.date));
+          list.replaceChildren(...ordered.map(({f,end}) => followRow(f,end)));
+          history.showModal();
+          list.scrollTop = 0;
+        };
+        document.getElementById('hc-follow-list').replaceChildren(...active.map(f => followRow(f)));
+        function followRow(f, end) {
           const live = f.status === 'En seguimiento';
           const row = document.createElement('div');
           row.className = 'flex flex-wrap items-center gap-2 p-gutter-md text-body-sm';
@@ -3476,19 +3500,23 @@ ${typeRuntime(false)}
           title.textContent = f.title;
           const meta = document.createElement('p');
           meta.className = 'text-label-md text-light-on-surface-variant';
-          meta.textContent = [f.vet, f.status, live && followSituation(f), live && f.due && f.due.split('-').reverse().join('/')].filter(Boolean).join(' · ');
+          const dates = live ? [followSituation(f), f.due && followFmtDate(f.due)]
+            : ['Inicio: ' + followFmtDate(f.start), 'Cierre: ' + followFmtDate(end)];
+          meta.textContent = [f.vet, f.status, ...dates].filter(Boolean).join(' · ');
           label.append(title, meta);
           row.append(label);
           const action = (text, fn) => {
             const b = document.createElement('button');
             b.type = 'button'; b.className = 'h-8 px-2 rounded border border-light-outline-variant text-label-md text-light-primary';
-            b.textContent = text; b.onclick = fn; row.append(b);
+            b.textContent = text;
+            b.onclick = () => { if (history.open) history.close(); fn(); };
+            row.append(b);
           };
           action('Ver evolución', () => showEvolution(f.id));
           if (live) action('Continuar', () => location.href = '../consulta-visita/ConsultaVisita.html?mode=new&petId=' + encodeURIComponent(pet.id) + '&followupId=' + encodeURIComponent(f.id));
           action(live ? 'Cerrar seguimiento' : 'Reabrir', () => followManage(f.id));
-          area.append(row);
-        });
+          return row;
+        }
         document.getElementById('hc-upcoming-apts').innerHTML = apts.length
           ? apts.map(a => \`<a href="../cita/Cita.html?appointmentId=\${a.id}" class="block p-gutter-sm rounded border border-light-outline-variant hover:border-light-primary transition-colors">
               <div class="flex items-center justify-between gap-2">
