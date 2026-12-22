@@ -332,7 +332,7 @@
                 <div class="p-gutter-xl space-y-gutter-md text-body-sm text-light-on-surface-variant">
                   <div class="flex items-start gap-gutter-md">
                     <span class="material-symbols-outlined text-[24px] text-light-primary shrink-0">pets</span>
-                    <p>Para iniciar una <strong class="text-light-on-surface">Nueva Consulta / Visita</strong> directa es necesario seleccionar previamente un paciente en el buscador superior (<span class="font-mono text-label-md">Ctrl K</span>).</p>
+                    <p>Busca al cliente o a su mascota en la barra superior (<span class="font-mono text-label-md">Ctrl K</span>) y selecciona la mascota en <strong class="text-light-on-surface">Mascotas / Pacientes</strong>. El cliente se seleccionará automáticamente.</p>
                   </div>
                 </div>
                 <div class="px-gutter-xl py-gutter-md border-t border-light-outline-variant flex items-center justify-end gap-gutter-sm">
@@ -1492,19 +1492,17 @@
         const headerNewCitaBtn = document.getElementById('header-new-cita-btn');
 
         function updateHeaderCtasWithSelection() {
-          if (!selectedSearchContext) {
-            if (selectedPill) selectedPill.hidden = true;
-            if (headerNewVisitBtn) headerNewVisitBtn.href = '../consulta-visita/ConsultaVisita.html?mode=new';
-            if (headerNewCitaBtn) headerNewCitaBtn.href = '../cita/Cita.html?mode=new';
+          if (selectedPill) {
+            selectedPill.textContent = selectedSearchContext?.label || '';
+            selectedPill.hidden = !selectedSearchContext;
+          }
+          if (!selectedSearchContext?.petId || !selectedSearchContext.clientId) {
+            if (headerNewVisitBtn) headerNewVisitBtn.href = '#global-search-input';
+            if (headerNewCitaBtn) headerNewCitaBtn.href = '#global-search-input';
             return;
           }
-          if (selectedPill) {
-            selectedPill.textContent = selectedSearchContext.label;
-            selectedPill.hidden = false;
-          }
-          const qs = new URLSearchParams({ mode: 'new' });
-          if (selectedSearchContext.petId) qs.set('petId', selectedSearchContext.petId);
-          if (selectedSearchContext.clientId) qs.set('clientId', selectedSearchContext.clientId);
+          const { petId, clientId } = selectedSearchContext;
+          const qs = new URLSearchParams({ mode: 'new', petId, clientId });
           if (headerNewVisitBtn) headerNewVisitBtn.href = '../consulta-visita/ConsultaVisita.html?' + qs.toString();
           if (headerNewCitaBtn) headerNewCitaBtn.href = '../cita/Cita.html?' + qs.toString();
         }
@@ -1513,7 +1511,7 @@
           searchForm.addEventListener('submit', (e) => e.preventDefault());
         }
 
-        // Guard: Nueva Consulta / Visita requires a patient selected in global search
+        // Nueva cita y Nueva Consulta / Visita requieren un paciente explícito.
         const spaModal = document.getElementById('select-patient-alert-modal');
         const closeSpa = () => { if (spaModal) spaModal.hidden = true; };
         document.getElementById('close-spa-btn')?.addEventListener('click', closeSpa);
@@ -1522,12 +1520,12 @@
           closeSpa();
           if (searchInput) { searchInput.focus(); searchInput.select(); }
         });
-        if (headerNewVisitBtn) {
-          headerNewVisitBtn.addEventListener('click', (e) => {
-            if (!selectedSearchContext || !selectedSearchContext.petId) {
-              e.preventDefault();
-              if (spaModal) spaModal.hidden = false;
-            }
+        updateHeaderCtasWithSelection();
+        for (const button of [headerNewCitaBtn, headerNewVisitBtn]) {
+          button?.addEventListener('click', (e) => {
+            if (selectedSearchContext?.petId && selectedSearchContext.clientId) return;
+            e.preventDefault();
+            if (spaModal) spaModal.hidden = false;
           });
         }
         if (searchInput && searchResults) {
@@ -1579,9 +1577,8 @@
             if (cliHits.length) {
               html += '<div class="px-gutter-md py-1.5 bg-light-surface-container-low border-t border-light-outline-variant text-label-sm uppercase tracking-wide text-light-outline">Clientes</div><div class="divide-y divide-light-outline-variant">';
               html += cliHits.map(c => {
-                const firstPet = state.pets.find(p => p.clientId === c.id);
                 return `<div class="px-gutter-md py-gutter-sm hover:bg-light-surface-container-low flex items-center justify-between gap-2">
-                  <button type="button" data-sel-pet="${firstPet ? firstPet.id : ''}" data-sel-client="${c.id}" data-sel-label="${escHtml(c.name)}" class="gs-select-btn text-left min-w-0 flex-1">
+                  <button type="button" data-sel-client="${c.id}" data-sel-label="${escHtml(c.name)}" class="gs-select-btn text-left min-w-0 flex-1">
                     <p class="text-label-lg text-light-on-surface truncate">${escHtml(c.name)}</p>
                     <p class="text-label-sm text-light-on-surface-variant truncate">${escHtml(c.phone)} · ${escHtml(c.dni)}</p>
                   </button>
@@ -1606,7 +1603,7 @@
           }
 
           searchInput.addEventListener('input', () => {
-            if (!searchInput.value.trim()) {
+            if (selectedSearchContext) {
               selectedSearchContext = null;
               updateHeaderCtasWithSelection();
             }
