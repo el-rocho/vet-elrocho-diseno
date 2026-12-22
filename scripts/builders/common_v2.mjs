@@ -2656,6 +2656,26 @@ export const CANONICAL_SEED = {
   ],
 };
 
+// Solo en la semilla inicial: los dos borradores de ejemplo tienen visitas trazables.
+// La línea de material del botiquín no corresponde a ninguna de estas visitas.
+for (const [id, petId, draftId, positions, type, time] of [
+  ['V-2026-0409','pet6','draft-1',[0],'Cirugía programada','09:00'],
+  ['V-2026-0410','pet5','draft-1',[1],'Identificación','09:15'],
+  ['V-2026-0411','pet7','draft-1',[2],'Analítica','09:30'],
+  ['V-2026-0412','pet8','draft-2',[0,1],'Diagnóstico por imagen','09:45'],
+]) {
+  const draft = CANONICAL_SEED.invoices.find(doc => doc.id === draftId);
+  const concepts = positions.map(pos => {
+    const item = draft.items[pos];
+    if (draftId === 'draft-1') item.visitId = id;
+    return { id: id + '-' + pos, kind: 'Servicio', name: item.desc, qty: item.qty, unitPrice: item.unitPrice, iva: item.iva };
+  });
+  CANONICAL_SEED.visits.push({ id, petId, clientId: draft.ownerClientId, payerClientId: draft.payerClientId,
+    date: draft.date, time, type, reason: concepts[0].name, status: 'Finalizada', vet: 'Dra. Marta Gómez',
+    concepts, tests: [], prescriptions: [], billingStatus: 'Borrador', invoiceId: draftId,
+    total: concepts.reduce((sum,c) => sum + c.qty*c.unitPrice,0) });
+}
+
 export function renderHead(pageTitle) {
   return `<!DOCTYPE html>
 <html lang="es">
@@ -2717,6 +2737,7 @@ export function renderSidebar(activeKey) {
     { key: "clientes", label: "Clientes", icon: "group", href: "../clientes/Clientes.html" },
     { key: "mascotas", label: "Mascotas", icon: "pets", href: "../mascotas/Mascotas.html" },
     { key: "hospitalizacion", label: "Hospitalización", icon: "local_hospital", href: "../hospitalizacion/Hospitalizacion.html" },
+    { key: "consultas", label: "Consultas", icon: "medical_information", href: "../consultas/Consultas.html" },
     { key: "ventas", label: "Ventas", icon: "point_of_sale", href: "../ventas/Ventas.html" },
     { key: "facturacion", label: "Facturación", icon: "receipt_long", href: "../facturacion/Facturacion.html" },
     { key: "caja", label: "Caja", icon: "account_balance_wallet", href: "../caja/Caja.html" },

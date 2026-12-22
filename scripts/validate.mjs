@@ -20,6 +20,7 @@ const screens = [
   { file: "screens/operacion-lote/OperacionLote.html", expectedActive: "Tareas en lote", expectedRail: "340px" },
   { file: "screens/configuracion-razas/ConfiguracionRazas.html", expectedActive: "Razas", expectedRail: "380px" },
   { file: "screens/hospitalizacion/Hospitalizacion.html", expectedActive: "Hospitalización", expectedRail: "380px" },
+  { file: "screens/consultas/Consultas.html", expectedActive: "Consultas", expectedRail: null },
   { file: "screens/caja/Caja.html", expectedActive: "Caja", expectedRail: "380px" },
   { file: "screens/equipo-personal/EquipoPersonal.html", expectedActive: "Personal", expectedRail: "380px" },
   { file: "screens/equipo-horario/EquipoHorario.html", expectedActive: "Horario", expectedRail: "380px" },
@@ -77,7 +78,7 @@ for (const s of screens) {
   if (!html.includes("notifications-panel")) fail(s.file, "Missing notifications panel");
   if (!html.includes("global-search-results")) fail(s.file, "Missing global search results");
 
-  if (!html.includes(`_${s.expectedRail}]`)) fail(s.file, `Missing expected right rail width ${s.expectedRail}`);
+  if (s.expectedRail && !html.includes(`_${s.expectedRail}]`)) fail(s.file, `Missing expected right rail width ${s.expectedRail}`);
 
   const activeMatch = html.match(/aria-current="page"[^>]*>[\s\S]*?<span class="nav-label[^"]*">([^<]+)<\/span>/i);
   if (!activeMatch) fail(s.file, "No aria-current='page' active nav item");
@@ -89,6 +90,7 @@ for (const s of screens) {
     "../clientes/Clientes.html",
     "../mascotas/Mascotas.html",
     "../hospitalizacion/Hospitalizacion.html",
+    "../consultas/Consultas.html",
     "../ventas/Ventas.html",
     "../facturacion/Facturacion.html",
     "../caja/Caja.html",

@@ -745,8 +745,10 @@ ${renderCoreRuntimeJs()}
             // Registrar alta en el historial clínico
             if (pet) {
               state.visits = state.visits || [];
+              const dischargeVisitId = nextClinicalId('visits', 'V-HOSP-', 999);
+              const draftId = 'draft-' + dischargeVisitId;
               state.visits.unshift({
-                id: 'V-HOSP-' + String(Date.now()).slice(-4),
+                id: dischargeVisitId,
                 petId: pet.id,
                 clientId: stay.clientId,
                 date: '17 dic 2026',
@@ -756,6 +758,7 @@ ${renderCoreRuntimeJs()}
                 reason: 'Alta de hospitalización (' + stay.id + ') · ' + stay.reason,
                 status: 'Finalizada',
                 billingStatus: 'Borrador',
+                invoiceId: draftId,
                 anamnesis: 'Estancia hospitalaria en jaula ' + (cage ? cage.code : '—') + '. Fluidoterapia: ' + (stay.fluidRate || '—') + '.',
                 exploration: (stay.vitalsLog && stay.vitalsLog[0]) ? stay.vitalsLog[0].note : '',
                 diagnosis: stay.reason,
@@ -767,12 +770,11 @@ ${renderCoreRuntimeJs()}
                 vitals: { weight: pet.weight || '', temp: stay.vitalsLog?.[0]?.temp || '', fc: stay.vitalsLog?.[0]?.hr || '', fr: stay.vitalsLog?.[0]?.rr || '', trc: '', mucosas: '' },
               });
               // Crear borrador en facturación
-              const draftId = 'B-2026-' + String(state.nextInvoiceSeq++).padStart(4, '0');
               state.invoices.unshift({
                 id: draftId,
                 isDraft: true,
                 date: '17 dic 2026',
-                origin: 'Hospitalización',
+                origin: 'Hospitalización · ' + dischargeVisitId,
                 ownerClientId: stay.clientId,
                 payerClientId: stay.clientId,
                 petId: pet.id,

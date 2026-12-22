@@ -2262,9 +2262,15 @@ ${renderCoreRuntimeJs()}
           saveState(state); renderCurrentSection();
         });
         document.getElementById('emit-invoice-btn')?.addEventListener('click', () => {
+          const draftId = inv.id;
           inv.id = 'F-2026-' + (state.nextInvoiceSeq++);
           inv.isDraft = false;
           inv.status = 'Pendiente';
+          for (const visit of state.visits) {
+            if (visit.invoiceId !== draftId) continue;
+            visit.invoiceId = inv.id;
+            visit.billingStatus = inv.status;
+          }
           selectedInvId = inv.id;
           isEditingDoc = false;
           saveState(state); renderCurrentSection();

@@ -2658,6 +2658,14 @@ ${typeRuntime(true)}
       function upsertVisitInvoice(asDraft) {
         const pet = getPetById(visit.petId);
         let inv = visit.invoiceId ? state.invoices.find(x => x.id === visit.invoiceId) : null;
+        if (inv && !inv.isDraft) {
+          window.showGlobalToast('Ya existe la factura ' + inv.id + '. Se conserva sin cambios.');
+          return inv;
+        }
+        if (inv && (inv.items.some(item => item.visitId) || state.visits.some(v => v.id !== visit.id && v.invoiceId === inv.id))) {
+          window.showGlobalToast('Borrador compartido. Usa Consultas para facturar solo esta visita.');
+          return inv;
+        }
         const items = visit.concepts.map(c => ({ desc: c.name, qty: c.qty, unitPrice: c.unitPrice, iva: c.iva }));
         if (!inv) {
           const newId = asDraft ? 'draft-' + Date.now() : 'F-2026-' + (state.nextInvoiceSeq++);

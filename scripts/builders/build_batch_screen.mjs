@@ -1084,10 +1084,12 @@ ${typeRuntime(false)}
         const dateLabel = '17 dic 2026';
 
         const newLines = [];
+        const batchVisitIds = [];
         const hasChipTask = batchTasks.some(t => t.type === 'Implantación de microchip');
         const hasPassportTask = batchTasks.some(t => t.type === 'Generación de pasaporte');
 
         batchRows.forEach(r => {
+          const firstLine = newLines.length;
           const pet = getPetById(r.petId);
           if (!pet) return;
 
@@ -1165,8 +1167,11 @@ ${typeRuntime(false)}
           });
 
           const taskSummary = batchTasks.map(t => t.label).join(' + ');
+          const batchVisitId = nextClinicalId('visits', 'V-2026-L', 999);
+          newLines.slice(firstLine).forEach(line => { line.visitId = batchVisitId; });
+          batchVisitIds.push(batchVisitId);
           state.visits.unshift({
-            id: 'V-2026-L' + Math.floor(1000 + Math.random() * 8999),
+            id: batchVisitId,
             petId: pet.id,
             clientId: pet.clientId,
             payerClientId: batchPayerId,
@@ -1226,6 +1231,13 @@ ${typeRuntime(false)}
           state.invoices.unshift(targetInv);
         }
         lastConfirmedInvoice = targetInv;
+        batchVisitIds.forEach(id => {
+          const visit = state.visits.find(item => item.id === id);
+          if (visit) {
+            visit.invoiceId = targetInv.id;
+            visit.billingStatus = targetInv.isDraft ? 'Borrador' : targetInv.status;
+          }
+        });
 
         if (paramAptId) {
           const apt = state.appointments.find(a => a.id === paramAptId);

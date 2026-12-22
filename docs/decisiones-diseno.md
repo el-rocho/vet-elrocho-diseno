@@ -1,5 +1,14 @@
 # Registro de Decisiones de Diseño y Plan de Evolución — VetElRocho
 
+## Consultas · 22 dic 2026
+
+- Se añade `Consultas` al menú principal entre `Hospitalización` y `Ventas`, y como pantalla de listado completa (sin panel lateral) para conservar espacio en la tabla.
+- Búsquedas parciales sin tildes por mascota (con propietario), cliente o pagador (nombre, teléfono y documento), motivo, diagnóstico, tratamiento y factura. Autocompletado acotado y selección por ID. Fechas inclusivas con accesos rápidos, estado clínico, modalidad y tarjetas de facturación. Orden cronológico inverso, 12 por página. Seleccionar todo abarca el filtro completo; los cambios manuales de filtro limpian la selección.
+- Desde Consultas solo se emiten visitas finalizadas con conceptos válidos y sin factura. Sin confirmación ordinaria, una factura por visita, fecha de operación separada de la expedición y sin cobrar ni cerrar procesos. Se conserva el borrador editado; en uno compartido solo se extraen líneas identificadas por visita. Los casos cobrados sin vínculo, ambiguos o sin datos quedan para revisión. Facturación actualiza las referencias al numerar un borrador.
+- Si el pagador tiene activada la recapitulativa mensual, se avisa una sola vez por operación, con opción de emitir solo las ordinarias cuando el lote es mixto, cancelar o emitir individualmente. Se puede recordar la excepción por profesional y pagador en la sesión de la pestaña sin cambiar la ficha. Las visitas emitidas salen de pendientes. Este flujo no genera el cierre mensual ni implementa fiscalidad real.
+- La columna Consulta y mascota abre el registro; cada factura vinculada se puede visualizar o descargar en PDF desde el listado. Descarga múltiple en ZIP sin duplicados. Después de emitir con el filtro de pendientes se conservan seleccionadas las recién emitidas para descargarlas. Las líneas ajenas de un lote permanecen en su borrador.
+- `node scripts/test-consultations.mjs` con Playwright, Edge y `pdftotext` verifica el recorrido, los documentos y el aviso entre pestañas. En una sesión limpia hay cuatro visitas finalizadas vinculadas a los dos borradores de ejemplo; no se añaden a datos locales existentes.
+
 ## Seguimiento clínico e inasistencia · 21 dic 2026
 
 - El veterinario inicia voluntariamente un proceso por problema desde Consulta / Visita. Medicación, tipo de visita, facturación, cobro y alta hospitalaria no deciden la apertura ni el alta. Una mascota puede tener procesos simultáneos. El motivo se propone desde el diagnóstico y es editable.

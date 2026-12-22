@@ -9,6 +9,7 @@ const scripts = [
   path.join(__dirname, "builders/build_batch_screen.mjs"),
   path.join(__dirname, "builders/build_config_breeds_screen.mjs"),
   path.join(__dirname, "builders/build_hospital_screen.mjs"),
+  path.join(__dirname, "builders/build_consultations_screen.mjs"),
   path.join(__dirname, "builders/build_cash_screen.mjs"),
   path.join(__dirname, "builders/build_staff_screen.mjs"),
   path.join(__dirname, "builders/build_schedule_screen.mjs"),

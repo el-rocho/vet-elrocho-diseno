@@ -13,8 +13,8 @@ Prototipo web navegable del diseño de **VetElRocho**, una aplicación de gesti�
 ## Estructura del proyecto
 
 - `prototype/` — Prototipo web navegable (publicado automáticamente en GitHub Pages):
-  - `prototype/index.html` — Lanzador con acceso directo a las 24 pantallas operativas y botón para reiniciar los datos de prueba.
-  - `prototype/screens/` — Las 24 pantallas interactivas con estado compartido en `localStorage`:
+  - `prototype/index.html` — Lanzador con acceso directo a las 25 pantallas operativas y botón para reiniciar los datos de prueba.
+  - `prototype/screens/` — Las 25 pantallas interactivas con estado compartido en `localStorage`:
     1. `Agenda` (pestañas `Citas`, `Tareas` y `Seguimientos`). Incluye inasistencia, reprogramación y seguimiento clínico voluntario por problema hasta el alta o el cierre motivado.
     2. `Cita` (creación, edición, control de cita e inicio de lote)
     3. `Consulta / Visita` (guardado automático, recetas, adjuntos y conceptos multi-IVA)
@@ -28,24 +28,25 @@ Prototipo web navegable del diseño de **VetElRocho**, una aplicación de gesti�
     11. `Realizar tareas en lote` (lotes multi-tarea: vacunas, microchips, pasaportes, servicios y productos)
     12. `Configuración · Especies y Razas` (catálogo editable conectado con mascotas)
     13. `Hospitalización` (jaulas, ingresos, pautas, constantes y altas)
-    14. `Caja` (movimientos, recuento y cierre diario)
-    15. `Equipo · Personal` (empleados, agenda clínica y sesión activa)
-    16. `Servicios` (catálogo de actos clínicos y tarifas)
-    17. `Almacén · Proveedores` (directorio y condiciones de compra)
-    18. `Configuración · Clínica` (datos fiscales, actividades, facturación y salas)
-    19. `Configuración · Usuarios` (administrador principal permanente, permisos, último acceso, restablecimientos y Mi seguridad del titular)
-    20. `Equipo · Horario` (horarios semanales y tramos de trabajo por empleado)
-    21. `Equipo · Descanso` (vacaciones, ausencias y festivos; importación municipal con revisión y fuentes oficiales)
-    22. `Almacén · Stock` (existencias consolidadas de medicamentos y productos con estados de color, filtros y ajuste rápido)
-    23. `Configuración · Aplicación` (copias, versiones, recuperación, conexiones oficiales, instalación e importación simuladas)
-    24. `Almacén · Gastos` (registro, comparativa, filtros, listados y dossier trimestral)
+    14. `Consultas` (búsqueda por fechas, mascota, cliente y modalidad; emisión individual o en lote, aviso de facturación mensual y descarga PDF/ZIP)
+    15. `Caja` (movimientos, recuento y cierre diario)
+    16. `Equipo · Personal` (empleados, agenda clínica y sesión activa)
+    17. `Servicios` (catálogo de actos clínicos y tarifas)
+    18. `Almacén · Proveedores` (directorio y condiciones de compra)
+    19. `Configuración · Clínica` (datos fiscales, actividades, facturación y salas)
+    20. `Configuración · Usuarios` (administrador principal permanente, permisos, último acceso, restablecimientos y Mi seguridad del titular)
+    21. `Equipo · Horario` (horarios semanales y tramos de trabajo por empleado)
+    22. `Equipo · Descanso` (vacaciones, ausencias y festivos; importación municipal con revisión y fuentes oficiales)
+    23. `Almacén · Stock` (existencias consolidadas de medicamentos y productos con estados de color, filtros y ajuste rápido)
+    24. `Configuración · Aplicación` (copias, versiones, recuperación, conexiones oficiales, instalación e importación simuladas)
+    25. `Almacén · Gastos` (registro, comparativa, filtros, listados y dossier trimestral)
   - `prototype/server.mjs` — Servidor HTTP local sin dependencias externas.
 - `stitch-originals/` — Copias descargadas directamente desde Google Stitch:
   - `stitch-originals/v1-inicial/` — Copia histórica intacta de las pantallas iniciales.
-  - `stitch-originals/screens/` — Las 24 pantallas actuales sincronizadas.
+  - `stitch-originals/screens/` — Las 25 pantallas actuales sincronizadas.
   - `stitch-originals/manifest.json` — Registro de nodos, `etag` y fecha de sincronización.
 - `scripts/` — Generadores, validación y sincronización con Google Stitch:
-  - `scripts/builders/` — Fuentes modulares (`common_v2.mjs` y generadores de las 24 pantallas).
+  - `scripts/builders/` — Fuentes modulares (`common_v2.mjs` y generadores de las 25 pantallas).
   - `scripts/build-all.mjs` — Regenera todas las pantallas en `prototype/` y ejecuta `scripts/validate.mjs`.
   - `scripts/push-stitch.mjs` — Sube pantallas específicas (`<ruta>`) o todas (`--all`) a Google Stitch.
   - `scripts/sync-stitch.mjs` — Re-sincroniza desde Google Stitch, actualiza `stitch-originals/` y `prototype/`, y ejecuta el chequeo de coherencia.

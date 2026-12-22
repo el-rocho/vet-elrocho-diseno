@@ -24,6 +24,7 @@ const activeMap = {
   "OperacionLote.html": { active: "Tareas en lote", rail: "340px" },
   "ConfiguracionRazas.html": { active: "Razas", rail: "380px" },
   "Hospitalizacion.html": { active: "Hospitalización", rail: "380px" },
+  "Consultas.html": { active: "Consultas", rail: null },
   "Caja.html": { active: "Caja", rail: "380px" },
   "EquipoPersonal.html": { active: "Personal", rail: "380px" },
   "EquipoHorario.html": { active: "Horario", rail: "380px" },
@@ -42,6 +43,7 @@ const expectedSidebarHrefs = [
   "../clientes/Clientes.html",
   "../mascotas/Mascotas.html",
   "../hospitalizacion/Hospitalizacion.html",
+  "../consultas/Consultas.html",
   "../ventas/Ventas.html",
   "../facturacion/Facturacion.html",
   "../caja/Caja.html",
@@ -125,7 +127,7 @@ for (const s of manifest.screens) {
   if (!html.includes("global-search-results")) warn(s.file, "ALTA", "Falta buscador global interactivo.");
 
   // Right rail width check
-  if (spec && !html.includes(`_${spec.rail}]`)) {
+  if (spec?.rail && !html.includes(`_${spec.rail}]`)) {
     warn(s.file, "MEDIA", `Ancho de panel derecho no coincide con el estándar ${spec.rail}.`);
   }
 }

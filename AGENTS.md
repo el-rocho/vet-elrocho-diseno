@@ -6,7 +6,7 @@
 
 - **Software / Clínica:** `VetElRocho` · `Clínica veterinaria El Rocho` (licencia **GNU AGPL-3.0**).
 - **Alcance:** Prototipo web estático navegable con datos ficticios compartidos en `localStorage` (`vetelrocho_state_v2`). **Sin** backend, BD, autenticación ni lógica fiscal real (la app real irá en otro repositorio).
-- **Google Stitch:** Proyecto *Gestión Clínica Veterinaria*, ID `16590354596508879268` (24 pantallas activas).
+- **Google Stitch:** Proyecto *Gestión Clínica Veterinaria*, ID `16590354596508879268` (25 pantallas activas).
 - **GitHub:** `https://github.com/el-rocho/vet-elrocho-diseno` (rama `main`, público).
 - **GitHub Pages (demo pública):** `https://el-rocho.github.io/vet-elrocho-diseno/` (desplegada automáticamente por `.github/workflows/pages.yml` desde `prototype/`).
 - **Servidor local:** `node prototype/server.mjs` → `http://localhost:4173/`.
@@ -26,6 +26,7 @@
 | `scripts/builders/build_batch_screen.mjs` | `OperacionLote.html` (*Realizar tareas en lote* multi-tarea). |
 | `scripts/builders/build_config_breeds_screen.mjs` | `ConfiguracionRazas.html` (`Configuración → Razas`, catálogo editable de especies y razas que alimenta los desplegables de mascotas). |
 | `scripts/builders/build_hospital_screen.mjs` | `Hospitalizacion.html` (`Hospitalización`: mapa de jaulas, ajuste físico de jaulas por clínica, ingresos, pautas, constantes y altas). |
+| `scripts/builders/build_consultations_screen.mjs`, `consultations_view.mjs`, `consultation_billing.mjs`, `consultation_pdf.mjs` | `Consultas.html`: buscadores de mascotas y clientes (nunca desplegables masivos), selección de todos los resultados, emisión directa solo de finalizadas, excepción mensual por pagador y sesión, PDF y ZIP. Probar con `scripts/test-consultations.mjs` (Playwright, Edge y `pdftotext`). |
 | `scripts/builders/build_cash_screen.mjs` | `Caja.html` (`Caja`: efectivo en cajón vs otros medios, entradas/salidas manuales, recuento por billetes, verificación datáfono/Bizum-transf., cierre guiado con selector de empleado e histórico). |
 | `scripts/builders/build_staff_screen.mjs` | `EquipoPersonal.html` (`Equipo → Personal`: alta/edición/baja de empleados, colegiado, agenda clínica y sesión activa sincronizados con todos los selectores). |
 | `scripts/builders/build_schedule_screen.mjs` | `EquipoHorario.html` (`Equipo → Horario`: horario semanal por empleado con tramos, días libres y resumen de horas). |
@@ -45,13 +46,14 @@
 
 1. **Identidad y shell:** Aplicación `VetElRocho`, clínica inicial `Clínica veterinaria El Rocho`. Menú lateral con logotipo y nombre comercial guardados (nombre debajo de logos horizontales y a la derecha del resto), icono `calendar_month` en Agenda, tablas `xl:grid`, panel derecho `340px` (flujo clínico/lotes) o `380px` (gestión/catálogo), sin desbordamiento horizontal a `1440×900`.
 2. **Menú lateral definitivo:**
-   - Visibles arriba: `Agenda`, `Clientes`, `Mascotas`, `Hospitalización`, `Ventas`, `Facturación`, `Caja`.
+   - Visibles arriba: `Agenda`, `Clientes`, `Mascotas`, `Hospitalización`, `Consultas`, `Ventas`, `Facturación`, `Caja`.
    - `Más opciones` (acordeón inline): `Informes` *(pendiente)*, **`Tareas en lote`** *(activa)*, **`Almacén`** *(desplegable: **Proveedores**, **Medicamentos**, **Productos**, **Stock**, **Gastos**)*, **`Equipo`** *(desplegable: **Personal**, **Horario**, **Descanso**)*, **`Configuración`** *(desplegable: **Clínica**, **Servicios**, **Razas** | **Usuarios**, Avisos, **Aplicación**)*.
 3. **Pestañas superiores unificadas (`font-headline text-title-md`):** `Agenda` (`Citas` \| `Seguimientos` \| `Tareas`, con fecha única encima), `Facturación` (`Facturación` \| `Presupuestos`) y `Medicamentos` (`Medicamentos` \| `Recetas`, con fila única de filtros simultáneos + botón `Imprimir PDF`).
 4. **Flujo clínico:** Siempre se llama **`Consulta / Visita`**. Cada mascota en Ctrl K ofrece `Historial`, `+ Nueva cita` y `+ Nueva Consulta / Visita`. Las constantes nuevas empiezan vacías. Probar con `node scripts/test-header-patient.mjs` (Playwright). Las citas programadas pasan por `Cita` para iniciar consulta y cambian automáticamente a `En consulta` / `Finalizada`.
 5. **Tareas:** Botón global **`Nueva tarea`** a la derecha del buscador, junto a la campana. En `Agenda → Tareas`, botón explícito **`Completar`** (sin casilla izquierda ni icono borrar en fila); las completadas permanecen en la lista con **fondo gris** y `Reprogramar` bloqueado; al pulsar la fila se abre `Editar tarea` (con `Volver a activar` y `Eliminar`).
 6. **Mascotas y Clientes:** Botón de edición de mascota unificado (`pets` + `Mascota`) y de cliente (`group` + `Cliente` / `Propietario`). En `Editar mascota`, el propietario va protegido tras **`Cambiar propietario`** con buscador alfabético, aviso en rojo en la barra inferior (sin `confirm()` extra) y campo genérico **`Notas`**. `Protectora Huellas del Sur` tiene 105 mascotas paginadas de 3 en 3 con buscador.
 7. **Facturación, Ventas y Cobros:** `Guardar borrador`, `Generar factura` y `Cobrar ahora` son independientes; un único **Modal de Cobro y Deudas** (con buscador alfabético de **cliente pagador distinto al propietario**). `Ventas` usa vista completa multi-línea con solo 2 estados (`Borrador` y `Facturada`). Borradores y presupuestos admiten `Imprimir / PDF` y eliminación.
+   - En registros históricos sin vínculo contable, no crear otra factura si el estado ya es `Cobrada`, `Pagada` o `Parcial`; buscar los documentos del cliente. Mantener el vínculo directo al crear facturas desde consultas, lotes y altas hospitalarias.
 8. **Medicamentos vs Productos:** La clínica no vende medicamentos en mostrador; `Medicamentos` (CIMAVet, IVA 10%, clasificación `Ordinario`, `Antibiótico`, `Estupefaciente`, `Psicótropo`, `Otros controles especiales`) se aplican en `Consulta / Visita` y lotes. `Productos` alimenta `Ventas`.
 9. **Decisiones mayores:** No realizar cambios funcionales importantes sin confirmar antes con el usuario; cuando se añadan o cambien pantallas en Stitch, comprobar coherencia antes de dar por cerrado el cambio.
 10. **Usuarios:** Existe un administrador principal permanente, independiente del personal, que no puede eliminarse, desactivarse ni cambiar de nivel; los demás accesos corresponden a empleados.
@@ -61,7 +63,7 @@
 
 **Estado y seguridad:** `state.principalAccount` guarda el nombre editable del administrador (por defecto `administrador`); `state.userAccess` contiene accesos de empleados. Contraseña y doble factor no son autenticación real: solo se guardan indicadores, nunca credenciales; los permisos por perfil se describen pero no se aplican fuera de la vista. No tratar estas pantallas como implementación segura.
 
-**Pruebas adicionales:** Tras regenerar, ejecutar `node scripts/test-schedule.mjs` y `node scripts/test-rest.mjs` cuando afecte a Equipo. `node scripts/test-holiday-source.mjs` consulta festivos.io por red y comprueba catálogo, búsqueda de Cuenca, fuentes y CORS. La validación estática no sustituye pruebas interactivas.
+**Pruebas adicionales:** Tras regenerar, ejecutar `node scripts/test-consultations.mjs` cuando afecte a Consultas; ejecutar `node scripts/test-schedule.mjs` y `node scripts/test-rest.mjs` cuando afecte a Equipo. `node scripts/test-holiday-source.mjs` consulta festivos.io por red y comprueba catálogo, búsqueda de Cuenca, fuentes y CORS. La validación estática no sustituye pruebas interactivas.
 
 ## 4. Protocolo obligatorio tras CADA implementación
 
