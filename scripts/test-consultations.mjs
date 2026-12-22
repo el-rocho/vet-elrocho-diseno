@@ -22,6 +22,13 @@ try {
     return {name:file.suggestedFilename(),path,bytes:readFileSync(path)};
   };
   await page.goto(url.href);
+  // El escenario base de esta prueba está aislado de los ejemplos de test-invoice-examples.mjs.
+  await page.evaluate(()=>{
+    const st=JSON.parse(localStorage.getItem('vetelrocho_state_v2'));
+    for(const key of ['invoices','visits'])st[key]=st[key].filter(x=>x.exampleSet!=='billing-v1');
+    localStorage.setItem('vetelrocho_state_v2',JSON.stringify(st));
+  });
+  await page.reload();
   assert.equal(await page.title(),'Consultas — VetElRocho');
   assert.deepEqual(await $('#app-sidebar nav a .nav-label').evaluateAll(ns=>ns.slice(3,6).map(n=>n.textContent.trim())),['Hospitalización','Consultas','Ventas']);
   assert.equal(await $('a[aria-current="page"] .nav-label').innerText(),'Consultas');

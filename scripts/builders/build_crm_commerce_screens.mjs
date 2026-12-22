@@ -2028,7 +2028,7 @@ ${renderCoreRuntimeJs()}
           if (['Pendiente', 'Parcial', 'Pagada', 'Anulada'].includes(st) && inv.status !== st) return false;
           if (!q) return true;
           const payer = getClientById(inv.payerClientId);
-          return inv.id.toLowerCase().includes(q) || payer.name.toLowerCase().includes(q) || (payer.dni || '').toLowerCase().includes(q) || (inv.petLabel || '').toLowerCase().includes(q);
+          return [inv.id, payer.name, payer.dni, inv.petLabel, inv.documentType, inv.origin, inv.exampleSet==='billing-v1'?'demo':''].some(value => String(value || '').toLowerCase().includes(q));
         });
       }
 
@@ -2265,6 +2265,7 @@ ${renderCoreRuntimeJs()}
           const draftId = inv.id;
           inv.id = 'F-2026-' + (state.nextInvoiceSeq++);
           inv.isDraft = false;
+          inv.documentType = 'Ordinaria';
           inv.status = 'Pendiente';
           for (const visit of state.visits) {
             if (visit.invoiceId !== draftId) continue;

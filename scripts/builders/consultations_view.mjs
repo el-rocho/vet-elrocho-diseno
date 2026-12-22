@@ -85,7 +85,7 @@ export function consultationsView() {
   }
   function rowHtml(r){
     const {v,owner,payer,pet,monthly,doc,kind,reason}=r;
-    const label=kind==='issued'?'Facturada':kind==='free'?'Sin cargo':kind==='pending'?(doc?'Borrador':'Por facturar'):
+    const label=kind==='issued'?(doc.status==='Anulada'?'Anulada':doc.documentType==='Recapitulativa'?'Recapitulativa':'Facturada'):kind==='free'?'Sin cargo':kind==='pending'?(doc?'Borrador':'Por facturar'):
       ['Cobrada','Pagada','Parcial'].includes(v.billingStatus)?v.billingStatus:v.status!=='Finalizada'?'En curso':'Revisar';
     const detail=kind==='issued'?doc.id:kind==='other' && label===v.billingStatus?'Factura sin vincular':kind==='other'&&reason!=='Consulta sin finalizar'?reason:'';
     const buttons=kind==='pending'?action('issue','Facturar · '+(pet?.name||v.id),'receipt_long'):

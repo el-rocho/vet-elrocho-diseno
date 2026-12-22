@@ -32,7 +32,10 @@ export function consultationPdf(billing, notice) {
     }
     function heading(){doc.setFillColor(235,242,250).rect(12,y-5,186,8,'F');fields(['Concepto','Ud.','PVP','IVA','Importe']);y+=3;}
     start();
-    text('Expedición: '+date(inv.date)+'     /     Operación: '+date(inv.operationDate||inv.date)); y+=4;
+    const recap=inv.documentType==='Recapitulativa';
+    text('Expedición: '+date(inv.date)+(recap?'     /     Recapitulativa mensual':'     /     Operación: '+date(inv.operationDate||inv.date)));
+    if(inv.status==='Anulada')text('FACTURA ANULADA');
+    y+=4;
     for(const [label,lines] of [['Emisor',parties.issuer],['Destinatario',parties.recipient]]) {
       doc.setFont('helvetica','bold'); text(label); doc.setFont('helvetica','normal');
       lines.filter(Boolean).forEach(line=>text(line)); y+=3;

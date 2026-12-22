@@ -77,7 +77,7 @@ export function consultationBilling() {
       }
       const inv=doc && !r.shared ? doc : {};
       if(inv!==doc) created.push(inv);
-      Object.assign(inv,{id,isDraft:false,date:today,operationDate:r.date,visitId:v.id,
+      Object.assign(inv,{id,isDraft:false,documentType:'Ordinaria',date:today,operationDate:r.date,visitId:v.id,
         origin:'Consulta / Visita · '+v.id,ownerClientId:v.clientId,payerClientId:payer.id,
         petId:v.petId,petLabel:[pet.name,pet.species].filter(Boolean).join(' · '),
         status:'Pendiente',method:'—',paidAmount:0,items,parties:identities(st,payer)});

@@ -2689,6 +2689,7 @@ ${typeRuntime(true)}
           if (!asDraft && inv.isDraft) {
             inv.id = 'F-2026-' + (state.nextInvoiceSeq++);
             inv.isDraft = false;
+            inv.documentType = 'Ordinaria';
             inv.status = 'Pendiente';
             visit.invoiceId = inv.id;
           }

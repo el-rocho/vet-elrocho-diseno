@@ -2,6 +2,7 @@
 // Used to generate all 10 self-contained VetElRocho Stitch screens with 100% coherence.
 
 import { renderFollowupRuntimeJs } from "./followup_runtime.mjs";
+import { addInvoiceExamples } from './invoice_examples.mjs';
 
 export const CANONICAL_SEED = {
   clinic: {
@@ -3883,7 +3884,9 @@ export function renderCoreRuntimeJs() {
         try { localStorage.setItem(STORAGE_KEY, JSON.stringify(st)); } catch (e) {}
       }
 
+      ${addInvoiceExamples.toString()}
       const state = loadState();
+      if (addInvoiceExamples(state)) saveState(state);
       function nextClinicalId(kind, prefix, floor) {
         state.clinicalCounters ??= {};
         let last = Math.max(state.clinicalCounters[kind] || 0, floor);

@@ -17,6 +17,7 @@
 
 | Archivo | Qué contiene |
 |---|---|
+| `scripts/builders/invoice_examples.mjs` | `addInvoiceExamples`: ejemplos de facturación y visitas `DEMO` en el runtime común. Una carga por navegador (`_billingExamplesV1`), sin restablecer datos ni reponer borradores eliminados. Probar con `node scripts/test-invoice-examples.mjs`. |
 | `scripts/builders/common_v2.mjs` | Datos semilla compartidos (`CANONICAL_SEED`), migraciones de `localStorage`, cabecera global (buscador a la izquierda con `Historial`, `+ Nueva cita` y `+ Nueva Consulta / Visita` por mascota, `Nueva tarea`, campana), menú lateral y modales reutilizables (`Cobro y Deudas`, `Editar mascota`, `Vista previa / PDF`, `Nueva / Editar tarea`). |
 | `scripts/builders/followup_runtime.mjs` | Seguimientos por paciente y problema, situación, evolución, gestión y tareas. Probar `node scripts/test-followups.mjs` con Playwright. No deducir apertura ni alta de medicación, facturación o estado de cita. |
 | `scripts/builders/visit_start.mjs` | Inicio directo salvo consultas abiertas u otras citas pendientes del paciente. Probar `node scripts/test-visit-start.mjs` con Playwright. |
