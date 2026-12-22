@@ -3848,7 +3848,7 @@ if(migrateTypes) saveState(state);
             row.append(b);
           };
           action('Ver evolución', () => showEvolution(f.id));
-          if (live) action('Continuar', () => location.href = '../consulta-visita/ConsultaVisita.html?mode=new&petId=' + encodeURIComponent(pet.id) + '&followupId=' + encodeURIComponent(f.id));
+          if (live) action('Continuar', () => location.href = '../consulta-visita/ConsultaVisita.html?mode=new&petId=' + encodeURIComponent(pet.id) + '&followupId=' + encodeURIComponent(f.id) + '&from=historial');
           action(live ? 'Cerrar seguimiento' : 'Reabrir', () => followManage(f.id));
           return row;
         }

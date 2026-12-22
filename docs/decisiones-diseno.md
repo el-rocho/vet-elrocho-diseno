@@ -1,5 +1,10 @@
 # Registro de Decisiones de Diseño y Plan de Evolución — VetElRocho
 
+## Botón Volver de Consulta / Visita según origen · 22 dic 2026
+
+- El botón `Volver` del formulario de Consulta / Visita se adapta al origen desde el que se abrió: `Agenda` por defecto, `Cita`, `Historial clínico`, `Consultas`, `Recetas` y `Facturación`. Al iniciar una nueva consulta desde otra consulta vinculada a un seguimiento cerrado, vuelve a la consulta anterior.
+- Se añade el parámetro `from` a los accesos que no lo llevaban: abrir la consulta desde `Consultas` (`from=consultas`), «Ver consulta» desde `Recetas` (`from=recetas`), «Editar consulta» desde `Facturación` (`from=facturacion`), «Continuar» un seguimiento desde `Historial` (`from=historial`) y «Nueva Consulta / Visita» dentro de una consulta (`from=consulta` con `backVisitId`).
+
 ## Facturación: documento y cobro · 22 dic 2026
 
 - Se elimina el alta manual de borradores sin origen. Los presupuestos conservan su propio botón y sus estados. No se eliminan documentos existentes.

@@ -3768,7 +3768,7 @@
               <p class="text-label-sm text-light-outline">Facultativo prescriptor</p>
               <p class="text-light-on-surface font-medium">${escHtml(rx.vet)} <span class="text-label-sm font-mono text-light-outline">(${escHtml(rx.vetCol || 'Col.')})</span></p>
             </div>
-            ${rx.visitId ? `<a href="../consulta-visita/ConsultaVisita.html?visitId=${rx.visitId}" class="h-7 px-2 rounded border border-light-outline-variant text-label-sm text-light-on-surface-variant hover:text-light-primary hover:border-light-primary inline-flex items-center">Ver consulta</a>` : ''}
+            ${rx.visitId ? `<a href="../consulta-visita/ConsultaVisita.html?visitId=${rx.visitId}&from=recetas" class="h-7 px-2 rounded border border-light-outline-variant text-label-sm text-light-on-surface-variant hover:text-light-primary hover:border-light-primary inline-flex items-center">Ver consulta</a>` : ''}
           </div>
         `;
 

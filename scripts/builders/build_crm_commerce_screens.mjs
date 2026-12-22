@@ -2185,7 +2185,7 @@ ${renderCoreRuntimeJs()}
         }
         document.getElementById('toggle-edit-draft-btn')?.addEventListener('click', () => {
           if(shared)return location.assign('../consultas/Consultas.html');
-          if(origin)return location.assign(state.sales.includes(origin)?'../ventas/Ventas.html?saleId='+encodeURIComponent(origin.id):'../consulta-visita/ConsultaVisita.html?tab=billing&visitId='+encodeURIComponent(origin.id));
+          if(origin)return location.assign(state.sales.includes(origin)?'../ventas/Ventas.html?saleId='+encodeURIComponent(origin.id):'../consulta-visita/ConsultaVisita.html?tab=billing&visitId='+encodeURIComponent(origin.id)+'&from=facturacion');
           isEditingDoc = !isEditingDoc; renderInvoiceDetail();
         });
         panel.querySelectorAll('[data-del-item]').forEach(btn => {
@@ -3043,7 +3043,7 @@ ${renderCoreRuntimeJs()}
               <p class="text-label-sm text-light-outline">Facultativo prescriptor</p>
               <p class="text-light-on-surface font-medium">\${escHtml(rx.vet)} <span class="text-label-sm font-mono text-light-outline">(\${escHtml(rx.vetCol || 'Col.')})</span></p>
             </div>
-            \${rx.visitId ? \`<a href="../consulta-visita/ConsultaVisita.html?visitId=\${rx.visitId}" class="h-7 px-2 rounded border border-light-outline-variant text-label-sm text-light-on-surface-variant hover:text-light-primary hover:border-light-primary inline-flex items-center">Ver consulta</a>\` : ''}
+            \${rx.visitId ? \`<a href="../consulta-visita/ConsultaVisita.html?visitId=\${rx.visitId}&from=recetas" class="h-7 px-2 rounded border border-light-outline-variant text-label-sm text-light-on-surface-variant hover:text-light-primary hover:border-light-primary inline-flex items-center">Ver consulta</a>\` : ''}
           </div>
         \`;
 

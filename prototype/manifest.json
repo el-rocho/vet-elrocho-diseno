@@ -3,7 +3,7 @@
     "id": "16590354596508879268",
     "title": "Gestión Clínica Veterinaria"
   },
-  "syncedAt": "2026-12-22T18:41:14.781Z",
+  "syncedAt": "2026-12-22T18:57:14.951Z",
   "screens": [
     {
       "index": 1,
@@ -28,18 +28,18 @@
       "title": "Facturación — VetElRocho",
       "id": "node_6304396508135639289",
       "file": "screens/facturacion/Facturacion.html",
-      "etag": "\"1275529ebd91dcb213870551656a0b95f49ab2d4b9a2dd2434b62cebc4242654\"",
-      "updateTime": "2026-12-22T18:41:06.023696Z",
-      "sizeBytes": 362329
+      "etag": "\"314bd75ae8f24d0483aa4dedab53f69199d97a21cc299d895baf4f8ff9f92186\"",
+      "updateTime": "2026-12-22T18:56:57.926020Z",
+      "sizeBytes": 362349
     },
     {
       "index": 4,
       "title": "Medicamentos — VetElRocho",
       "id": "node_2433590865279768613",
       "file": "screens/medicamentos/Medicamentos.html",
-      "etag": "\"6af59a02c10ae9899d7fa096ed342200e199c37e7169637a9974a5f5014a1109\"",
-      "updateTime": "2026-12-22T18:14:18.254698Z",
-      "sizeBytes": 350881
+      "etag": "\"494444d7e4383d89c6c6795d450587bb0ce9d35431a3cf5cbe4399ca1a49221b\"",
+      "updateTime": "2026-12-22T18:57:03.856712Z",
+      "sizeBytes": 350894
     },
     {
       "index": 5,
@@ -73,9 +73,9 @@
       "title": "Consulta / Visita — VetElRocho",
       "id": "node_16354281538831858184",
       "file": "screens/consulta-visita/ConsultaVisita.html",
-      "etag": "\"d3c848d84fd1b5222f3d461e60155103eb7beaba732dcb3a754e15c4e6233731\"",
-      "updateTime": "2026-12-22T18:14:30.813249Z",
-      "sizeBytes": 432449
+      "etag": "\"a65b958774e2a379fff6a3bb25ddb57443e598187d515e096a5ce5fe2531b24a\"",
+      "updateTime": "2026-12-22T18:56:51.571393Z",
+      "sizeBytes": 432944
     },
     {
       "index": 9,
@@ -91,9 +91,9 @@
       "title": "Historial Clínico — VetElRocho",
       "id": "node_13569194266756355039",
       "file": "screens/historial-clinico/HistorialClinico.html",
-      "etag": "\"0a54dcf5f335b8f3155bcf46ff04da6e07073a6ab52a8ddafa9cdee600528d53\"",
-      "updateTime": "2026-12-22T18:14:36.855616Z",
-      "sizeBytes": 363599
+      "etag": "\"5806d75507b0cc8638f3920abcb62d246dc059ae6430c967d13bb46eaf692003\"",
+      "updateTime": "2026-12-22T18:57:01.271661Z",
+      "sizeBytes": 363619
     },
     {
       "index": 11,
@@ -222,9 +222,9 @@
       "index": 25,
       "id": "node_4517114344969443931",
       "file": "screens/consultas/Consultas.html",
-      "etag": "\"4e43171ccae46f42dc320fe68cdd9408410a81fa6dea1754f416bfcad1a47c0b\"",
-      "updateTime": "2026-12-22T18:15:19.937819Z",
-      "sizeBytes": 335275
+      "etag": "\"7a429425a90c092a4a8a0dc84b425988af7df971ef9a877facc52d257a2dd219\"",
+      "updateTime": "2026-12-22T18:56:54.588333Z",
+      "sizeBytes": 335290
     }
   ],
   "designSystem": [

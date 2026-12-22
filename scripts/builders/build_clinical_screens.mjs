@@ -2148,12 +2148,18 @@ ${typeRuntime(true)}
       const from = urlParams.get('from');
       const backBtn = document.getElementById('visit-back-btn');
       const backLbl = document.getElementById('visit-back-label');
-      if (from === 'historial') {
-        backBtn.href = '../historial-clinico/HistorialClinico.html?petId=' + (urlParams.get('petId') || 'pet1');
-        backLbl.textContent = 'Historial clínico';
-      } else if (from === 'cita') {
-        backBtn.href = '../cita/Cita.html' + (urlParams.get('appointmentId') ? '?appointmentId=' + urlParams.get('appointmentId') : '');
-        backLbl.textContent = 'Cita';
+      const backMap = {
+        historial: ['../historial-clinico/HistorialClinico.html?petId=' + (urlParams.get('petId') || 'pet1'), 'Historial clínico'],
+        cita: ['../cita/Cita.html' + (urlParams.get('appointmentId') ? '?appointmentId=' + urlParams.get('appointmentId') : ''), 'Cita'],
+        consultas: ['../consultas/Consultas.html', 'Consultas'],
+        recetas: ['../medicamentos/Medicamentos.html?tab=recetas', 'Recetas'],
+        facturacion: ['../facturacion/Facturacion.html', 'Facturación'],
+        consulta: urlParams.get('backVisitId') ? ['../consulta-visita/ConsultaVisita.html?visitId=' + encodeURIComponent(urlParams.get('backVisitId')), 'Consulta / Visita'] : null,
+      };
+      const target = from && backMap[from];
+      if (target) {
+        backBtn.href = target[0];
+        backLbl.textContent = target[1];
       }
 
       // Resolve visit accurately from visitId, appointmentId, or petId (never falling back to Kira when another patient was requested!)
@@ -2876,7 +2882,7 @@ ${typeRuntime(true)}
 
       document.getElementById('followup-start-toggle').addEventListener('click', openFollowStartForm);
       document.getElementById('followup-start-cancel').addEventListener('click', closeFollowStartForm);
-      document.getElementById('followup-new-btn').addEventListener('click', () => location.href = 'ConsultaVisita.html?mode=new&petId=' + encodeURIComponent(visit.petId));
+      document.getElementById('followup-new-btn').addEventListener('click', () => location.href = 'ConsultaVisita.html?mode=new&petId=' + encodeURIComponent(visit.petId) + '&from=consulta&backVisitId=' + encodeURIComponent(visit.id));
 
       followupStartForm.addEventListener('submit', (e) => {
         e.preventDefault();
@@ -3477,7 +3483,7 @@ ${typeRuntime(false)}
             row.append(b);
           };
           action('Ver evolución', () => showEvolution(f.id));
-          if (live) action('Continuar', () => location.href = '../consulta-visita/ConsultaVisita.html?mode=new&petId=' + encodeURIComponent(pet.id) + '&followupId=' + encodeURIComponent(f.id));
+          if (live) action('Continuar', () => location.href = '../consulta-visita/ConsultaVisita.html?mode=new&petId=' + encodeURIComponent(pet.id) + '&followupId=' + encodeURIComponent(f.id) + '&from=historial');
           action(live ? 'Cerrar seguimiento' : 'Reabrir', () => followManage(f.id));
           return row;
         }
