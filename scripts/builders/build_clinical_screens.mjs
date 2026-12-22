@@ -83,6 +83,8 @@ ${renderHeader()}
                   </div>
                 </div>
 
+                <div id="agenda-availability-banner" hidden class="p-gutter-md rounded-md border text-body-sm space-y-1.5"></div>
+
                 <div class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md overflow-hidden">
                   <div class="hidden xl:grid xl:grid-cols-[76px_132px_128px_minmax(0,1fr)_120px_122px_58px] gap-gutter-sm px-gutter-md py-gutter-sm bg-light-surface-container-low border-b border-light-outline-variant text-label-sm uppercase tracking-wide text-light-outline">
                     <span>Hora</span>
@@ -100,7 +102,7 @@ ${renderHeader()}
                       <p class="text-title-md text-light-on-surface">Sin citas programadas para esta selección</p>
                       <p class="text-body-sm text-light-outline mt-1">Cambia los filtros o programa una nueva cita en la agenda.</p>
                     </div>
-                    <a href="../cita/Cita.html?mode=new" class="inline-flex items-center gap-gutter-sm px-gutter-lg py-gutter-sm rounded bg-light-primary text-light-on-primary text-label-lg hover:bg-light-primary-container">
+                    <a id="agenda-empty-new-cita" href="../cita/Cita.html?mode=new" class="inline-flex items-center gap-gutter-sm px-gutter-lg py-gutter-sm rounded bg-light-primary text-light-on-primary text-label-lg hover:bg-light-primary-container">
                       <span class="material-symbols-outlined text-[18px]">add</span>
                       <span>Programar cita</span>
                     </a>
@@ -278,6 +280,7 @@ ${renderHeader()}
                   <div class="flex items-center gap-gutter-sm text-label-sm text-light-outline">
                     <span class="inline-flex items-center gap-1"><span class="w-1.5 h-1.5 rounded-full bg-light-primary"></span>Citas</span>
                     <span class="inline-flex items-center gap-1"><span class="w-1.5 h-1.5 rounded-full bg-status-waiting-fg"></span>Tareas</span>
+                    <span class="inline-flex items-center gap-1"><span class="w-1.5 h-1.5 rounded-full bg-status-cancelled-fg"></span>Bloqueo</span>
                   </div>
                   <button type="button" id="today-btn" class="px-gutter-md py-1 rounded border border-light-outline-variant text-label-md text-light-primary hover:bg-light-surface-container-low">Hoy</button>
                 </div>
@@ -725,8 +728,58 @@ ${renderCoreRuntimeJs()}
         }
       }
 
+      function renderAgendaAvailabilityBanner() {
+        const banner = document.getElementById('agenda-availability-banner');
+        const emptyNewBtn = document.getElementById('agenda-empty-new-cita');
+        if (!banner) return;
+        const prof = profSel.value;
+        const holiday = getStaffRestBlock(null, selectedDate);
+        if (emptyNewBtn) {
+          const qs = new URLSearchParams({ mode: 'new', date: selectedDate });
+          if (prof !== 'all') qs.set('vet', prof);
+          emptyNewBtn.href = '../cita/Cita.html?' + qs.toString();
+          emptyNewBtn.hidden = Boolean(holiday);
+        }
+        if (holiday) {
+          banner.className = 'p-gutter-md rounded-md border border-status-cancelled-fg/35 bg-status-cancelled-bg text-status-cancelled-fg text-body-sm flex flex-wrap items-center justify-between gap-gutter-sm';
+          banner.innerHTML = \`<div class="flex items-center gap-2 min-w-0"><span class="material-symbols-outlined text-[20px] shrink-0">event_busy</span><div><p class="font-semibold">\${escHtml(holiday.label)}</p><p class="text-label-md opacity-90">Agenda bloqueada para nuevas citas en este día festivo.</p></div></div><a href="../equipo-descanso/EquipoDescanso.html" class="text-label-md underline shrink-0">Ver en Descanso</a>\`;
+          banner.hidden = false;
+          return;
+        }
+        if (prof !== 'all') {
+          const avail = checkStaffAvailability(prof, selectedDate);
+          if (!avail.ok) {
+            if (emptyNewBtn) emptyNewBtn.hidden = true;
+            banner.className = 'p-gutter-md rounded-md border border-status-cancelled-fg/35 bg-status-cancelled-bg text-status-cancelled-fg text-body-sm flex flex-wrap items-center justify-between gap-gutter-sm';
+            banner.innerHTML = \`<div class="flex items-center gap-2 min-w-0"><span class="material-symbols-outlined text-[20px] shrink-0">\${avail.code === 'rest' ? 'event_busy' : 'schedule'}</span><div><p class="font-semibold">Profesional no disponible este día</p><p class="text-label-md opacity-90">\${escHtml(avail.reason)}</p></div></div><div class="flex items-center gap-2 shrink-0"><a href="../equipo-horario/EquipoHorario.html" class="text-label-md underline">Horario</a><a href="../equipo-descanso/EquipoDescanso.html" class="text-label-md underline">Descanso</a></div>\`;
+            banner.hidden = false;
+            return;
+          }
+          const hours = avail.slots.map(s => s.start + '–' + s.end).join(' y ');
+          banner.className = 'px-gutter-md py-gutter-sm rounded-md border border-light-outline-variant bg-light-surface-container-low text-light-on-surface-variant text-label-md flex flex-wrap items-center justify-between gap-gutter-sm';
+          banner.innerHTML = \`<div class="flex items-center gap-1.5"><span class="material-symbols-outlined text-[16px] text-light-primary">schedule</span><span>Horario de <strong>\${escHtml(prof)}</strong>: <span class="font-mono text-light-on-surface">\${escHtml(hours)}</span></span></div><a href="../equipo-horario/EquipoHorario.html" class="text-light-primary hover:underline">Editar horario</a>\`;
+          banner.hidden = false;
+          return;
+        }
+        const agendaStaff = (state.staff || []).filter(s => s.active !== false && s.agendaEnabled !== false);
+        const blocked = agendaStaff.map(s => {
+          const a = checkStaffAvailability(s, selectedDate);
+          if (a.ok) return null;
+          return { name: s.name, tag: a.code === 'rest' ? a.rest.label : 'Día libre', isRest: a.code === 'rest' };
+        }).filter(Boolean);
+        if (!blocked.length) {
+          banner.hidden = true;
+          banner.innerHTML = '';
+          return;
+        }
+        banner.className = 'px-gutter-md py-gutter-sm rounded-md border border-status-waiting-fg/30 bg-status-waiting-bg/55 text-status-waiting-fg text-label-md flex flex-wrap items-center justify-between gap-gutter-sm';
+        banner.innerHTML = \`<div class="flex flex-wrap items-center gap-1.5"><span class="material-symbols-outlined text-[16px] shrink-0">event_busy</span><span class="font-medium">Bloqueos de equipo hoy:</span>\${blocked.map(b => \`<span class="px-2 py-0.5 rounded-sm bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface text-[11px]">\${escHtml(b.name)} · <strong>\${escHtml(b.tag)}</strong></span>\`).join('')}</div><div class="flex items-center gap-2 shrink-0"><a href="../equipo-horario/EquipoHorario.html" class="underline">Horario</a><a href="../equipo-descanso/EquipoDescanso.html" class="underline">Descanso</a></div>\`;
+        banner.hidden = false;
+      }
+
       function renderAgenda() {
         document.getElementById('agenda-date-heading').textContent = formatLongDate(selectedDate);
+        renderAgendaAvailabilityBanner();
         const prof = profSel.value;
         const st = document.getElementById('filter-status').value;
         const dayAll = state.appointments.filter(a => a.date === selectedDate);
@@ -843,6 +896,12 @@ ${renderCoreRuntimeJs()}
             const a1 = state.appointments.find(x => x.id === dragId);
             const a2 = state.appointments.find(x => x.id === targetId);
             if (a1 && a2) {
+              const c1 = checkStaffAvailability(a1.vet, a1.date, a2.time, a1.duration);
+              const c2 = checkStaffAvailability(a2.vet, a2.date, a1.time, a2.duration);
+              if (!c1.ok || !c2.ok) {
+                if (window.showGlobalToast) window.showGlobalToast('No se puede intercambiar: ' + (!c1.ok ? c1.reason : c2.reason));
+                return;
+              }
               const tmp = a1.time; a1.time = a2.time; a2.time = tmp;
               saveState(state);
               renderAgenda();
@@ -1080,6 +1139,7 @@ ${renderCoreRuntimeJs()}
         const daysInMonth = new Date(viewYear, viewMonth + 1, 0).getDate();
         const busyDates = new Set(state.appointments.map(a => a.date));
         const taskDates = new Set((state.tasks || []).filter(t => t.status !== 'Completada').map(t => t.dueDate));
+        const profFilter = profSel.value;
 
         let html = '';
         for (let i = 0; i < startOffset; i++) html += '<div></div>';
@@ -1089,12 +1149,16 @@ ${renderCoreRuntimeJs()}
           const isToday = iso === TODAY_ISO;
           const hasApts = busyDates.has(iso);
           const hasTasks = taskDates.has(iso);
+          const holiday = getStaffRestBlock(null, iso);
+          const profAvail = profFilter !== 'all' ? checkStaffAvailability(profFilter, iso) : null;
+          const isBlocked = Boolean(holiday) || (profAvail && !profAvail.ok);
+          const blockTitle = holiday ? holiday.label : (profAvail && !profAvail.ok ? profAvail.reason : '');
           const cls = isSel
             ? 'bg-light-primary text-light-on-primary font-semibold'
-            : (isToday ? 'bg-light-secondary-container text-light-on-secondary-container font-semibold' : 'text-light-on-surface hover:bg-light-surface-container-low');
-          html += \`<button type="button" data-cal-date="\${iso}" class="cal-day-btn relative h-9 rounded text-label-md font-mono flex flex-col items-center justify-center transition-colors \${cls}">
+            : (isBlocked ? 'bg-status-cancelled-bg/70 text-status-cancelled-fg hover:bg-status-cancelled-bg' : (isToday ? 'bg-light-secondary-container text-light-on-secondary-container font-semibold' : 'text-light-on-surface hover:bg-light-surface-container-low'));
+          html += \`<button type="button" data-cal-date="\${iso}" \${blockTitle ? \`title="\${escHtml(blockTitle)}"\` : ''} class="cal-day-btn relative h-9 rounded text-label-md font-mono flex flex-col items-center justify-center transition-colors \${cls}">
             <span>\${d}</span>
-            \${(hasApts || hasTasks) ? \`<span class="flex items-center gap-0.5 mt-0.5">\${hasApts ? \`<span class="w-1 h-1 rounded-full \${isSel ? 'bg-light-on-primary' : 'bg-light-primary'}"></span>\` : ''}\${hasTasks ? \`<span class="w-1 h-1 rounded-full \${isSel ? 'bg-light-on-primary/80' : 'bg-status-waiting-fg'}"></span>\` : ''}</span>\` : ''}
+            \${(hasApts || hasTasks || isBlocked) ? \`<span class="flex items-center gap-0.5 mt-0.5">\${hasApts ? \`<span class="w-1 h-1 rounded-full \${isSel ? 'bg-light-on-primary' : 'bg-light-primary'}"></span>\` : ''}\${hasTasks ? \`<span class="w-1 h-1 rounded-full \${isSel ? 'bg-light-on-primary/80' : 'bg-status-waiting-fg'}"></span>\` : ''}\${isBlocked ? \`<span class="w-1 h-1 rounded-full \${isSel ? 'bg-light-on-primary' : 'bg-status-cancelled-fg'}"></span>\` : ''}</span>\` : ''}
           </button>\`;
         }
         grid.innerHTML = html;
@@ -1174,7 +1238,7 @@ ${renderCoreRuntimeJs()}
       window.addEventListener('vetelrocho:tasks-updated', renderAll);
 
       document.getElementById('close-qp-btn').addEventListener('click', () => { document.getElementById('quick-patient-modal').hidden = true; });
-      profSel.addEventListener('change', renderAgenda);
+      profSel.addEventListener('change', () => { renderCalendar(); renderAgenda(); });
       document.getElementById('filter-status').addEventListener('change', renderAgenda);
       monthSel.addEventListener('change', () => { viewMonth = Number(monthSel.value); renderCalendar(); });
       document.getElementById('calendar-year-select').addEventListener('change', (e) => { viewYear = Number(e.target.value); renderCalendar(); });
@@ -1338,6 +1402,7 @@ ${renderHeader()}
                     <select id="c-room" class="w-full h-9 px-gutter-md rounded bg-light-surface-container-low border border-light-outline-variant text-body-sm text-light-on-surface"></select>
                   </div>
                 </div>
+                <div id="cita-availability-box" hidden class="p-gutter-md rounded border text-body-sm flex flex-wrap items-center justify-between gap-gutter-sm"></div>
                 <div>
                   <label for="c-reason" class="block text-label-md text-light-on-surface mb-1">Motivo de la cita *</label>
                   <input id="c-reason" type="text" placeholder="Ej. Cojera en extremidad posterior derecha, vacunación anual..." class="w-full h-9 px-gutter-md rounded bg-light-surface-container-low border border-light-outline-variant text-body-sm text-light-on-surface focus:bg-light-surface-container-lowest focus:border-light-primary" />
@@ -1575,6 +1640,43 @@ ${typeRuntime(true)}
         const timeVal = document.getElementById('c-time').value || '—';
         const durVal = document.getElementById('c-duration').value || '30';
         document.getElementById('cita-subtitle').textContent = formatLongDate(dateVal) + ' · ' + timeVal + ' (' + durVal + ' min) · ' + (vetSel.value || '');
+        syncCitaAvailability();
+      }
+
+      function syncCitaAvailability() {
+        const box = document.getElementById('cita-availability-box');
+        const saveBtn = document.getElementById('save-cita-btn');
+        const dateVal = document.getElementById('c-date').value;
+        const timeVal = document.getElementById('c-time').value;
+        const durVal = Number(document.getElementById('c-duration').value) || 30;
+        const selectedVet = vetSel.value;
+        Array.from(vetSel.options).forEach(opt => {
+          const baseName = opt.value;
+          const a = checkStaffAvailability(baseName, dateVal);
+          opt.textContent = a.ok ? baseName : baseName + ' — ' + (a.code === 'rest' ? a.rest.label : 'Día libre');
+        });
+        if (!box) return;
+        const avail = checkStaffAvailability(selectedVet, dateVal, timeVal, durVal);
+        if (!avail.ok) {
+          box.className = 'p-gutter-md rounded border border-status-cancelled-fg/35 bg-status-cancelled-bg text-status-cancelled-fg text-body-sm flex flex-wrap items-center justify-between gap-gutter-sm';
+          box.innerHTML = \`<div class="flex items-start gap-2 min-w-0"><span class="material-symbols-outlined text-[18px] shrink-0 mt-0.5">\${avail.code === 'rest' ? 'event_busy' : 'schedule'}</span><div><p class="font-semibold">Asignación bloqueada</p><p class="text-label-md">\${escHtml(avail.reason)}</p></div></div><div class="flex items-center gap-2 shrink-0 text-label-md"><a href="../equipo-horario/EquipoHorario.html" class="underline">Horario</a><a href="../equipo-descanso/EquipoDescanso.html" class="underline">Descanso</a></div>\`;
+          box.hidden = false;
+          if (saveBtn) {
+            saveBtn.disabled = true;
+            saveBtn.classList.add('opacity-50', 'cursor-not-allowed');
+            saveBtn.title = avail.reason;
+          }
+        } else {
+          const hours = avail.slots.map(s => s.start + '–' + s.end).join(' y ');
+          box.className = 'px-gutter-md py-gutter-sm rounded border border-light-outline-variant bg-light-surface-container-low text-light-on-surface-variant text-label-md flex flex-wrap items-center justify-between gap-gutter-sm';
+          box.innerHTML = \`<div class="flex items-center gap-1.5"><span class="material-symbols-outlined text-[16px] text-status-confirmed-fg">check_circle</span><span>Horario disponible de <strong>\${escHtml(selectedVet)}</strong>: <span class="font-mono text-light-on-surface">\${escHtml(hours || '—')}</span></span></div><a href="../equipo-horario/EquipoHorario.html" class="text-light-primary hover:underline">Configurar horario</a>\`;
+          box.hidden = !hours;
+          if (saveBtn) {
+            saveBtn.disabled = false;
+            saveBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+            saveBtn.title = '';
+          }
+        }
       }
 
       function syncStateButtons() {
@@ -1617,9 +1719,11 @@ ${typeRuntime(true)}
         const initClientId = paramClientId || (initPet ? initPet.clientId : '');
         clientSel.value = initClientId;
         populatePetsForClient(initClientId, initPet ? initPet.id : '');
-        document.getElementById('c-date').value = '2026-12-17';
+        document.getElementById('c-date').value = urlParams.get('date') || '2026-12-17';
         document.getElementById('c-time').value = '12:00';
         document.getElementById('c-duration').value = '30';
+        const paramVet = urlParams.get('vet');
+        if (paramVet && Array.from(vetSel.options).some(o => o.value === paramVet)) vetSel.value = paramVet;
         document.getElementById('c-room').value = (getBookableRooms()[0]?.name) || 'Consulta 1';
         document.getElementById('c-reason').value = paramFollowup ? 'Revisión de seguimiento: ' + (paramFollowup.title || '') : '';
         document.getElementById('c-notes').value = '';
@@ -1682,6 +1786,11 @@ ${typeRuntime(true)}
       document.getElementById('save-cita-btn').addEventListener('click', () => {
         if (!clientSel.value || !petSel.value || !document.getElementById('c-reason').value.trim()) {
           showFeedback('Completa cliente, mascota y motivo de la cita antes de guardar.');
+          return;
+        }
+        const availCheck = checkStaffAvailability(vetSel.value, document.getElementById('c-date').value, document.getElementById('c-time').value, Number(document.getElementById('c-duration').value) || 30);
+        if (!availCheck.ok) {
+          showFeedback(availCheck.reason);
           return;
         }
         const payload = {

@@ -246,6 +246,109 @@ export const CANONICAL_SEED = {
       notes: "Baños terapéuticos, arreglos de raza a tijera, deslanado y peluquería felina cat-friendly.",
     },
   ],
+  staffSchedules: {
+    vet1: [
+      [{ start: "09:00", end: "14:00" }, { start: "16:00", end: "19:30" }],
+      [{ start: "09:00", end: "14:00" }, { start: "16:00", end: "19:30" }],
+      [{ start: "09:00", end: "14:00" }, { start: "16:00", end: "19:30" }],
+      [{ start: "09:00", end: "14:00" }, { start: "16:00", end: "19:30" }],
+      [{ start: "09:00", end: "14:00" }, { start: "16:00", end: "19:30" }],
+      [{ start: "10:00", end: "13:30" }],
+      [],
+    ],
+    vet2: [
+      [{ start: "09:00", end: "14:30" }, { start: "16:30", end: "19:30" }],
+      [{ start: "09:00", end: "14:30" }, { start: "16:30", end: "19:30" }],
+      [{ start: "09:00", end: "14:30" }, { start: "16:30", end: "19:30" }],
+      [{ start: "09:00", end: "14:30" }, { start: "16:30", end: "19:30" }],
+      [{ start: "09:00", end: "14:30" }, { start: "16:30", end: "19:30" }],
+      [],
+      [],
+    ],
+    vet3: [
+      [{ start: "09:30", end: "14:00" }, { start: "16:00", end: "20:00" }],
+      [{ start: "09:30", end: "14:00" }, { start: "16:00", end: "20:00" }],
+      [{ start: "09:30", end: "14:00" }, { start: "16:00", end: "20:00" }],
+      [{ start: "09:30", end: "14:00" }, { start: "16:00", end: "20:00" }],
+      [{ start: "09:30", end: "14:00" }, { start: "16:00", end: "20:00" }],
+      [{ start: "10:00", end: "14:00" }],
+      [],
+    ],
+    vet4: [
+      [{ start: "09:00", end: "14:00" }, { start: "16:00", end: "19:00" }],
+      [{ start: "09:00", end: "14:00" }, { start: "16:00", end: "19:00" }],
+      [{ start: "09:00", end: "14:00" }, { start: "16:00", end: "19:00" }],
+      [{ start: "09:00", end: "14:00" }, { start: "16:00", end: "19:00" }],
+      [{ start: "09:00", end: "14:00" }, { start: "16:00", end: "19:00" }],
+      [{ start: "10:00", end: "13:30" }],
+      [],
+    ],
+    rec1: [
+      [{ start: "09:00", end: "14:00" }, { start: "16:00", end: "20:00" }],
+      [{ start: "09:00", end: "14:00" }, { start: "16:00", end: "20:00" }],
+      [{ start: "09:00", end: "14:00" }, { start: "16:00", end: "20:00" }],
+      [{ start: "09:00", end: "14:00" }, { start: "16:00", end: "20:00" }],
+      [{ start: "09:00", end: "14:00" }, { start: "16:00", end: "20:00" }],
+      [{ start: "10:00", end: "14:00" }],
+      [],
+    ],
+    aux1: [
+      [],
+      [{ start: "08:30", end: "15:30" }],
+      [{ start: "08:30", end: "15:30" }],
+      [{ start: "08:30", end: "15:30" }],
+      [{ start: "08:30", end: "15:30" }],
+      [{ start: "08:30", end: "15:30" }],
+      [],
+    ],
+    pel1: [
+      [],
+      [{ start: "09:30", end: "14:00" }, { start: "16:00", end: "19:30" }],
+      [{ start: "09:30", end: "14:00" }, { start: "16:00", end: "19:30" }],
+      [{ start: "09:30", end: "14:00" }, { start: "16:00", end: "19:30" }],
+      [{ start: "09:30", end: "14:00" }, { start: "16:00", end: "19:30" }],
+      [{ start: "09:30", end: "14:00" }],
+      [],
+    ],
+  },
+  restEvents: [
+    {
+      id: "rest-hol-2026-12-25",
+      kind: "holiday",
+      staffId: "",
+      startDate: "2026-12-25",
+      endDate: "2026-12-25",
+      title: "Natividad del Señor (Navidad)",
+      notes: "Festivo nacional — clínica cerrada.",
+    },
+    {
+      id: "rest-abs-vet1-2026-12-18",
+      kind: "absence",
+      staffId: "vet1",
+      startDate: "2026-12-18",
+      endDate: "2026-12-18",
+      title: "Formación",
+      notes: "Jornada de actualización en traumatología veterinaria.",
+    },
+    {
+      id: "rest-vac-vet3-2026-12-21",
+      kind: "vacation",
+      staffId: "vet3",
+      startDate: "2026-12-21",
+      endDate: "2026-12-23",
+      title: "Vacaciones de invierno",
+      notes: "Cobertura en consulta interna por Dra. Marta Gómez.",
+    },
+    {
+      id: "rest-vac-pel1-2026-12-28",
+      kind: "vacation",
+      staffId: "pel1",
+      startDate: "2026-12-28",
+      endDate: "2026-12-30",
+      title: "Vacaciones de fin de año",
+      notes: "",
+    },
+  ],
   tasks: [
     {
       id: "T-2026-001",
@@ -4059,6 +4162,23 @@ export function renderCoreRuntimeJs() {
                 parsed._groomerStaffV1Migrated = true;
                 dirty = true;
               }
+              if (!parsed._defaultStaffSchedulesV1Migrated) {
+                if (!parsed.staffSchedules || typeof parsed.staffSchedules !== 'object') parsed.staffSchedules = {};
+                Object.entries(SEED_DATA.staffSchedules || {}).forEach(([id, week]) => {
+                  const cur = parsed.staffSchedules[id];
+                  const hasAnySlot = Array.isArray(cur) && cur.some(day => Array.isArray(day) && day.length > 0);
+                  if (!hasAnySlot) parsed.staffSchedules[id] = clone(week);
+                });
+                parsed._defaultStaffSchedulesV1Migrated = true;
+                dirty = true;
+              }
+              if (!parsed._defaultRestEventsV1Migrated) {
+                if (!Array.isArray(parsed.restEvents) || !parsed.restEvents.length) {
+                  parsed.restEvents = clone(SEED_DATA.restEvents || []);
+                }
+                parsed._defaultRestEventsV1Migrated = true;
+                dirty = true;
+              }
               if (dirty) saveState(parsed);
               return parsed;
             }
@@ -4500,6 +4620,99 @@ export function renderCoreRuntimeJs() {
 
       // --- Shared Shell Behaviors (Sidebar, More Functions, Global Search + Selected Handoff, Notifications, Esc/Backdrop Close) ---
       let selectedSearchContext = null;
+
+      function parseTimeToMinutes(hhmm) {
+        const m = /^(\\d{2}):(\\d{2})$/.exec(String(hhmm || '').trim());
+        if (!m) return null;
+        return Number(m[1]) * 60 + Number(m[2]);
+      }
+
+      function isoWeekdayIndex(isoDate) {
+        const m = /^(\\d{4})-(\\d{2})-(\\d{2})$/.exec(String(isoDate || '').trim());
+        if (!m) return -1;
+        const d = new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+        return (d.getDay() + 6) % 7;
+      }
+
+      function findStaffByNameOrId(nameOrId) {
+        return (state.staff || []).find(s => s.id === nameOrId || s.name === nameOrId) || null;
+      }
+
+      function getStaffRestBlock(staffOrId, isoDate) {
+        if (!isoDate) return null;
+        const staff = typeof staffOrId === 'string' ? findStaffByNameOrId(staffOrId) : staffOrId;
+        const events = Array.isArray(state.restEvents) ? state.restEvents : [];
+        const holiday = events.find(e => e.kind === 'holiday' && e.startDate <= isoDate && isoDate <= (e.endDate || e.startDate));
+        if (holiday) {
+          return {
+            kind: 'holiday',
+            event: holiday,
+            label: 'Festivo' + (holiday.title ? ': ' + holiday.title : ''),
+            reason: 'Día festivo (' + (holiday.title || 'Clínica cerrada') + '). No se pueden asignar citas en esta fecha.',
+          };
+        }
+        if (!staff) return null;
+        const rest = events.find(e => e.kind !== 'holiday' && e.staffId === staff.id && e.startDate <= isoDate && isoDate <= (e.endDate || e.startDate));
+        if (rest) {
+          const kindLabel = rest.kind === 'vacation' ? 'Vacaciones' : 'Ausencia';
+          const detail = rest.title ? ' (' + rest.title + ')' : '';
+          return {
+            kind: rest.kind,
+            event: rest,
+            label: kindLabel + detail,
+            reason: staff.name + ' tiene ' + kindLabel.toLowerCase() + detail + ' este día (Equipo → Descanso).',
+          };
+        }
+        return null;
+      }
+
+      function getStaffDaySlots(staffOrId, isoDate) {
+        const staff = typeof staffOrId === 'string' ? findStaffByNameOrId(staffOrId) : staffOrId;
+        if (!staff || !isoDate) return [];
+        const dayIdx = isoWeekdayIndex(isoDate);
+        if (dayIdx < 0) return [];
+        const week = state.staffSchedules?.[staff.id];
+        if (!Array.isArray(week) || !Array.isArray(week[dayIdx])) return [];
+        return week[dayIdx]
+          .filter(s => parseTimeToMinutes(s.start) !== null && parseTimeToMinutes(s.end) !== null)
+          .map(s => ({ start: s.start, end: s.end, startMin: parseTimeToMinutes(s.start), endMin: parseTimeToMinutes(s.end) }))
+          .sort((a, b) => a.startMin - b.startMin);
+      }
+
+      function checkStaffAvailability(staffOrId, isoDate, timeStr, durationMin) {
+        const staff = typeof staffOrId === 'string' ? findStaffByNameOrId(staffOrId) : staffOrId;
+        if (!staff || !isoDate) return { ok: true, slots: [], code: 'ok', reason: '' };
+        const restBlock = getStaffRestBlock(staff, isoDate);
+        if (restBlock) {
+          return { ok: false, code: 'rest', rest: restBlock, slots: [], reason: restBlock.reason };
+        }
+        const slots = getStaffDaySlots(staff, isoDate);
+        if (!slots.length) {
+          return {
+            ok: false,
+            code: 'day_off',
+            slots: [],
+            reason: staff.name + ' tiene día libre este día según Equipo → Horario (sin tramos de trabajo).',
+          };
+        }
+        if (!timeStr) return { ok: true, slots, code: 'ok', reason: '' };
+        const startMin = parseTimeToMinutes(timeStr);
+        const dur = Math.max(5, Number(durationMin) || 30);
+        if (startMin === null) return { ok: false, code: 'invalid_time', slots, reason: 'Indica una hora de inicio válida.' };
+        const endMin = startMin + dur;
+        const fits = slots.some(s => startMin >= s.startMin && endMin <= s.endMin);
+        if (!fits) {
+          const hoursText = slots.map(s => s.start + '–' + s.end).join(' y ');
+          const endH = String(Math.floor(endMin / 60)).padStart(2, '0') + ':' + String(endMin % 60).padStart(2, '0');
+          return {
+            ok: false,
+            code: 'outside_hours',
+            slots,
+            reason: staff.name + ' trabaja de ' + hoursText + ' este día; la cita (' + timeStr + '–' + endH + ') queda fuera de su horario.',
+          };
+        }
+        return { ok: true, slots, code: 'ok', reason: '' };
+      }
 
       function syncActivityNav() {
         const acts = Array.isArray(state.clinic?.economicActivities) ? state.clinic.economicActivities : [];
