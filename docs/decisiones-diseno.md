@@ -318,3 +318,7 @@ Cita conserva el tema azul e incorpora un calendario junto al título. Consulta 
 ## 2026-12-21 — Identidad de la clínica en el menú lateral
 
 La cabecera de 56 px muestra el logotipo y el nombre comercial guardados en Configuración → Clínica. El nombre aparece debajo de imágenes horizontales y a la derecha del resto. El menú plegado conserva solo la imagen. Si falta o no se carga, se usa el icono original. La opción «Ocultar el nombre comercial en el menú lateral» reserva toda la cabecera para el logotipo sin deformarlo. No afecta al nombre en documentos. Se puede subir o sustituir la imagen propia, sin controles de ejemplo ni recomendaciones de tamaño.
+
+## 2026-12-22 — Registro de actividad
+
+Configuración → Aplicación → Mantenimiento → Gestión de registros (logs). Consulta de solo lectura con filtros, paginación y detalle del cambio antes y después. `?tab=logs` abre el visor. Los eventos son ficticios e independientes del uso del prototipo. Quedan para el desarrollo real la captura de eventos, los permisos, la integridad, la conservación y la validación de requisitos administrativos.

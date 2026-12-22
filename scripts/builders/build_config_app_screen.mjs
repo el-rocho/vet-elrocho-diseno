@@ -13,11 +13,62 @@ function applicationView() {
   const last = () => escHtml(app.last || 'Hoy, 02:00');
   const updated = () => app.version === '1.4.1';
   const dialog = $('app-dialog');
-  let selected = 'copies';
+  const showLogs = new URLSearchParams(location.search).get('tab') === 'logs';
+  let selected = showLogs ? 'logs' : 'copies';
+  function openLogs(){
+    // Ejemplos independientes de la actividad y los datos del navegador.
+    const events = [
+      ['EV-108','2026-12-22 12:41:06','Ana Ruiz','Recetas','Modificación','Receta R-032','Estado','Borrador','Firmada'],
+      ['EV-107','2026-12-22 12:35:10','Ana Ruiz','Recetas','Creación','Receta R-032','Estado',null,'Borrador'],
+      ['EV-106','2026-12-22 11:52:31','Luis Gil','Facturación','Eliminación','Presupuesto P-045','Estado','Borrador',null],
+      ['EV-105','2026-12-22 10:17:29','Luis Gil','Agenda','Modificación','Cita C-781','Hora','11:30','13:00'],
+      ['EV-104','2026-12-21 18:02:12','Ana Ruiz','Historial clínico','Creación','Visita V-312','Tipo',null,'Revisión'],
+      ['EV-103','2026-12-21 16:43:20','Luis Gil','Almacén','Modificación','Lote L-082','Unidades','24','22'],
+      ['EV-102','2026-12-21 13:15:50','Administrador','Usuarios','Modificación','Usuario U-014','Acceso','Activo','Desactivado'],
+      ['EV-101','2026-12-20 09:14:08','Luis Gil','Agenda','Eliminación','Cita C-770','Estado','Duplicada',null]
+    ].map(([id,time,user,area,action,item,key,before,after])=>({id,time,user,area,action,item,key,before,after}));
+    const filter = (key,label,all)=>field(label,`<select name="${key}" class="${box}"><option value="">${all}</option>${[...new Set(events.map(e=>e[key]))].sort().map(v=>`<option>${escHtml(v)}</option>`).join('')}</select>`);
+    dialog.style.width='min(980px, 96vw)';
+    dialog.addEventListener('close',()=>dialog.style.removeProperty('width'),{once:true});
+    modal('Registro de actividad',`<form id="log-filters" class="grid gap-3 sm:grid-cols-3">
+      ${field('Desde',`<input name="from" type="date" class="${box}">`)}${field('Hasta',`<input name="to" type="date" class="${box}">`)}
+      ${field('Buscar',`<input name="query" type="search" placeholder="Referencia o ID del evento" class="${box}">`)}
+      ${filter('area','Área','Todas')}${filter('user','Usuario','Todos')}${filter('action','Acción','Todas')}
+    </form><div class="flex justify-between items-center"><span role="status" id="log-count"></span><button id="log-clear" class="text-light-primary font-semibold">Limpiar filtros</button></div>
+    <div class="divide-y border rounded-md" id="log-list"></div>
+    <div class="flex gap-3 justify-end items-center"><button id="log-prev" class="text-light-primary disabled:opacity-40">Anterior</button><span id="log-page"></span><button id="log-next" class="text-light-primary disabled:opacity-40">Siguiente</button></div>`);
+    const form=$('log-filters'), size=5;
+    let page=0;
+    function draw(){
+      const f=Object.fromEntries(new FormData(form));
+      const invalid=f.from && f.to && f.from>f.to;
+      const rows=events.filter(e=>(!f.from||e.time.slice(0,10)>=f.from)&&(!f.to||e.time.slice(0,10)<=f.to)&&
+        ['area','user','action'].every(k=>!f[k]||f[k]===e[k])&&`${e.item} ${e.id}`.toLowerCase().includes(f.query.trim().toLowerCase()));
+      const start=page*size, total=rows.length;
+      $('log-count').textContent=invalid?'La fecha inicial debe ser anterior o igual a la final.':total?`Mostrando ${start+1}–${Math.min(start+size,total)} de ${total}`:'No hay eventos con estos filtros.';
+      $('log-page').textContent=total?`${page+1}/${Math.ceil(total/size)}`:'';
+      $('log-prev').disabled=!page;
+      $('log-next').disabled=start+size>=total;
+      $('log-list').hidden=!total;
+      $('log-list').innerHTML=rows.slice(start,start+size).map(e=>{
+        const [day,hour]=e.time.split(' ');
+        const color=e.action==='Eliminación'?'text-red-700':e.action==='Creación'?'text-emerald-800':'text-light-primary';
+        return `<details><summary class="cursor-pointer p-3 hover:bg-light-surface-container-low"><span class="inline-grid w-[94%] align-middle gap-2 sm:grid-cols-2 xl:grid-cols-4"><span class="tabular-nums">${day.split('-').reverse().join('/')} · ${hour}</span><span>${escHtml(e.user)}</span><strong class="${color}">${e.action}</strong><span>${escHtml(e.item)}</span></span></summary>
+          <div class="bg-light-surface-container-low p-3"><p class="font-semibold mb-2">${e.id} · ${escHtml(e.area)} · ${escHtml(e.key)}</p><div class="grid sm:grid-cols-2 gap-2"><p>Antes: <b>${escHtml(e.before??'No existía')}</b></p><p>Después: <b>${escHtml(e.after??'Eliminado')}</b></p></div></div></details>`;
+      }).join('');
+    }
+    form.onsubmit=e=>e.preventDefault();
+    form.oninput=()=>{page=0;draw();};
+    $('log-clear').onclick=()=>{form.reset();page=0;draw();};
+    $('log-prev').onclick=()=>{page--;draw();};
+    $('log-next').onclick=()=>{page++;draw();};
+    draw();
+  }
   function entries(){return [
     ['Mantenimiento',[
       ['copies','backup','Copias de seguridad',`Última copia verificada: ${last()}`,'Al día'],
       ['updates','system_update_alt','Actualizaciones',`Versión instalada: ${escHtml(app.version)}`,updated()?'Al día':app.checked?'Nueva versión':''] ,
+      ['logs','history','Gestión de registros (logs)','Consultar quién hizo cada cambio y cuándo.',''],
       ['help','health_and_safety','Solucionar problemas','Comprobar la aplicación o recuperar datos.','']]],
     ['Conexiones con organismos oficiales',[
       ['cert','verified_user','VERI*FACTU',app.renewed?'Certificado electrónico renovado':'Certificado electrónico · Caduca en 12 días',app.renewed?'Válido':'Revisar'],
@@ -31,6 +82,7 @@ function applicationView() {
     $('app-list').innerHTML = groups.map(([title,rows])=>`<section><h2 class="font-headline text-title-md mb-2">${title}</h2><div class="bg-white border border-light-outline-variant rounded-md divide-y divide-light-outline-variant overflow-hidden">${rows.map(([id,symbol,name,sub,status])=>`<button data-action="${id}" aria-controls="app-panel" aria-pressed="${selected===id}" class="flex items-center gap-3 p-4 w-full text-left hover:bg-light-surface-container-low ${selected===id?'bg-light-surface-container-low border-l-4 border-light-primary':''}">${icon(symbol)}<span class="flex-1"><strong class="block text-body-md font-semibold">${name}</strong><span class="text-body-sm text-light-on-surface-variant">${sub}</span></span>${status?`<span class="rounded-full px-2 py-1 text-label-sm ${status==='Revisar'?'bg-amber-100 text-amber-900':status==='Sin configurar'||status==='Nueva versión'?'bg-slate-100 text-slate-700':'bg-emerald-50 text-emerald-800'}">${status}</span>`:''}${icon('chevron_right')}</button>`).join('')}</div></section>`).join('');
     const [,symbol,name] = groups.flatMap(g=>g[1]).find(r=>r[0]===selected);
     const panels = {
+      logs:`<p>Consulta las creaciones, modificaciones y eliminaciones por fecha, usuario o área.</p><p class="rounded bg-light-surface-container-low p-3">Abre un evento para comparar los valores anteriores y posteriores. Los registros son de solo lectura.</p>${btn('openLogs','Consultar registros',true)}`,
       copies:`<p>Se guardan las fichas, los historiales, los documentos y la configuración.</p><dl class="rounded bg-light-surface-container-low p-4 space-y-3">${[['Frecuencia','Todos los días a las '+escHtml(app.hour)],['Destino','Disco externo · Clínica'],['Conservar durante',escHtml(String(app.days))+' días']].map(([a,b])=>`<div><dt class="text-light-outline">${a}</dt><dd class="font-semibold">${b}</dd></div>`).join('')}</dl>${btn('plan','Cambiar programación')}<hr><p>La próxima copia se hará automáticamente. También puedes hacer una ahora.</p>${btn('backup','Hacer una copia ahora',true)}`,
       updates:`<p>Versión instalada: <b>${escHtml(app.version)}</b></p><p>Buscar una versión nueva no interrumpe el trabajo de la clínica.</p>${btn('check','Buscar actualizaciones',!app.checked)}${app.checked?updated()?'<p>Ya tienes la última versión.</p>':`<p><b>Versión 1.4.1 disponible</b><br>Corrige un problema al imprimir listados.</p><p>Elige un momento sin consultas. Se hará y comprobará una copia antes de instalar. Si falla, la actualización se detendrá.</p>${btn('prepare','Preparar actualización',true)}`:''}`,
       help:`<p>Empieza por comprobar si la aplicación y el disco de copias responden. No se cambiarán los datos.</p>${btn('diagnose','Comprobar funcionamiento',true)}<hr><h3 class="font-semibold">¿Faltan datos?</h3><p>Consulta las copias disponibles. Ver la lista no restaura nada.</p>${btn('history','Ver copias para recuperar')}`,
@@ -84,7 +136,9 @@ function applicationView() {
     if(Object.hasOwn(actions,key))actions[key]();else{selected=key;render(true);}
   });
   dialog.addEventListener('close',()=>{if(document.activeElement===document.body)$('app-panel').focus();});
+  actions.openLogs=openLogs;
   render();
+  if(showLogs)openLogs();
 }
 const html=`${renderHead('Configuración · Aplicación').replace('</head>', '<link rel="icon" href="data:,"></head>')}
 <body class="bg-light-surface text-light-on-surface font-body antialiased">
