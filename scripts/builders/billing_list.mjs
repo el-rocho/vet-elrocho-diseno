@@ -73,7 +73,7 @@ const search = (id,label,placeholder,icon) => `<div class="relative min-w-0">
       <label>Desde <input id="${prefix}-date-from" type="date"></label>
       <label>Hasta <input id="${prefix}-date-to" type="date"></label>
       <div class="flex flex-wrap gap-1">${[['today','Hoy'],['yesterday','Ayer'],['week','Esta semana'],['month','Este mes']].map(([key,label])=>`<button data-range="${key}">${label}</button>`).join('')}</div>
-      ${isCommerce?`<select id="${prefix}-pet-filter" aria-label="Asociación con mascota"><option value="">Con o sin mascota</option><option value="with">Con mascota</option><option value="without">${isGrooming?'Sin mascota asociada':'Mostrador / sin mascota'}</option></select>`:''}
+      ${isCommerce&&!isGrooming?`<select id="${prefix}-pet-filter" aria-label="Asociación con mascota"><option value="">Con o sin mascota</option><option value="with">Con mascota</option><option value="without">Mostrador / sin mascota</option></select>`:''}
       <button id="${prefix}-reset" class="ml-auto text-light-primary font-medium text-label-md">Limpiar filtros</button>
     </div>
     <div class="filter-grid">

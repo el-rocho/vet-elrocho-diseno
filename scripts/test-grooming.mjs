@@ -26,6 +26,7 @@ try {
   );
   assert.equal(await p.locator('a[aria-current="page"] .nav-label').innerText(), 'Peluquería');
   assert.equal(await count('[data-card]'), 4, 'Tarjetas resumen de peluquería');
+  assert.equal(await count('#grooming-pet-filter'), 0, 'Sin filtro de con o sin mascota en Peluquería');
   assert.equal(await count('article[data-grooming-id]'), 6, 'Registros semilla de peluquería');
 
   for (const width of [1440, 1280, 1100]) {

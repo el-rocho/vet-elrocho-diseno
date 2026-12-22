@@ -3,7 +3,7 @@
     "id": "16590354596508879268",
     "title": "Gestión Clínica Veterinaria"
   },
-  "syncedAt": "2026-12-22T20:56:23.767Z",
+  "syncedAt": "2026-12-22T21:04:44.954Z",
   "screens": [
     {
       "index": 1,
@@ -231,9 +231,9 @@
       "title": "Peluquería",
       "id": "node_18280835290772384090",
       "file": "screens/peluqueria/Peluqueria.html",
-      "etag": "\"d24c481de0fceb3f24d61c6c2a18d92cab4c20bbad3ae97d040ee2eb5f85e404\"",
-      "updateTime": "2026-12-22T20:54:51.606013Z",
-      "sizeBytes": 397954
+      "etag": "\"aeb3f20bb46baa667448388f69d6ae47a5efdd6e347734e88a1e5f0da44c9e59\"",
+      "updateTime": "2026-12-22T21:04:39.321829Z",
+      "sizeBytes": 397738
     }
   ],
   "designSystem": [
