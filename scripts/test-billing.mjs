@@ -28,6 +28,11 @@ try {
   assert.ok(await p.isVisible('#open-recap-btn'), 'Botón Recapitulativa mensual');
   assert.ok(await p.isVisible('#income-book-pdf-btn'), 'Botón Libro registro PDF');
   assert.ok(await p.isVisible('#export-excel-btn'), 'Botón Exportar Excel');
+  assert.equal(await p.isDisabled('#export-excel-btn'), true, 'Exportar Excel deshabilitado sin selección');
+  await p.locator('#invoices-list article input[type="checkbox"]').first().check();
+  assert.equal(await p.isDisabled('#export-excel-btn'), false, 'Exportar Excel habilitado al seleccionar filas');
+  await p.click('#bill-clear-selection');
+  assert.equal(await p.isDisabled('#export-excel-btn'), true, 'Exportar Excel deshabilitado al deseleccionar');
 
   // Click en Libro registro PDF: no debe hacer nada ni generar errores
   const beforeBook = await state();

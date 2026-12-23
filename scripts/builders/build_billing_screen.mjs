@@ -135,7 +135,7 @@ ${renderHeader()}
                   <span class="material-symbols-outlined">menu_book</span>
                   <span>Libro registro PDF</span>
                 </button>
-                <button type="button" id="export-excel-btn" class="btn">
+                <button type="button" id="export-excel-btn" class="btn" disabled title="Selecciona uno o más documentos para exportar a Excel">
                   <span class="material-symbols-outlined">download</span>
                   <span>Exportar Excel</span>
                 </button>
@@ -850,6 +850,10 @@ ${exportBillingExcel.toString()}
           $('bill-batch-download').textContent = 'Descargar PDF (' + docs + ')';
           $('bill-batch-download').disabled = !docs;
           $('bill-batch-excel').textContent = 'Excel (' + chosen.length + ')';
+          const topExcel = $('export-excel-btn');
+          topExcel.disabled = !chosen.length;
+          topExcel.title = chosen.length ? 'Exportar ' + chosen.length + ' documentos seleccionados a Excel' : 'Selecciona uno o más documentos para exportar a Excel';
+          topExcel.querySelector('span:last-child').textContent = chosen.length ? 'Exportar Excel (' + chosen.length + ')' : 'Exportar Excel';
           renderBillingTotalsStrip();
         }
 
@@ -1567,7 +1571,8 @@ ${exportBillingExcel.toString()}
         $('bill-batch-download').onclick = () => showPdf([...selectedIds].map(id => invLookup.get(id)).filter(r => r && !r.inv.isDraft).map(r => r.inv), false);
         $('bill-batch-excel').onclick = () => exportBillingExcel([...selectedIds].map(id => invLookup.get(id)).filter(Boolean), state.clinic?.name, notice);
         $('export-excel-btn').onclick = () => {
-          const rows = selectedIds.size ? [...selectedIds].map(id => invLookup.get(id)).filter(Boolean) : visibleInvoices;
+          const rows = [...selectedIds].map(id => invLookup.get(id)).filter(Boolean);
+          if (!rows.length) return;
           exportBillingExcel(rows, state.clinic?.name, notice);
         };
         $('close-doc-drawer').onclick = () => $('doc-drawer').close();

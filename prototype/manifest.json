@@ -3,7 +3,7 @@
     "id": "16590354596508879268",
     "title": "Gestión Clínica Veterinaria"
   },
-  "syncedAt": "2026-12-23T10:32:12.176Z",
+  "syncedAt": "2026-12-23T10:34:42.438Z",
   "screens": [
     {
       "index": 1,
@@ -28,9 +28,9 @@
       "title": "Facturación — VetElRocho",
       "id": "node_6304396508135639289",
       "file": "screens/facturacion/Facturacion.html",
-      "etag": "\"cb7266b298428af2725a903bcd75bbff938b4d06bb7403dbff1b8843e4ec0268\"",
-      "updateTime": "2026-12-23T10:32:06.251870Z",
-      "sizeBytes": 490717
+      "etag": "\"ffe33db39c4ef357c1afe2b3ced6442409e02b9fd7dd5b11bd28803f8d5be125\"",
+      "updateTime": "2026-12-23T10:34:36.551418Z",
+      "sizeBytes": 491196
     },
     {
       "index": 4,
