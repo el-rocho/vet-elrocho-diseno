@@ -18,7 +18,7 @@ const activeMap = {
   "Clientes.html": { active: "Clientes", rail: "380px" },
   "Mascotas.html": { active: "Mascotas", rail: "380px" },
   "Ventas.html": { active: "Ventas", rail: "340px" },
-  "Facturacion.html": { active: "Facturación", rail: "380px" },
+  "Facturacion.html": { active: "Facturación", rail: null },
   "Medicamentos.html": { active: "Medicamentos", rail: "380px" },
   "Productos.html": { active: "Productos", rail: "380px" },
   "OperacionLote.html": { active: "Tareas en lote", rail: "340px" },

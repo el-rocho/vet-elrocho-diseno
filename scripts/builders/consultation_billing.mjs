@@ -62,15 +62,13 @@ export function consultationBilling() {
     }).sort((a,b)=>b.date.localeCompare(a.date)||String(b.v.time||'').localeCompare(String(a.v.time||'')));
   }
   function emit(st, rows) {
-    const today=day(), used=new Set(st.invoices.map(d=>d.id));
+    const api=economicDrafts(st), today=day();
     if(!Number.isSafeInteger(st.nextInvoiceSeq) || st.nextInvoiceSeq<1)throw new Error('Numeración no disponible');
     const created=[], retired=new Set();
     for(const r of rows) {
       if(r.kind!=='pending') continue;
       const {v,doc,items,pet,payer}=r;
-      let id;
-      do { id=`F-${today.slice(0,4)}-${st.nextInvoiceSeq++}`; } while(used.has(id));
-      used.add(id);
+      const id=api.nextNumber(st,{activityId:'vet',docKind:'ordinary',dateIso:today});
       // Nunca emitir otras líneas de un borrador combinado al seleccionar una mascota.
       if(r.shared) {
         doc.items=doc.items.filter(i=>i.visitId!==v.id);
@@ -79,11 +77,11 @@ export function consultationBilling() {
       const inv=doc && !r.shared ? doc : {};
       if(inv!==doc) created.push(inv);
         if(inv===doc)inv.draftRef=doc.id;
-        Object.assign(inv,{id,isDraft:false,documentType:'Ordinaria',date:today,operationDate:r.date,visitId:v.id,
+        Object.assign(inv,{id,activityId:'vet',isDraft:false,documentType:'Ordinaria',date:today,operationDate:r.date,visitId:v.id,
           origin:'Consulta / Visita · '+v.id,ownerClientId:v.clientId,payerClientId:payer.id,
           petId:v.petId,petLabel:[pet.name,pet.species].filter(Boolean).join(' · '),
           method:inv.method||'—',paidAmount:Number(inv.paidAmount)||0,items,parties:identities(st,payer)});
-        inv.status=drafts.settlement(inv);
+        inv.status=api.settlement(inv);
         v.invoiceId=id; v.billingStatus='Facturada'; v.total=r.total;
     }
     st.invoices=created.concat(st.invoices.filter(d=>!retired.has(d)));

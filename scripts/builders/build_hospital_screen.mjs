@@ -773,7 +773,9 @@ ${renderCoreRuntimeJs()}
               state.invoices.unshift({
                 id: draftId,
                 visitId: dischargeVisitId,
+                activityId: 'vet',
                 isDraft: true,
+                documentType: 'Borrador',
                 date: '17 dic 2026',
                 origin: 'Hospitalización · ' + dischargeVisitId,
                 ownerClientId: stay.clientId,

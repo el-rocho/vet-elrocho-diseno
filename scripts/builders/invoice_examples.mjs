@@ -57,9 +57,10 @@ export function addInvoiceExamples(st, now = new Date()) {
   cases.forEach(([offset,time,num,type,status,method,items],i)=>{
     const pet=pets.get('pet'+num); if(!pet)return;
     const draft=status==='Borrador', id=(draft?'B':'F')+'-DEMO-'+two(i+1);
+    const activityId=type==='Peluquería'?'grooming':'vet';
     const operationDate=date(offset), payer=pet.clientId;
     const v=visit('V-DEMO-'+two(i+1),pet,payer,operationDate,time,type,items,id,status);
-    record({id,documentType:draft?'Borrador':'Ordinaria',visitId:v.id,date:operationDate,operationDate,
+    record({id,activityId,documentType:draft?'Borrador':'Ordinaria',visitId:v.id,date:operationDate,operationDate,
       origin:type+' · '+v.id,ownerClientId:pet.clientId,payerClientId:payer,petId:pet.id,
       petLabel:pet.name+' ('+pet.species+')',status,method,items},[v]);
   });
@@ -75,15 +76,15 @@ export function addInvoiceExamples(st, now = new Date()) {
       const v=visit('V-DEMO-REC-'+n+'-'+i,p,payer,op,'12:00','Medicina preventiva',[item],id,status);
       rows.push(v);items.push({...item,visitId:v.id,operationDate:op,desc:op.split('-').reverse().join('/')+' · '+p.name+' · '+item.desc});
     });
-    record({id,documentType:'Recapitulativa',date:date(0,n-2,0),origin:'Recapitulativa mensual · '+rows[0].date.slice(0,7),
+    record({id,activityId:'vet',documentType:'Recapitulativa',date:date(0,n-2,0),origin:'Recapitulativa mensual · '+rows[0].date.slice(0,7),
       ownerClientId:payer,payerClientId:payer,petId:null,petLabel:animals.map(p=>p.name).join(', '),status,method:'Transferencia',items},rows);
   }
   for(const n of [1,2]){
-    record({id:'FS-DEMO-'+two(n),documentType:'Simplificada',date:date(n-3),origin:'Simplificada · Venta de mostrador',
+    record({id:'FS-DEMO-'+two(n),activityId:'shop',documentType:'Simplificada',date:date(n-3),origin:'Simplificada · Venta de mostrador',
       ownerClientId:'walkin',payerClientId:'walkin',petId:null,petLabel:'Mostrador',status:'Pagada',method:n===1?'Tarjeta':'Efectivo',
       items:n===1?[line('Champú dermatológico',21.8)]:[line('Cepillo de pelo corto',9.8),line('Juguete de caucho',7.4,2)]});
     const original=docs.find(d=>d.id==='F-DEMO-'+two(n)); if(!original)continue;
-    record({id:'R-DEMO-'+two(n),documentType:'Rectificativa',corrects:original.id,date:date(n-7),operationDate:original.operationDate,
+    record({id:'R-DEMO-'+two(n),activityId:original.activityId||'vet',documentType:'Rectificativa',corrects:original.id,rectificationReason:'Ajuste de tarifa aplicada',date:date(n-7),operationDate:original.operationDate,
       origin:'Rectificativa · '+original.id,ownerClientId:original.ownerClientId,payerClientId:original.payerClientId,petId:original.petId,
       petLabel:original.petLabel,status:n===1?'Pagada':'Pendiente',method:'Tarjeta',
       items:[line('Diferencia de tarifa · '+original.items[0].desc,n===1?8:4.5)]});

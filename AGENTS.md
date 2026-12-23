@@ -23,7 +23,8 @@
 | `scripts/builders/visit_start.mjs` | Inicio directo salvo consultas abiertas u otras citas pendientes del paciente. Probar `node scripts/test-visit-start.mjs` con Playwright. |
 | `scripts/builders/clinical_removal.mjs` | Eliminación confirmada de altas erróneas y recuperación de la cita. Probar `node scripts/test-clinical-removal.mjs`. |
 | `scripts/builders/build_clinical_screens.mjs` | `AgendaPrincipal.html` (`Citas` \| `Seguimientos` \| `Tareas`), `Cita.html`, `ConsultaVisita.html`, `HistorialClinico.html`. |
-| `scripts/builders/build_crm_commerce_screens.mjs` | `Clientes.html`, `Mascotas.html`, `Ventas.html`, `Facturacion.html` (`Facturación` \| `Presupuestos`), `Medicamentos.html` (`Medicamentos` \| `Recetas`), `Productos.html`. |
+| `scripts/builders/build_crm_commerce_screens.mjs` | `Clientes.html`, `Mascotas.html`, `Ventas.html`, `Medicamentos.html` (`Medicamentos` \| `Recetas`), `Productos.html`. |
+| `scripts/builders/build_billing_screen.mjs` y `billing_export.mjs` | `Facturacion.html` (`Facturación` \| `Presupuestos`): listado a ancho completo por actividad económica (`Veterinaria`, `Tienda`, `Peluquería`), series dinámicas conectadas a `Configuración → Clínica`, panel lateral deslizante de detalle, PDF/ZIP, Excel, emisión rectificativa, asistente recapitulativa mensual, botón `Libro registro PDF` pendiente de informes y `Presupuestos` con catálogo. Probar con `node scripts/test-billing.mjs`. |
 | `scripts/builders/build_batch_screen.mjs` | `OperacionLote.html` (*Realizar tareas en lote* multi-tarea). |
 | `scripts/builders/build_config_breeds_screen.mjs` | `ConfiguracionRazas.html` (`Configuración → Razas`, catálogo editable de especies y razas que alimenta los desplegables de mascotas). |
 | `scripts/builders/build_hospital_screen.mjs` | `Hospitalizacion.html` (`Hospitalización`: mapa de jaulas, ajuste físico de jaulas por clínica, ingresos, pautas, constantes y altas). |

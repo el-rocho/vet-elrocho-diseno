@@ -23,8 +23,8 @@ export function salesBilling(){
     for(const r of rows){
       if(!api.canIssue(r.doc)||!Number.isSafeInteger(st.nextInvoiceSeq))throw new Error('Revisar borrador');
       const previous=r.doc.id;
-      let id;do{id='F-'+today.slice(0,4)+'-'+st.nextInvoiceSeq++;}while(st.invoices.some(d=>d!==r.doc&&d.id===id));
-      Object.assign(r.doc,{id,date:today,operationDate:r.date,isDraft:false,documentType:'Ordinaria',status:api.settlement(r.doc),draftRef:previous,parties:base.identities(st,r.payer)});
+      const id=api.nextNumber(st,{activityId:'shop',docKind:'ordinary',dateIso:today});
+      Object.assign(r.doc,{id,activityId:'shop',date:today,operationDate:r.date,isDraft:false,documentType:'Ordinaria',status:api.settlement(r.doc),draftRef:previous,parties:base.identities(st,r.payer)});
       r.v.invoiceId=id;r.v.status='Facturada';
     }
   }

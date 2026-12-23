@@ -1215,8 +1215,10 @@ ${typeRuntime(false)}
         } else {
           const isDraft = dest !== 'new-invoice';
           targetInv = {
-            id: isDraft ? 'draft-lote-' + Date.now() : 'F-2026-' + (state.nextInvoiceSeq++),
+            id: isDraft ? 'draft-lote-' + Date.now() : drafts.nextNumber(state, { activityId: 'vet', docKind: 'ordinary', dateIso: dateIso }),
+            activityId: 'vet',
             isDraft,
+            documentType: isDraft ? 'Borrador' : 'Ordinaria',
             date: dateLabel,
             origin: 'Tareas en lote (' + batchTasks.length + ' tareas · ' + batchRows.length + ' mascotas)',
             ownerClientId: batchClientId,

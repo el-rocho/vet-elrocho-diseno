@@ -62,6 +62,8 @@ export const CANONICAL_SEED = {
         directTaxRegime: "IRPF · Estimación directa simplificada",
         irpfWithholding: "15 % (Profesional general)",
         invoicePrefix: "FV2026",
+        rectifyingPrefix: "RV2026",
+        recapPrefix: "RECV2026",
         startDate: "2020-03-01",
       },
       {
@@ -79,6 +81,8 @@ export const CANONICAL_SEED = {
         directTaxRegime: "IRPF · Estimación directa simplificada",
         irpfWithholding: "No aplica (0 %)",
         invoicePrefix: "FT2026",
+        rectifyingPrefix: "RT2026",
+        recapPrefix: "RECT2026",
         startDate: "2020-03-01",
       },
       {
@@ -96,6 +100,8 @@ export const CANONICAL_SEED = {
         directTaxRegime: "IRPF · Estimación directa simplificada",
         irpfWithholding: "No aplica (0 %)",
         invoicePrefix: "FP2026",
+        rectifyingPrefix: "RP2026",
+        recapPrefix: "RECP2026",
         startDate: "2021-06-01",
       },
     ],
@@ -4532,16 +4538,18 @@ export function renderCoreRuntimeJs() {
       window.syncHeaderActiveUser = syncHeaderActiveUser;
 
       function calcInvoiceBreakdown(items) {
-        let total = 0, base10 = 0, iva10 = 0, base21 = 0, iva21 = 0;
+        let total = 0, base0 = 0, base10 = 0, iva10 = 0, base21 = 0, iva21 = 0;
         (items || []).forEach(it => {
           const lineTotal = (Number(it.qty) || 1) * (Number(it.unitPrice ?? it.pvp ?? it.total) || 0);
-          const rate = Number(it.iva) === 10 ? 10 : 21;
-          const b = lineTotal / (1 + rate / 100);
+          const rawRate = Number(it.iva);
+          const rate = rawRate === 0 ? 0 : rawRate === 10 ? 10 : 21;
+          const b = rate === 0 ? lineTotal : lineTotal / (1 + rate / 100);
           total += lineTotal;
-          if (rate === 10) { base10 += b; iva10 += lineTotal - b; }
+          if (rate === 0) { base0 += b; }
+          else if (rate === 10) { base10 += b; iva10 += lineTotal - b; }
           else { base21 += b; iva21 += lineTotal - b; }
         });
-        return { total, base: base10 + base21, iva: iva10 + iva21, base10, iva10, base21, iva21 };
+        return { total, base: base0 + base10 + base21, iva: iva10 + iva21, base0, base10, iva10, base21, iva21 };
       }
 
       function getInvoiceTotal(inv) {

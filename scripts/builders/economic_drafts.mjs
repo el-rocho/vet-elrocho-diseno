@@ -8,6 +8,74 @@ export function economicDrafts(st) {
   const settlement = doc => paid(doc)>0 ? (paid(doc)>=getInvoiceTotal(doc)-0.005?'Pagada':'Parcial') : 'Pendiente';
   const summary = doc => !doc ? '' : doc.status==='Anulada' ? 'Factura anulada' : `Cobrado: ${fmtEuro(paid(doc))} · Por cobrar: ${fmtEuro(getInvoicePending(doc))}`;
   const keyFor = id => `vetelrocho:individual:${getActiveUserStaff()?.id||'local'}:${id}`;
+
+  function activityOf(doc, data = st) {
+    if (!doc) return 'vet';
+    if (['vet', 'shop', 'grooming'].includes(doc.activityId)) return doc.activityId;
+    if (doc.corrects) {
+      const orig = (data.invoices || []).find(i => i.id === doc.corrects);
+      if (orig && orig !== doc) return activityOf(orig, data);
+    }
+    if (doc.groomingId || /^(FP|RP|RECP)/i.test(String(doc.id || '')) || /peluquer/i.test(String(doc.origin || ''))) return 'grooming';
+    if (doc.saleId || /^(FT|RT|RECT|FS)/i.test(String(doc.id || '')) || doc.documentType === 'Simplificada' || /venta mostrador|tienda/i.test(String(doc.origin || ''))) return 'shop';
+    return 'vet';
+  }
+
+  function seriesPrefix(data, { activityId = 'vet', docKind = 'ordinary', dateIso } = {}) {
+    const clinic = data?.clinic || {};
+    const now = new Date();
+    const iso = /^\d{4}-\d{2}-\d{2}$/.test(String(dateIso || ''))
+      ? dateIso
+      : [now.getFullYear(), String(now.getMonth() + 1).padStart(2, '0'), String(now.getDate()).padStart(2, '0')].join('-');
+    const year = iso.slice(0, 4), month = iso.slice(5, 7);
+    const periodicity = clinic.seriesPeriodicity === 'monthly' ? 'monthly' : 'annual';
+    const separate = !!clinic.separateSeriesByActivity;
+    const acts = Array.isArray(clinic.economicActivities) ? clinic.economicActivities : [];
+    const act = acts.find(a => a.id === activityId);
+    const codeMap = { vet: 'V', shop: 'T', grooming: 'P' };
+    const code = codeMap[activityId] || 'V';
+    let raw = '';
+    if (docKind === 'quote') {
+      raw = clinic.quotePrefix || ('P' + year);
+    } else if (docKind === 'rectifying') {
+      raw = separate ? (act?.rectifyingPrefix || ('R' + code + year)) : (clinic.rectifyingPrefix || ('R' + year));
+    } else if (docKind === 'recap') {
+      raw = separate ? (act?.recapPrefix || ('REC' + code + year)) : (clinic.recapPrefix || ('REC' + year));
+    } else {
+      raw = separate ? (act?.invoicePrefix || ('F' + code + year)) : (clinic.invoicePrefix || ('F' + year));
+    }
+    const clean = String(raw || 'F' + year).toUpperCase().replace(/[^A-Z0-9]/g, '');
+    const stem = clean.replace(/20\d{2}(?:\d{2})?$/, '') || (docKind === 'quote' ? 'P' : 'F');
+    return periodicity === 'monthly' ? `${stem}${year}${month}` : `${stem}${year}`;
+  }
+
+  function nextNumber(data, opts = {}) {
+    const docKind = opts.docKind || 'ordinary';
+    const prefix = seriesPrefix(data, opts);
+    const list = docKind === 'quote' ? (data.quotes || []) : (data.invoices || []);
+    const re = new RegExp('^' + prefix + '-?(\\d+)$', 'i');
+    let maxSeq = Number(data.seriesCounters?.[prefix]) || 0;
+    for (const item of list) {
+      const m = re.exec(String(item.id || ''));
+      if (m) maxSeq = Math.max(maxSeq, Number(m[1]) || 0);
+    }
+    if (docKind === 'quote' && Number.isSafeInteger(data.nextQuoteSeq)) {
+      maxSeq = Math.max(maxSeq, data.nextQuoteSeq - 1);
+    }
+    data.seriesCounters = data.seriesCounters || {};
+    let seq = maxSeq + 1, id;
+    do {
+      id = `${prefix}-${String(seq++).padStart(4, '0')}`;
+    } while (list.some(d => d.id === id));
+    data.seriesCounters[prefix] = seq - 1;
+    if (docKind === 'quote') {
+      data.nextQuoteSeq = Math.max(Number(data.nextQuoteSeq) || 1, seq);
+    } else if (Number.isSafeInteger(data.nextInvoiceSeq)) {
+      data.nextInvoiceSeq++;
+    }
+    return id;
+  }
+
   function fresh(){
     const stored=JSON.parse(localStorage.getItem(STORAGE_KEY));
     if(stored && ['invoices','sales','groomings','products','medications','nextInvoiceSeq','nextSaleSeq','nextGroomingSeq'].every(k=>JSON.stringify(stored[k])===JSON.stringify(st[k])))return true;
@@ -20,6 +88,7 @@ export function economicDrafts(st) {
   }
   function sync(r, mode=false){
     const kind=mode==='grooming'?'grooming':mode?'sale':'visit';
+    const activityId=kind==='grooming'?'grooming':kind==='sale'?'shop':'vet';
     const isLineItems=kind!=='visit';
     if(locked(r))return docFor(r);
     let doc=docFor(r);
@@ -37,11 +106,11 @@ export function economicDrafts(st) {
     if(!doc){
       const prefix='draft-'+(kind==='grooming'?'grooming-':kind==='sale'?'sale-':'visit-')+r.id;
       let id=prefix, n=1;while(st.invoices.some(x=>x.id===id))id=prefix+'-'+n++;
-      doc={id,isDraft:true,method:'—',paidAmount:0,date:r.date,origin:originPrefix+r.id};
+      doc={id,isDraft:true,activityId,method:'—',paidAmount:0,date:r.date,origin:originPrefix+r.id};
       st.invoices.unshift(doc);r.invoiceId=id;
     }
     const pet=st.pets.find(p=>p.id===r.petId);
-    Object.assign(doc,{[linkField]:r.id,documentType:'Borrador',status:'Borrador',
+    Object.assign(doc,{[linkField]:r.id,activityId,documentType:'Borrador',status:'Borrador',
       ownerClientId:r.clientId,payerClientId:r.payerClientId||r.clientId,petId:r.petId,
       petLabel:pet ? `${pet.name} (${pet.species})` : '—',items});
     if(isLineItems)doc.note=r.note;
@@ -97,9 +166,15 @@ export function economicDrafts(st) {
           continue;
         }
         r.invoiceId=d.id;r.status=stateOf(d);
-        if(d.isDraft && !shared(d)){d.status='Borrador';d.groomingId=r.id;r.payerClientId=d.payerClientId||r.clientId;}
+        if(d.isDraft && !shared(d)){d.status='Borrador';d.groomingId=r.id;d.activityId='grooming';r.payerClientId=d.payerClientId||r.clientId;}
       }
       st._groomingDraftsV1=true;changed=true;
+    }
+    if(!st._invoiceActivitiesV1){
+      for(const inv of (st.invoices||[])){
+        if(!inv.activityId) inv.activityId=activityOf(inv,st);
+      }
+      st._invoiceActivitiesV1=true;changed=true;
     }
     return changed;
   }
@@ -107,12 +182,14 @@ export function economicDrafts(st) {
     if(!doc?.isDraft || !doc.items.length || getInvoiceTotal(doc)<=0 || paid(doc)>getInvoiceTotal(doc)+0.005)return false;
     return !shared(doc) && !st.visits.some(v=>v.invoiceId===doc.id && v.status!=='Finalizada');
   }
-  function number(data,doc,operationDate){
+  function number(data,doc,operationDate,opts={}){
     const today=new Date(),date=[today.getFullYear(),String(today.getMonth()+1).padStart(2,'0'),String(today.getDate()).padStart(2,'0')].join('-');
     if(!Number.isSafeInteger(data.nextInvoiceSeq))throw new Error('Numeración no disponible');
     const previous=doc.id;
-    let id;do{id='F-'+date.slice(0,4)+'-'+data.nextInvoiceSeq++;}while(data.invoices.some(d=>d.id===id));
-    Object.assign(doc,{id,date,operationDate:operationDate||doc.operationDate||doc.date,isDraft:false,documentType:'Ordinaria',status:settlement(doc),draftRef:previous});
+    const actId=opts.activityId||activityOf(doc,data);
+    const id=nextNumber(data,{activityId:actId,docKind:opts.docKind||'ordinary',dateIso:date});
+    Object.assign(doc,{id,date,operationDate:operationDate||doc.operationDate||doc.date,activityId:actId,isDraft:false,
+      documentType:opts.documentType||'Ordinaria',status:settlement(doc),draftRef:previous});
     for(const v of data.visits)if(v.invoiceId===previous){v.invoiceId=id;v.billingStatus='Facturada';}
     for(const s of data.sales)if(s.invoiceId===previous){s.invoiceId=id;s.status='Facturada';}
     for(const g of (data.groomings||[]))if(g.invoiceId===previous){g.invoiceId=id;g.status='Facturada';}
@@ -137,5 +214,5 @@ export function economicDrafts(st) {
     openCheckoutModal({payerClientId:doc.payerClientId,ownerClientId:doc.ownerClientId,petName:doc.petLabel,
       currentDocId:doc.id,currentDocLabel:doc.origin,currentAmount:getInvoicePending(doc),onConfirmed:done});
   }
-  return {docFor,sources,shared,locked,paid,summary,stateOf,settlement,sync,migrate,canIssue,issue,checkout,fresh,keyFor};
+  return {docFor,sources,shared,locked,paid,summary,stateOf,settlement,activityOf,seriesPrefix,nextNumber,number,sync,migrate,canIssue,issue,checkout,fresh,keyFor};
 }

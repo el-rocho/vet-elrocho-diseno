@@ -21,14 +21,14 @@ try{
  const draft=await invoice(await sale());assert.equal(draft.items[0].qty,2);assert.equal(draft.isDraft,true);assert.equal((await sale()).note,'Entrega parcial');
  const qty=async()=> (await state()).products.find(x=>x.id==='prod1').stock;
  const start=before.products.find(x=>x.id==='prod1').stock;assert.equal(await qty(),start-2);
- await p.reload();assert.equal(await qty(),start-2);await bill(draft.id);assert.ok(await disabled('#delete-draft-btn'));await click('#toggle-edit-draft-btn');
+ await p.reload();assert.equal(await qty(),start-2);await bill(draft.id);await p.waitForSelector('#doc-drawer[open]');assert.ok(await disabled('#dr-delete-btn'));await click('#doc-drawer a:has-text("Abrir venta")');
  await p.waitForURL('**/Ventas.html?*');await click('[data-qdec]');assert.equal(await qty(),start-1);assert.equal((await invoice(await sale())).id,draft.id);
  p.once('dialog',d=>d.accept());await click('#se-delete-draft-btn');assert.equal(await sale(),undefined);assert.equal(await qty(),start);assert.ok(!(await state()).invoices.some(i=>i.id===draft.id));
  await click('#new-sale-btn');await p.selectOption('#se-prod-select','prod1');await click('#se-add-line-form [type=submit]');
  const saleId=(await state()).sales[0].id;await pay('#se-checkout-btn',10);await p.reload();
  const sold=async()=>(await state()).sales.find(x=>x.id===saleId);
  const partial=await invoice(await sold());assert.equal(partial.paidAmount,10);assert.equal(partial.status,'Borrador');assert.ok(await disabled('#se-delete-draft-btn'));
- await bill(partial.id);await click('#emit-invoice-btn');assert.equal((await sold()).status,'Facturada');const issued=await invoice(await sold());assert.equal(issued.status,'Parcial');assert.equal(issued.paidAmount,10);
+ await bill(partial.id);await p.waitForSelector('#doc-drawer[open]');await click('#dr-emit-btn');assert.equal((await sold()).status,'Facturada');const issued=await invoice(await sold());assert.equal(issued.status,'Parcial');assert.equal(issued.paidAmount,10);
  await go(sales);await click(`[data-sid="${saleId}"]`);assert.ok(await disabled('#se-delete-draft-btn'));await click('#back-to-sales-btn');await click(`[data-sale-id="${saleId}"] [data-pay]`);assert.match(await p.innerText('#co-current-amount'),/54,90/);
  await go('consulta-visita/ConsultaVisita.html?mode=new&petId=pet1');await click('#confirm-visit-start');await p.waitForURL('**/*visitId=*');
  const vid=new URL(p.url()).searchParams.get('visitId');const visit=async()=>(await state()).visits.find(v=>v.id===vid);
@@ -36,7 +36,7 @@ try{
  await click('[data-vtab=billing]');assert.equal(await count('#save-draft-btn'),0);assert.ok(await disabled('#create-invoice-btn'));
  await p.selectOption('#v-payer-select','cli2');await click('#add-concept-form [type=submit]');assert.equal((await invoice(await visit())).items.length,2);
  await click('[data-del-con="1"]');const updated=await invoice(await visit());assert.equal(updated.items.length,1);assert.equal(updated.id,first.id);assert.equal(updated.payerClientId,'cli2');
- await bill(first.id);assert.ok(await disabled('#emit-invoice-btn'));await click('#toggle-edit-draft-btn');await p.waitForURL('**/ConsultaVisita.html?*');assert.ok(await p.isVisible('#panel-billing'));
+ await bill(first.id);await p.waitForSelector('#doc-drawer[open]');assert.ok(await disabled('#dr-emit-btn'));await click('#doc-drawer a:has-text("Abrir consulta")');await p.waitForURL('**/ConsultaVisita.html?*');assert.ok(await p.isVisible('#panel-billing'));
  await pay('#side-checkout-btn',38);await p.reload();assert.equal((await visit()).status,'En consulta');assert.equal((await invoice(await visit())).paidAmount,38);assert.equal((await visit()).billingStatus,'Borrador');assert.ok(await disabled('#side-checkout-btn'));
  await click('#finish-visit-btn');await go('consultas/Consultas.html');await p.fill('#consultation-search',vid);await click('[data-issue]');
  const final=await invoice(await visit());assert.equal(final.paidAmount,38);assert.equal(final.status,'Pagada');assert.equal((await visit()).billingStatus,'Facturada');assert.ok(!final.isDraft);

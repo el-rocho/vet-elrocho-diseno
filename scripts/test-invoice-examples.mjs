@@ -58,18 +58,18 @@ try {
   await search.fill('demo');
   assert.equal(await page.getByText('Nuevo borrador',{exact:true}).count(),0);
   const typeFilter=page.locator('#invoice-status-filter'), payment=page.locator('#invoice-payment-filter');
-  assert.deepEqual(await typeFilter.locator('option').allTextContents(),['Todos los documentos','Borrador','Factura','Factura anulada']);
+  assert.deepEqual(await typeFilter.locator('option').allTextContents(),['Todos los documentos','Borrador','Factura (todas)','Ordinaria','Simplificada','Recapitulativa','Rectificativa','Factura anulada']);
   for(const type of ['all','drafts','numbered','cancelled']){
     await typeFilter.selectOption(type);
     for(const pay of ['all','unpaid','partial','paid']){
       await payment.selectOption(pay);
       const expected=docs.filter(d=>(type==='all'||type===(d.isDraft?'drafts':d.status==='Anulada'?'cancelled':'numbered')) && (pay==='all'||(d.status!=='Anulada' && pay===(d.paidAmount===0?'unpaid':d.paidAmount<total(d)?'partial':'paid'))));
       assert.equal(parseInt(await page.innerText('#invoices-count')),expected.length,type+'/'+pay);
-      if(!expected.length)assert.equal(await page.locator('#invoice-detail-panel button').count(),0);
     }
   }
-  await page.click('[data-section=presupuestos]');assert.ok(await payment.isHidden());assert.ok(await page.getByRole('button',{name:/Nuevo presupuesto/}).isVisible());
+  await page.click('[data-section=presupuestos]');assert.ok(await page.getByRole('button',{name:/Nuevo presupuesto/}).isVisible());
   await page.click('[data-section=facturacion]');assert.ok(await page.getByRole('button',{name:/Nuevo presupuesto/}).isHidden());
+  await page.click('#billing-reset');
   assert.equal(await payment.inputValue(),'all');assert.equal(await typeFilter.inputValue(),'all');
   assert.deepEqual((await saved()).invoices,st.invoices);
   // Reproducir un navegador anterior con cambios privados sin tocar la sesión de escritorio.
