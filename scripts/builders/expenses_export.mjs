@@ -311,6 +311,42 @@ export async function exportAnnualExpensesBook({ format, year, rows, clinic, sup
   const generatedDateStr = new Date().toLocaleDateString('es-ES');
 
   // ============================================================================
+  // FORMATO 0: CSV ESTÁNDAR (UTF-8 BOM, separador ';' para Excel / Calc / AEAT)
+  // ============================================================================
+  if (format === 'csv') {
+    const csvNum = centsVal => ((Math.round(Number(centsVal) || 0)) / 100).toFixed(2).replace('.', ',');
+    const csvCell = v => {
+      const s = String(v ?? '');
+      const safe = /^[=+@]/.test(s) ? "'" + s : s;
+      return /[;"\r\n]/.test(safe) ? '"' + safe.replace(/"/g, '""') + '"' : safe;
+    };
+    const headers = [
+      'N.º orden', 'Ejercicio', 'Trimestre', 'Fecha factura', 'Fecha recepción',
+      'Tipo documento', 'Operación', 'N.º factura', 'NIF / CIF proveedor', 'Proveedor',
+      'Actividad / Sector', 'CNAE / IAE', 'Régimen IVA', conceptColLabel,
+      'Bien de inversión', 'Pago', 'Medio', 'Base imponible', 'IVA soportado',
+      ...(showRE ? ['Recargo eq.'] : []),
+      ...(differentiatedSectors ? ['% Ded. IVA orient.', 'IVA deducible orient.'] : []),
+      'Retención IRPF', 'Total factura', 'Total a pagar',
+    ];
+    const csvLines = [headers.map(csvCell).join(';')];
+    for (const r of enriched) {
+      csvLines.push([
+        r.order, r.fy, 'T' + r.fq, fmtDate(r.date), fmtDate(r.receiptDate),
+        r.docType, r.operationType, r.number, r.supplierCif === '—' ? '' : r.supplierCif, r.supplier,
+        r.sectorName, r.cnaeIae === '—' ? '' : r.cnaeIae, r.ivaRegime, r.concept,
+        r.asset ? 'Sí' : 'No', r.paymentStatus, r.paymentMethod === '—' ? '' : r.paymentMethod,
+        csvNum(r.base), csvNum(r.vat),
+        ...(showRE ? [csvNum(r.re)] : []),
+        ...(differentiatedSectors ? [String(r.deductPct), csvNum(r.vatDed)] : []),
+        csvNum(r.ret), csvNum(r.grossTotal), csvNum(r.total),
+      ].map(csvCell).join(';'));
+    }
+    saveBlob(new Blob(['\uFEFF' + csvLines.join('\r\n')], { type: 'text/csv;charset=utf-8;' }), `Libro_Gastos_Anual_${year}.csv`);
+    return;
+  }
+
+  // ============================================================================
   // FORMATO 1: HOJA DE CÁLCULO (.xlsx)
   // ============================================================================
   if (format === 'xlsx') {
@@ -967,4 +1003,207 @@ export async function exportAnnualExpensesBook({ format, year, rows, clinic, sup
   }
 
   saveBlob(doc.output('blob'), `Libro_Gastos_Anual_${year}.pdf`);
+}
+
+// Libro registro de Bienes de Inversión (modelo simple en PDF A4 horizontal o CSV estándar UTF-8 BOM ';')
+export async function exportAssetsBook({ format, scopeLabel, rows, clinic, suppliers }) {
+  function load(key, path) {
+    if (window[key]) return Promise.resolve();
+    return new Promise((resolve, reject) => {
+      const script = document.createElement('script');
+      script.onload = () => resolve();
+      script.onerror = reject;
+      script.src = 'https://cdn.jsdelivr.net/npm/' + path;
+      document.head.append(script);
+    });
+  }
+
+  const fmtDate = d => {
+    if (!d) return '—';
+    if (typeof formatIsoDateEs === 'function') return formatIsoDateEs(d);
+    const m = String(d).match(/^(\d{4})-(\d{2})-(\d{2})/);
+    return m ? `${m[3]}/${m[2]}/${m[1]}` : String(d);
+  };
+  const eur = centsVal => ((Number(centsVal) || 0) / 100).toLocaleString('es-ES', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €';
+  const csvNum = centsVal => ((Math.round(Number(centsVal) || 0)) / 100).toFixed(2).replace('.', ',');
+  const csvCell = v => {
+    const s = String(v ?? '');
+    const safe = /^[=+@]/.test(s) ? "'" + s : s;
+    return /[;"\r\n]/.test(safe) ? '"' + safe.replace(/"/g, '""') + '"' : safe;
+  };
+  const saveBlob = (blob, filename) => {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = filename;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 30000);
+  };
+
+  const cfg = clinic || {};
+  const legalName = cfg.legalName || cfg.name || 'Clínica veterinaria';
+  const tradeName = cfg.name || '';
+  const cif = cfg.cif || '—';
+  const generatedStr = new Date().toLocaleDateString('es-ES');
+  const today = new Date().toLocaleDateString('sv-SE');
+
+  const supMap = new Map();
+  for (const s of (suppliers || [])) {
+    if (s.name) supMap.set(s.name.trim().toLowerCase(), s);
+    if (s.legalName) supMap.set(s.legalName.trim().toLowerCase(), s);
+  }
+
+  const list = [...(rows || [])].sort((a, b) => String(a.date || '').localeCompare(String(b.date || '')));
+  const sum = k => list.reduce((s, r) => s + (Number(r[k]) || 0), 0);
+
+  if (format === 'csv') {
+    const headers = [
+      'N.º orden', 'Fecha adquisición', 'N.º factura', 'NIF / CIF proveedor', 'Proveedor',
+      'Actividad / Sector', 'Descripción del bien', 'Tipo de bien',
+      'Base adquisición', 'IVA soportado', '% Amortización anual', 'Cuota anual',
+      'Amortización acumulada', 'Valor neto pendiente', 'Años regularización IVA',
+      'Periodo regularización', 'Estado', 'Fecha de baja', 'Observaciones',
+    ];
+    const lines = [headers.map(csvCell).join(';')];
+    list.forEach((r, i) => {
+      const sup = supMap.get(String(r.supplier || '').trim().toLowerCase());
+      lines.push([
+        i + 1, fmtDate(r.date), r.number, sup?.cif || '', r.supplier,
+        r.activityName || '', r.assetDesc || '', r.assetType || '',
+        csvNum(r.base), csvNum(r.vat), String(r.annualPct ?? 0).replace('.', ','), csvNum(r.annualQuota),
+        csvNum(r.accumulated), csvNum(r.netValue), String(r.yearsRE || 0),
+        r.yearsRE ? `${r.acqYear}-${r.regEndYear}` : 'No aplica',
+        r.offDate ? 'Baja' : (r.netValue <= 0 ? 'Amortizado' : 'Activo'),
+        r.offDate ? fmtDate(r.offDate) : '', r.notes || '',
+      ].map(csvCell).join(';'));
+    });
+    saveBlob(new Blob(['\uFEFF' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8;' }), `Libro_Bienes_Inversion_${today}.csv`);
+    return;
+  }
+
+  await load('jspdf', 'jspdf@3.0.4/dist/jspdf.umd.min.js');
+  const doc = new jspdf.jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' });
+  const title = 'LIBRO REGISTRO DE BIENES DE INVERSIÓN';
+  doc.setProperties({ title, creator: tradeName || legalName || 'VetElRocho' });
+
+  const PW = 297, PH = 210, ML = 12, MR = 12, W = PW - ML - MR, MAX_Y = PH - 16;
+  let y = 0;
+
+  function drawHeader() {
+    doc.setFillColor(24, 103, 99);
+    doc.rect(0, 0, PW, 17, 'F');
+    doc.setFont('helvetica', 'bold').setFontSize(11.5).setTextColor(255, 255, 255);
+    doc.text(title, ML, 7.8);
+    doc.setFont('helvetica', 'normal').setFontSize(8.2).setTextColor(218, 240, 238);
+    doc.text(`${scopeLabel || 'Registro plurianual'} · ${list.length} bien${list.length === 1 ? '' : 'es'}`, ML, 13.2);
+    doc.setFont('helvetica', 'bold').setFontSize(9.5).setTextColor(255, 255, 255);
+    doc.text(tradeName || legalName, PW - MR, 7.8, { align: 'right' });
+    doc.setFont('helvetica', 'normal').setFontSize(8).setTextColor(218, 240, 238);
+    doc.text(`NIF/CIF ${cif} · Generado ${generatedStr}`, PW - MR, 13.2, { align: 'right' });
+    doc.setTextColor(33, 53, 59);
+    y = 23;
+  }
+
+  drawHeader();
+
+  // Resumen
+  doc.setFillColor(245, 249, 249); doc.setDrawColor(208, 224, 222);
+  doc.roundedRect(ML, y, W, 12, 1.5, 1.5, 'FD');
+  doc.setFont('helvetica', 'bold').setFontSize(8.3).setTextColor(24, 70, 68);
+  doc.text(`Titular: ${legalName} (${cif})   ·   Base inversión: ${eur(sum('base'))}   ·   Amortización acumulada: ${eur(sum('accumulated'))}   ·   Valor neto pendiente: ${eur(sum('netValue'))}`, ML + 3, y + 7.2);
+  y += 17;
+
+  const cols = [
+    { label: 'N.º', w: 9, align: 'right' },
+    { label: 'Fecha adq.', w: 20 },
+    { label: 'Factura / Proveedor', w: 42 },
+    { label: 'Actividad', w: 24 },
+    { label: 'Descripción y tipo de bien', w: 50 },
+    { label: 'Base adq.', w: 22, align: 'right' },
+    { label: 'IVA sop.', w: 19, align: 'right' },
+    { label: '% Am.', w: 13, align: 'right' },
+    { label: 'Amort. acum.', w: 22, align: 'right' },
+    { label: 'Valor neto', w: 22, align: 'right' },
+    { label: 'Reg. IVA', w: 16 },
+    { label: 'Estado', w: 14 },
+  ];
+
+  const drawHead = () => {
+    doc.setFillColor(235, 245, 244);
+    doc.rect(ML, y, W, 6.5, 'F');
+    doc.setFont('helvetica', 'bold').setFontSize(7.4).setTextColor(18, 68, 64);
+    let x = ML;
+    for (const c of cols) {
+      const align = c.align || 'left';
+      doc.text(c.label, align === 'right' ? x + c.w - 1.4 : x + 1.4, y + 4.4, { align });
+      x += c.w;
+    }
+    doc.setDrawColor(190, 214, 212).setLineWidth(0.25);
+    doc.line(ML, y + 6.5, ML + W, y + 6.5);
+    y += 6.5;
+  };
+  drawHead();
+
+  if (!list.length) {
+    doc.setFont('helvetica', 'italic').setFontSize(8.5).setTextColor(95, 108, 118);
+    doc.text('No hay bienes de inversión en el ámbito seleccionado.', ML + 2, y + 6);
+  } else {
+    const body = [
+      ...list.map((r, i) => {
+        const sup = supMap.get(String(r.supplier || '').trim().toLowerCase());
+        return {
+          _total: false,
+          cells: [
+            String(i + 1),
+            fmtDate(r.date),
+            `${r.number} · ${r.supplier}${sup?.cif ? ' (' + sup.cif + ')' : ''}`,
+            r.activityName || '—',
+            `${r.assetDesc || '—'} [${r.assetType || '—'}]`,
+            eur(r.base),
+            eur(r.vat),
+            `${r.annualPct || 0} %`,
+            eur(r.accumulated),
+            eur(r.netValue),
+            r.yearsRE ? `${r.acqYear}–${r.regEndYear}` : 'No aplica',
+            r.offDate ? 'Baja' : (r.netValue <= 0 ? 'Amort.' : 'Activo'),
+          ],
+        };
+      }),
+      {
+        _total: true,
+        cells: ['TOT', '', `${list.length} bien${list.length === 1 ? '' : 'es'}`, '', '', eur(sum('base')), eur(sum('vat')), '', eur(sum('accumulated')), eur(sum('netValue')), '', ''],
+      },
+    ];
+
+    body.forEach((row, idx) => {
+      doc.setFont('helvetica', row._total ? 'bold' : 'normal').setFontSize(7.2);
+      const wrapped = cols.map((c, ci) => doc.splitTextToSize(String(row.cells[ci] ?? ''), Math.max(6, c.w - 2.8)));
+      const rowH = Math.max(1, ...wrapped.map(w => w.length)) * 3.4 + 3;
+      if (y + rowH > MAX_Y) { doc.addPage(); drawHeader(); drawHead(); doc.setFont('helvetica', row._total ? 'bold' : 'normal').setFontSize(7.2); }
+      if (row._total) { doc.setFillColor(232, 244, 243); doc.rect(ML, y, W, rowH, 'F'); }
+      else if (idx % 2 === 1) { doc.setFillColor(248, 251, 251); doc.rect(ML, y, W, rowH, 'F'); }
+      doc.setTextColor(row._total ? 18 : 33, row._total ? 68 : 53, row._total ? 64 : 59);
+      let x = ML;
+      cols.forEach((c, ci) => {
+        const align = c.align || 'left';
+        const tx = align === 'right' ? x + c.w - 1.4 : x + 1.4;
+        wrapped[ci].forEach((part, li) => doc.text(part, tx, y + 1.5 + 3.4 * (li + 0.78), { align }));
+        x += c.w;
+      });
+      doc.setDrawColor(220, 229, 229).setLineWidth(0.18);
+      doc.line(ML, y + rowH, ML + W, y + rowH);
+      y += rowH;
+    });
+  }
+
+  const totalPages = doc.getNumberOfPages();
+  for (let p = 1; p <= totalPages; p++) {
+    doc.setPage(p);
+    doc.setDrawColor(215, 224, 232).setLineWidth(0.2);
+    doc.line(ML, PH - 11, PW - MR, PH - 11);
+    doc.setFont('helvetica', 'normal').setFontSize(7.5).setTextColor(95, 108, 118);
+    doc.text(`${legalName} (${cif}) · Libro registro de bienes de inversión · Uso orientativo`, ML, PH - 6.8);
+    doc.text(`Página ${p} / ${totalPages}`, PW - MR, PH - 6.8, { align: 'right' });
+  }
+
+  saveBlob(doc.output('blob'), `Libro_Bienes_Inversion_${today}.pdf`);
 }

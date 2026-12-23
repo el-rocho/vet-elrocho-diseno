@@ -1,5 +1,15 @@
 # Registro de Decisiones de Diseño y Plan de Evolución — VetElRocho
 
+## Libros oficiales unificados (PDF / CSV), Libro de Bienes de Inversión y renombrado de pestaña · 23 dic 2026
+
+- **Renombrado en `Almacén → Gastos`:** la tercera pestaña pasa a llamarse **`Plantillas Gastos Recurrentes`** (`Facturas de gasto` | `Bienes de inversión` | `Plantillas Gastos Recurrentes`).
+- **Libro registro de Bienes de Inversión (PDF y CSV):** nuevo botón **`Libro de Bienes de Inversión`** en la pestaña `Bienes de inversión` (`scripts/builders/expenses_export.mjs`), con selector de ámbito (todos los bienes plurianuales, solo activos o adquiridos en un ejercicio concreto) y descarga en **PDF A4 horizontal** (modelo simple con base, IVA, `% amort.`, acumulada, valor neto y regularización IVA) y **CSV estándar** (`UTF-8` con BOM y separador `;`).
+- **Patrón único sin recargar la interfaz para todos los libros e informes oficiales (botón único → ventana con descarga PDF / CSV):**
+  - **`Almacén → Gastos`:** botón único **`Libro de Gastos`** (sustituye a los dos botones anteriores de PDF y Excel) + diálogo con selector de ejercicio y botones **`Descargar PDF`** / **`Descargar CSV`** adaptados a `Configuración → Clínica`. **`Modelo 347`** (Clave A) unifica su descarga en **PDF / CSV**.
+  - **`Facturación`:** el botón **`Libro de Ingresos`** (antes marcador `Libro registro PDF`) queda operativo con `scripts/builders/income_book_export.mjs`, abriendo diálogo con selector de ejercicio, adaptación a la configuración de facturación (forma jurídica, series/sectores, periodicidad anual/mensual) y descarga en **PDF / CSV**; **`Modelo 347`** (Clave B) unifica su descarga en **PDF / CSV**.
+  - **`Almacén → Medicamentos → Recetas`:** el botón **`Libro de Recetas`** (antes `Imprimir PDF`) abre diálogo con resumen de filtros activos y descarga del registro en **PDF / CSV** (`scripts/builders/rx_book_export.mjs`).
+- **Verificación:** `node scripts/test-expenses.mjs`, `test-billing.mjs` y `test-grooming.mjs` (Playwright + Edge, 0 errores de consola y descargas reales PDF y CSV comprobadas en todos los libros).
+
 ## Almacén · Gastos (ampliación funcional) y Modelo 347 en Gastos y Facturación · 23 dic 2026
 
 - **Pestañas superiores unificadas en `Almacén → Gastos`** (`scripts/builders/build_expenses_screen.mjs`): `Facturas de gasto` | `Bienes de inversión` | `Gastos recurrentes`.

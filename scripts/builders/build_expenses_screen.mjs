@@ -1,6 +1,6 @@
 import fs from 'node:fs';
 import { renderHead, renderSidebar, renderHeader, renderCoreRuntimeJs, renderPreviewModalHtml } from './common_v2.mjs';
-import { exportBook, exportAnnualExpensesBook } from './expenses_export.mjs';
+import { exportBook, exportAnnualExpensesBook, exportAssetsBook } from './expenses_export.mjs';
 import { buildModel347Data, exportModel347 } from './model347_export.mjs';
 
 const html = `${renderHead('Almacén · Gastos').replace('</head>', '<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Cpath fill=%22%23005c55%22 d=%22M10 0h12v10h10v12H22v10H10V22H0V10h10z%22/%3E%3C/svg%3E"></head>')}
@@ -67,8 +67,7 @@ const html = `${renderHead('Almacén · Gastos').replace('</head>', '<link rel="
       <div id="fiscalScope" class="flex flex-wrap items-center gap-2 mt-1"></div>
     </div>
     <div class="actions">
-      <button class="btn text-light-primary" id="annualPdf" title="Descargar libro de gastos anual en PDF según la configuración de facturación"><span class="material-symbols-outlined">menu_book</span><span id="annualPdfLabel">Libro anual PDF</span></button>
-      <button class="btn text-light-primary" id="annualExcel" title="Descargar libro de gastos anual en Excel (.xlsx) según la configuración de facturación"><span class="material-symbols-outlined">table_view</span><span id="annualExcelLabel">Libro anual Excel</span></button>
+      <button class="btn text-light-primary" id="annualBookBtn" title="Descargar Libro de Gastos anual en PDF o CSV según la configuración de facturación"><span class="material-symbols-outlined">menu_book</span><span>Libro de Gastos</span></button>
       <button class="btn text-light-primary" id="open347" title="Informe Modelo 347 de compras y gastos (Clave A · > 3.005,06 €)"><span class="material-symbols-outlined">summarize</span>Modelo 347</button>
       <button class="btn text-light-primary" id="dossier"><span class="material-symbols-outlined">folder_zip</span>Dossier trimestral</button>
       <button class="btn primary" id="add"><span class="material-symbols-outlined">add</span>Registrar factura</button>
@@ -87,7 +86,7 @@ const html = `${renderHead('Almacén · Gastos').replace('</head>', '<link rel="
         <span id="tab-count-assets" class="px-1.5 py-0.5 rounded-sm bg-light-surface-container text-light-on-surface-variant font-mono text-label-sm">0</span>
       </button>
       <button type="button" role="tab" id="tab-recurring" data-gtab="recurring" aria-selected="false" class="gtab-btn pb-2.5 border-b-2 border-transparent text-light-on-surface-variant hover:text-light-on-surface font-headline text-title-md inline-flex items-center gap-1.5">
-        <span class="material-symbols-outlined">event_repeat</span><span>Gastos recurrentes</span>
+        <span class="material-symbols-outlined">event_repeat</span><span>Plantillas Gastos Recurrentes</span>
         <span id="tab-count-recurring" class="px-1.5 py-0.5 rounded-sm bg-light-surface-container text-light-on-surface-variant font-mono text-label-sm">0</span>
       </button>
     </div>
@@ -139,6 +138,7 @@ const html = `${renderHead('Almacén · Gastos').replace('</head>', '<link rel="
         <small>Incluye bienes de todos los ejercicios para seguimiento de amortizaciones y regularización de IVA.</small>
       </div>
       <div class="actions">
+        <button type="button" class="btn text-light-primary" id="assetsBookBtn" title="Descargar Libro registro de Bienes de Inversión en PDF o CSV"><span class="material-symbols-outlined">menu_book</span>Libro de Bienes de Inversión</button>
         <button type="button" class="btn primary" id="openAmortBtn"><span class="material-symbols-outlined">auto_mode</span>Generar amortizaciones trimestrales</button>
       </div>
     </div>
@@ -322,15 +322,32 @@ const html = `${renderHead('Almacén · Gastos').replace('</head>', '<link rel="
     <small>Uso orientativo. Las compras en Recargo de equivalencia se señalan con [RE] para su revisión con asesoría.</small>
     <div class="actions">
       <button type="button" class="btn text-light-primary" id="m347Pdf"><span class="material-symbols-outlined">picture_as_pdf</span>Descargar PDF</button>
-      <button type="button" class="btn primary" id="m347Excel"><span class="material-symbols-outlined">table_view</span>Descargar Excel</button>
+      <button type="button" class="btn primary" id="m347Csv"><span class="material-symbols-outlined">table_view</span>Descargar CSV</button>
     </div>
   </div>
+</dialog>
+
+<!-- ================= MODAL UNIFICADO: DESCARGA DE LIBRO OFICIAL (PDF / CSV) ================= -->
+<dialog id="bookExportDialog" style="max-width:500px" aria-labelledby="bookExportTitle">
+  <div class="bar mb-3">
+    <h2 id="bookExportTitle" class="font-headline text-title-md">Libro oficial</h2>
+    <button type="button" class="btn" data-close aria-label="Cerrar"><span class="material-symbols-outlined">close</span></button>
+  </div>
+  <p id="bookExportDesc" class="text-sm text-light-on-surface-variant mb-4"></p>
+  <label id="bookExportSelectWrap" class="mb-4"><span id="bookExportSelectLabel">Ejercicio fiscal</span><select id="bookExportSelect"></select></label>
+  <div id="bookExportInfo" class="p-3 rounded-lg bg-light-surface-container-low border border-light-outline-variant text-xs mb-4"></div>
+  <div class="grid sm:grid-cols-2 gap-3 mb-4">
+    <button type="button" id="bookExportPdfBtn" class="btn text-light-primary py-3 flex-col gap-1"><span class="material-symbols-outlined" style="font-size:24px">picture_as_pdf</span><span>Descargar PDF</span><small class="font-normal">Documento maquetado A4 horizontal</small></button>
+    <button type="button" id="bookExportCsvBtn" class="btn primary py-3 flex-col gap-1"><span class="material-symbols-outlined" style="font-size:24px">table_view</span><span>Descargar CSV</span><small class="font-normal text-white/85">Hoja de cálculo estándar (UTF-8 · ;)</small></button>
+  </div>
+  <div class="actions justify-end"><button type="button" class="btn" data-close>Cerrar</button></div>
 </dialog>
 </main></div></div>${renderPreviewModalHtml()}<script>
 ${renderCoreRuntimeJs()}
 initShell(); initPreviewModal();
 const exportBook = ${exportBook.toString()};
 const exportAnnualExpensesBook = ${exportAnnualExpensesBook.toString()};
+const exportAssetsBook = ${exportAssetsBook.toString()};
 const buildModel347Data = ${buildModel347Data.toString()};
 const exportModel347 = ${exportModel347.toString()};
 (${expenses.toString()})();
@@ -691,14 +708,9 @@ function expenses(){
   function syncAnnualBookButtons() {
     const y = year();
     const yearCount = data.filter(inYear).length;
-    el('annualPdfLabel').textContent = `Libro anual ${y} (PDF)`;
-    el('annualExcelLabel').textContent = `Libro anual ${y} (Excel)`;
-    el('annualPdf').disabled = el('annualExcel').disabled = !yearCount;
-    const tip = yearCount
-      ? `Descargar libro de gastos anual ${y} (${yearCount} facturas) conforme a la configuración de facturación`
-      : `No hay facturas de gasto registradas en el año fiscal ${y}`;
-    el('annualPdf').title = tip;
-    el('annualExcel').title = tip;
+    el('annualBookBtn').title = yearCount
+      ? `Descargar Libro de Gastos ${y} (${yearCount} registros) en PDF o CSV conforme a la configuración de facturación`
+      : `Abrir opciones de descarga del Libro de Gastos`;
   }
 
   function reference(){return +val('month')||(+val('quarter')&&+val('quarter')!==q(M)?3*+val('quarter'):M)}
@@ -1588,16 +1600,16 @@ function expenses(){
   el('m347Year').onchange = el('m347ExclRet').onchange = el('m347ExclIntra').onchange = el('m347All').onchange = render347Modal;
   async function download347(format) {
     if (!last347Report) return;
-    const btn = el(format === 'pdf' ? 'm347Pdf' : 'm347Excel'), orig = btn.innerHTML;
+    const btn = el(format === 'pdf' ? 'm347Pdf' : 'm347Csv'), orig = btn.innerHTML;
     btn.disabled = true; btn.textContent = 'Preparando…';
     try {
       await exportModel347({ format, report: last347Report, clinic: clinicCfg });
-      window.showGlobalToast(`Informe Modelo 347 (${last347Report.year}) descargado`);
+      window.showGlobalToast(`Informe Modelo 347 (${last347Report.year}) descargado en ${format.toUpperCase()}`);
     } catch (e) { console.error(e); alert('No se pudo generar el informe Modelo 347.'); }
     finally { btn.innerHTML = orig; btn.disabled = false; }
   }
   el('m347Pdf').onclick = () => download347('pdf');
-  el('m347Excel').onclick = () => download347('xlsx');
+  el('m347Csv').onclick = () => download347('csv');
 
   // ---- Impresión, Excel filtrado, Dossier trimestral y Libro anual ----
   el('pdf').onclick=()=>{const a=chosen();openPreviewModal({title:'Facturas de gasto · '+year(),subtitle:`${a.length} facturas · Total a pagar ${money(sum(a,'total'))}`,html:`<table style="width:100%;font-size:11px;text-align:left"><thead><tr>${['Fecha','Factura','Proveedor / Actividad',isCompany?'Concepto de gasto':'Concepto IRPF','Pago','Base','IVA','RE','Ret.','A pagar'].map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${a.map(x=>`<tr>${[formatIsoDateEs(x.date)+' · T'+x.fq+'/'+x.fy,x.number,x.supplier+' · '+x.activityName,x.concept+(x.asset?' (Bien inversión)':''),x.paymentStatus||'Pagada',...['base','vat','re','ret','total'].map(k=>money(x[k]))].map(s=>`<td style="padding:6px 3px;border-bottom:1px solid #ddd;overflow-wrap:anywhere">${esc(s)}</td>`).join('')}</tr>`).join('')}</tbody></table>`})};
@@ -1626,30 +1638,102 @@ function expenses(){
     catch(e){console.error(e);alert('No se pudo preparar la descarga. Comprueba la conexión e inténtalo de nuevo.')}
     finally{button.innerHTML=label;button.disabled=false}
   }
-  async function downloadAnnualBook(format) {
-    const button = el(format === 'pdf' ? 'annualPdf' : 'annualExcel');
-    const origHtml = button.innerHTML;
-    const y = year();
-    const yearRows = data.filter(inYear);
-    if (!yearRows.length) return;
-    button.disabled = true;
-    button.textContent = 'Preparando…';
-    try {
-      await exportAnnualExpensesBook({
-        format, year: y, rows: yearRows, clinic: clinicCfg,
-        suppliers: state.suppliers || [], allActivities, commonGroups: configuredCommonGroups,
-      });
-      if (window.showGlobalToast) window.showGlobalToast(`Libro de gastos anual ${y} descargado (${format === 'pdf' ? 'PDF' : 'Excel'})`);
-    } catch (e) {
-      console.error(e);
-      alert('No se pudo generar el libro de gastos anual. Comprueba la conexión e inténtalo de nuevo.');
-    } finally {
-      button.innerHTML = origHtml;
-      syncAnnualBookButtons();
+  // ---- Diálogo unificado para Libro de Gastos y Libro de Bienes de Inversión (PDF / CSV) ----
+  let bookExportKind = 'expenses';
+  function getAssetBookRows(scope) {
+    const allAssets = data.filter(x => x.asset).map(x => {
+      const st = getAssetStats(x);
+      return {
+        date: x.date, number: x.number, supplier: x.supplier, activityName: x.activityName,
+        assetDesc: x.asset.assetDesc, assetType: x.asset.assetType, notes: x.asset.notes, offDate: x.asset.offDate,
+        base: x.base, vat: x.vat, annualPct: st.annualPct, annualQuota: st.annualQuota,
+        accumulated: st.accumulated, netValue: st.netValue, yearsRE: st.yearsRE,
+        acqYear: st.acqYear, regEndYear: st.regEndYear,
+      };
+    });
+    if (scope === 'active') return allAssets.filter(a => !a.offDate);
+    if (/^\d{4}$/.test(scope)) return allAssets.filter(a => a.acqYear === Number(scope));
+    return allAssets;
+  }
+
+  function updateBookExportInfo() {
+    const sel = val('bookExportSelect');
+    if (bookExportKind === 'expenses') {
+      const y = Number(sel);
+      const rowsY = data.filter(x => (x.fy ?? +x.date.slice(0, 4)) === y);
+      el('bookExportInfo').innerHTML = `<strong>Ejercicio ${y}:</strong> ${rowsY.length} registro${rowsY.length === 1 ? '' : 's'} · Base ${money(sum(rowsY, 'base'))} · IVA ${money(sum(rowsY, 'vat'))} · Total a pagar ${money(sum(rowsY, 'total'))}<br><span class="text-light-outline">Generado conforme a la configuración fiscal de la clínica (${esc(clinicCfg.differentiatedSectors ? 'sectores diferenciados' : 'actividad unificada')}).</span>`;
+      el('bookExportPdfBtn').disabled = el('bookExportCsvBtn').disabled = !rowsY.length;
+    } else {
+      const rowsA = getAssetBookRows(sel);
+      const totBase = rowsA.reduce((s, r) => s + (r.base || 0), 0);
+      const totNet = rowsA.reduce((s, r) => s + (r.netValue || 0), 0);
+      el('bookExportInfo').innerHTML = `<strong>Bienes incluidos:</strong> ${rowsA.length} bien${rowsA.length === 1 ? '' : 'es'} · Base adquisición ${money(totBase)} · Valor neto pendiente ${money(totNet)}`;
+      el('bookExportPdfBtn').disabled = el('bookExportCsvBtn').disabled = !rowsA.length;
     }
   }
-  el('annualPdf').onclick = () => downloadAnnualBook('pdf');
-  el('annualExcel').onclick = () => downloadAnnualBook('xlsx');
+
+  function openBookExportDialog(kind) {
+    bookExportKind = kind;
+    const yrs = [...new Set([Y, Y - 1, ...data.map(x => x.fy ?? Number(x.date.slice(0, 4))).filter(Boolean)])].sort((a, b) => b - a);
+    if (kind === 'expenses') {
+      el('bookExportTitle').textContent = 'Libro de Gastos';
+      el('bookExportDesc').textContent = 'Genera el libro registro anual de compras, gastos y facturas recibidas según la configuración de facturación de la clínica.';
+      el('bookExportSelectLabel').textContent = 'Ejercicio fiscal';
+      el('bookExportSelect').innerHTML = yrs.map(n => opt(n, String(n))).join('');
+      el('bookExportSelect').value = String(year());
+    } else {
+      el('bookExportTitle').textContent = 'Libro de Bienes de Inversión';
+      el('bookExportDesc').textContent = 'Genera el libro registro de bienes de inversión con amortizaciones acumuladas, valor neto y periodos de regularización de IVA.';
+      el('bookExportSelectLabel').textContent = 'Ámbito del libro';
+      const assetYears = [...new Set(data.filter(x => x.asset).map(x => Number(x.date.slice(0, 4))).filter(Boolean))].sort((a, b) => b - a);
+      el('bookExportSelect').innerHTML = [
+        opt('all', 'Todos los bienes registrados (plurianual)'),
+        opt('active', 'Solo bienes activos (sin baja)'),
+        ...assetYears.map(n => opt(String(n), `Adquiridos en ${n}`)),
+      ].join('');
+      el('bookExportSelect').value = 'all';
+    }
+    updateBookExportInfo();
+    el('bookExportDialog').showModal();
+  }
+
+  async function runBookExport(format) {
+    const btn = el(format === 'pdf' ? 'bookExportPdfBtn' : 'bookExportCsvBtn');
+    const orig = btn.innerHTML;
+    btn.disabled = true; btn.textContent = 'Preparando…';
+    try {
+      const sel = val('bookExportSelect');
+      if (bookExportKind === 'expenses') {
+        const y = Number(sel);
+        const yearRows = data.filter(x => (x.fy ?? +x.date.slice(0, 4)) === y);
+        if (!yearRows.length) return;
+        await exportAnnualExpensesBook({
+          format, year: y, rows: yearRows, clinic: clinicCfg,
+          suppliers: state.suppliers || [], allActivities, commonGroups: configuredCommonGroups,
+        });
+        window.showGlobalToast(`Libro de Gastos ${y} descargado (${format.toUpperCase()})`);
+      } else {
+        const rowsA = getAssetBookRows(sel);
+        if (!rowsA.length) return;
+        const lbl = el('bookExportSelect').selectedOptions[0]?.textContent || 'Registro plurianual';
+        await exportAssetsBook({ format, scopeLabel: lbl, rows: rowsA, clinic: clinicCfg, suppliers: state.suppliers || [] });
+        window.showGlobalToast(`Libro de Bienes de Inversión descargado (${format.toUpperCase()})`);
+      }
+      el('bookExportDialog').close();
+    } catch (e) {
+      console.error(e);
+      alert('No se pudo generar el libro. Comprueba la conexión e inténtalo de nuevo.');
+    } finally {
+      btn.innerHTML = orig;
+      updateBookExportInfo();
+    }
+  }
+
+  el('annualBookBtn').onclick = () => openBookExportDialog('expenses');
+  el('assetsBookBtn').onclick = () => openBookExportDialog('assets');
+  el('bookExportSelect').onchange = updateBookExportInfo;
+  el('bookExportPdfBtn').onclick = () => runBookExport('pdf');
+  el('bookExportCsvBtn').onclick = () => runBookExport('csv');
   el('zip').onclick=()=>download(true);el('excel').onclick=()=>download(false);
   filter();
 }

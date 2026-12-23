@@ -175,6 +175,31 @@ export async function exportModel347({ format, report, clinic }) {
 
   const baseFile = `Modelo347_${isIncome ? 'Ingresos' : 'Gastos'}_${report.year}`;
 
+  if (format === 'csv') {
+    const csvNum = n => (Math.round((Number(n) || 0) * 100) / 100).toFixed(2).replace('.', ',');
+    const csvCell = v => {
+      const s = String(v ?? '');
+      const safe = /^[=+@]/.test(s) ? "'" + s : s;
+      return /[;"\r\n]/.test(safe) ? '"' + safe.replace(/"/g, '""') + '"' : safe;
+    };
+    const headers = [
+      'Ejercicio', 'NIF / CIF', `Apellidos / Razón social (${partyLabel})`, 'Cód. Provincia', 'Provincia',
+      'Clave', 'Supera 3.005,06 €', 'Facturas', '1T', '2T', '3T', '4T', 'Total anual',
+      ...(isIncome ? ['Cobros efectivo', 'Metálico > 6.000 €'] : ['Recargo eq.']),
+    ];
+    const lines = [headers.map(csvCell).join(';')];
+    for (const r of report.rows) {
+      lines.push([
+        report.year, r.nif === 'Sin NIF' ? '' : r.nif, r.name, r.provinceCode === '—' ? '' : r.provinceCode,
+        r.province === '—' ? '' : r.province, r.operationKey, r.declarable ? 'Sí' : 'No', r.invoiceCount,
+        csvNum(r.q1), csvNum(r.q2), csvNum(r.q3), csvNum(r.q4), csvNum(r.total),
+        ...(isIncome ? [csvNum(r.cashTotal), r.cashOver6000 ? 'Sí' : 'No'] : [r.hasRE ? 'Sí' : 'No']),
+      ].map(csvCell).join(';'));
+    }
+    saveBlob(new Blob(['\uFEFF' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8;' }), baseFile + '.csv');
+    return;
+  }
+
   if (format === 'xlsx') {
     await load('ExcelJS', 'exceljs@4.4.0/dist/exceljs.min.js');
     const wb = new ExcelJS.Workbook();

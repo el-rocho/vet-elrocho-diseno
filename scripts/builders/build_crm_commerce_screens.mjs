@@ -10,6 +10,7 @@ import {
   renderPetModalHtml,
   renderCoreRuntimeJs,
 } from "./common_v2.mjs";
+import { exportRxBook } from "./rx_book_export.mjs";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const outRoot = path.resolve(__dirname, "../../prototype");
@@ -1726,9 +1727,9 @@ ${renderHeader()}
                   <button type="button" id="rx-clear-filters-btn" hidden aria-label="Limpiar filtros" title="Limpiar filtros" class="w-9 h-9 shrink-0 rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-primary hover:bg-light-surface-container-low inline-flex items-center justify-center">
                     <span class="material-symbols-outlined text-[18px]">filter_alt_off</span>
                   </button>
-                  <button type="button" id="rx-print-register-btn" title="Imprimir libro registro de recetas prescritas (PDF)" class="h-9 px-gutter-md shrink-0 rounded bg-light-primary text-light-on-primary text-label-lg hover:bg-light-primary-container inline-flex items-center gap-1.5 whitespace-nowrap">
-                    <span class="material-symbols-outlined text-[18px]">picture_as_pdf</span>
-                    <span>Imprimir PDF</span>
+                  <button type="button" id="rx-print-register-btn" title="Descargar Libro registro de recetas prescritas (PDF o CSV)" class="h-9 px-gutter-md shrink-0 rounded bg-light-primary text-light-on-primary text-label-lg hover:bg-light-primary-container inline-flex items-center gap-1.5 whitespace-nowrap">
+                    <span class="material-symbols-outlined text-[18px]">menu_book</span>
+                    <span>Libro de Recetas</span>
                   </button>
                 </div>
 
@@ -1796,8 +1797,24 @@ ${renderHeader()}
 
 ${renderPreviewModalHtml()}
 
+    <!-- Modal: Libro de Recetas (PDF / CSV) -->
+    <dialog id="rx-book-dialog" class="m-auto p-6 bg-white border border-light-outline-variant rounded-md shadow-xl w-[min(94vw,480px)] backdrop:bg-light-on-surface/35" aria-labelledby="rx-book-title">
+      <div class="flex items-start justify-between gap-3 mb-2">
+        <h2 id="rx-book-title" class="font-headline text-headline-md text-light-on-surface">Libro de Recetas</h2>
+        <button type="button" id="close-rx-book-btn" aria-label="Cerrar" class="w-8 h-8 rounded border border-light-outline-variant flex items-center justify-center hover:bg-light-surface-container-low"><span class="material-symbols-outlined text-[18px]">close</span></button>
+      </div>
+      <p class="text-body-sm text-light-on-surface-variant mb-3">Descarga el libro registro de recetas prescritas según los filtros activos en pantalla.</p>
+      <div id="rx-book-info" class="p-3 rounded bg-light-surface-container-low border border-light-outline-variant text-label-sm mb-4"></div>
+      <div class="grid sm:grid-cols-2 gap-3 mb-4">
+        <button type="button" id="rx-book-pdf-btn" class="p-3 rounded border border-light-outline-variant bg-white hover:bg-light-surface-container-low text-light-primary font-semibold flex flex-col items-center gap-1"><span class="material-symbols-outlined text-[24px]">picture_as_pdf</span><span class="text-label-lg">Descargar PDF</span><span class="text-[11px] font-normal text-light-outline">Documento A4 horizontal</span></button>
+        <button type="button" id="rx-book-csv-btn" class="p-3 rounded bg-light-primary hover:bg-light-primary-container text-light-on-primary font-semibold flex flex-col items-center gap-1"><span class="material-symbols-outlined text-[24px]">table_view</span><span class="text-label-lg">Descargar CSV</span><span class="text-[11px] font-normal text-white/85">Hoja de cálculo estándar (UTF-8 · ;)</span></button>
+      </div>
+      <div class="flex justify-end"><button type="button" id="cancel-rx-book-btn" class="h-9 px-gutter-lg rounded border border-light-outline-variant text-label-lg">Cerrar</button></div>
+    </dialog>
+
     <script>
 ${renderCoreRuntimeJs()}
+      const exportRxBook = ${exportRxBook.toString()};
       initShell();
       initPreviewModal();
 
@@ -2248,6 +2265,51 @@ ${renderCoreRuntimeJs()}
         rxPage = 1;
         renderPrescriptionsTab();
       });
+
+      const rxBookDialog = document.getElementById('rx-book-dialog');
+      function buildRxBookPayload() {
+        const rows = getFilteredPrescriptions().map(rx => {
+          const pet = getPetById(rx.petId);
+          const cli = getClientById(rx.clientId);
+          return {
+            ...rx,
+            petName: pet ? pet.name : '—',
+            petSpeciesBreed: pet ? [pet.species, pet.breed].filter(Boolean).join(' · ') : '—',
+            petChip: pet ? (pet.chip || '') : '',
+            clientName: cli ? cli.name : '—',
+            clientDni: cli ? (cli.dni || '') : '',
+          };
+        });
+        const typeF = document.getElementById('rx-type-filter').value;
+        const fromD = document.getElementById('rx-date-from').value;
+        const toD = document.getElementById('rx-date-to').value;
+        const parts = [typeF === 'all' ? 'Todos los tipos' : typeF];
+        if (fromD || toD) parts.push(\`Fechas: \${fromD || 'inicio'} a \${toD || 'hoy'}\`);
+        return { rows, filterSummary: parts.join(' · ') };
+      }
+      document.getElementById('rx-print-register-btn').addEventListener('click', () => {
+        const { rows, filterSummary } = buildRxBookPayload();
+        document.getElementById('rx-book-info').innerHTML = \`<strong>\${rows.length} receta\${rows.length === 1 ? '' : 's'} incluida\${rows.length === 1 ? '' : 's'}</strong><br><span class="text-light-outline">\${escHtml(filterSummary)}</span>\`;
+        document.getElementById('rx-book-pdf-btn').disabled = document.getElementById('rx-book-csv-btn').disabled = !rows.length;
+        rxBookDialog.showModal();
+      });
+      document.getElementById('close-rx-book-btn').addEventListener('click', () => rxBookDialog.close());
+      document.getElementById('cancel-rx-book-btn').addEventListener('click', () => rxBookDialog.close());
+      async function runRxBookExport(format) {
+        const { rows, filterSummary } = buildRxBookPayload();
+        if (!rows.length) return;
+        const btn = document.getElementById(format === 'pdf' ? 'rx-book-pdf-btn' : 'rx-book-csv-btn');
+        const orig = btn.innerHTML;
+        btn.disabled = true; btn.textContent = 'Preparando…';
+        try {
+          await exportRxBook({ format, rows, clinic: state.clinic, filterSummary });
+          if (window.showGlobalToast) window.showGlobalToast(\`Libro de Recetas descargado (\${format.toUpperCase()})\`);
+          rxBookDialog.close();
+        } catch (e) { console.error(e); alert('No se pudo generar el Libro de Recetas.'); }
+        finally { btn.innerHTML = orig; btn.disabled = false; }
+      }
+      document.getElementById('rx-book-pdf-btn').addEventListener('click', () => runRxBookExport('pdf'));
+      document.getElementById('rx-book-csv-btn').addEventListener('click', () => runRxBookExport('csv'));
 
       renderActiveMedSection();
     </script>

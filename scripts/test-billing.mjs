@@ -34,10 +34,15 @@ try {
   await p.click('#bill-clear-selection');
   assert.equal(await p.isDisabled('#export-excel-btn'), true, 'Exportar Excel deshabilitado al deseleccionar');
 
-  // Click en Libro registro PDF: no debe hacer nada ni generar errores
+  // Click en Libro de Ingresos: abre diálogo con descarga PDF y CSV sin mutar estado
   const beforeBook = await state();
   await p.click('#income-book-pdf-btn');
-  assert.deepEqual(await state(), beforeBook, 'Libro registro PDF sin funcionalidad por ahora');
+  await p.waitForSelector('#income-book-dialog[open]');
+  assert.ok(await p.isVisible('#income-book-download-pdf'), 'Opción PDF en Libro de Ingresos');
+  assert.ok(await p.isVisible('#income-book-download-csv'), 'Opción CSV en Libro de Ingresos');
+  await p.click('#close-income-book-btn');
+  await p.waitForSelector('#income-book-dialog', { state: 'hidden' });
+  assert.deepEqual(await state(), beforeBook, 'Libro de Ingresos no altera el estado');
 
   // 2. Cero desbordamiento horizontal en 1440, 1280 y 1100
   for (const width of [1440, 1280, 1100]) {

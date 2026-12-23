@@ -13,6 +13,7 @@ import { consultationBilling } from "./consultation_billing.mjs";
 import { consultationPdf } from "./consultation_pdf.mjs";
 import { exportBillingExcel } from "./billing_export.mjs";
 import { buildModel347Data, exportModel347 } from "./model347_export.mjs";
+import { exportIncomeBook } from "./income_book_export.mjs";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const outRoot = path.resolve(__dirname, "../../prototype");
@@ -132,9 +133,9 @@ ${renderHeader()}
                   <span>Recapitulativa mensual</span>
                   <span id="recap-pending-badge" hidden class="px-1.5 py-0.5 rounded-sm bg-light-secondary-container text-light-on-secondary-container font-mono text-[11px]">0</span>
                 </button>
-                <button type="button" id="income-book-pdf-btn" class="btn" title="Libro registro de ingresos y ventas del año seleccionado (PDF)">
+                <button type="button" id="income-book-pdf-btn" class="btn" title="Descargar Libro de Ingresos anual en PDF o CSV según la configuración de facturación">
                   <span class="material-symbols-outlined">menu_book</span>
-                  <span>Libro registro PDF</span>
+                  <span>Libro de Ingresos</span>
                 </button>
                 <button type="button" id="open-347-btn" class="btn" title="Informe Modelo 347 de ingresos (Clave B · clientes > 3.005,06 €)">
                   <span class="material-symbols-outlined">summarize</span>
@@ -530,9 +531,27 @@ ${renderHeader()}
         <span class="text-label-sm text-light-outline">Incluye facturas emitidas vigentes (ordinarias, simplificadas, recapitulativas y rectificativas); excluye borradores y anuladas.</span>
         <div class="flex items-center gap-2">
           <button type="button" id="m347-pdf-btn" class="btn"><span class="material-symbols-outlined">picture_as_pdf</span>Descargar PDF</button>
-          <button type="button" id="m347-excel-btn" class="btn primary"><span class="material-symbols-outlined">table_view</span>Descargar Excel</button>
+          <button type="button" id="m347-csv-btn" class="btn primary"><span class="material-symbols-outlined">table_view</span>Descargar CSV</button>
         </div>
       </div>
+    </dialog>
+
+    <!-- Modal: Libro de Ingresos (PDF / CSV) -->
+    <dialog id="income-book-dialog" class="cd" style="max-width:500px" closedby="any" aria-labelledby="income-book-title">
+      <div class="flex items-start justify-between gap-3 mb-2">
+        <h1 id="income-book-title" class="font-headline text-headline-md text-light-on-surface">Libro de Ingresos</h1>
+        <button type="button" id="close-income-book-btn" aria-label="Cerrar" class="w-8 h-8 rounded border border-light-outline-variant flex items-center justify-center hover:bg-light-surface-container-low"><span class="material-symbols-outlined">close</span></button>
+      </div>
+      <p class="text-body-sm text-light-on-surface-variant mb-4">Genera el libro registro anual de ventas, ingresos y facturas expedidas según la configuración de facturación de la clínica.</p>
+      <label class="block text-label-md text-light-on-surface mb-3">Ejercicio fiscal
+        <select id="income-book-year" class="mt-1 w-full h-9 px-2.5 rounded border border-light-outline-variant bg-white font-mono text-body-sm"></select>
+      </label>
+      <div id="income-book-info" class="p-3 rounded bg-light-surface-container-low border border-light-outline-variant text-label-sm mb-4"></div>
+      <div class="grid sm:grid-cols-2 gap-3 mb-4">
+        <button type="button" id="income-book-download-pdf" class="btn py-3 flex-col gap-1" style="height:auto"><span class="material-symbols-outlined" style="font-size:24px">picture_as_pdf</span><span>Descargar PDF</span><small class="font-normal">Documento A4 horizontal</small></button>
+        <button type="button" id="income-book-download-csv" class="btn primary py-3 flex-col gap-1" style="height:auto"><span class="material-symbols-outlined" style="font-size:24px">table_view</span><span>Descargar CSV</span><small class="font-normal" style="color:rgba(255,255,255,.85)">Hoja de cálculo estándar (UTF-8 · ;)</small></button>
+      </div>
+      <div class="flex justify-end"><button type="button" id="cancel-income-book-btn" class="btn">Cerrar</button></div>
     </dialog>
 
     <!-- Modal: Vista previa y descarga de PDF real -->
@@ -558,6 +577,7 @@ ${consultationPdf.toString()}
 ${exportBillingExcel.toString()}
 ${buildModel347Data.toString()}
 ${exportModel347.toString()}
+${exportIncomeBook.toString()}
 
       // Fallback light-dismiss para navegadores sin HTMLDialogElement.closedBy (Safari)
       if (!('closedBy' in HTMLDialogElement.prototype)) {
@@ -1747,17 +1767,84 @@ ${exportModel347.toString()}
         $('m347-year').onchange = $('m347-excl-ret').onchange = $('m347-all').onchange = renderBilling347;
         async function runBilling347Export(format) {
           if (!lastBilling347) return;
-          const btn = $(format === 'pdf' ? 'm347-pdf-btn' : 'm347-excel-btn');
+          const btn = $(format === 'pdf' ? 'm347-pdf-btn' : 'm347-csv-btn');
           const orig = btn.innerHTML;
           btn.disabled = true; btn.textContent = 'Preparando…';
           try {
             await exportModel347({ format, report: lastBilling347, clinic: state.clinic });
-            if (window.showGlobalToast) window.showGlobalToast(\`Informe Modelo 347 ingresos (\${lastBilling347.year}) descargado\`);
+            if (window.showGlobalToast) window.showGlobalToast(\`Informe Modelo 347 ingresos (\${lastBilling347.year}) descargado (\${format.toUpperCase()})\`);
           } catch (e) { console.error(e); notice('No se pudo generar el informe Modelo 347.'); }
           finally { btn.innerHTML = orig; btn.disabled = false; }
         }
         $('m347-pdf-btn').onclick = () => runBilling347Export('pdf');
-        $('m347-excel-btn').onclick = () => runBilling347Export('xlsx');
+        $('m347-csv-btn').onclick = () => runBilling347Export('csv');
+
+        // ================= LIBRO DE INGRESOS (PDF / CSV) =================
+        function getIncomeBookRows(y) {
+          return indexedInvoices
+            .filter(r => !r.inv.isDraft && r.date && Number(r.date.slice(0, 4)) === Number(y))
+            .map(r => ({
+              isDraft: false,
+              isCancelled: r.inv.status === 'Anulada',
+              date: r.date,
+              opDate: r.opDate,
+              number: r.inv.id,
+              docTypeLabel: r.docTypeLabel,
+              activityLabel: r.activityLabel,
+              payerName: r.payer?.name || 'Cliente de mostrador',
+              payerNif: r.payer?.dni || '',
+              base0: r.br.base0,
+              base10: r.br.base10,
+              iva10: r.br.iva10,
+              base21: r.br.base21,
+              iva21: r.br.iva21,
+              base: r.br.base,
+              vat: r.br.iva10 + r.br.iva21,
+              total: r.br.total,
+              paid: r.paid,
+              pending: r.pending,
+              payLabel: r.payLabel,
+              method: r.inv.method || '',
+              corrects: r.inv.corrects || '',
+            }));
+        }
+        function updateIncomeBookInfo() {
+          const y = Number($('income-book-year').value);
+          const rows = getIncomeBookRows(y);
+          const active = rows.filter(r => !r.isCancelled);
+          const totBase = active.reduce((s, r) => s + r.base, 0);
+          const totVat = active.reduce((s, r) => s + r.vat, 0);
+          const totAll = active.reduce((s, r) => s + r.total, 0);
+          const cfgLabel = state.clinic?.separateSeriesByActivity ? 'series diferenciadas' : 'serie única';
+          $('income-book-info').innerHTML = \`<strong>Ejercicio \${y}:</strong> \${active.length} facturas vigentes (\${rows.length - active.length} anuladas) · Base \${fmtEuro(totBase)} · IVA \${fmtEuro(totVat)} · Total \${fmtEuro(totAll)}<br><span class="text-light-outline">Configuración aplicada: \${escHtml(state.clinic?.legalForm || 'Autónomo (IRPF)')} · \${cfgLabel}.</span>\`;
+          $('income-book-download-pdf').disabled = $('income-book-download-csv').disabled = !rows.length;
+        }
+        $('income-book-pdf-btn').onclick = () => {
+          const curY = new Date().getFullYear();
+          const yrs = [...new Set([curY, curY - 1, ...indexedInvoices.filter(r => !r.inv.isDraft && r.date).map(r => Number(r.date.slice(0, 4)))])].sort((a, b) => b - a);
+          $('income-book-year').innerHTML = yrs.map(y => \`<option value="\${y}">\${y}</option>\`).join('');
+          $('income-book-year').value = String(curY);
+          updateIncomeBookInfo();
+          $('income-book-dialog').showModal();
+        };
+        $('close-income-book-btn').onclick = $('cancel-income-book-btn').onclick = () => $('income-book-dialog').close();
+        $('income-book-year').onchange = updateIncomeBookInfo;
+        async function runIncomeBookExport(format) {
+          const y = Number($('income-book-year').value);
+          const rows = getIncomeBookRows(y);
+          if (!rows.length) return;
+          const btn = $(format === 'pdf' ? 'income-book-download-pdf' : 'income-book-download-csv');
+          const orig = btn.innerHTML;
+          btn.disabled = true; btn.textContent = 'Preparando…';
+          try {
+            await exportIncomeBook({ format, year: y, rows, clinic: state.clinic });
+            if (window.showGlobalToast) window.showGlobalToast(\`Libro de Ingresos \${y} descargado (\${format.toUpperCase()})\`);
+            $('income-book-dialog').close();
+          } catch (e) { console.error(e); notice('No se pudo generar el Libro de Ingresos.'); }
+          finally { btn.innerHTML = orig; updateIncomeBookInfo(); }
+        }
+        $('income-book-download-pdf').onclick = () => runIncomeBookExport('pdf');
+        $('income-book-download-csv').onclick = () => runIncomeBookExport('csv');
 
         // ================= PESTAÑA 2: PRESUPUESTOS =================
         function getFilteredQuotes() {

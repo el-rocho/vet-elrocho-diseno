@@ -73,8 +73,8 @@ try {
   assert.match(await p.innerText('#taxModelsGrid'), /Modelo 303/);
   assert.match(await p.innerText('#taxModelsGrid'), /Modelo 130/);
   assert.match(await p.innerText('#taxModelsGrid'), /Modelos 111 y 115/);
-  assert.match(await p.innerText('#annualPdf'), /Libro anual 2026 \(PDF\)/);
-  assert.match(await p.innerText('#annualExcel'), /Libro anual 2026 \(Excel\)/);
+  assert.match(await p.innerText('#annualBookBtn'), /Libro de Gastos/);
+  assert.match(await p.innerText('#tab-recurring'), /Plantillas Gastos Recurrentes/);
 
   for (const width of [1440, 1280, 1100]) {
     await p.setViewportSize({ width, height: 900 });
@@ -147,10 +147,25 @@ try {
   assert.match(await p.innerText('#rows'), /Rectificativa/);
   await p.click('#clear');
 
-  // 5. Pestaña Bienes de inversión (plurianual) + generador automático de amortizaciones trimestrales
+  // 5. Pestaña Bienes de inversión (plurianual) + Libro de Bienes de Inversión (PDF/CSV) + generador amortizaciones
   await p.click('#tab-assets');
   assert.match(await p.innerText('#assetsRows'), /Ecógrafo portátil Doppler veterinario/);
   assert.match(await p.innerText('#assetsRows'), /Autoclave de sobremesa Clase B 18L/);
+
+  // Libro de Bienes de Inversión (PDF y CSV)
+  await p.click('#assetsBookBtn');
+  await p.waitForSelector('#bookExportDialog[open]');
+  const [dlAssetsPdf] = await Promise.all([p.waitForEvent('download'), p.click('#bookExportPdfBtn')]);
+  assert.match(dlAssetsPdf.suggestedFilename(), /^Libro_Bienes_Inversion_.*\.pdf$/);
+  assert.equal(readFileSync(await dlAssetsPdf.path()).subarray(0, 5).toString('utf8'), '%PDF-');
+  await p.click('#assetsBookBtn');
+  await p.waitForSelector('#bookExportDialog[open]');
+  const [dlAssetsCsv] = await Promise.all([p.waitForEvent('download'), p.click('#bookExportCsvBtn')]);
+  assert.match(dlAssetsCsv.suggestedFilename(), /^Libro_Bienes_Inversion_.*\.csv$/);
+  const assetsCsvText = readFileSync(await dlAssetsCsv.path(), 'utf8');
+  assert.match(assetsCsvText, /Autoclave de sobremesa Clase B 18L/);
+  assert.match(assetsCsvText, /Ecógrafo portátil Doppler veterinario/);
+
   await p.click('#openAmortBtn');
   await p.waitForSelector('#amortDialog[open]');
   await p.selectOption('#amortYear', '2026');
@@ -179,37 +194,51 @@ try {
   assert.match(await p.innerText('#scope'), /Listado filtrado \(1\)/);
   await p.click('#clear');
 
-  // 7. Informe Modelo 347 en Gastos (Clave A) + descarga PDF y Excel
+  // 7. Informe Modelo 347 en Gastos (Clave A) + descarga PDF y CSV
   await p.click('#open347');
   await p.waitForSelector('#m347Dialog[open]');
   assert.match(await p.innerText('#m347Rows'), /B\. Braun VetCare/); // > 3.005,06 €
   const [dl347Pdf] = await Promise.all([p.waitForEvent('download'), p.click('#m347Pdf')]);
   assert.equal(dl347Pdf.suggestedFilename(), 'Modelo347_Gastos_2026.pdf');
   assert.equal(readFileSync(await dl347Pdf.path()).subarray(0, 5).toString('utf8'), '%PDF-');
-  const [dl347Xlsx] = await Promise.all([p.waitForEvent('download'), p.click('#m347Excel')]);
-  assert.equal(dl347Xlsx.suggestedFilename(), 'Modelo347_Gastos_2026.xlsx');
-  const x347 = readZipEntryNames(readFileSync(await dl347Xlsx.path()));
-  assert.ok(x347.sheetNames.includes('Modelo 347'));
-  assert.ok(x347.sheetNames.includes('Detalle facturas'));
+  const [dl347Csv] = await Promise.all([p.waitForEvent('download'), p.click('#m347Csv')]);
+  assert.equal(dl347Csv.suggestedFilename(), 'Modelo347_Gastos_2026.csv');
+  assert.match(readFileSync(await dl347Csv.path(), 'utf8'), /B\. Braun VetCare/);
   await p.click('#m347Dialog [data-close]');
 
-  // 8. Libro anual PDF y Excel con Configuración A (Autónomo IRPF + Sectores diferenciados)
-  const [dlPdfA] = await Promise.all([p.waitForEvent('download'), p.click('#annualPdf')]);
+  // 8. Libro de Gastos (diálogo unificado PDF y CSV) con Configuración A (Autónomo IRPF + Sectores diferenciados)
+  await p.click('#annualBookBtn');
+  await p.waitForSelector('#bookExportDialog[open]');
+  const [dlPdfA] = await Promise.all([p.waitForEvent('download'), p.click('#bookExportPdfBtn')]);
   assert.equal(dlPdfA.suggestedFilename(), 'Libro_Gastos_Anual_2026.pdf');
   const pdfTextA = pdfToText(await dlPdfA.path());
   if (pdfTextA) {
     assert.match(pdfTextA, /LIBRO REGISTRO ANUAL DE COMPRAS, GASTOS Y FACTURAS RECIBIDAS/);
     assert.match(pdfTextA, /Sectores diferenciados/);
   }
-  const [dlXlsxA] = await Promise.all([p.waitForEvent('download'), p.click('#annualExcel')]);
-  const xlsxA = readZipEntryNames(readFileSync(await dlXlsxA.path()));
-  assert.ok(xlsxA.sheetNames.includes('Resumen anual'));
-  assert.ok(xlsxA.sheetNames.some(n => /^Sector - Veterinaria/.test(n)));
-  assert.ok(xlsxA.sheetNames.includes('Bienes de inversión'));
+  await p.click('#annualBookBtn');
+  await p.waitForSelector('#bookExportDialog[open]');
+  const [dlCsvA] = await Promise.all([p.waitForEvent('download'), p.click('#bookExportCsvBtn')]);
+  assert.equal(dlCsvA.suggestedFilename(), 'Libro_Gastos_Anual_2026.csv');
+  const csvA = readFileSync(await dlCsvA.path(), 'utf8');
+  assert.match(csvA, /IVA deducible orient\./);
+  assert.match(csvA, /Autoclave|FV-26-1055/);
 
-  // 9. Verificar Modelo 347 equivalente en Facturación (Ingresos · Clave B)
+  // 9. Verificar Libro de Ingresos (PDF/CSV) y Modelo 347 (PDF/CSV) en Facturación
   await go('facturacion/Facturacion.html');
   await p.evaluate(() => document.fonts.ready);
+  assert.match(await p.innerText('#income-book-pdf-btn'), /Libro de Ingresos/);
+  await p.click('#income-book-pdf-btn');
+  await p.waitForSelector('#income-book-dialog[open]');
+  const [dlIncPdf] = await Promise.all([p.waitForEvent('download'), p.click('#income-book-download-pdf')]);
+  assert.equal(dlIncPdf.suggestedFilename(), 'Libro_Ingresos_Anual_2026.pdf');
+  assert.equal(readFileSync(await dlIncPdf.path()).subarray(0, 5).toString('utf8'), '%PDF-');
+  await p.click('#income-book-pdf-btn');
+  await p.waitForSelector('#income-book-dialog[open]');
+  const [dlIncCsv] = await Promise.all([p.waitForEvent('download'), p.click('#income-book-download-csv')]);
+  assert.equal(dlIncCsv.suggestedFilename(), 'Libro_Ingresos_Anual_2026.csv');
+  assert.match(readFileSync(await dlIncCsv.path(), 'utf8'), /Base imponible total;IVA repercutido total/);
+
   assert.ok(await p.isVisible('#open-347-btn'), 'Botón Modelo 347 visible en Facturación');
   await p.click('#open-347-btn');
   await p.waitForSelector('#m347-dialog[open]');
@@ -218,11 +247,26 @@ try {
   const [dlBill347Pdf] = await Promise.all([p.waitForEvent('download'), p.click('#m347-pdf-btn')]);
   assert.equal(dlBill347Pdf.suggestedFilename(), 'Modelo347_Ingresos_2026.pdf');
   assert.equal(readFileSync(await dlBill347Pdf.path()).subarray(0, 5).toString('utf8'), '%PDF-');
-  const [dlBill347Xlsx] = await Promise.all([p.waitForEvent('download'), p.click('#m347-excel-btn')]);
-  assert.equal(dlBill347Xlsx.suggestedFilename(), 'Modelo347_Ingresos_2026.xlsx');
+  const [dlBill347Csv] = await Promise.all([p.waitForEvent('download'), p.click('#m347-csv-btn')]);
+  assert.equal(dlBill347Csv.suggestedFilename(), 'Modelo347_Ingresos_2026.csv');
   await p.click('#close-347-btn');
 
-  // 10. Cambiar configuración de facturación a Sociedad mercantil (IS) + serie única mensual y comprobar libro anual
+  // 9b. Verificar Libro de Recetas (PDF/CSV) en Medicamentos -> Recetas
+  await go('medicamentos/Medicamentos.html?tab=recetas');
+  await p.evaluate(() => document.fonts.ready);
+  assert.match(await p.innerText('#rx-print-register-btn'), /Libro de Recetas/);
+  await p.click('#rx-print-register-btn');
+  await p.waitForSelector('#rx-book-dialog[open]');
+  const [dlRxPdf] = await Promise.all([p.waitForEvent('download'), p.click('#rx-book-pdf-btn')]);
+  assert.match(dlRxPdf.suggestedFilename(), /^Libro_Recetas_.*\.pdf$/);
+  assert.equal(readFileSync(await dlRxPdf.path()).subarray(0, 5).toString('utf8'), '%PDF-');
+  await p.click('#rx-print-register-btn');
+  await p.waitForSelector('#rx-book-dialog[open]');
+  const [dlRxCsv] = await Promise.all([p.waitForEvent('download'), p.click('#rx-book-csv-btn')]);
+  assert.match(dlRxCsv.suggestedFilename(), /^Libro_Recetas_.*\.csv$/);
+  assert.match(readFileSync(await dlRxCsv.path(), 'utf8'), /N\.º Receta;Fecha;Medicamento/);
+
+  // 10. Cambiar configuración de facturación a Sociedad mercantil (IS) + serie única mensual y comprobar Libro de Gastos CSV
   await go('configuracion-clinica/ConfiguracionClinica.html?tab=actividades');
   await p.selectOption('#cl-legal-form', 'Sociedad mercantil / S.L. / S.L.P. (Impuesto sobre Sociedades)');
   await p.click('#clinic-tab-billing');
@@ -235,13 +279,15 @@ try {
   await go('gastos/Gastos.html');
   assert.match(await p.innerText('#fiscalScope'), /Sociedad mercantil \(IS\)/);
   assert.match(await p.innerText('#taxModelsGrid'), /Resultado acumulado · IS/);
-  const [dlXlsxB] = await Promise.all([p.waitForEvent('download'), p.click('#annualExcel')]);
-  const xlsxB = readZipEntryNames(readFileSync(await dlXlsxB.path()));
-  assert.ok(!xlsxB.sheetNames.some(n => /^Sector -/.test(n)));
-  assert.match(xlsxB.textBlob, /RESUMEN MENSUAL/);
+  await p.click('#annualBookBtn');
+  await p.waitForSelector('#bookExportDialog[open]');
+  const [dlCsvB] = await Promise.all([p.waitForEvent('download'), p.click('#bookExportCsvBtn')]);
+  const csvB = readFileSync(await dlCsvB.path(), 'utf8');
+  assert.doesNotMatch(csvB, /IVA deducible orient\./);
+  assert.match(csvB, /Concepto de gasto/);
 
   assert.deepEqual(errors, [], 'Cero errores de consola');
-  console.log('OK Gastos + Facturación: pago/Caja, adjunto pantalla partida, tipos doc/ISP, duplicado, recurrentes, bienes plurianuales + amortizaciones trimestrales, tarjeta modelos fiscales y Modelo 347 (Gastos e Ingresos)');
+  console.log('OK Libros oficiales PDF/CSV (Gastos, Bienes de inversión, Ingresos, Recetas y Modelo 347) + Plantillas Gastos Recurrentes');
 } finally {
   await browser.close();
 }
