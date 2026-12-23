@@ -6648,13 +6648,13 @@ function consultationPdf(billing, notice) {
                       <p class="text-body-sm text-light-outline">Da de baja la estancia, pasa la jaula a limpieza e incorpora el importe directamente en <strong>5. Conceptos y cobro</strong> de esta consulta.</p>
                     </div>
                     <button type="button" id="vh-open-discharge" class="h-9 px-gutter-lg rounded bg-light-primary text-light-on-primary text-label-lg hover:bg-light-primary-container inline-flex items-center gap-1.5 shrink-0">
-                      <span class="material-symbols-outlined text-[18px]">logout</span><span>Dar de alta e incorporar</span>
+                      <span class="material-symbols-outlined text-[18px]">logout</span><span>Finalizar estancia e incorporar</span>
                     </button>
                   </div>
                   <form id="vh-discharge-form" hidden class="p-gutter-md rounded-md border border-light-primary/35 bg-light-secondary-container/15 space-y-gutter-md">
                     <div class="grid grid-cols-1 sm:grid-cols-3 gap-gutter-md">
                       <div>
-                        <label for="vh-dis-type" class="block text-label-sm text-light-outline mb-1">Motivo de baja</label>
+                        <label for="vh-dis-type" class="block text-label-sm text-light-outline mb-1">Motivo de salida</label>
                         <select id="vh-dis-type" class="w-full h-9 px-gutter-sm rounded bg-light-surface-container-lowest border border-light-outline-variant text-body-sm">
                           <option value="Alta médica">Alta médica</option>
                           <option value="Alta voluntaria">Alta voluntaria</option>
@@ -6673,7 +6673,7 @@ function consultationPdf(billing, notice) {
                       </div>
                     </div>
                     <div>
-                      <label for="vh-dis-note" class="block text-label-sm text-light-outline mb-1">Observaciones de alta / baja</label>
+                      <label for="vh-dis-note" class="block text-label-sm text-light-outline mb-1">Observaciones de salida</label>
                       <input id="vh-dis-note" type="text" placeholder="Ej. Alta estable con medicación oral y revisión en 48 h..." class="w-full h-9 px-gutter-md rounded bg-light-surface-container-lowest border border-light-outline-variant text-body-sm" />
                     </div>
                     <label class="flex items-center gap-2 text-body-sm text-light-on-surface">
@@ -6684,7 +6684,7 @@ function consultationPdf(billing, notice) {
                       <p id="vh-dis-preview" class="text-body-sm text-light-on-surface-variant"></p>
                       <div class="flex items-center gap-gutter-sm">
                         <button type="button" id="vh-dis-cancel" class="h-9 px-gutter-md rounded border border-light-outline-variant text-label-lg">Cancelar</button>
-                        <button type="submit" class="h-9 px-gutter-lg rounded bg-light-primary text-light-on-primary text-label-lg hover:bg-light-primary-container">Confirmar baja e incorporar</button>
+                        <button type="submit" class="h-9 px-gutter-lg rounded bg-light-primary text-light-on-primary text-label-lg hover:bg-light-primary-container">Confirmar salida e incorporar</button>
                       </div>
                     </div>
                   </form>`

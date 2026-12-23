@@ -576,12 +576,12 @@
       </div>
     </div>
 
-    <!-- Modal: Registrar alta / baja hospitalaria -->
+    <!-- Modal: Finalizar estancia hospitalaria -->
     <div id="discharge-modal" hidden class="modal-surface fixed inset-0 z-50 bg-light-on-surface/35 flex items-center justify-center p-gutter-lg">
       <div role="dialog" aria-modal="true" aria-labelledby="discharge-modal-title" class="w-full max-w-xl max-h-[90vh] flex flex-col bg-light-surface-container-lowest border border-light-outline-variant rounded-md overflow-hidden">
         <div class="px-gutter-xl py-gutter-md border-b border-light-outline-variant flex items-center justify-between shrink-0">
           <div>
-            <h2 id="discharge-modal-title" class="font-headline text-headline-md text-light-on-surface">Registrar alta / baja hospitalaria</h2>
+            <h2 id="discharge-modal-title" class="font-headline text-headline-md text-light-on-surface">Finalizar estancia hospitalaria</h2>
             <p id="dis-modal-sub" class="text-body-sm text-light-outline"></p>
           </div>
           <button type="button" id="close-discharge-btn" aria-label="Cerrar" class="w-8 h-8 rounded border border-light-outline-variant flex items-center justify-center hover:bg-light-surface-container-low"><span class="material-symbols-outlined text-[18px]">close</span></button>
@@ -589,7 +589,7 @@
         <form id="discharge-form" class="p-gutter-xl overflow-y-auto space-y-gutter-md">
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-gutter-md">
             <div>
-              <label for="dis-type" class="block text-label-md mb-1">Motivo de baja</label>
+              <label for="dis-type" class="block text-label-md mb-1">Motivo de salida</label>
               <select id="dis-type" class="w-full h-9 px-gutter-sm rounded bg-light-surface-container-low border border-light-outline-variant text-body-sm">
                 <option value="Alta médica">Alta médica</option>
                 <option value="Alta voluntaria">Alta voluntaria</option>
@@ -609,7 +609,7 @@
           </div>
 
           <fieldset id="dis-target-fieldset" class="space-y-gutter-xs p-gutter-md rounded border border-light-outline-variant bg-light-surface-container-low/40">
-            <legend class="text-label-md font-medium text-light-on-surface px-1">¿Dónde incorporar esta alta?</legend>
+            <legend class="text-label-md font-medium text-light-on-surface px-1">¿Dónde incorporar esta estancia?</legend>
             <label class="flex items-start gap-2 text-body-sm text-light-on-surface cursor-pointer">
               <input type="radio" name="dis-target" value="new_visit" checked class="mt-1" />
               <span><strong>Crear nueva Consulta / Visita (En consulta)</strong><span class="block text-label-sm text-light-outline">Abre el formulario completo en la 1ª pestaña para revisar datos, completar recetas y cobrar/facturar.</span></span>
@@ -628,7 +628,7 @@
           </fieldset>
 
           <div>
-            <label for="dis-note" class="block text-label-md mb-1">Observaciones de alta / baja</label>
+            <label for="dis-note" class="block text-label-md mb-1">Observaciones de salida</label>
             <input id="dis-note" type="text" placeholder="Ej. Alta estable con pauta oral y revisión en 48 h..." class="w-full h-9 px-gutter-md rounded bg-light-surface-container-low border border-light-outline-variant text-body-sm" />
           </div>
 
@@ -5036,8 +5036,8 @@
             <div class="space-y-1 text-body-sm border-t border-light-outline-variant pt-gutter-md">
               <p><span class="text-light-outline">Propietario:</span> <strong>${escHtml(owner.name)}</strong> <span class="font-mono text-label-sm text-light-outline">(${escHtml(owner.phone)})</span></p>
               <p><span class="text-light-outline">Ingreso:</span> <span class="font-mono text-label-md">${escHtml(stay.admittedAt)}</span> · ${escHtml(stay.vet)}</p>
-              ${stay.dischargedAt ? '<p><span class="text-light-outline">Alta / Baja:</span> <span class="font-mono text-label-md text-status-confirmed-fg">' + escHtml(stay.dischargedAt) + '</span></p>' : ''}
-              ${stay.dischargeNote ? '<p><span class="text-light-outline">Observaciones baja:</span> ' + escHtml(stay.dischargeNote) + '</p>' : ''}
+              ${stay.dischargedAt ? '<p><span class="text-light-outline">Salida:</span> <span class="font-mono text-label-md text-status-confirmed-fg">' + escHtml(stay.dischargedAt) + '</span></p>' : ''}
+              ${stay.dischargeNote ? '<p><span class="text-light-outline">Observaciones de salida:</span> ' + escHtml(stay.dischargeNote) + '</p>' : ''}
               ${billingSummary ? '<div class="pt-1.5 flex items-center justify-between gap-2 flex-wrap"><span class="inline-flex px-2 py-0.5 rounded-sm text-label-sm ' + billingSummary.cls + '">' + escHtml(billingSummary.label) + '</span>' + (billingSummary.visitId ? '<a href="../consulta-visita/ConsultaVisita.html?visitId=' + encodeURIComponent(billingSummary.visitId) + '" class="text-label-sm text-light-primary hover:underline inline-flex items-center gap-0.5"><span>Abrir consulta ' + escHtml(billingSummary.visitId) + '</span><span class="material-symbols-outlined text-[14px]">open_in_new</span></a>' : '') + '</div>' : ''}
               <p><span class="text-light-outline">Motivo:</span> ${escHtml(stay.reason)}</p>
               ${stay.fluidRate ? '<p><span class="text-light-outline">Fluidoterapia:</span> ' + escHtml(stay.fluidRate) + '</p>' : ''}
@@ -5102,7 +5102,7 @@
             ${!isDischarged ? `<div class="pt-gutter-md border-t border-light-outline-variant flex items-center gap-gutter-sm">
               <button type="button" id="discharge-stay-btn" class="flex-1 h-9 rounded bg-light-primary text-light-on-primary text-label-lg hover:bg-light-primary-container inline-flex items-center justify-center gap-1.5">
                 <span class="material-symbols-outlined text-[18px]">logout</span>
-                <span>Registrar alta / baja</span>
+                <span>Finalizar estancia</span>
               </button>
             </div>` : ''}
           `;
