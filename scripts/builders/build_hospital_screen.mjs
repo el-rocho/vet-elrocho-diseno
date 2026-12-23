@@ -88,7 +88,7 @@ ${renderHeader()}
                     <option value="Observación">En observación</option>
                     <option value="Ingresado">Ingresados</option>
                     <option value="Alta pendiente">Alta pendiente</option>
-                    <option value="Alta médica">Alta médica (histórico)</option>
+                    <option value="closed">Altas y bajas (histórico)</option>
                   </select>
                 </div>
                 <div class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md overflow-hidden">
@@ -261,6 +261,78 @@ ${renderHeader()}
       </div>
     </div>
 
+    <!-- Modal: Registrar alta / baja hospitalaria -->
+    <div id="discharge-modal" hidden class="modal-surface fixed inset-0 z-50 bg-light-on-surface/35 flex items-center justify-center p-gutter-lg">
+      <div role="dialog" aria-modal="true" aria-labelledby="discharge-modal-title" class="w-full max-w-xl max-h-[90vh] flex flex-col bg-light-surface-container-lowest border border-light-outline-variant rounded-md overflow-hidden">
+        <div class="px-gutter-xl py-gutter-md border-b border-light-outline-variant flex items-center justify-between shrink-0">
+          <div>
+            <h2 id="discharge-modal-title" class="font-headline text-headline-md text-light-on-surface">Registrar alta / baja hospitalaria</h2>
+            <p id="dis-modal-sub" class="text-body-sm text-light-outline"></p>
+          </div>
+          <button type="button" id="close-discharge-btn" aria-label="Cerrar" class="w-8 h-8 rounded border border-light-outline-variant flex items-center justify-center hover:bg-light-surface-container-low"><span class="material-symbols-outlined text-[18px]">close</span></button>
+        </div>
+        <form id="discharge-form" class="p-gutter-xl overflow-y-auto space-y-gutter-md">
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-gutter-md">
+            <div>
+              <label for="dis-type" class="block text-label-md mb-1">Motivo de baja</label>
+              <select id="dis-type" class="w-full h-9 px-gutter-sm rounded bg-light-surface-container-low border border-light-outline-variant text-body-sm">
+                <option value="Alta médica">Alta médica</option>
+                <option value="Alta voluntaria">Alta voluntaria</option>
+                <option value="Derivación">Derivación</option>
+                <option value="Fallecimiento">Fallecimiento</option>
+                <option value="Anulada">Anular ingreso erróneo (sin cargo)</option>
+              </select>
+            </div>
+            <div>
+              <label for="dis-days" class="block text-label-md mb-1">Días a imputar</label>
+              <input id="dis-days" type="number" min="0" step="1" value="1" class="w-full h-9 px-gutter-sm rounded bg-light-surface-container-low border border-light-outline-variant font-mono text-body-sm" />
+            </div>
+            <div>
+              <label for="dis-rate" class="block text-label-md mb-1">Tarifa diaria (€)</label>
+              <input id="dis-rate" type="number" min="0" step="0.5" value="58.00" class="w-full h-9 px-gutter-sm rounded bg-light-surface-container-low border border-light-outline-variant font-mono text-body-sm" />
+            </div>
+          </div>
+
+          <fieldset id="dis-target-fieldset" class="space-y-gutter-xs p-gutter-md rounded border border-light-outline-variant bg-light-surface-container-low/40">
+            <legend class="text-label-md font-medium text-light-on-surface px-1">¿Dónde incorporar esta alta?</legend>
+            <label class="flex items-start gap-2 text-body-sm text-light-on-surface cursor-pointer">
+              <input type="radio" name="dis-target" value="new_visit" checked class="mt-1" />
+              <span><strong>Crear nueva Consulta / Visita (En consulta)</strong><span class="block text-label-sm text-light-outline">Abre el formulario completo en la 1ª pestaña para revisar datos, completar recetas y cobrar/facturar.</span></span>
+            </label>
+            <label id="dis-existing-wrap" class="flex items-start gap-2 text-body-sm text-light-on-surface cursor-pointer">
+              <input type="radio" name="dis-target" value="existing_visit" id="dis-target-existing" class="mt-1" />
+              <span class="flex-1 min-w-0">
+                <strong>Incorporar a una consulta existente (no facturada)</strong>
+                <select id="dis-existing-visit" class="mt-1.5 w-full h-9 px-gutter-sm rounded bg-light-surface-container-lowest border border-light-outline-variant text-body-sm"></select>
+              </span>
+            </label>
+            <label class="flex items-start gap-2 text-body-sm text-light-on-surface cursor-pointer">
+              <input type="radio" name="dis-target" value="no_visit" class="mt-1" />
+              <span><strong>Cerrar estancia sin generar consulta</strong><span class="block text-label-sm text-light-outline">Útil si la hospitalización ya estaba incluida en otro servicio o sin cargo.</span></span>
+            </label>
+          </fieldset>
+
+          <div>
+            <label for="dis-note" class="block text-label-md mb-1">Observaciones de alta / baja</label>
+            <input id="dis-note" type="text" placeholder="Ej. Alta estable con pauta oral y revisión en 48 h..." class="w-full h-9 px-gutter-md rounded bg-light-surface-container-low border border-light-outline-variant text-body-sm" />
+          </div>
+
+          <label id="dis-summary-wrap" class="flex items-center gap-2 text-body-sm text-light-on-surface">
+            <input id="dis-append-summary" type="checkbox" checked class="rounded border-light-outline-variant" />
+            <span>Copiar resumen de estancia y pautas al tratamiento de la consulta</span>
+          </label>
+
+          <p id="dis-preview" class="text-label-md text-light-on-surface-variant p-gutter-sm rounded bg-light-surface-container-low border border-light-outline-variant"></p>
+          <p id="dis-error" hidden class="text-label-sm text-status-urgent-fg"></p>
+
+          <div class="flex justify-end gap-gutter-sm pt-gutter-sm border-t border-light-outline-variant">
+            <button type="button" id="cancel-discharge-btn" class="h-9 px-gutter-lg rounded border border-light-outline-variant text-label-lg">Cancelar</button>
+            <button type="submit" id="confirm-discharge-btn" class="h-9 px-gutter-lg rounded bg-light-primary text-light-on-primary text-label-lg hover:bg-light-primary-container">Confirmar y abrir consulta</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
 ${renderPetModalHtml()}
 ${renderCheckoutModalHtml()}
 ${renderPreviewModalHtml()}
@@ -296,18 +368,18 @@ ${renderCoreRuntimeJs()}
         const matchStay = (state.hospitalStays || []).find(s => s.id === initStayParam);
         if (matchStay) {
           selectedStayId = matchStay.id;
-          if (matchStay.status !== 'Alta médica' && matchStay.cageId) selectedCageId = matchStay.cageId;
+          if (!isHospitalStayClosed(matchStay.status) && matchStay.cageId) selectedCageId = matchStay.cageId;
           else activeTab = 'stays';
         }
       } else if (initCageParam && (state.hospitalCages || []).some(c => c.id === initCageParam)) {
         selectedCageId = initCageParam;
       } else if (initPetParam) {
-        const matchStay = (state.hospitalStays || []).find(s => s.petId === initPetParam && s.status !== 'Alta médica');
+        const matchStay = (state.hospitalStays || []).find(s => s.petId === initPetParam && !isHospitalStayClosed(s.status));
         if (matchStay) { selectedStayId = matchStay.id; selectedCageId = matchStay.cageId; }
       }
 
       function getActiveStayForCage(cageId) {
-        return (state.hospitalStays || []).find(s => s.cageId === cageId && s.status !== 'Alta médica') || null;
+        return (state.hospitalStays || []).find(s => s.cageId === cageId && !isHospitalStayClosed(s.status)) || null;
       }
 
       function syncCageStatuses() {
@@ -319,10 +391,7 @@ ${renderCoreRuntimeJs()}
       }
 
       function stayBadgeCls(status) {
-        if (status === 'Crítico') return 'bg-light-error-container text-light-on-error-container';
-        if (status === 'Observación') return 'bg-status-waiting-bg text-status-waiting-fg';
-        if (status === 'Alta pendiente' || status === 'Alta médica') return 'bg-status-confirmed-bg text-status-confirmed-fg';
-        return 'bg-status-consulting-bg text-status-consulting-fg';
+        return hospitalStayPillClass(status);
       }
 
       function cageBadgeCls(status) {
@@ -349,7 +418,7 @@ ${renderCoreRuntimeJs()}
       function renderKpis() {
         syncCageStatuses();
         const cages = state.hospitalCages || [];
-        const activeStays = (state.hospitalStays || []).filter(s => s.status !== 'Alta médica');
+        const activeStays = (state.hospitalStays || []).filter(s => !isHospitalStayClosed(s.status));
         const occupied = cages.filter(c => c.status === 'Ocupada').length;
         const available = cages.filter(c => c.status === 'Disponible').length;
         const cleaningMaint = cages.filter(c => c.status === 'Limpieza / Desinfección' || c.status === 'Mantenimiento').length;
@@ -491,8 +560,9 @@ ${renderCoreRuntimeJs()}
         const q = document.getElementById('stay-search-input').value.trim().toLowerCase();
         const stf = document.getElementById('stay-status-filter').value;
         const rows = (state.hospitalStays || []).filter(s => {
-          if (stf === 'active' && s.status === 'Alta médica') return false;
-          if (stf !== 'active' && stf !== 'all' && s.status !== stf) return false;
+          if (stf === 'active' && isHospitalStayClosed(s.status)) return false;
+          if (stf === 'closed' && !isHospitalStayClosed(s.status)) return false;
+          if (stf !== 'active' && stf !== 'closed' && stf !== 'all' && s.status !== stf) return false;
           if (!q) return true;
           const pet = getPetById(s.petId);
           const owner = getClientById(s.clientId);
@@ -532,7 +602,7 @@ ${renderCoreRuntimeJs()}
           btn.addEventListener('click', () => {
             selectedStayId = btn.dataset.sid;
             const st = state.hospitalStays.find(x => x.id === selectedStayId);
-            if (st && st.status !== 'Alta médica') selectedCageId = st.cageId;
+            if (st && !isHospitalStayClosed(st.status)) selectedCageId = st.cageId;
             renderStaysTable();
             renderDetailPanel();
           });
@@ -549,7 +619,8 @@ ${renderCoreRuntimeJs()}
           const pet = getPetById(stay.petId);
           const owner = getClientById(stay.clientId);
           const cage = (state.hospitalCages || []).find(c => c.id === stay.cageId);
-          const isDischarged = stay.status === 'Alta médica';
+          const isDischarged = isHospitalStayClosed(stay.status);
+          const billingSummary = isDischarged ? getHospitalStayBillingSummary(stay) : null;
           const availCages = (state.hospitalCages || []).filter(c => c.status === 'Disponible' || c.id === stay.cageId);
 
           panel.innerHTML = \`
@@ -590,7 +661,9 @@ ${renderCoreRuntimeJs()}
             <div class="space-y-1 text-body-sm border-t border-light-outline-variant pt-gutter-md">
               <p><span class="text-light-outline">Propietario:</span> <strong>\${escHtml(owner.name)}</strong> <span class="font-mono text-label-sm text-light-outline">(\${escHtml(owner.phone)})</span></p>
               <p><span class="text-light-outline">Ingreso:</span> <span class="font-mono text-label-md">\${escHtml(stay.admittedAt)}</span> · \${escHtml(stay.vet)}</p>
-              \${stay.dischargedAt ? '<p><span class="text-light-outline">Alta:</span> <span class="font-mono text-label-md text-status-confirmed-fg">' + escHtml(stay.dischargedAt) + '</span></p>' : ''}
+              \${stay.dischargedAt ? '<p><span class="text-light-outline">Alta / Baja:</span> <span class="font-mono text-label-md text-status-confirmed-fg">' + escHtml(stay.dischargedAt) + '</span></p>' : ''}
+              \${stay.dischargeNote ? '<p><span class="text-light-outline">Observaciones baja:</span> ' + escHtml(stay.dischargeNote) + '</p>' : ''}
+              \${billingSummary ? '<div class="pt-1.5 flex items-center justify-between gap-2 flex-wrap"><span class="inline-flex px-2 py-0.5 rounded-sm text-label-sm ' + billingSummary.cls + '">' + escHtml(billingSummary.label) + '</span>' + (billingSummary.visitId ? '<a href="../consulta-visita/ConsultaVisita.html?visitId=' + encodeURIComponent(billingSummary.visitId) + '" class="text-label-sm text-light-primary hover:underline inline-flex items-center gap-0.5"><span>Abrir consulta ' + escHtml(billingSummary.visitId) + '</span><span class="material-symbols-outlined text-[14px]">open_in_new</span></a>' : '') + '</div>' : ''}
               <p><span class="text-light-outline">Motivo:</span> \${escHtml(stay.reason)}</p>
               \${stay.fluidRate ? '<p><span class="text-light-outline">Fluidoterapia:</span> ' + escHtml(stay.fluidRate) + '</p>' : ''}
               \${stay.dietPlan ? '<p><span class="text-light-outline">Dieta:</span> ' + escHtml(stay.dietPlan) + '</p>' : ''}
@@ -654,7 +727,7 @@ ${renderCoreRuntimeJs()}
             \${!isDischarged ? \`<div class="pt-gutter-md border-t border-light-outline-variant flex items-center gap-gutter-sm">
               <button type="button" id="discharge-stay-btn" class="flex-1 h-9 rounded bg-light-primary text-light-on-primary text-label-lg hover:bg-light-primary-container inline-flex items-center justify-center gap-1.5">
                 <span class="material-symbols-outlined text-[18px]">logout</span>
-                <span>Registrar alta médica</span>
+                <span>Registrar alta / baja</span>
               </button>
             </div>\` : ''}
           \`;
@@ -738,59 +811,7 @@ ${renderCoreRuntimeJs()}
             renderAll();
           });
           document.getElementById('discharge-stay-btn')?.addEventListener('click', () => {
-            const nowT = new Date().toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' });
-            stay.status = 'Alta médica';
-            stay.dischargedAt = '17 dic 2026 · ' + nowT;
-            if (cage) cage.status = 'Limpieza / Desinfección';
-            // Registrar alta en el historial clínico
-            if (pet) {
-              state.visits = state.visits || [];
-              const dischargeVisitId = nextClinicalId('visits', 'V-HOSP-', 999);
-              const draftId = 'draft-' + dischargeVisitId;
-              state.visits.unshift({
-                id: dischargeVisitId,
-                petId: pet.id,
-                clientId: stay.clientId,
-                date: '17 dic 2026',
-                time: nowT,
-                vet: stay.vet,
-                type: 'Hospitalización',
-                reason: 'Alta de hospitalización (' + stay.id + ') · ' + stay.reason,
-                status: 'Finalizada',
-                billingStatus: 'Borrador',
-                invoiceId: draftId,
-                anamnesis: 'Estancia hospitalaria en jaula ' + (cage ? cage.code : '—') + '. Fluidoterapia: ' + (stay.fluidRate || '—') + '.',
-                exploration: (stay.vitalsLog && stay.vitalsLog[0]) ? stay.vitalsLog[0].note : '',
-                diagnosis: stay.reason,
-                treatment: 'Pautas administradas: ' + (stay.treatments || []).filter(t => t.done).length + '/' + (stay.treatments || []).length + '. Dieta: ' + (stay.dietPlan || '—'),
-                prescriptions: [],
-                attachments: [],
-                concepts: [{id:dischargeVisitId+'-1',kind:'Servicio',name:'Estancia hospitalización · ' + stay.id + ' (' + (cage ? cage.code : '') + ')',qty:1,unitPrice:Number(stay.estimatedDailyRate)||58,iva:21}],
-                total:Number(stay.estimatedDailyRate)||58,
-                vitals: { weight: pet.weight || '', temp: stay.vitalsLog?.[0]?.temp || '', fc: stay.vitalsLog?.[0]?.hr || '', fr: stay.vitalsLog?.[0]?.rr || '', trc: '', mucosas: '' },
-              });
-              // Crear borrador en facturación
-              state.invoices.unshift({
-                id: draftId,
-                visitId: dischargeVisitId,
-                activityId: 'vet',
-                isDraft: true,
-                documentType: 'Borrador',
-                date: '17 dic 2026',
-                origin: 'Hospitalización · ' + dischargeVisitId,
-                ownerClientId: stay.clientId,
-                payerClientId: stay.clientId,
-                petId: pet.id,
-                petLabel: pet.name + ' (' + pet.species + ')',
-                status: 'Borrador',
-                method: '—',
-                paidAmount: 0,
-                items: [{ desc: 'Estancia hospitalización · ' + stay.id + ' (' + (cage ? cage.code : '') + ')', qty: 1, unitPrice: Number(stay.estimatedDailyRate) || 58, iva: 21 }],
-              });
-            }
-            saveState(state);
-            renderAll();
-            if (window.showGlobalToast) window.showGlobalToast('Alta registrada para ' + (pet ? pet.name : 'el paciente') + '. Jaula ' + (cage ? cage.code : '') + ' pasada a limpieza y borrador creado en Facturación.');
+            openDischargeModal(stay);
           });
           return;
         }
@@ -1020,7 +1041,7 @@ ${renderCoreRuntimeJs()}
 
       function renderAdmPetMatches(q) {
         const term = (q || '').trim().toLowerCase();
-        const activePetIds = new Set((state.hospitalStays || []).filter(s => s.status !== 'Alta médica').map(s => s.petId));
+        const activePetIds = new Set((state.hospitalStays || []).filter(s => !isHospitalStayClosed(s.status)).map(s => s.petId));
         const list = state.pets.filter(p => !activePetIds.has(p.id));
         const hits = (term ? list.filter(p => {
           const owner = getClientById(p.clientId);
@@ -1044,6 +1065,7 @@ ${renderCoreRuntimeJs()}
             const owner = getClientById(p.clientId);
             admPetId.value = p.id;
             admPetSearch.value = p.name + ' (' + p.species + ' · ' + owner.name + ')';
+            document.getElementById('adm-rate').value = getDefaultHospitalDailyRate(p.clientId).toFixed(2);
             admPetResults.hidden = true;
           });
         });
@@ -1091,34 +1113,145 @@ ${renderCoreRuntimeJs()}
         if (!pet) { err.textContent = 'Selecciona un paciente de la lista desplegable.'; err.hidden = false; return; }
         if (!cage) { err.textContent = 'No hay ninguna jaula disponible seleccionada.'; err.hidden = false; return; }
         err.hidden = true;
+        try {
+          const created = createHospitalAdmission({
+            petId: pet.id,
+            cageId: cage.id,
+            vet: document.getElementById('adm-vet').value,
+            status: document.getElementById('adm-status').value,
+            reason: document.getElementById('adm-reason').value,
+            fluidRate: document.getElementById('adm-fluid').value,
+            dietPlan: document.getElementById('adm-diet').value,
+            estimatedDailyRate: parseFloat(document.getElementById('adm-rate').value),
+          });
+          selectedCageId = cage.id;
+          selectedStayId = created.id;
+          closeAdmModal();
+          renderAll();
+          if (window.showGlobalToast) window.showGlobalToast('Ingreso ' + created.id + ' registrado en ' + cage.code + ' para ' + pet.name + '.');
+        } catch (ex) {
+          err.textContent = ex.message || 'No se pudo registrar el ingreso.';
+          err.hidden = false;
+        }
+      });
 
-        const nowT = new Date().toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' });
-        const stayId = 'H-2026-' + String(state.nextHospitalSeq++).padStart(4, '0');
-        const created = {
-          id: stayId,
-          cageId: cage.id,
-          petId: pet.id,
-          clientId: pet.clientId,
-          vet: document.getElementById('adm-vet').value,
-          admittedAt: '17 dic 2026 · ' + nowT,
-          expectedDischarge: '18 dic 2026',
-          dischargedAt: '',
-          status: document.getElementById('adm-status').value,
-          reason: document.getElementById('adm-reason').value.trim(),
-          fluidRate: document.getElementById('adm-fluid').value.trim(),
-          dietPlan: document.getElementById('adm-diet').value.trim(),
-          estimatedDailyRate: parseFloat(document.getElementById('adm-rate').value) || 58,
-          treatments: [],
-          vitalsLog: [{ time: nowT, temp: '', hr: '', rr: '', weight: pet.weight ? String(pet.weight).replace('.', ',') : '', note: 'Ingreso registrado en jaula ' + cage.code + '.', by: (state.clinic?.activeUser?.name) || 'Dra. Marta Gómez' }],
-        };
-        cage.status = 'Ocupada';
-        state.hospitalStays.unshift(created);
-        selectedCageId = cage.id;
-        selectedStayId = created.id;
-        saveState(state);
-        closeAdmModal();
-        renderAll();
-        if (window.showGlobalToast) window.showGlobalToast('Ingreso ' + stayId + ' registrado en ' + cage.code + ' para ' + pet.name + '.');
+      // --- Modal: Registrar alta / baja ---
+      const disModal = document.getElementById('discharge-modal');
+      let dischargeTargetStay = null;
+
+      function updateDischargeModalUi() {
+        const typeVal = document.getElementById('dis-type').value;
+        const isVoid = typeVal === 'Anulada';
+        const daysInp = document.getElementById('dis-days');
+        const rateInp = document.getElementById('dis-rate');
+        const targetFs = document.getElementById('dis-target-fieldset');
+        const sumWrap = document.getElementById('dis-summary-wrap');
+        const preview = document.getElementById('dis-preview');
+        const submitBtn = document.getElementById('confirm-discharge-btn');
+        const chosenTarget = document.querySelector('input[name="dis-target"]:checked')?.value || 'new_visit';
+
+        daysInp.disabled = isVoid;
+        rateInp.disabled = isVoid;
+        targetFs.hidden = isVoid;
+        sumWrap.hidden = isVoid || chosenTarget !== 'existing_visit';
+        document.getElementById('dis-existing-visit').disabled = isVoid || chosenTarget !== 'existing_visit';
+
+        if (isVoid) {
+          preview.textContent = 'Se anulará el ingreso sin cargo y la jaula volverá a Disponible.';
+          submitBtn.textContent = 'Anular ingreso';
+          return;
+        }
+        const d = Math.max(0, Number(daysInp.value) || 0);
+        const r = Math.max(0, Number(rateInp.value) || 0);
+        if (chosenTarget === 'no_visit') {
+          preview.textContent = 'La estancia se cerrará sin crear ni modificar consultas (la jaula pasará a limpieza).';
+          submitBtn.textContent = 'Confirmar cierre';
+        } else {
+          const destText = chosenTarget === 'existing_visit'
+            ? 'la consulta seleccionada'
+            : 'una nueva Consulta / Visita (En consulta)';
+          preview.innerHTML = d > 0
+            ? 'Se abrirá <strong>' + destText + '</strong> con <strong class="font-mono">' + d + ' × ' + fmtEuro(r) + ' = ' + fmtEuro(d * r) + '</strong> en Conceptos y cobro.'
+            : 'Se abrirá <strong>' + destText + '</strong> sin añadir cargo de estancia.';
+          submitBtn.textContent = 'Confirmar y abrir consulta';
+        }
+      }
+
+      function openDischargeModal(stay) {
+        dischargeTargetStay = stay;
+        const pet = getPetById(stay.petId);
+        const cage = (state.hospitalCages || []).find(c => c.id === stay.cageId);
+        document.getElementById('dis-modal-sub').textContent = (pet ? pet.name : 'Paciente') + ' · ' + stay.id + (cage ? ' · Jaula ' + cage.code : '');
+        document.getElementById('dis-type').value = 'Alta médica';
+        document.getElementById('dis-days').value = String(estimateHospitalStayDays(stay));
+        document.getElementById('dis-rate').value = (Number(stay.estimatedDailyRate) || getDefaultHospitalDailyRate(stay.clientId)).toFixed(2);
+        document.getElementById('dis-note').value = '';
+        document.getElementById('dis-append-summary').checked = true;
+        document.getElementById('dis-error').hidden = true;
+
+        const eligible = getEligibleVisitsForHospitalDischarge(stay.petId);
+        const sel = document.getElementById('dis-existing-visit');
+        const exRadio = document.getElementById('dis-target-existing');
+        const exWrap = document.getElementById('dis-existing-wrap');
+        if (eligible.length) {
+          sel.innerHTML = eligible.map(v => '<option value="' + v.id + '">' + escHtml(v.id + ' · ' + v.date + ' · ' + (v.status || 'En consulta') + ' · ' + (v.reason || v.type || 'Consulta')) + '</option>').join('');
+          exRadio.disabled = false;
+          exWrap.classList.remove('opacity-50');
+          // Si tiene una consulta abierta (En consulta), sugerir incorporarla; si no, nueva consulta
+          const hasOpen = eligible[0].status !== 'Finalizada';
+          document.querySelector('input[name="dis-target"][value="' + (hasOpen ? 'existing_visit' : 'new_visit') + '"]').checked = true;
+        } else {
+          sel.innerHTML = '<option value="">No hay consultas editables para este paciente</option>';
+          exRadio.disabled = true;
+          exWrap.classList.add('opacity-50');
+          document.querySelector('input[name="dis-target"][value="new_visit"]').checked = true;
+        }
+        updateDischargeModalUi();
+        disModal.hidden = false;
+      }
+
+      const closeDisModal = () => { disModal.hidden = true; dischargeTargetStay = null; };
+      document.getElementById('close-discharge-btn').addEventListener('click', closeDisModal);
+      document.getElementById('cancel-discharge-btn').addEventListener('click', closeDisModal);
+      document.getElementById('dis-type').addEventListener('change', updateDischargeModalUi);
+      document.getElementById('dis-days').addEventListener('input', updateDischargeModalUi);
+      document.getElementById('dis-rate').addEventListener('input', updateDischargeModalUi);
+      document.querySelectorAll('input[name="dis-target"]').forEach(r => r.addEventListener('change', updateDischargeModalUi));
+
+      document.getElementById('discharge-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        if (!dischargeTargetStay) return;
+        const err = document.getElementById('dis-error');
+        err.hidden = true;
+        const disTypeVal = document.getElementById('dis-type').value;
+        const targetMode = disTypeVal === 'Anulada'
+          ? 'no_visit'
+          : (document.querySelector('input[name="dis-target"]:checked')?.value || 'new_visit');
+        try {
+          const res = dischargeHospitalStay(dischargeTargetStay, {
+            dischargeType: disTypeVal,
+            days: Number(document.getElementById('dis-days').value) || 0,
+            dailyRate: Number(document.getElementById('dis-rate').value) || 0,
+            targetMode,
+            targetVisitId: document.getElementById('dis-existing-visit').value,
+            appendSummary: document.getElementById('dis-append-summary').checked,
+            note: document.getElementById('dis-note').value,
+          });
+          closeDisModal();
+          if (res.visit) {
+            window.location.href = '../consulta-visita/ConsultaVisita.html?visitId=' + encodeURIComponent(res.visit.id);
+            return;
+          }
+          renderAll();
+          if (window.showGlobalToast) {
+            window.showGlobalToast(res.stay.status === 'Anulada'
+              ? 'Ingreso ' + res.stay.id + ' anulado sin cargo.'
+              : res.stay.status + ' registrada para ' + res.stay.id + '.');
+          }
+        } catch (ex) {
+          err.textContent = ex.message || 'No se pudo completar la operación.';
+          err.hidden = false;
+        }
       });
 
       document.getElementById('cage-status-filter').addEventListener('change', renderCagesGrid);

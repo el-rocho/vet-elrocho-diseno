@@ -193,7 +193,7 @@ ${renderCoreRuntimeJs()}
       function getStaffActivityCounts(st) {
         const aptsToday = (state.appointments || []).filter(a => a.vet === st.name && a.date === '2026-12-17' && a.status !== 'Cancelada').length;
         const pendingTasks = (state.tasks || []).filter(t => (t.staffId === st.id || t.staffName === st.name) && t.status !== 'Completada').length;
-        const activeStays = (state.hospitalStays || []).filter(s => s.vet === st.name && s.status !== 'Alta médica').length;
+        const activeStays = (state.hospitalStays || []).filter(s => s.vet === st.name && !isHospitalStayClosed(s.status)).length;
         const totalHistory = (state.appointments || []).filter(a => a.vet === st.name).length
           + (state.visits || []).filter(v => v.vet === st.name).length
           + (state.tasks || []).filter(t => t.staffId === st.id || t.staffName === st.name).length

@@ -1,5 +1,11 @@
 # Registro de Decisiones de Diseño y Plan de Evolución — VetElRocho
 
+## Hospitalización integrada en Consulta / Visita y flujo de alta/baja · 23 dic 2026
+
+- **Nueva pestaña `4. Hospitalización` en `Consulta / Visita`** (antes de **`5. Conceptos y cobro`**): permite registrar nuevos ingresos en jaula disponible (con tarifa protectora automática), gestionar estado clínico, traslados, pautas y constantes de un ingreso activo, y **dar de alta / baja incorporando la estancia directamente a la consulta actual** (añadiendo la línea de estancia a `5. Conceptos y cobro` y sincronizando su borrador sin duplicar documentos).
+- **Modal de alta / baja en `Hospitalización` (`Registrar alta / baja`):** sustituye el cierre en un clic por una confirmación guiada con motivo de baja (`Alta médica`, `Alta voluntaria`, `Derivación`, `Fallecimiento` o `Anulada` sin cargo), días a imputar (calculados y editables, permitiendo `0` si va incluida) y destino: **crear nueva `Consulta / Visita` en estado `En consulta`**, **incorporar a una consulta existente no facturada** del paciente, o **cerrar estancia sin generar consulta**. Al elegir nueva o existente, redirige automáticamente a `Consulta / Visita` en la **primera pestaña (`1. Anamnesis y constantes`)** para revisar todo el formulario antes de finalizar, cobrar o facturar.
+- **Vista de `Hospitalización` ligera en lo económico:** las estancias cerradas muestran únicamente una etiqueta compacta de estado documental (`En consulta · Borrador`, `Facturada · ...`, `Sin cargo / Incluida` o `Anulada · sin cargo`) con enlace discreto a la consulta vinculada (`dischargeVisitId`), reservando el tablero para control general de jaulas, limpieza y seguimiento de sala.
+
 ## Consulta / Visita · separación automática por actividad económica y cobro unificado · 23 dic 2026
 
 - **Entrada unificada en `Consulta / Visita → Conceptos y cobro`:** el veterinario puede registrar en una sola pantalla servicios clínicos, medicamentos CIMAVet (10 % IVA), material clínico, productos de tienda y servicios de peluquería sin cambiar de módulo.

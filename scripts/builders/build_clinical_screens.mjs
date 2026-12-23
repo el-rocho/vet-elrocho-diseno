@@ -1895,13 +1895,14 @@ ${renderHeader()}
           </div>
 
           <div class="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_340px] gap-gutter-xl items-start">
-            <!-- Panel principal con 4 pestañas -->
+            <!-- Panel principal con 5 pestañas -->
             <section class="min-w-0 bg-light-surface-container-lowest border border-light-outline-variant rounded-md overflow-hidden">
               <div role="tablist" aria-label="Secciones de Consulta / Visita" class="flex flex-wrap border-b border-light-outline-variant px-gutter-lg pt-gutter-sm gap-gutter-md bg-light-surface-container-low/40">
                 <button type="button" data-vtab="anamnesis" class="vtab-btn pb-gutter-sm border-b-2 border-light-primary text-light-primary text-label-lg">1. Anamnesis y constantes</button>
                 <button type="button" data-vtab="diagnosis" class="vtab-btn pb-gutter-sm border-b-2 border-transparent text-light-on-surface-variant hover:text-light-on-surface text-label-lg">2. Diagnóstico y tratamiento</button>
                 <button type="button" data-vtab="tests" class="vtab-btn pb-gutter-sm border-b-2 border-transparent text-light-on-surface-variant hover:text-light-on-surface text-label-lg">3. Pruebas y adjuntos (<span id="tab-tests-count">3</span>)</button>
-                <button type="button" data-vtab="billing" class="vtab-btn pb-gutter-sm border-b-2 border-transparent text-light-on-surface-variant hover:text-light-on-surface text-label-lg">4. Conceptos y cobro (<span id="tab-concepts-count">4</span>)</button>
+                <button type="button" data-vtab="hospital" class="vtab-btn pb-gutter-sm border-b-2 border-transparent text-light-on-surface-variant hover:text-light-on-surface text-label-lg inline-flex items-center gap-1.5"><span>4. Hospitalización</span><span id="tab-hosp-badge" hidden class="px-1.5 py-0.5 rounded-sm text-[10px] font-semibold"></span></button>
+                <button type="button" data-vtab="billing" class="vtab-btn pb-gutter-sm border-b-2 border-transparent text-light-on-surface-variant hover:text-light-on-surface text-label-lg">5. Conceptos y cobro (<span id="tab-concepts-count">4</span>)</button>
               </div>
 
               <!-- Pestaña 1: Anamnesis y constantes (guardado automático) -->
@@ -1982,7 +1983,10 @@ ${renderHeader()}
                 <div id="visit-tests-list" class="divide-y divide-light-outline-variant border border-light-outline-variant rounded-md overflow-hidden"></div>
               </div>
 
-              <!-- Pestaña 4: Conceptos y cobro -->
+              <!-- Pestaña 4: Hospitalización (ingreso, seguimiento y alta vinculada a esta consulta) -->
+              <div id="panel-hospital" hidden class="vtab-panel p-gutter-xl space-y-gutter-lg"></div>
+
+              <!-- Pestaña 5: Conceptos y cobro -->
               <div id="panel-billing" hidden class="vtab-panel p-gutter-xl space-y-gutter-lg">
                 <!-- Cliente pagador (puede ser distinto al propietario) + Modo de facturación -->
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-gutter-md p-gutter-md rounded bg-light-surface-container-low border border-light-outline-variant">
@@ -2980,6 +2984,7 @@ ${consultationPdf.toString()}
         saveState(state);
         syncVisitHeaderAndSide();
         renderFollowupCard();
+        renderHospitalTab();
       });
 
       function markVisitCompleted() {
@@ -3192,7 +3197,7 @@ ${consultationPdf.toString()}
         const blocks = drafts.visitBlocks(visit);
         const issuable = blocks.filter(b => b.canIssue && b.doc).map(b => b.doc);
         if (!issuable.length) return;
-        drafts.issueMany(issuable, () => { syncVisitHeaderAndSide(); renderConcepts(); });
+        drafts.issueMany(issuable, () => { syncVisitHeaderAndSide(); renderConcepts(); renderHospitalTab(); });
       };
       document.getElementById('side-checkout-btn').onclick = () => {
         const blocks = drafts.visitBlocks(visit);
@@ -3661,12 +3666,402 @@ ${consultationPdf.toString()}
       fillFollowupVetOptions(visit.vet);
       renderFollowupCard();
 
+      function renderHospitalTab() {
+        const panel = document.getElementById('panel-hospital');
+        const tabBadge = document.getElementById('tab-hosp-badge');
+        if (!panel) return;
+        const activeInfo = getActiveHospitalStayForPet(visit.petId);
+        const linkedStay = (state.hospitalStays || []).find(s => s.dischargeVisitId === visit.id) || null;
+        const visitLocked = drafts.locked(visit);
+
+        if (tabBadge) {
+          if (activeInfo) {
+            tabBadge.hidden = false;
+            tabBadge.textContent = 'Activa';
+            tabBadge.className = 'px-1.5 py-0.5 rounded-sm text-[10px] font-semibold ' + hospitalStayPillClass(activeInfo.stay.status);
+          } else if (linkedStay) {
+            tabBadge.hidden = false;
+            tabBadge.textContent = linkedStay.status;
+            tabBadge.className = 'px-1.5 py-0.5 rounded-sm text-[10px] font-semibold ' + hospitalStayPillClass(linkedStay.status);
+          } else {
+            tabBadge.hidden = true;
+          }
+        }
+
+        if (activeInfo) {
+          const stay = activeInfo.stay;
+          const cage = activeInfo.cage;
+          const pet = getPetById(visit.petId);
+          const availCages = (state.hospitalCages || []).filter(c => c.status === 'Disponible' || c.id === stay.cageId);
+          const suggestedDays = estimateHospitalStayDays(stay);
+          const dailyRate = Number(stay.estimatedDailyRate) || getDefaultHospitalDailyRate(visit.clientId);
+
+          panel.innerHTML = \`
+            <div class="p-gutter-md rounded-md border border-light-outline-variant bg-light-surface-container-low/50 flex flex-wrap items-start justify-between gap-gutter-md">
+              <div class="space-y-1 min-w-0">
+                <div class="flex items-center gap-2 flex-wrap">
+                  <span class="px-2 py-0.5 rounded-sm text-label-sm font-semibold \${hospitalStayPillClass(stay.status)}">\${escHtml(stay.status)}</span>
+                  <h2 class="font-headline text-title-md text-light-on-surface">Ingreso activo · \${escHtml(stay.id)}</h2>
+                  <span class="font-mono text-label-md text-light-outline">Jaula \${escHtml(cage ? cage.code : '—')}</span>
+                </div>
+                <p class="text-body-sm text-light-on-surface-variant">Ingreso: <span class="font-mono">\${escHtml(stay.admittedAt)}</span> · \${escHtml(stay.vet)} · Tarifa: <strong class="font-mono">\${fmtEuro(dailyRate)}/día</strong></p>
+                <p class="text-body-sm text-light-on-surface"><strong>Motivo:</strong> \${escHtml(stay.reason)}</p>
+                \${stay.fluidRate ? '<p class="text-label-md text-light-on-surface-variant"><strong>Fluidoterapia:</strong> ' + escHtml(stay.fluidRate) + '</p>' : ''}
+                \${stay.dietPlan ? '<p class="text-label-md text-light-on-surface-variant"><strong>Dieta:</strong> ' + escHtml(stay.dietPlan) + '</p>' : ''}
+              </div>
+              <a href="../hospitalizacion/Hospitalizacion.html?stayId=\${encodeURIComponent(stay.id)}" class="h-8 px-gutter-md rounded border border-light-outline-variant bg-light-surface-container-lowest text-label-md text-light-primary hover:bg-light-surface-container-low inline-flex items-center gap-1 shrink-0">
+                <span class="material-symbols-outlined text-[16px]">local_hospital</span><span>Ver en Hospitalización</span>
+              </a>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
+              <div>
+                <label for="vh-status" class="block text-label-sm text-light-outline mb-1">Estado clínico en jaula</label>
+                <select id="vh-status" class="w-full h-9 px-gutter-md rounded bg-light-surface-container-low border border-light-outline-variant text-body-sm">
+                  \${['Ingresado', 'Observación', 'Crítico', 'Alta pendiente'].map(st => '<option value="' + st + '" ' + (stay.status === st ? 'selected' : '') + '>' + st + '</option>').join('')}
+                </select>
+              </div>
+              <div>
+                <label for="vh-cage" class="block text-label-sm text-light-outline mb-1">Jaula asignada</label>
+                <select id="vh-cage" class="w-full h-9 px-gutter-md rounded bg-light-surface-container-low border border-light-outline-variant text-body-sm font-mono">
+                  \${availCages.map(c => '<option value="' + c.id + '" ' + (c.id === stay.cageId ? 'selected' : '') + '>' + escHtml(c.code + ' · ' + c.name) + '</option>').join('')}
+                </select>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-gutter-lg">
+              <!-- Pautas -->
+              <div class="space-y-gutter-sm border border-light-outline-variant rounded-md p-gutter-md">
+                <div class="flex items-center justify-between gap-2">
+                  <h3 class="text-title-md text-light-on-surface">Pautas y cuidados</h3>
+                  <button type="button" id="vh-toggle-tr" class="text-label-sm text-light-primary hover:underline">+ Añadir pauta</button>
+                </div>
+                <form id="vh-tr-form" hidden class="p-gutter-sm rounded bg-light-surface-container-low border border-light-outline-variant space-y-1.5">
+                  <div class="grid grid-cols-3 gap-1.5">
+                    <input id="vh-tr-time" type="time" value="18:00" required class="h-8 px-1.5 rounded bg-light-surface-container-lowest border border-light-outline-variant font-mono text-label-sm" />
+                    <input id="vh-tr-label" type="text" required placeholder="Fármaco o cuidado" class="col-span-2 h-8 px-2 rounded bg-light-surface-container-lowest border border-light-outline-variant text-body-sm" />
+                  </div>
+                  <div class="flex items-center gap-1.5">
+                    <input id="vh-tr-dose" type="text" placeholder="Dosis / vía" class="flex-1 h-8 px-2 rounded bg-light-surface-container-lowest border border-light-outline-variant text-body-sm" />
+                    <button type="submit" class="h-8 px-2.5 rounded bg-light-primary text-light-on-primary text-label-sm">Añadir</button>
+                  </div>
+                </form>
+                <div class="space-y-1.5">
+                  \${(stay.treatments || []).length ? stay.treatments.map(t => \`<div class="p-gutter-sm rounded border border-light-outline-variant flex items-center justify-between gap-2 \${t.done ? 'bg-light-surface-container/60' : 'bg-light-surface-container-lowest'}">
+                    <div class="min-w-0">
+                      <p class="text-body-sm \${t.done ? 'line-through text-light-outline' : 'text-light-on-surface font-medium'} truncate"><span class="font-mono text-label-sm mr-1">\${escHtml(t.time)}</span>\${escHtml(t.label)}</p>
+                      <p class="text-label-sm text-light-outline truncate">\${escHtml(t.dose)}\${t.done && t.doneAt ? ' · Adm. ' + escHtml(t.doneAt) : ''}</p>
+                    </div>
+                    <button type="button" data-vh-tr="\${t.id}" class="vh-tr-btn h-7 px-2 rounded border text-label-sm shrink-0 \${t.done ? 'border-light-outline-variant text-light-outline' : 'border-light-primary text-light-primary hover:bg-light-secondary-container/40'}">\${t.done ? 'Hecha' : 'Administrar'}</button>
+                  </div>\`).join('') : '<p class="text-body-sm text-light-outline">Sin pautas programadas.</p>'}
+                </div>
+              </div>
+
+              <!-- Constantes -->
+              <div class="space-y-gutter-sm border border-light-outline-variant rounded-md p-gutter-md">
+                <div class="flex items-center justify-between gap-2">
+                  <h3 class="text-title-md text-light-on-surface">Constantes y evolución</h3>
+                  <button type="button" id="vh-toggle-vital" class="text-label-sm text-light-primary hover:underline">+ Registrar</button>
+                </div>
+                <form id="vh-vital-form" hidden class="p-gutter-sm rounded bg-light-surface-container-low border border-light-outline-variant space-y-1.5">
+                  <div class="grid grid-cols-4 gap-1.5">
+                    <input id="vh-v-temp" type="text" placeholder="Tª °C" class="h-8 px-1.5 rounded bg-light-surface-container-lowest border border-light-outline-variant font-mono text-label-sm" />
+                    <input id="vh-v-hr" type="text" placeholder="FC" class="h-8 px-1.5 rounded bg-light-surface-container-lowest border border-light-outline-variant font-mono text-label-sm" />
+                    <input id="vh-v-rr" type="text" placeholder="FR" class="h-8 px-1.5 rounded bg-light-surface-container-lowest border border-light-outline-variant font-mono text-label-sm" />
+                    <input id="vh-v-weight" type="text" placeholder="Peso kg" class="h-8 px-1.5 rounded bg-light-surface-container-lowest border border-light-outline-variant font-mono text-label-sm" />
+                  </div>
+                  <div class="flex items-center gap-1.5">
+                    <input id="vh-v-note" type="text" required placeholder="Evolución, apetito, diuresis..." class="flex-1 h-8 px-2 rounded bg-light-surface-container-lowest border border-light-outline-variant text-body-sm" />
+                    <button type="submit" class="h-8 px-2.5 rounded bg-light-primary text-light-on-primary text-label-sm">Guardar</button>
+                  </div>
+                </form>
+                <div class="space-y-1.5">
+                  \${(stay.vitalsLog || []).slice(0, 3).map(v => \`<div class="p-gutter-sm rounded bg-light-surface-container-low text-body-sm space-y-0.5">
+                    <p class="font-mono text-label-sm text-light-outline">\${escHtml(v.time)} · Tª \${escHtml(v.temp || '—')}° · FC \${escHtml(v.hr || '—')} · FR \${escHtml(v.rr || '—')}\${v.weight ? ' · ' + escHtml(v.weight) + ' kg' : ''}</p>
+                    <p class="text-light-on-surface">\${escHtml(v.note)}</p>
+                  </div>\`).join('')}
+                </div>
+              </div>
+            </div>
+
+            <!-- Alta / Baja incorporada a esta consulta -->
+            <div class="border-t border-light-outline-variant pt-gutter-lg space-y-gutter-md">
+              \${visitLocked
+                ? '<p class="p-gutter-md rounded bg-light-surface-container-low border border-light-outline-variant text-body-sm text-light-outline">Esta consulta ya está facturada y no admite cambios. Para dar el alta e imputarla, ábrela desde una consulta editable o desde el menú <strong>Hospitalización</strong>.</p>'
+                : \`<div class="flex flex-wrap items-center justify-between gap-gutter-sm">
+                    <div>
+                      <h3 class="font-headline text-title-md text-light-on-surface">Finalizar estancia hospitalaria</h3>
+                      <p class="text-body-sm text-light-outline">Da de baja la estancia, pasa la jaula a limpieza e incorpora el importe directamente en <strong>5. Conceptos y cobro</strong> de esta consulta.</p>
+                    </div>
+                    <button type="button" id="vh-open-discharge" class="h-9 px-gutter-lg rounded bg-light-primary text-light-on-primary text-label-lg hover:bg-light-primary-container inline-flex items-center gap-1.5 shrink-0">
+                      <span class="material-symbols-outlined text-[18px]">logout</span><span>Dar de alta e incorporar</span>
+                    </button>
+                  </div>
+                  <form id="vh-discharge-form" hidden class="p-gutter-md rounded-md border border-light-primary/35 bg-light-secondary-container/15 space-y-gutter-md">
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-gutter-md">
+                      <div>
+                        <label for="vh-dis-type" class="block text-label-sm text-light-outline mb-1">Motivo de baja</label>
+                        <select id="vh-dis-type" class="w-full h-9 px-gutter-sm rounded bg-light-surface-container-lowest border border-light-outline-variant text-body-sm">
+                          <option value="Alta médica">Alta médica</option>
+                          <option value="Alta voluntaria">Alta voluntaria</option>
+                          <option value="Derivación">Derivación</option>
+                          <option value="Fallecimiento">Fallecimiento</option>
+                          <option value="Anulada">Anular ingreso erróneo (sin cargo)</option>
+                        </select>
+                      </div>
+                      <div>
+                        <label for="vh-dis-days" class="block text-label-sm text-light-outline mb-1">Días a imputar (0 = sin cargo)</label>
+                        <input id="vh-dis-days" type="number" min="0" step="1" value="\${suggestedDays}" class="w-full h-9 px-gutter-sm rounded bg-light-surface-container-lowest border border-light-outline-variant font-mono text-body-sm" />
+                      </div>
+                      <div>
+                        <label for="vh-dis-rate" class="block text-label-sm text-light-outline mb-1">Tarifa diaria (€)</label>
+                        <input id="vh-dis-rate" type="number" min="0" step="0.5" value="\${dailyRate.toFixed(2)}" class="w-full h-9 px-gutter-sm rounded bg-light-surface-container-lowest border border-light-outline-variant font-mono text-body-sm" />
+                      </div>
+                    </div>
+                    <div>
+                      <label for="vh-dis-note" class="block text-label-sm text-light-outline mb-1">Observaciones de alta / baja</label>
+                      <input id="vh-dis-note" type="text" placeholder="Ej. Alta estable con medicación oral y revisión en 48 h..." class="w-full h-9 px-gutter-md rounded bg-light-surface-container-lowest border border-light-outline-variant text-body-sm" />
+                    </div>
+                    <label class="flex items-center gap-2 text-body-sm text-light-on-surface">
+                      <input id="vh-dis-summary" type="checkbox" checked class="rounded border-light-outline-variant" />
+                      <span>Añadir resumen de estancia y pautas al tratamiento de esta consulta</span>
+                    </label>
+                    <div class="flex flex-wrap items-center justify-between gap-gutter-sm pt-gutter-xs border-t border-light-outline-variant">
+                      <p id="vh-dis-preview" class="text-body-sm text-light-on-surface-variant"></p>
+                      <div class="flex items-center gap-gutter-sm">
+                        <button type="button" id="vh-dis-cancel" class="h-9 px-gutter-md rounded border border-light-outline-variant text-label-lg">Cancelar</button>
+                        <button type="submit" class="h-9 px-gutter-lg rounded bg-light-primary text-light-on-primary text-label-lg hover:bg-light-primary-container">Confirmar baja e incorporar</button>
+                      </div>
+                    </div>
+                  </form>\`
+              }
+            </div>
+          \`;
+
+          document.getElementById('vh-status')?.addEventListener('change', (e) => {
+            stay.status = e.target.value;
+            saveState(state);
+            renderHospitalTab();
+          });
+          document.getElementById('vh-cage')?.addEventListener('change', (e) => {
+            const oldCage = state.hospitalCages.find(c => c.id === stay.cageId);
+            const newCage = state.hospitalCages.find(c => c.id === e.target.value);
+            if (!newCage || newCage.id === stay.cageId) return;
+            if (oldCage) oldCage.status = 'Limpieza / Desinfección';
+            stay.cageId = newCage.id;
+            newCage.status = 'Ocupada';
+            saveState(state);
+            renderHospitalTab();
+            window.showGlobalToast?.('Paciente trasladado a ' + newCage.code + '.');
+          });
+          document.getElementById('vh-toggle-tr')?.addEventListener('click', () => {
+            const f = document.getElementById('vh-tr-form');
+            f.hidden = !f.hidden;
+            if (!f.hidden) document.getElementById('vh-tr-label').focus();
+          });
+          document.getElementById('vh-tr-form')?.addEventListener('submit', (e) => {
+            e.preventDefault();
+            stay.treatments = stay.treatments || [];
+            stay.treatments.push({
+              id: 'tr-' + Date.now(),
+              time: document.getElementById('vh-tr-time').value || '18:00',
+              label: document.getElementById('vh-tr-label').value.trim(),
+              dose: document.getElementById('vh-tr-dose').value.trim() || 'Según pauta',
+              route: '', done: false, doneBy: '', doneAt: '',
+            });
+            saveState(state);
+            renderHospitalTab();
+          });
+          panel.querySelectorAll('.vh-tr-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+              const t = (stay.treatments || []).find(x => x.id === btn.dataset.vhTr);
+              if (!t) return;
+              t.done = !t.done;
+              t.doneAt = t.done ? new Date().toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' }) : '';
+              t.doneBy = t.done ? getActiveUserStaff().name : '';
+              saveState(state);
+              renderHospitalTab();
+            });
+          });
+          document.getElementById('vh-toggle-vital')?.addEventListener('click', () => {
+            const f = document.getElementById('vh-vital-form');
+            f.hidden = !f.hidden;
+            if (!f.hidden) document.getElementById('vh-v-temp').focus();
+          });
+          document.getElementById('vh-vital-form')?.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const wStr = document.getElementById('vh-v-weight').value.trim();
+            const nowT = new Date().toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' });
+            stay.vitalsLog = stay.vitalsLog || [];
+            stay.vitalsLog.unshift({
+              time: nowT,
+              temp: document.getElementById('vh-v-temp').value.trim(),
+              hr: document.getElementById('vh-v-hr').value.trim(),
+              rr: document.getElementById('vh-v-rr').value.trim(),
+              weight: wStr,
+              note: document.getElementById('vh-v-note').value.trim(),
+              by: getActiveUserStaff().name,
+            });
+            if (wStr && pet) {
+              const wn = parseFloat(wStr.replace(',', '.'));
+              if (Number.isFinite(wn) && wn > 0) pet.weight = wn;
+            }
+            saveState(state);
+            renderHospitalTab();
+          });
+
+          const disForm = document.getElementById('vh-discharge-form');
+          const disType = document.getElementById('vh-dis-type');
+          const disDays = document.getElementById('vh-dis-days');
+          const disRate = document.getElementById('vh-dis-rate');
+          const disPreview = document.getElementById('vh-dis-preview');
+          function updateDisPreview() {
+            if (!disPreview) return;
+            const isVoid = disType.value === 'Anulada';
+            disDays.disabled = isVoid;
+            disRate.disabled = isVoid;
+            if (isVoid) {
+              disPreview.innerHTML = 'Se anulará el ingreso sin cargo y la jaula volverá a <strong>Disponible</strong>.';
+              return;
+            }
+            const d = Math.max(0, Number(disDays.value) || 0);
+            const r = Math.max(0, Number(disRate.value) || 0);
+            disPreview.innerHTML = d > 0
+              ? 'Se añadirá a <strong>5. Conceptos y cobro</strong>: <strong class="font-mono">' + d + ' × ' + fmtEuro(r) + ' = ' + fmtEuro(d * r) + '</strong>'
+              : 'Se cerrará la estancia sin añadir cargo a Conceptos y cobro.';
+          }
+          document.getElementById('vh-open-discharge')?.addEventListener('click', () => {
+            disForm.hidden = !disForm.hidden;
+            updateDisPreview();
+          });
+          document.getElementById('vh-dis-cancel')?.addEventListener('click', () => { disForm.hidden = true; });
+          disType?.addEventListener('change', updateDisPreview);
+          disDays?.addEventListener('input', updateDisPreview);
+          disRate?.addEventListener('input', updateDisPreview);
+          disForm?.addEventListener('submit', (e) => {
+            e.preventDefault();
+            if (!drafts.fresh()) return;
+            try {
+              const res = dischargeHospitalStay(stay, {
+                dischargeType: disType.value,
+                days: Number(disDays.value) || 0,
+                dailyRate: Number(disRate.value) || 0,
+                targetMode: disType.value === 'Anulada' ? 'no_visit' : 'existing_visit',
+                targetVisitId: visit.id,
+                appendSummary: document.getElementById('vh-dis-summary').checked,
+                note: document.getElementById('vh-dis-note').value,
+              });
+              loadVisitFields();
+              syncVisitHeaderAndSide();
+              renderConcepts();
+              renderHospitalTab();
+              window.showGlobalToast?.(res.stay.status === 'Anulada'
+                ? 'Ingreso ' + res.stay.id + ' anulado sin cargo.'
+                : res.stay.status + ' incorporada a esta consulta' + (res.stay.billedDays > 0 ? ' y añadida en Conceptos y cobro.' : '.'));
+            } catch (err) {
+              window.showGlobalToast?.(err.message || 'No se pudo completar el alta.');
+            }
+          });
+          return;
+        }
+
+        const linkedCage = linkedStay ? (state.hospitalCages || []).find(c => c.id === linkedStay.cageId) : null;
+        const availCages = (state.hospitalCages || []).filter(c => c.status === 'Disponible');
+        const defaultRate = getDefaultHospitalDailyRate(visit.clientId);
+
+        panel.innerHTML = \`
+          \${linkedStay ? \`<div class="p-gutter-md rounded-md border border-light-outline-variant bg-light-surface-container-low/50 space-y-2">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="px-2 py-0.5 rounded-sm text-label-sm font-semibold \${hospitalStayPillClass(linkedStay.status)}">\${escHtml(linkedStay.status)}</span>
+                <h2 class="font-headline text-title-md text-light-on-surface">Estancia incorporada · \${escHtml(linkedStay.id)}</h2>
+              </div>
+              <a href="../hospitalizacion/Hospitalizacion.html?stayId=\${encodeURIComponent(linkedStay.id)}" class="text-label-md text-light-primary hover:underline inline-flex items-center gap-1">
+                <span>Ver registro en Hospitalización</span><span class="material-symbols-outlined text-[15px]">open_in_new</span>
+              </a>
+            </div>
+            <p class="text-body-sm text-light-on-surface-variant">Jaula <strong class="font-mono text-light-on-surface">\${escHtml(linkedCage ? linkedCage.code : '—')}</strong> · Ingreso: <span class="font-mono">\${escHtml(linkedStay.admittedAt)}</span> · Baja: <span class="font-mono">\${escHtml(linkedStay.dischargedAt || '—')}</span></p>
+            <p class="text-body-sm text-light-on-surface"><strong>Motivo:</strong> \${escHtml(linkedStay.reason)}\${linkedStay.billedDays > 0 ? ' · <strong class="font-mono">' + linkedStay.billedDays + (linkedStay.billedDays === 1 ? ' día' : ' días') + '</strong> imputados en Conceptos y cobro' : ' · Sin cargo adicional'}</p>
+            \${linkedStay.dischargeNote ? '<p class="text-body-sm text-light-on-surface-variant"><strong>Observaciones:</strong> ' + escHtml(linkedStay.dischargeNote) + '</p>' : ''}
+          </div>\` : '<p class="text-body-sm text-light-outline">Este paciente no tiene ningún ingreso hospitalario activo en este momento.</p>'}
+
+          \${!visitLocked ? \`<form id="vh-admit-form" class="p-gutter-md rounded-md border border-light-outline-variant bg-light-surface-container-lowest space-y-gutter-md">
+            <div class="flex items-center justify-between gap-2">
+              <h3 class="font-headline text-title-md text-light-on-surface">\${linkedStay ? 'Registrar nuevo ingreso en hospitalización' : 'Ingresar paciente en hospitalización'}</h3>
+              <a href="../hospitalizacion/Hospitalizacion.html" class="text-label-sm text-light-primary hover:underline">Abrir mapa de jaulas</a>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-gutter-md">
+              <div>
+                <label for="vh-adm-cage" class="block text-label-sm text-light-outline mb-1">Jaula disponible *</label>
+                <select id="vh-adm-cage" required class="w-full h-9 px-gutter-sm rounded bg-light-surface-container-low border border-light-outline-variant text-body-sm">
+                  \${availCages.length ? availCages.map(c => '<option value="' + c.id + '">' + escHtml(c.code + ' · ' + c.name) + '</option>').join('') : '<option value="">Sin jaulas disponibles</option>'}
+                </select>
+              </div>
+              <div>
+                <label for="vh-adm-status" class="block text-label-sm text-light-outline mb-1">Nivel de vigilancia</label>
+                <select id="vh-adm-status" class="w-full h-9 px-gutter-sm rounded bg-light-surface-container-low border border-light-outline-variant text-body-sm">
+                  <option value="Ingresado">Ingresado</option>
+                  <option value="Observación">Observación</option>
+                  <option value="Crítico">Crítico</option>
+                </select>
+              </div>
+              <div>
+                <label for="vh-adm-rate" class="block text-label-sm text-light-outline mb-1">Tarifa diaria estimada (€)</label>
+                <input id="vh-adm-rate" type="number" min="0" step="0.5" value="\${defaultRate.toFixed(2)}" class="w-full h-9 px-gutter-sm rounded bg-light-surface-container-low border border-light-outline-variant font-mono text-body-sm" />
+              </div>
+              <div class="sm:col-span-3">
+                <label for="vh-adm-reason" class="block text-label-sm text-light-outline mb-1">Motivo del ingreso *</label>
+                <input id="vh-adm-reason" type="text" required value="\${escHtml(visit.reason || visit.diagnosis || '')}" placeholder="Ej. Fluidoterapia 24 h, monitorización postquirúrgica..." class="w-full h-9 px-gutter-md rounded bg-light-surface-container-low border border-light-outline-variant text-body-sm" />
+              </div>
+              <div class="sm:col-span-3 md:col-span-1">
+                <label for="vh-adm-fluid" class="block text-label-sm text-light-outline mb-1">Fluidoterapia / Vía</label>
+                <input id="vh-adm-fluid" type="text" placeholder="Ej. Ringer Lactato 20 ml/h" class="w-full h-9 px-gutter-md rounded bg-light-surface-container-low border border-light-outline-variant text-body-sm" />
+              </div>
+              <div class="sm:col-span-3 md:col-span-2">
+                <label for="vh-adm-diet" class="block text-label-sm text-light-outline mb-1">Pauta de alimentación</label>
+                <input id="vh-adm-diet" type="text" placeholder="Ej. Dieta digestiva blanda en pequeñas tomas" class="w-full h-9 px-gutter-md rounded bg-light-surface-container-low border border-light-outline-variant text-body-sm" />
+              </div>
+            </div>
+            <div class="flex justify-end">
+              <button type="submit" \${availCages.length ? '' : 'disabled'} class="h-9 px-gutter-lg rounded bg-light-primary text-light-on-primary text-label-lg hover:bg-light-primary-container disabled:opacity-45 inline-flex items-center gap-1.5">
+                <span class="material-symbols-outlined text-[18px]">local_hospital</span><span>Confirmar ingreso</span>
+              </button>
+            </div>
+          </form>\` : ''}
+        \`;
+
+        document.getElementById('vh-admit-form')?.addEventListener('submit', (e) => {
+          e.preventDefault();
+          try {
+            const stay = createHospitalAdmission({
+              petId: visit.petId,
+              cageId: document.getElementById('vh-adm-cage').value,
+              vet: visit.vet,
+              status: document.getElementById('vh-adm-status').value,
+              reason: document.getElementById('vh-adm-reason').value,
+              fluidRate: document.getElementById('vh-adm-fluid').value,
+              dietPlan: document.getElementById('vh-adm-diet').value,
+              estimatedDailyRate: parseFloat(document.getElementById('vh-adm-rate').value),
+              admissionVisitId: visit.id,
+            });
+            renderHospitalTab();
+            window.showGlobalToast?.('Ingreso ' + stay.id + ' registrado en hospitalización.');
+          } catch (err) {
+            window.showGlobalToast?.(err.message || 'No se pudo registrar el ingreso.');
+          }
+        });
+      }
+
       loadVisitFields();
       syncVisitHeaderAndSide();
       renderPrescriptions();
       renderTests();
+      renderHospitalTab();
       renderConcepts();
-      if(new URLSearchParams(location.search).get('tab')==='billing')document.querySelector('[data-vtab="billing"]').click();
+      const initTabParam = new URLSearchParams(location.search).get('tab');
+      if (initTabParam === 'billing' || initTabParam === 'hospital') {
+        document.querySelector('[data-vtab="' + initTabParam + '"]')?.click();
+      }
       }
     </script>
   </body>
