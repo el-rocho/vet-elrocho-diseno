@@ -95,7 +95,7 @@
       .inv-grid-row.clickable, .qt-grid-row.clickable { cursor: pointer; }
       .inv-grid-row:has(input:checked) { background: #f0f7ff; }
       .inv-grid-row .price, .qt-grid-row .price { font-variant-numeric: tabular-nums; text-align: right; font-weight: 600; }
-      .inv-grid-row .actions button, .qt-grid-row .actions button { width: 32px; min-height: 32px; padding: 0; }
+      #facturacion-app .actions button { width: 34px; min-height: 34px; padding: 0; }
       .act-pill { display: inline-flex; align-items: center; gap: 3px; font-size: 11px; font-weight: 600; padding: 1px 6px; border-radius: 4px; }
       .act-vet { background: #e8f1fb; color: #164f8c; }
       .act-shop { background: #eaf7f0; color: #146342; }
@@ -106,7 +106,9 @@
       dialog:modal { overscroll-behavior: contain; }
       dialog::backdrop { background: rgba(18, 38, 63, 0.42); overflow: hidden; overscroll-behavior: contain; }
       dialog.cd { margin: auto; padding: 22px; background: white; border-radius: 12px; color: #203449; width: min(560px, 94vw); max-height: 92dvh; overflow: auto; box-shadow: 0 18px 70px rgba(17, 38, 70, 0.25); border: 1px solid #d7e2ee; }
-      dialog.cd.wide { width: min(740px, 95vw); }
+      dialog.cd.wide { width: min(760px, 95vw); }
+      dialog.cd.recap-modal[open] { display: flex; flex-direction: column; overflow: hidden; max-height: 90dvh; }
+      #recap-candidates-list { flex: 1 1 auto; min-height: 240px; max-height: 46dvh; overflow-y: auto; }
       dialog.drawer { margin: 0 0 0 auto; padding: 0; height: 100dvh; max-height: 100dvh; width: min(560px, 96vw); border: 0; border-left: 1px solid #d4dfec; background: white; color: #1b2d40; box-shadow: -12px 0 48px rgba(15, 34, 58, 0.22); }
       dialog.drawer[open] { display: flex; flex-direction: column; }
       #pdf-dialog { width: min(980px, 94vw); padding: 14px; }
@@ -732,41 +734,45 @@
     </dialog>
 
     <!-- Modal: Asistente de Facturación Recapitulativa Mensual -->
-    <dialog id="recap-dialog" class="cd wide" closedby="any" aria-labelledby="recap-title">
-      <div class="flex items-start justify-between gap-3 pb-3 border-b border-light-outline-variant">
+    <dialog id="recap-dialog" class="cd wide recap-modal" closedby="any" aria-labelledby="recap-title">
+      <div class="flex items-start justify-between gap-3 pb-3 border-b border-light-outline-variant shrink-0">
         <div>
           <h1 id="recap-title" class="font-headline text-headline-md text-light-on-surface">Facturación recapitulativa mensual</h1>
           <p class="text-body-sm text-light-outline mt-0.5">Agrupa borradores emitibles del mismo cliente y mes en una única factura recapitulativa.</p>
         </div>
-        <button type="button" id="close-recap-btn" aria-label="Cerrar" class="w-8 h-8 rounded border border-light-outline-variant flex items-center justify-center hover:bg-light-surface-container-low">
+        <button type="button" id="close-recap-btn" aria-label="Cerrar" class="w-8 h-8 rounded border border-light-outline-variant flex items-center justify-center hover:bg-light-surface-container-low shrink-0">
           <span class="material-symbols-outlined">close</span>
         </button>
       </div>
-      <div class="mt-4 space-y-4">
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-          <div>
+      <div class="mt-4 flex-1 min-h-0 flex flex-col gap-3.5">
+        <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 shrink-0">
+          <div class="sm:col-span-5">
             <label for="recap-client" class="block text-label-md mb-1">Cliente con recapitulativa mensual</label>
             <select id="recap-client" class="w-full h-9 px-2.5 rounded bg-light-surface-container-low border border-light-outline-variant text-body-sm"></select>
           </div>
-          <div>
-            <label for="recap-month" class="block text-label-md mb-1">Mes de operaciones</label>
-            <input id="recap-month" type="month" class="w-full h-9 px-2.5 rounded bg-light-surface-container-low border border-light-outline-variant text-body-sm font-mono">
+          <div class="sm:col-span-2">
+            <label for="recap-year" class="block text-label-md mb-1">Año</label>
+            <select id="recap-year" class="w-full h-9 px-2 rounded bg-light-surface-container-low border border-light-outline-variant text-body-sm font-mono"></select>
           </div>
-          <div>
+          <div class="sm:col-span-2">
+            <label for="recap-month" class="block text-label-md mb-1">Mes</label>
+            <select id="recap-month" class="w-full h-9 px-2 rounded bg-light-surface-container-low border border-light-outline-variant text-body-sm"></select>
+          </div>
+          <div class="sm:col-span-3">
             <label for="recap-activity" class="block text-label-md mb-1">Actividad económica</label>
             <select id="recap-activity" class="w-full h-9 px-2.5 rounded bg-light-surface-container-low border border-light-outline-variant text-body-sm"></select>
           </div>
         </div>
 
-        <div class="space-y-1.5">
-          <div class="flex items-center justify-between text-label-md">
+        <div class="flex-1 min-h-0 flex flex-col gap-1.5">
+          <div class="flex items-center justify-between text-label-md shrink-0">
             <span class="font-semibold text-light-on-surface">Borradores elegibles (<span id="recap-candidates-count">0</span>)</span>
             <label class="inline-flex items-center gap-1.5 cursor-pointer text-label-sm"><input type="checkbox" id="recap-check-all" checked>Seleccionar todos</label>
           </div>
-          <div id="recap-candidates-list" class="max-h-64 overflow-y-auto divide-y divide-light-outline-variant border border-light-outline-variant rounded"></div>
+          <div id="recap-candidates-list" class="divide-y divide-light-outline-variant border border-light-outline-variant rounded bg-white"></div>
         </div>
 
-        <div class="p-3 rounded bg-light-surface-container-low border border-light-outline-variant flex flex-wrap items-center justify-between gap-2 text-body-sm">
+        <div class="p-3 rounded bg-light-surface-container-low border border-light-outline-variant flex flex-wrap items-center justify-between gap-2 text-body-sm shrink-0">
           <div>
             <span class="text-label-sm text-light-outline block">Serie recapitulativa prevista</span>
             <strong id="recap-series-preview" class="font-mono text-light-primary"></strong>
@@ -776,9 +782,9 @@
             <strong id="recap-total-preview" class="font-mono text-headline-md text-light-on-surface">0,00 €</strong>
           </div>
         </div>
-        <p id="recap-note" class="text-label-sm text-light-outline"></p>
+        <p id="recap-note" class="text-label-sm text-light-outline shrink-0"></p>
 
-        <div class="flex justify-end gap-2 pt-2 border-t border-light-outline-variant">
+        <div class="flex justify-end gap-2 pt-2 border-t border-light-outline-variant shrink-0">
           <button type="button" id="cancel-recap-btn" class="btn" autofocus>Cancelar</button>
           <button type="button" id="confirm-recap-btn" class="btn primary"><span class="material-symbols-outlined">receipt_long</span>Emitir factura recapitulativa</button>
         </div>
@@ -4726,7 +4732,7 @@ async function exportBillingExcel(rows, clinicName, notice) {
 
           return '<article data-invoice-id="' + esc(inv.id) + '" class="inv-grid-row clickable hover:bg-light-surface-container-low">'
             + '<input type="checkbox" data-stop aria-label="Seleccionar ' + esc(inv.isDraft ? 'borrador ' + inv.id : inv.id) + '" ' + (isSel ? 'checked' : '') + '>'
-            + '<div class="min-w-0"><span class="block font-mono font-semibold truncate ' + (docKind === 'cancelled' ? 'text-status-cancelled-fg line-through' : inv.isDraft ? 'text-amber-800' : 'text-light-on-surface') + '">' + esc(inv.isDraft ? 'Borrador' : inv.id) + '</span><small class="truncate">' + esc(docSub) + '</small></div>'
+            + '<div class="min-w-0"><span class="block ' + (inv.isDraft ? '' : 'font-mono ') + 'font-semibold truncate ' + (docKind === 'cancelled' ? 'text-status-cancelled-fg line-through' : inv.isDraft ? 'text-amber-800' : 'text-light-on-surface') + '">' + esc(inv.isDraft ? 'Borrador' : inv.id) + '</span><small class="truncate">' + esc(docSub) + '</small></div>'
             + '<div class="date">' + esc(formatIsoDateEs(date) || inv.date || '—') + (opDate && opDate !== date ? '<small>Op. ' + esc(formatIsoDateEs(opDate)) + '</small>' : '') + '</div>'
             + '<div class="min-w-0 space-y-0.5"><div class="flex items-center gap-1.5 min-w-0"><span class="act-pill ' + actMeta.cls + ' shrink-0">' + icon(actMeta.icon) + '<span>' + esc(actMeta.label) + '</span></span>' + originHtml + '</div><small class="truncate">' + esc([inv.petLabel, conceptPreview].filter(Boolean).join(' · ')) + '</small></div>'
             + '<div class="min-w-0">' + clientHtml + '<small class="truncate font-mono">' + esc(payer?.dni || '—') + (owner && owner.id !== payer?.id ? ' · Tit.: ' + esc(owner.name) : '') + '</small>' + (monthly ? '<span class="monthly-pill" title="Facturación recapitulativa mensual">' + icon('calendar_month') + ' Mensual</span>' : '') + '</div>'
@@ -5138,6 +5144,14 @@ async function exportBillingExcel(rows, clinicName, notice) {
           );
         }
 
+        const MONTHS_ES = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
+
+        function getRecapYm() {
+          const y = $('recap-year').value;
+          const m = $('recap-month').value;
+          return y && m ? y + '-' + m : '';
+        }
+
         function openRecapModal() {
           const monthlyClients = state.clients.filter(c => c.monthlyRecapBilling).sort((a, b) => a.name.localeCompare(b.name, 'es'));
           const sel = $('recap-client');
@@ -5151,9 +5165,22 @@ async function exportBillingExcel(rows, clinicName, notice) {
             const firstWithDrafts = monthlyClients.find(c => indexedInvoices.some(r => r.inv.isDraft && r.payer?.id === c.id && (r.canIssue || r.shared)));
             if (firstWithDrafts) sel.value = firstWithDrafts.id;
           }
-          // Mes por defecto: el mes del primer borrador elegible del cliente o mes actual
+          // Desplegables de Año y Mes
+          const todayIso = baseBilling.day();
+          const curYear = Number(todayIso.slice(0, 4));
+          const yearsSet = new Set([curYear, curYear - 1]);
+          for (const r of indexedInvoices) {
+            const y = Number((r.date || '').slice(0, 4));
+            if (y >= 2000 && y <= 2099) yearsSet.add(y);
+          }
+          const sortedYears = [...yearsSet].sort((a, b) => b - a);
+          $('recap-year').innerHTML = sortedYears.map(y => '<option value="' + y + '">' + y + '</option>').join('');
+          $('recap-month').innerHTML = MONTHS_ES.map((name, idx) => '<option value="' + String(idx + 1).padStart(2, '0') + '">' + name + '</option>').join('');
+
           const sample = indexedInvoices.find(r => r.inv.isDraft && r.payer?.id === sel.value && (r.canIssue || r.shared) && r.date);
-          $('recap-month').value = sample ? sample.date.slice(0, 7) : baseBilling.day().slice(0, 7);
+          const defaultYm = sample ? sample.date.slice(0, 7) : todayIso.slice(0, 7);
+          $('recap-year').value = defaultYm.slice(0, 4);
+          $('recap-month').value = defaultYm.slice(5, 7);
 
           const separate = !!state.clinic?.separateSeriesByActivity;
           const actSel = $('recap-activity');
@@ -5168,7 +5195,7 @@ async function exportBillingExcel(rows, clinicName, notice) {
 
         function renderRecapCandidates() {
           const cid = $('recap-client').value;
-          const ym = $('recap-month').value;
+          const ym = getRecapYm();
           const act = $('recap-activity').value;
           const list = cid ? getRecapEligibleDrafts(cid, ym, act) : [];
           $('recap-candidates-count').textContent = String(list.length);
@@ -5204,6 +5231,7 @@ async function exportBillingExcel(rows, clinicName, notice) {
         $('close-recap-btn').onclick = () => $('recap-dialog').close();
         $('cancel-recap-btn').onclick = () => $('recap-dialog').close();
         $('recap-client').onchange = renderRecapCandidates;
+        $('recap-year').onchange = renderRecapCandidates;
         $('recap-month').onchange = renderRecapCandidates;
         $('recap-activity').onchange = renderRecapCandidates;
         $('recap-check-all').onchange = e => {
@@ -5218,7 +5246,7 @@ async function exportBillingExcel(rows, clinicName, notice) {
           const rows = checkedIds.map(id => invLookup.get(id)).filter(Boolean);
           if (!rows.length) return;
           const cid = $('recap-client').value;
-          const ym = $('recap-month').value;
+          const ym = getRecapYm();
           const actId = $('recap-activity').value === 'all' ? (rows[0].actId || 'vet') : $('recap-activity').value;
           const today = baseBilling.day();
           const newId = drafts.nextNumber(state, { activityId: actId, docKind: 'recap', dateIso: today });

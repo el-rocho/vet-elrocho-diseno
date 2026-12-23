@@ -98,8 +98,25 @@ try {
 
   // 6. Asistente de Facturación Recapitulativa Mensual (Protectora Huellas del Sur)
   await p.click('#billing-reset');
+  // Verificar botones de acción sin recorte y 'Borrador' sin font-mono
+  const uiChecks = await p.evaluate(() => {
+    const actBtns = [...document.querySelectorAll('#invoices-list .actions button')];
+    const iconsOk = actBtns.length > 0 && actBtns.every(b => {
+      const cs = getComputedStyle(b);
+      const ic = b.querySelector('.material-symbols-outlined');
+      return cs.paddingLeft === '0px' && ic && ic.getBoundingClientRect().width >= 16;
+    });
+    const draftSpan = [...document.querySelectorAll('#invoices-list article span')].find(s => s.textContent.trim() === 'Borrador');
+    const draftNotMono = draftSpan ? !draftSpan.classList.contains('font-mono') : true;
+    return { iconsOk, draftNotMono };
+  });
+  assert.equal(uiChecks.iconsOk, true, 'Iconos de acción sin recorte horizontal');
+  assert.equal(uiChecks.draftNotMono, true, 'Borrador sin font-mono');
+
   await p.click('#open-recap-btn');
   await p.waitForSelector('#recap-dialog[open]');
+  assert.equal(await p.locator('select#recap-year').count(), 1, 'Selector de año en recapitulativa');
+  assert.equal(await p.locator('select#recap-month').count(), 1, 'Selector de mes en recapitulativa');
   const recapCount = parseInt(await p.innerText('#recap-candidates-count'), 10);
   assert.ok(recapCount >= 1, `Borradores elegibles para recapitulativa (${recapCount})`);
   await p.click('#confirm-recap-btn');
