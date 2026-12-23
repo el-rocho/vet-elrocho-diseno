@@ -33,7 +33,8 @@ export function clinicalRemoval(kind, record) {
       } else {
         const apt = data.appointments.find(a=>a.id===item.appointmentId);
         const fields = ['weight','temp','hr','rr','trc','mucosa','anamnesis','exam','diagnosis','clinicMed','nextReview','rxText'];
-        const hasWork = fields.some(k=>String(item[k]??'').trim()) || item.prescriptions?.length || item.tests?.length ||
+        const hasLinked = Boolean(item.linkedSaleId || item.linkedGroomingId || (data.sales||[]).some(s=>s.fromVisitId===item.id) || (data.groomings||[]).some(g=>g.fromVisitId===item.id));
+        const hasWork = hasLinked || fields.some(k=>String(item[k]??'').trim()) || item.prescriptions?.length || item.tests?.length ||
           item.concepts?.some(c=>c.name!=='Consulta clínica general' || c.qty!==1 || c.unitPrice!==38 || c.refId) || item.concepts?.length>1 ||
           (item.reason && item.reason!==apt?.reason) || item.createdFollowupId || data.followups?.some(f=>f.events?.some(e=>e.visitId===item.id));
         const docs=data.invoices.filter(i=>i.id===item.invoiceId || i.visitId===item.id || i.origin==='Consulta / Visita · '+item.id);

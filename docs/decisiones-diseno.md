@@ -1,5 +1,15 @@
 # Registro de Decisiones de Diseño y Plan de Evolución — VetElRocho
 
+## Consulta / Visita · separación automática por actividad económica y cobro unificado · 23 dic 2026
+
+- **Entrada unificada en `Consulta / Visita → Conceptos y cobro`:** el veterinario puede registrar en una sola pantalla servicios clínicos, medicamentos CIMAVet (10 % IVA), material clínico, productos de tienda y servicios de peluquería sin cambiar de módulo.
+- **Clasificación automática y configurable:** en `Configuración → Servicios`, cada *Tipo de servicio* incorpora su `Actividad económica` (`Veterinaria` vs. `Peluquería de mascotas`, precargada en los 8 tipos). En `Productos`, `Material clínico` se clasifica en `Veterinaria` y el resto (`Alimentación`, `Higiene`, `Accesorios`) en `Tienda de mascotas`. Si `Tienda` o `Peluquería` está desactivada en `Configuración → Clínica`, deja de separarse como actividad.
+- **Separación guiada por el modo de series (`Configuración → Clínica → Facturación`):**
+  - Con **`Series diferenciadas`**: los conceptos de `Tienda` y `Peluquería` añadidos en `Consulta / Visita` crean y mantienen sincronizados registros vinculados en `Ventas` y `Peluquería` (con insignia clicable **`Desde Consulta V-...`**) y sus borradores independientes (`FV`, `FT`, `FP`) en `Facturación`, con bloqueo independiente por actividad tras emitir. Eliminar la última línea sin cobros ni emisión retira el borrador y el registro vacío.
+  - Con **`Serie única`**: todos los conceptos de la consulta se agrupan en un único borrador y factura (`F2026-...`), sin duplicar registros en `Ventas` ni `Peluquería` y descontando stock igualmente.
+- **Emisión y cobro en un clic:** el botón principal **`Generar facturas (N)`** emite de golpe todos los borradores pendientes de la consulta una vez finalizada (con aviso único si el pagador usa recapitulativa mensual), mientras cada bloque ofrece emisión individual y acceso a PDF (permitiendo emitir Tienda o Peluquería por separado antes de finalizar la historia clínica). El **Modal de Cobro y Deudas** (`Cobrar ahora`) acepta múltiples documentos de la consulta en un único pago y detecta automáticamente otros borradores abiertos hoy del mismo cliente/mascota en `Ventas` o `Peluquería` para incluirlos en el mismo cobro si se desea.
+- **Corrección adicional en `Consultas`:** ajustado `consultations_view.mjs` para que el filtro de asociación (`Con mascota` / `Mostrador`) solo aplique a `Ventas` y `Peluquería` y no interfiera con el buscador de mascota en `Consultas`. Verificado con `node scripts/test-consultation-activities.mjs`, `test-auto-drafts.mjs`, `test-grooming.mjs`, `test-billing.mjs` y `test-clinical-removal.mjs`.
+
 ## Facturación y Presupuestos · rediseño integral y series dinámicas · 23 dic 2026
 
 - Se extrae `Facturacion.html` a un generador propio (`scripts/builders/build_billing_screen.mjs` + `billing_export.mjs`) con listado a ancho completo (12 filas por página, sin rail derecho fijo) y panel lateral deslizante (`<dialog>` drawer) para inspeccionar y operar cada documento sin perder espacio tabular.

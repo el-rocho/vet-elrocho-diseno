@@ -39,10 +39,11 @@ export function saleRow(r,selected,action){
   const pay=doc&&getInvoicePending(doc)?action('pay','Cobrar · '+v.id,'payments'):'';
   const buttons=kind==='pending'?action('issue','Facturar · '+v.id,'receipt_long'):kind==='issued'?action('view','Ver factura '+doc.id,'visibility')+action('download','Descargar PDF '+doc.id,'download'):'';
   const client=owner&&owner.id!=='walkin'?`<a class="block truncate" href="../clientes/Clientes.html?clientId=${encodeURIComponent(owner.id)}" title="${esc(owner.name)}">${esc(owner.name)}</a>`:esc(owner?.name||'Sin cliente');
+  const fromVisitBadge=v.fromVisitId?`<a href="../consulta-visita/ConsultaVisita.html?visitId=${encodeURIComponent(v.fromVisitId)}&tab=billing" class="monthly" title="Creada desde Consulta / Visita ${esc(v.fromVisitId)}"><span class="material-symbols-outlined">stethoscope</span> Desde Consulta ${esc(v.fromVisitId)}</a>`:'';
   return `<article data-sale-id="${esc(v.id)}" class="visit-row hover:bg-light-surface-container-low">
     <input type="checkbox" aria-label="Seleccionar ${esc(v.id)}" ${selected?'checked':''}>
     <div class="date">${esc(formatIsoDateEs(date)||v.date||'Sin fecha')}<small>${esc(v.time||'')}</small></div>
-    <button class="text-left text-light-primary font-medium hover:underline" data-sid="${esc(v.id)}"><span>${esc(v.id)}</span><small class="truncate" title="${esc(products)}">${esc(products)}</small><small class="truncate">${esc(pet?.name||'Mostrador')}</small></button>
+    <div><button class="text-left text-light-primary font-medium hover:underline block w-full" data-sid="${esc(v.id)}"><span>${esc(v.id)}</span><small class="truncate" title="${esc(products)}">${esc(products)}</small><small class="truncate">${esc(pet?.name||'Mostrador')}</small></button>${fromVisitBadge}</div>
     <div>${client}${payer&&payer.id!==v.clientId?`<small class="truncate" title="${esc(payer.name)}">Paga: ${esc(payer.name)}</small>`:''}${monthly?'<span class="monthly"><span class="material-symbols-outlined">calendar_month</span> Mensual</span>':''}</div>
     <div class="clinical">${payment?`<span class="text-label-sm rounded px-1.5 py-0.5 ${badgeClassFor(payment)}">${payment}</span>`:'—'}</div>
     <span class="price">${fmtEuro(r.total)}</span>

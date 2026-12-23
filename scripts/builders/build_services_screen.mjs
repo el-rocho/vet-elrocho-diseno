@@ -195,6 +195,14 @@ ${renderHeader()}
             <input id="stm-prefix" type="text" required maxlength="5" placeholder="Ej. FIS, ETO, DOM..." class="w-full h-9 px-gutter-md rounded bg-light-surface-container-low border border-light-outline-variant font-mono text-body-sm text-light-on-surface uppercase" />
             <p class="text-[11px] leading-[15px] font-normal text-light-outline mt-1">Se utiliza para autogenerar el código al crear servicios nuevos de este tipo (ej. FIS-01).</p>
           </div>
+          <div>
+            <label for="stm-activity" class="block text-label-md text-light-on-surface mb-1">Actividad económica</label>
+            <select id="stm-activity" class="w-full h-9 px-gutter-md rounded bg-light-surface-container-low border border-light-outline-variant text-body-sm text-light-on-surface">
+              <option value="vet">Veterinaria</option>
+              <option value="grooming">Peluquería de mascotas</option>
+            </select>
+            <p class="text-[11px] leading-[15px] font-normal text-light-outline mt-1">Determina en qué actividad y serie se facturan estos servicios al añadirlos en Consulta / Visita.</p>
+          </div>
           <p id="stm-error" hidden class="text-label-sm text-status-urgent-fg"></p>
           <div class="flex justify-end gap-gutter-sm pt-gutter-sm border-t border-light-outline-variant">
             <button type="button" id="cancel-service-type-modal-btn" class="h-9 px-gutter-lg rounded border border-light-outline-variant text-label-lg">Cancelar</button>
@@ -406,6 +414,7 @@ ${renderCoreRuntimeJs()}
           </div>
 
           <div class="space-y-1.5 text-body-sm">
+            <p class="flex justify-between gap-2"><span class="text-light-outline">Actividad económica:</span><span class="text-light-on-surface font-medium">\${escHtml(getActivityBadgeMeta(getServiceActivityId(srv)).fullLabel)}</span></p>
             <p class="flex justify-between gap-2"><span class="text-light-outline">Duración estimada:</span><span class="font-mono text-light-on-surface">\${escHtml(formatDurationLabel(srv))}</span></p>
             <p class="flex justify-between gap-2"><span class="text-light-outline">Profesional:</span><span class="text-light-on-surface">\${srv.requiresVet ? 'Requiere veterinario' : 'Veterinario / ATV / Peluquería'}</span></p>
             <p class="flex justify-between gap-2"><span class="text-light-outline">Consentimiento informado:</span><span class="text-light-on-surface">\${srv.requiresConsent ? 'Requerido' : 'No requerido'}</span></p>
@@ -462,13 +471,14 @@ ${renderCoreRuntimeJs()}
         const el = document.getElementById('service-types-manage-list');
         el.innerHTML = catalog.map(t => {
           const cnt = countServicesForType(t.name);
+          const actMeta = getActivityBadgeMeta(getServiceTypeActivityId(t.name));
           return \`<div class="px-gutter-md py-2 flex items-center justify-between gap-2 text-body-sm bg-light-surface-container-lowest">
             <div class="min-w-0">
               <div class="flex items-center gap-1.5 min-w-0">
                 <p class="font-medium text-light-on-surface truncate">\${escHtml(t.name)}</p>
                 <span class="px-1.5 py-0.5 rounded-sm bg-light-surface-container text-light-outline font-mono text-[10px] shrink-0">\${escHtml(t.prefix || 'SRV')}</span>
               </div>
-              <p class="text-label-sm text-light-outline">\${cnt} \${cnt === 1 ? 'servicio' : 'servicios'}</p>
+              <p class="text-label-sm text-light-outline flex items-center gap-1.5 mt-0.5"><span>\${cnt} \${cnt === 1 ? 'servicio' : 'servicios'}</span><span>·</span><span class="px-1.5 py-0.5 rounded-sm text-[10px] font-medium \${actMeta.cls}">\${escHtml(actMeta.label)}</span></p>
             </div>
             <div class="flex items-center gap-1 shrink-0">
               <button type="button" data-edit-st="\${escHtml(t.id)}" aria-label="Editar tipo de servicio" title="Editar tipo" class="st-edit-btn w-7 h-7 rounded border border-light-outline-variant hover:bg-light-surface-container-low flex items-center justify-center text-light-on-surface-variant">
@@ -626,6 +636,7 @@ ${renderCoreRuntimeJs()}
       const stModal = document.getElementById('service-type-modal');
       const stmNameInp = document.getElementById('stm-name');
       const stmPrefixInp = document.getElementById('stm-prefix');
+      const stmActSel = document.getElementById('stm-activity');
       const stmError = document.getElementById('stm-error');
       let stmPrefixTouched = false;
 
@@ -653,6 +664,7 @@ ${renderCoreRuntimeJs()}
         document.getElementById('stm-id').value = t ? t.id : '';
         stmNameInp.value = t ? t.name : '';
         stmPrefixInp.value = t ? (t.prefix || 'SRV') : '';
+        stmActSel.value = t ? getServiceTypeActivityId(t.name) : 'vet';
         stModal.hidden = false;
         setTimeout(() => stmNameInp.focus(), 20);
       }
@@ -686,11 +698,12 @@ ${renderCoreRuntimeJs()}
             const oldName = ex.name;
             ex.name = name;
             ex.prefix = prefix;
+            ex.activityId = stmActSel.value === 'grooming' ? 'grooming' : 'vet';
             (state.services || []).forEach(s => { if (s.type === oldName) s.type = name; });
             if (activeTypeFilter === oldName) activeTypeFilter = name;
           }
         } else {
-          state.serviceTypes.push({ id: 'st-' + Date.now(), name, prefix });
+          state.serviceTypes.push({ id: 'st-' + Date.now(), name, prefix, activityId: stmActSel.value === 'grooming' ? 'grooming' : 'vet' });
           activeTypeFilter = name;
           currentPage = 1;
         }

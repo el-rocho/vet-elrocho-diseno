@@ -324,6 +324,7 @@ ${renderHeader()}
                           </label>
                         </div>
                       </fieldset>
+                      <div id="cl-series-flow-hint" class="p-gutter-sm rounded border border-light-outline-variant bg-light-surface-container-low/50 text-[12px] leading-[17px] font-normal text-light-on-surface-variant flex items-start gap-2"></div>
 
                       <!-- Periodicidad: Anuales vs Mensuales -->
                       <fieldset class="space-y-gutter-xs">
@@ -941,6 +942,20 @@ ${typeRuntime(true)}
         styleRadioCard('cl-series-mode-activity-card', sepSeriesOn);
         styleRadioCard('cl-series-period-annual-card', !isMonthly);
         styleRadioCard('cl-series-period-monthly-card', isMonthly);
+
+        const flowHint = document.getElementById('cl-series-flow-hint');
+        if (flowHint) {
+          if (sepSeriesOn) {
+            flowHint.className = 'p-gutter-sm rounded border border-light-outline-variant bg-light-surface-container-low/50 text-[12px] leading-[17px] font-normal text-light-on-surface-variant flex items-start gap-2';
+            flowHint.innerHTML = '<span class="material-symbols-outlined text-[18px] text-light-primary shrink-0 mt-0.5">call_split</span><span><strong>En Consulta / Visita:</strong> al añadir conceptos de Veterinaria, Tienda o Peluquería en una misma consulta, se generan borradores y facturas separados automáticamente por actividad, sincronizados con Ventas y Peluquería y cobrables juntos en un solo paso.</span>';
+          } else if (diffCb?.checked) {
+            flowHint.className = 'p-gutter-sm rounded border border-status-waiting-fg/35 bg-status-waiting-bg/55 text-[12px] leading-[17px] font-normal text-status-waiting-fg flex items-start gap-2';
+            flowHint.innerHTML = '<span class="material-symbols-outlined text-[18px] shrink-0 mt-0.5">info</span><span><strong>En Consulta / Visita:</strong> con serie única todos los conceptos de una consulta se agrupan en una única factura. Como tienes marcados <strong>Sectores diferenciados de IVA</strong>, recuerda que usar <em>Series diferenciadas</em> separa automáticamente cada actividad.</span>';
+          } else {
+            flowHint.className = 'p-gutter-sm rounded border border-light-outline-variant bg-light-surface-container-low/50 text-[12px] leading-[17px] font-normal text-light-on-surface-variant flex items-start gap-2';
+            flowHint.innerHTML = '<span class="material-symbols-outlined text-[18px] text-light-primary shrink-0 mt-0.5">receipt_long</span><span><strong>En Consulta / Visita:</strong> con serie única todos los conceptos añadidos en una consulta (clínicos, productos y peluquería) se agrupan en un único borrador y factura.</span>';
+          }
+        }
 
         const exBadge = document.getElementById('cl-series-example-badge');
         if (exBadge) {

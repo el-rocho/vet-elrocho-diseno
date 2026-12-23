@@ -2,7 +2,7 @@ export function consultationsView(modeArg=false) {
   const viewKind=modeArg==='grooming'?'grooming':modeArg?'sales':'consultations';
   const isCommerce=viewKind!=='consultations', isGrooming=viewKind==='grooming';
   const $=id=>document.getElementById(id), billing=isGrooming?groomingBilling():isCommerce?salesBilling():consultationBilling(), esc=escHtml;
-  const prefix=isGrooming?'grooming':isCommerce?'sale':'consultation', field=name=>$(prefix+'-'+name), association=$(prefix+'-pet-filter');
+  const prefix=isGrooming?'grooming':isCommerce?'sale':'consultation', field=name=>$(prefix+'-'+name), association=isCommerce?$(prefix+'-pet-filter'):null;
   const from=field('date-from'), to=field('date-to'), query=$(isCommerce?prefix+'-search-input':'consultation-search');
   const status=field('status-filter'), mode=$('mode'), list=$(prefix+'s-list'), all=$('select-all');
   const datasetKey=isGrooming?'groomingId':isCommerce?'saleId':'visitId';

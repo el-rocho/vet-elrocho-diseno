@@ -113,8 +113,91 @@ export function economicDrafts(st) {
     Object.assign(doc,{[linkField]:r.id,activityId,documentType:'Borrador',status:'Borrador',
       ownerClientId:r.clientId,payerClientId:r.payerClientId||r.clientId,petId:r.petId,
       petLabel:pet ? `${pet.name} (${pet.species})` : '—',items});
-    if(isLineItems)doc.note=r.note;
+    if(isLineItems){doc.note=r.note;if(r.fromVisitId)doc.fromVisitId=r.fromVisitId;else delete doc.fromVisitId;}
     return doc;
+  }
+  function findLinkedSale(visit){
+    if(!visit)return null;
+    return (st.sales||[]).find(s=>(visit.linkedSaleId && s.id===visit.linkedSaleId) || s.fromVisitId===visit.id) || null;
+  }
+  function findLinkedGrooming(visit){
+    if(!visit)return null;
+    return (st.groomings||[]).find(g=>(visit.linkedGroomingId && g.id===visit.linkedGroomingId) || g.fromVisitId===visit.id) || null;
+  }
+  function ensureLinkedSale(visit){
+    let s=findLinkedSale(visit);
+    if(s){visit.linkedSaleId=s.id;return s;}
+    if(!Array.isArray(st.sales))st.sales=[];
+    if(!Number.isSafeInteger(st.nextSaleSeq))st.nextSaleSeq=90;
+    const year=String(visit.date||'').match(/\b(20\d{2})\b/)?.[1] || String(new Date().getFullYear());
+    let id;
+    do { id=`V-${year}-${String(st.nextSaleSeq++).padStart(3,'0')}`; } while(st.sales.some(x=>x.id===id));
+    s={id,date:visit.date,time:visit.time||new Date().toTimeString().slice(0,5),clientId:visit.clientId,
+      payerClientId:visit.payerClientId||visit.clientId,petId:visit.petId||null,fromVisitId:visit.id,
+      status:'Borrador',invoiceId:null,items:[],note:'Desde Consulta / Visita · '+visit.id};
+    st.sales.unshift(s);visit.linkedSaleId=id;
+    return s;
+  }
+  function ensureLinkedGrooming(visit){
+    let g=findLinkedGrooming(visit);
+    if(g){visit.linkedGroomingId=g.id;return g;}
+    if(!Array.isArray(st.groomings))st.groomings=[];
+    if(!Number.isSafeInteger(st.nextGroomingSeq))st.nextGroomingSeq=47;
+    const year=String(visit.date||'').match(/\b(20\d{2})\b/)?.[1] || String(new Date().getFullYear());
+    let id;
+    do { id=`PEL-${year}-${String(st.nextGroomingSeq++).padStart(3,'0')}`; } while(st.groomings.some(x=>x.id===id));
+    g={id,date:visit.date,time:visit.time||new Date().toTimeString().slice(0,5),clientId:visit.clientId,
+      payerClientId:visit.payerClientId||visit.clientId,petId:visit.petId||null,fromVisitId:visit.id,
+      status:'Borrador',invoiceId:null,items:[],note:'Desde Consulta / Visita · '+visit.id};
+    st.groomings.unshift(g);visit.linkedGroomingId=id;
+    return g;
+  }
+  function cleanupLinked(visit,kind){
+    const rec=kind==='grooming'?findLinkedGrooming(visit):findLinkedSale(visit);
+    if(!rec || rec.items?.length || locked(rec) || paid(docFor(rec)))return false;
+    sync(rec,kind==='grooming'?'grooming':true);
+    if(kind==='grooming'){
+      st.groomings=(st.groomings||[]).filter(x=>x!==rec);
+      if(visit.linkedGroomingId===rec.id)visit.linkedGroomingId=null;
+    } else {
+      st.sales=(st.sales||[]).filter(x=>x!==rec);
+      if(visit.linkedSaleId===rec.id)visit.linkedSaleId=null;
+    }
+    return true;
+  }
+  function syncVisitLinks(visit){
+    if(!visit)return;
+    for(const [rec,mode] of [[findLinkedSale(visit),true],[findLinkedGrooming(visit),'grooming']]){
+      if(!rec || locked(rec) || paid(docFor(rec)))continue;
+      rec.payerClientId=visit.payerClientId||visit.clientId;
+      rec.petId=visit.petId||null;
+      sync(rec,mode);
+    }
+  }
+  function visitBlocks(visit){
+    if(!visit)return [];
+    const out=[];
+    const sale=findLinkedSale(visit), gr=findLinkedGrooming(visit);
+    const vDoc=docFor(visit);
+    if((visit.concepts||[]).length || vDoc || (!sale && !gr)){
+      const items=visit.concepts||[];
+      out.push({activityId:'vet',kind:'visit',record:visit,doc:vDoc,items,locked:locked(visit),shared:shared(vDoc),
+        canIssue:canIssue(vDoc),paid:paid(vDoc),total:vDoc?getInvoiceTotal(vDoc):calcInvoiceBreakdown(items).total,
+        pending:vDoc?getInvoicePending(vDoc):0});
+    }
+    if(sale){
+      const sDoc=docFor(sale), items=sale.items||[];
+      out.push({activityId:'shop',kind:'sale',record:sale,doc:sDoc,items,locked:locked(sale),shared:shared(sDoc),
+        canIssue:canIssue(sDoc),paid:paid(sDoc),total:sDoc?getInvoiceTotal(sDoc):calcInvoiceBreakdown(items).total,
+        pending:sDoc?getInvoicePending(sDoc):0});
+    }
+    if(gr){
+      const gDoc=docFor(gr), items=gr.items||[];
+      out.push({activityId:'grooming',kind:'grooming',record:gr,doc:gDoc,items,locked:locked(gr),shared:shared(gDoc),
+        canIssue:canIssue(gDoc),paid:paid(gDoc),total:gDoc?getInvoiceTotal(gDoc):calcInvoiceBreakdown(items).total,
+        pending:gDoc?getInvoicePending(gDoc):0});
+    }
+    return out;
   }
   function migrate(){
     let changed=false;
@@ -209,10 +292,51 @@ export function economicDrafts(st) {
     const [cancel,accept]=modal.querySelectorAll('button');cancel.onclick=()=>modal.close();accept.onclick=()=>{modal.close();commit(modal.querySelector('input').checked);};
     modal.onclose=()=>modal.remove();document.body.append(modal);modal.showModal();
   }
+  function issueMany(docs,done){
+    const ready=(docs||[]).filter(d=>canIssue(d));
+    if(!ready.length||!fresh())return;
+    const monthlyPayers=[];
+    const seen=new Set();
+    for(const d of ready){
+      const p=getClientById(d.payerClientId);
+      if(p?.monthlyRecapBilling && !seen.has(p.id) && sessionStorage.getItem(keyFor(p.id))!=='yes'){
+        seen.add(p.id);monthlyPayers.push(p);
+      }
+    }
+    function commit(remember){
+      const valid=ready.filter(d=>canIssue(d));
+      if(!valid.length||!fresh())return;
+      for(const d of valid)number(st,d);
+      saveState(st);
+      if(remember)for(const p of monthlyPayers)sessionStorage.setItem(keyFor(p.id),'yes');
+      done(valid);
+    }
+    if(!monthlyPayers.length)return commit(false);
+    const modal=document.createElement('dialog');modal.className='m-auto p-6 rounded-lg shadow-xl max-w-md text-body-md';
+    const names=monthlyPayers.map(p=>escHtml(p.name)).join(', ');
+    modal.innerHTML=`<h2 class="text-title-lg">Facturación recapitulativa mensual</h2><p class="my-3">${names} · Si facturas ahora (${ready.length} ${ready.length===1?'documento':'documentos'}), ${ready.length===1?'este trabajo quedará':'estos trabajos quedarán'} fuera de la recapitulativa.</p><label><input type="checkbox"> No avisar para ${monthlyPayers.length===1?'este cliente':'estos clientes'} durante esta sesión</label><div class="mt-5 flex justify-end gap-4"><button autofocus>Cancelar</button><button class="rounded px-3 py-2 bg-light-primary text-white">Facturar individualmente</button></div>`;
+    const [cancel,accept]=modal.querySelectorAll('button');cancel.onclick=()=>modal.close();accept.onclick=()=>{modal.close();commit(modal.querySelector('input').checked);};
+    modal.onclose=()=>modal.remove();document.body.append(modal);modal.showModal();
+  }
   function checkout(doc,done){
     if(!doc||(doc.isDraft&&shared(doc))||!getInvoicePending(doc)||!fresh())return;
-    openCheckoutModal({payerClientId:doc.payerClientId,ownerClientId:doc.ownerClientId,petName:doc.petLabel,
+    openCheckoutModal({payerClientId:doc.payerClientId,ownerClientId:doc.ownerClientId,petId:doc.petId,petName:doc.petLabel,
       currentDocId:doc.id,currentDocLabel:doc.origin,currentAmount:getInvoicePending(doc),onConfirmed:done});
   }
-  return {docFor,sources,shared,locked,paid,summary,stateOf,settlement,activityOf,seriesPrefix,nextNumber,number,sync,migrate,canIssue,issue,checkout,fresh,keyFor};
+  function checkoutMany(docs,opts,done){
+    const payable=(docs||[]).filter(d=>d&&!(d.isDraft&&shared(d))&&getInvoicePending(d)>0.005);
+    if(!payable.length||!fresh())return;
+    const first=payable[0];
+    openCheckoutModal({
+      payerClientId:opts?.payerClientId||first.payerClientId,
+      ownerClientId:opts?.ownerClientId||first.ownerClientId,
+      petId:opts?.petId||first.petId,
+      petName:opts?.petName||first.petLabel,
+      currentDocs:payable.map(d=>({id:d.id,label:d.origin||d.id,activityId:activityOf(d,st),amount:getInvoicePending(d),date:d.date})),
+      detectTodayDrafts:opts?.detectTodayDrafts!==false,
+      referenceDate:opts?.referenceDate||first.date,
+      onConfirmed:done,
+    });
+  }
+  return {docFor,sources,shared,locked,paid,summary,stateOf,settlement,activityOf,seriesPrefix,nextNumber,number,sync,migrate,canIssue,issue,issueMany,checkout,checkoutMany,findLinkedSale,findLinkedGrooming,ensureLinkedSale,ensureLinkedGrooming,cleanupLinked,syncVisitLinks,visitBlocks,fresh,keyFor};
 }

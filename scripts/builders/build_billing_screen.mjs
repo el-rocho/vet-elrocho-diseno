@@ -1007,7 +1007,10 @@ ${exportBillingExcel.toString()}
               : '<div><p class="text-title-md text-light-on-surface">' + esc(payer?.name || 'Cliente de paso') + '</p><p class="text-label-sm font-mono text-light-outline">' + esc(payer?.dni || '—') + (payer?.address && payer.address !== '—' ? ' · ' + esc(formatClientAddress(payer)) : '') + '</p></div>')
             + '<div class="pt-2 border-t border-light-outline-variant flex flex-wrap items-center justify-between gap-2 text-label-sm">'
             + '<span><span class="text-light-outline">Paciente:</span> <strong class="text-light-on-surface">' + esc(inv.petLabel || '—') + '</strong>' + (diffPayer ? ' <span class="text-status-waiting-fg">· Propietario: ' + esc(owner.name) + '</span>' : '') + '</span>'
+            + '<span class="inline-flex items-center gap-2">'
+            + (inv.fromVisitId && state.visits.some(v => v.id === inv.fromVisitId) ? '<a href="../consulta-visita/ConsultaVisita.html?tab=billing&visitId=' + encodeURIComponent(inv.fromVisitId) + '&from=facturacion" class="text-light-primary hover:underline inline-flex items-center gap-0.5">' + icon('stethoscope') + '<span>Consulta ' + esc(inv.fromVisitId) + '</span></a>' : '')
             + (originLink ? '<a href="' + originLink.href + '" class="text-light-primary font-medium hover:underline inline-flex items-center gap-1">' + icon('open_in_new') + '<span>' + esc(originLink.label) + '</span></a>' : '')
+            + '</span>'
             + '</div>'
             + (monthly ? '<p class="text-label-sm text-light-primary flex items-center gap-1">' + icon('calendar_month') + '<span>Cliente configurado con facturación recapitulativa mensual</span></p>' : '')
             + '</div>'

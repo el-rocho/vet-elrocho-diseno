@@ -2639,14 +2639,14 @@ export const CANONICAL_SEED = {
     },
   ],
   serviceTypes: [
-    { id: "st-con", name: "Consultas", prefix: "CON" },
-    { id: "st-pre", name: "Medicina preventiva", prefix: "PRE" },
-    { id: "st-img", name: "Diagnóstico por imagen", prefix: "IMG" },
-    { id: "st-lab", name: "Laboratorio y análisis", prefix: "LAB" },
-    { id: "st-cir", name: "Cirugía y anestesia", prefix: "CIR" },
-    { id: "st-cur", name: "Curas y procedimientos", prefix: "CUR" },
-    { id: "st-hos", name: "Hospitalización", prefix: "HOS" },
-    { id: "st-pel", name: "Peluquería y bienestar", prefix: "PEL" },
+    { id: "st-con", name: "Consultas", prefix: "CON", activityId: "vet" },
+    { id: "st-pre", name: "Medicina preventiva", prefix: "PRE", activityId: "vet" },
+    { id: "st-img", name: "Diagnóstico por imagen", prefix: "IMG", activityId: "vet" },
+    { id: "st-lab", name: "Laboratorio y análisis", prefix: "LAB", activityId: "vet" },
+    { id: "st-cir", name: "Cirugía y anestesia", prefix: "CIR", activityId: "vet" },
+    { id: "st-cur", name: "Curas y procedimientos", prefix: "CUR", activityId: "vet" },
+    { id: "st-hos", name: "Hospitalización", prefix: "HOS", activityId: "vet" },
+    { id: "st-pel", name: "Peluquería y bienestar", prefix: "PEL", activityId: "grooming" },
   ],
   services: [
     // 1. Consultas
@@ -3358,6 +3358,19 @@ export function renderCheckoutModalHtml() {
             </div>
           </div>
 
+          <!-- Aviso de otros borradores pendientes de hoy (Ventas / Peluquería) -->
+          <div id="co-today-extras-box" hidden class="p-gutter-md rounded border border-light-primary/35 bg-light-secondary-container/25 space-y-gutter-sm">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-1.5 text-label-lg text-light-on-surface">
+                <span class="material-symbols-outlined text-[18px] text-light-primary">notifications_active</span>
+                <span>Otros borradores pendientes de hoy para este cliente / mascota</span>
+              </div>
+              <button type="button" id="co-include-all-extras" class="px-2.5 py-1 rounded border border-light-primary text-label-sm text-light-primary hover:bg-light-secondary-container/40">Incluir todos</button>
+            </div>
+            <p class="text-label-sm text-light-on-surface-variant">Marca los que quieras incluir en este mismo pago (cada actividad mantendrá su propia factura).</p>
+            <div id="co-today-extras-list" class="space-y-1.5"></div>
+          </div>
+
           <!-- Desglose de imputación -->
           <div class="border border-light-outline-variant rounded overflow-hidden">
             <div class="px-gutter-md py-gutter-sm bg-light-surface-container-low border-b border-light-outline-variant grid grid-cols-[24px_110px_minmax(0,1fr)_84px_100px_92px] gap-gutter-sm items-center text-label-sm uppercase tracking-wide text-light-outline">
@@ -3968,6 +3981,13 @@ export function renderCoreRuntimeJs() {
               if (!Array.isArray(parsed.serviceTypes) || !parsed.serviceTypes.length) {
                 parsed.serviceTypes = clone(SEED_DATA.serviceTypes);
                 dirty = true;
+              } else {
+                parsed.serviceTypes.forEach(t => {
+                  if (!t.activityId) {
+                    t.activityId = /peluquer/i.test(String(t.name || '')) ? 'grooming' : 'vet';
+                    dirty = true;
+                  }
+                });
               }
               if (!Array.isArray(parsed.services)) {
                 parsed.services = clone(SEED_DATA.services);
@@ -4408,6 +4428,37 @@ export function renderCoreRuntimeJs() {
         return Array.isArray(state.serviceTypes) && state.serviceTypes.length
           ? state.serviceTypes
           : SEED_DATA.serviceTypes;
+      }
+
+      function isActivityEnabled(actId) {
+        const acts = Array.isArray(state.clinic?.economicActivities) ? state.clinic.economicActivities : [];
+        const found = acts.find(a => a.id === actId);
+        if (!found) return actId === 'vet';
+        return found.enabled !== false;
+      }
+
+      function isSeparateSeriesMode() {
+        return !!state.clinic?.separateSeriesByActivity;
+      }
+
+      function getServiceTypeActivityId(typeName) {
+        const t = getServiceTypesCatalog().find(x => x.name === typeName);
+        if (t && ['vet', 'grooming'].includes(t.activityId)) return t.activityId;
+        return /peluquer/i.test(String(typeName || '')) ? 'grooming' : 'vet';
+      }
+
+      function getServiceActivityId(srv) {
+        return getServiceTypeActivityId(srv?.type);
+      }
+
+      function getProductActivityId(prod) {
+        return prod?.category === 'Material clínico' ? 'vet' : 'shop';
+      }
+
+      function getActivityBadgeMeta(actId) {
+        if (actId === 'shop') return { id: 'shop', label: 'Tienda', fullLabel: 'Tienda de mascotas', icon: 'shopping_bag', cls: 'bg-status-confirmed-bg text-status-confirmed-fg' };
+        if (actId === 'grooming') return { id: 'grooming', label: 'Peluquería', fullLabel: 'Peluquería de mascotas', icon: 'content_cut', cls: 'bg-status-scheduled-bg text-status-scheduled-fg' };
+        return { id: 'vet', label: 'Veterinaria', fullLabel: 'Veterinaria', icon: 'stethoscope', cls: 'bg-light-secondary-container text-light-on-secondary-container' };
       }
 
       function getActiveServices(typeFilter) {
@@ -5219,11 +5270,27 @@ export function renderCoreRuntimeJs() {
       // --- Reusable Checkout & Debt Modal ---
       let checkoutCtx = null;
 
-      function openCheckoutModal({ payerClientId, ownerClientId, petName, currentDocId, currentDocLabel, currentAmount, onConfirmed }) {
+      function openCheckoutModal({ payerClientId, ownerClientId, petId, petName, currentDocId, currentDocLabel, currentAmount, currentDocs, detectTodayDrafts, referenceDate, onConfirmed }) {
         const modal = document.getElementById('checkout-modal');
         if (!modal) return;
         const payerInput = document.getElementById('co-payer-search-input');
-        payerInput.disabled=!!currentDocId;
+        const normalizedCurrentDocs = Array.isArray(currentDocs) && currentDocs.length
+          ? currentDocs.map(d => ({
+              id: d.id,
+              label: d.label || d.id,
+              activityId: d.activityId || 'vet',
+              amount: Number(d.amount) || 0,
+              date: d.date || 'Hoy',
+            })).filter(d => d.amount > 0.005)
+          : (Number(currentAmount) > 0.005 ? [{
+              id: currentDocId || 'OPERACION-ACTUAL',
+              label: currentDocLabel || 'Operación actual',
+              activityId: currentDocId ? drafts.activityOf(state.invoices.find(i => i.id === currentDocId), state) : 'vet',
+              amount: Number(currentAmount) || 0,
+              date: 'Hoy',
+            }] : []);
+        const hasLockedDocs = Boolean(currentDocId || (Array.isArray(currentDocs) && currentDocs.length));
+        payerInput.disabled = hasLockedDocs;
         const payerResults = document.getElementById('co-payer-results');
         const payerMeta = document.getElementById('co-payer-selected-meta');
         const ownerCli = getClientById(ownerClientId || payerClientId || 'cli1');
@@ -5234,13 +5301,34 @@ export function renderCoreRuntimeJs() {
           { id: 'walkin', name: 'Cliente de paso (Mostrador)', dni: 'SIN NIF' },
         ];
 
+        function normDateKey(val) {
+          const s = String(val || '').trim().toLowerCase();
+          if (/^\\d{4}-\\d{2}-\\d{2}/.test(s)) return s.slice(0, 10);
+          const months = ['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
+          const m = s.match(/^(\\d{1,2})[ /-]([a-záéíóú]+|\\d{1,2})\\.?[ /-](\\d{4})$/);
+          if (!m) return '';
+          const mo = Number(m[2]) || (months.indexOf(m[2].slice(0, 3)) + 1);
+          if (!mo || mo < 1 || mo > 12) return '';
+          return m[3] + '-' + String(mo).padStart(2, '0') + '-' + m[1].padStart(2, '0');
+        }
+
+        const nowD = new Date();
+        const todayIso = [nowD.getFullYear(), String(nowD.getMonth() + 1).padStart(2, '0'), String(nowD.getDate()).padStart(2, '0')].join('-');
+        const refIso = normDateKey(referenceDate);
+        const matchDateKeys = new Set([todayIso, refIso].filter(Boolean));
+
         checkoutCtx = {
           payerClientId: initialPayer.id,
           ownerClientId: ownerCli.id,
+          petId: petId || null,
           petName: petName || '',
-          currentDocId: currentDocId || null,
-          currentDocLabel: currentDocLabel || 'Operación actual',
-          currentAmount: Number(currentAmount) || 0,
+          currentDocId: currentDocId || (normalizedCurrentDocs[0]?.id || null),
+          currentDocLabel: currentDocLabel || (normalizedCurrentDocs[0]?.label || 'Operación actual'),
+          currentDocs: normalizedCurrentDocs,
+          currentAmount: normalizedCurrentDocs.reduce((s, d) => s + d.amount, 0),
+          detectTodayDrafts: Boolean(detectTodayDrafts),
+          todayExtras: [],
+          includedExtraIds: new Set(),
           method: 'Metálico',
           strategy: 'fifo',
           rows: [],
@@ -5299,32 +5387,111 @@ export function renderCoreRuntimeJs() {
         });
         syncPayerDisplay();
 
-        function buildRowsForPayer() {
+        function findTodayExtraDrafts(pId) {
+          if (!checkoutCtx.detectTodayDrafts) return [];
+          const currentIds = new Set(checkoutCtx.currentDocs.map(d => d.id));
+          return (state.invoices || []).filter(inv => {
+            if (!inv.isDraft || currentIds.has(inv.id) || drafts.shared(inv)) return false;
+            if (getInvoicePending(inv) <= 0.005) return false;
+            const act = drafts.activityOf(inv, state);
+            if (act !== 'shop' && act !== 'grooming') return false;
+            const dk = normDateKey(inv.date);
+            if (!dk || !matchDateKeys.has(dk)) return false;
+            const sameParty = inv.payerClientId === pId || (checkoutCtx.petId && inv.petId === checkoutCtx.petId && inv.payerClientId === ownerCli.id);
+            return sameParty;
+          }).map(inv => ({
+            id: inv.id,
+            label: inv.origin || inv.id,
+            petLabel: inv.petLabel && inv.petLabel !== '—' ? inv.petLabel : '',
+            activityId: drafts.activityOf(inv, state),
+            amount: Number(getInvoicePending(inv).toFixed(2)),
+            date: inv.date || 'Hoy',
+            preview: (inv.items || []).map(i => i.desc || i.name).slice(0, 2).join(', '),
+          }));
+        }
+
+        function renderTodayExtrasBox() {
+          const box = document.getElementById('co-today-extras-box');
+          const listEl = document.getElementById('co-today-extras-list');
+          if (!box || !listEl) return;
+          if (!checkoutCtx.todayExtras.length) {
+            box.hidden = true;
+            listEl.innerHTML = '';
+            return;
+          }
+          box.hidden = false;
+          listEl.innerHTML = checkoutCtx.todayExtras.map(ex => {
+            const meta = getActivityBadgeMeta(ex.activityId);
+            const checked = checkoutCtx.includedExtraIds.has(ex.id);
+            return \`<label class="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded bg-light-surface-container-lowest border border-light-outline-variant cursor-pointer hover:border-light-primary/60 text-body-sm">
+              <div class="flex items-center gap-2 min-w-0">
+                <input type="checkbox" data-extra-id="\${escHtml(ex.id)}" class="co-extra-chk rounded border-light-outline-variant text-light-primary focus:ring-light-primary" \${checked ? 'checked' : ''} />
+                <span class="px-1.5 py-0.5 rounded-sm text-[11px] font-medium shrink-0 \${meta.cls}">\${escHtml(meta.label)}</span>
+                <div class="min-w-0">
+                  <p class="font-medium text-light-on-surface truncate">\${escHtml(ex.label)}\${ex.petLabel ? ' · ' + escHtml(ex.petLabel) : ''}</p>
+                  \${ex.preview ? '<p class="text-label-sm text-light-outline truncate">' + escHtml(ex.preview) + '</p>' : ''}
+                </div>
+              </div>
+              <span class="font-mono font-semibold text-light-on-surface shrink-0">\${fmtEuro(ex.amount)}</span>
+            </label>\`;
+          }).join('');
+          listEl.querySelectorAll('.co-extra-chk').forEach(chk => {
+            chk.addEventListener('change', () => {
+              if (chk.checked) checkoutCtx.includedExtraIds.add(chk.dataset.extraId);
+              else checkoutCtx.includedExtraIds.delete(chk.dataset.extraId);
+              buildRowsForPayer(false);
+            });
+          });
+          const incAllBtn = document.getElementById('co-include-all-extras');
+          if (incAllBtn) {
+            const allIn = checkoutCtx.todayExtras.every(ex => checkoutCtx.includedExtraIds.has(ex.id));
+            incAllBtn.textContent = allIn ? 'Quitar todos' : 'Incluir todos';
+            incAllBtn.onclick = () => {
+              if (allIn) checkoutCtx.includedExtraIds.clear();
+              else checkoutCtx.todayExtras.forEach(ex => checkoutCtx.includedExtraIds.add(ex.id));
+              buildRowsForPayer(false);
+            };
+          }
+        }
+
+        function buildRowsForPayer(refreshExtras = true) {
           const pId = checkoutCtx.payerClientId;
+          if (refreshExtras) {
+            checkoutCtx.todayExtras = findTodayExtraDrafts(pId);
+            const validIds = new Set(checkoutCtx.todayExtras.map(e => e.id));
+            checkoutCtx.includedExtraIds = new Set([...checkoutCtx.includedExtraIds].filter(id => validIds.has(id)));
+          }
+          renderTodayExtrasBox();
+          const activeCurrentIds = new Set([
+            ...checkoutCtx.currentDocs.map(d => d.id),
+            ...checkoutCtx.includedExtraIds,
+          ]);
           const prior = state.invoices
-            .filter(inv => !inv.isDraft && inv.payerClientId === pId && inv.id !== checkoutCtx.currentDocId && (inv.status === 'Pendiente' || inv.status === 'Parcial'))
+            .filter(inv => !inv.isDraft && inv.payerClientId === pId && !activeCurrentIds.has(inv.id) && (inv.status === 'Pendiente' || inv.status === 'Parcial'))
             .map(inv => ({
               id: inv.id,
               date: inv.date,
+              activityId: drafts.activityOf(inv, state),
               label: inv.petLabel && inv.petLabel !== '—' ? inv.petLabel + ' · ' + (inv.items[0]?.desc || inv.origin) : (inv.items[0]?.desc || inv.origin),
               pending: getInvoicePending(inv),
               isCurrent: false,
               checked: true,
               alloc: 0,
             }));
-          const rows = [...prior];
-          if (checkoutCtx.currentAmount > 0) {
-            rows.push({
-              id: checkoutCtx.currentDocId || 'OPERACION-ACTUAL',
-              date: 'Hoy',
-              label: checkoutCtx.currentDocLabel,
-              pending: Number(checkoutCtx.currentAmount.toFixed(2)),
-              isCurrent: true,
-              checked: true,
-              alloc: 0,
-            });
-          }
+          const includedExtras = checkoutCtx.todayExtras.filter(ex => checkoutCtx.includedExtraIds.has(ex.id));
+          const currentRows = [...checkoutCtx.currentDocs, ...includedExtras].map(d => ({
+            id: d.id,
+            date: d.date || 'Hoy',
+            activityId: d.activityId || 'vet',
+            label: d.label,
+            pending: Number(d.amount.toFixed(2)),
+            isCurrent: true,
+            checked: true,
+            alloc: 0,
+          }));
+          const rows = [...prior, ...currentRows];
           checkoutCtx.rows = rows;
+          checkoutCtx.currentAmount = Number(currentRows.reduce((s, r) => s + r.pending, 0).toFixed(2));
 
           const payer = getClientById(pId);
           const priorTotal = prior.reduce((s, r) => s + r.pending, 0);
@@ -5388,13 +5555,17 @@ export function renderCoreRuntimeJs() {
           list.innerHTML = checkoutCtx.rows.map((r, idx) => {
             const resText = r.alloc >= r.pending - 0.009 ? 'Saldada' : (r.alloc > 0 ? 'Parcial' : 'Pendiente');
             const resCls = resText === 'Saldada' ? 'bg-status-confirmed-bg text-status-confirmed-fg' : (resText === 'Parcial' ? 'bg-status-waiting-bg text-status-waiting-fg' : 'bg-status-scheduled-bg text-status-scheduled-fg');
+            const actMeta = getActivityBadgeMeta(r.activityId);
             return \`<div class="px-gutter-md py-gutter-sm grid grid-cols-[24px_110px_minmax(0,1fr)_84px_100px_92px] gap-gutter-sm items-center text-body-sm \${r.isCurrent ? 'bg-light-surface-container-low/60' : ''}">
               <input type="checkbox" data-idx="\${idx}" class="co-row-check rounded border-light-outline-variant text-light-primary focus:ring-light-primary" \${r.checked ? 'checked' : ''} />
               <div class="min-w-0">
                 <p class="font-mono text-label-md text-light-on-surface truncate">\${escHtml(r.id)}</p>
                 <p class="text-label-sm text-light-outline">\${escHtml(r.date)}</p>
               </div>
-              <p class="text-body-sm text-light-on-surface truncate">\${escHtml(r.label)}</p>
+              <div class="min-w-0 flex items-center gap-1.5">
+                <span class="px-1.5 py-0.5 rounded-sm text-[10px] font-medium shrink-0 \${actMeta.cls}">\${escHtml(actMeta.label)}</span>
+                <p class="text-body-sm text-light-on-surface truncate">\${escHtml(r.label)}</p>
+              </div>
               <span class="font-mono text-label-md text-light-on-surface text-right">\${fmtEuro(r.pending)}</span>
               <input type="number" step="0.01" min="0" max="\${r.pending}" data-idx="\${idx}" value="\${r.alloc.toFixed(2)}" \${isManual ? '' : 'readonly'} class="co-row-alloc w-full h-8 px-2 rounded border border-light-outline-variant text-right font-mono text-label-md \${isManual ? 'bg-light-surface-container-lowest text-light-on-surface' : 'bg-light-surface-container-low text-light-on-surface-variant'}" />
               <div class="text-right"><span data-res-idx="\${idx}" class="inline-flex px-2 py-0.5 rounded-sm text-label-sm \${resCls}">\${resText}</span></div>
@@ -5492,6 +5663,14 @@ export function renderCoreRuntimeJs() {
               inv.paidAmount = Number(((Number(inv.paidAmount) || 0) + r.alloc).toFixed(2));
               inv.method = checkoutCtx.method;
               inv.status = inv.isDraft ? 'Borrador' : drafts.settlement(inv);
+              if (inv.saleId) {
+                const s = (state.sales || []).find(x => x.id === inv.saleId);
+                if (s) s.payerClientId = checkoutCtx.payerClientId;
+              }
+              if (inv.groomingId) {
+                const g = (state.groomings || []).find(x => x.id === inv.groomingId);
+                if (g) g.payerClientId = checkoutCtx.payerClientId;
+              }
             }
           });
           // Registrar automáticamente el cobro en la caja del día si está abierta
@@ -5571,11 +5750,14 @@ export function renderCoreRuntimeJs() {
                   <span>Documento</span><span>Concepto</span><span class="text-right">Aplicado</span>
                 </div>
                 <div class="divide-y divide-light-outline-variant">
-                  \${appliedRows.map(r => \`<div class="px-gutter-md py-gutter-sm grid grid-cols-[120px_1fr_96px]">
-                    <span class="font-mono text-label-md">\${escHtml(r.id)}</span>
-                    <span>\${escHtml(r.label)}</span>
-                    <span class="font-mono text-right font-semibold">\${fmtEuro(r.alloc)}</span>
-                  </div>\`).join('')}
+                  \${appliedRows.map(r => {
+                    const m = getActivityBadgeMeta(r.activityId);
+                    return \`<div class="px-gutter-md py-gutter-sm grid grid-cols-[120px_1fr_96px] gap-2 items-center">
+                      <span class="font-mono text-label-md truncate">\${escHtml(r.id)}</span>
+                      <span class="min-w-0 inline-flex items-center gap-1.5"><span class="px-1.5 py-0.5 rounded-sm text-[10px] font-medium shrink-0 \${m.cls}">\${escHtml(m.label)}</span><span class="truncate">\${escHtml(r.label)}</span></span>
+                      <span class="font-mono text-right font-semibold">\${fmtEuro(r.alloc)}</span>
+                    </div>\`;
+                  }).join('')}
                 </div>
               </div>
             \`,

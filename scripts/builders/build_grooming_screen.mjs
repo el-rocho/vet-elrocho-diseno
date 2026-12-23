@@ -48,6 +48,7 @@ ${billingList("grooming")}
                   <div class="flex flex-wrap items-center gap-gutter-sm">
                     <h1 id="ge-heading" class="font-headline text-headline-lg text-light-on-surface">Nuevo servicio de peluquería</h1>
                     <span id="ge-status-badge" class="px-2 py-0.5 rounded-sm text-label-sm bg-status-scheduled-bg text-status-scheduled-fg">Borrador</span>
+                    <a id="ge-from-visit-badge" hidden href="#" class="px-2 py-0.5 rounded-sm text-label-sm bg-light-secondary-container text-light-on-secondary-container hover:underline inline-flex items-center gap-1"><span class="material-symbols-outlined text-[14px]">stethoscope</span><span id="ge-from-visit-label"></span></a>
                   </div>
                   <p class="text-body-sm text-light-outline mt-0.5">Gestión y facturación de servicios de peluquería y bienestar desde el catálogo de Configuración → Servicios.</p>
                 </div>
@@ -283,7 +284,7 @@ ${groomingRow.toString()}
       function populateEditorTypesAndServices() {
         const typeSel = document.getElementById('ge-type-filter');
         const types = (typeof getServiceTypesCatalog === 'function' ? getServiceTypesCatalog() : (state.serviceTypes || []));
-        const groomingType = types.find(t => /peluquer/i.test(t.name))?.name || 'Peluquería y bienestar';
+        const groomingType = types.find(t => (typeof getServiceTypeActivityId === 'function' ? getServiceTypeActivityId(t.name) === 'grooming' : /peluquer/i.test(t.name)))?.name || 'Peluquería y bienestar';
         typeSel.innerHTML = '<option value="all">Todos los tipos</option>' + types.map(t => \`<option value="\${escHtml(t.name)}">\${escHtml(t.name)}</option>\`).join('');
         typeSel.value = types.some(t => t.name === groomingType) ? groomingType : 'all';
         populateEditorServices(false);
@@ -362,6 +363,16 @@ ${groomingRow.toString()}
         const stBadge = document.getElementById('ge-status-badge');
         stBadge.textContent = editingGrooming.status;
         stBadge.className = 'px-2 py-0.5 rounded-sm text-label-sm ' + badgeClassFor(editingGrooming.status);
+        const fvBadge = document.getElementById('ge-from-visit-badge');
+        if (fvBadge) {
+          if (editingGrooming.fromVisitId) {
+            fvBadge.hidden = false;
+            fvBadge.href = '../consulta-visita/ConsultaVisita.html?visitId=' + encodeURIComponent(editingGrooming.fromVisitId) + '&tab=billing';
+            document.getElementById('ge-from-visit-label').textContent = 'Desde Consulta ' + editingGrooming.fromVisitId;
+          } else {
+            fvBadge.hidden = true;
+          }
+        }
 
         document.getElementById('ge-client-search').value = cli.name;
         document.getElementById('ge-payer-search').value = payer.name;
@@ -518,6 +529,7 @@ ${groomingRow.toString()}
       function deleteGrooming(g) {
         if (drafts.locked(g) || drafts.paid(drafts.docFor(g)) || !confirm('¿Eliminar el servicio de peluquería ' + g.id + '?')) return;
         if (!saveGrooming(g, { ...g, items: [] })) return;
+        if (g.fromVisitId) { const v = state.visits.find(x => x.id === g.fromVisitId); if (v && v.linkedGroomingId === g.id) v.linkedGroomingId = null; }
         state.groomings = (state.groomings || []).filter(item => item !== g);
         saveState(state);
         showListView();

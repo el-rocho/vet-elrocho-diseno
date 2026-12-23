@@ -1,6 +1,8 @@
 import { typeRuntime } from './visit_types.mjs';
 import { reviewVisitStart } from './visit_start.mjs';
 import { clinicalRemoval } from './clinical_removal.mjs';
+import { consultationBilling } from './consultation_billing.mjs';
+import { consultationPdf } from './consultation_pdf.mjs';
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -1982,25 +1984,26 @@ ${renderHeader()}
 
               <!-- Pestaña 4: Conceptos y cobro -->
               <div id="panel-billing" hidden class="vtab-panel p-gutter-xl space-y-gutter-lg">
-                <!-- Cliente pagador (puede ser distinto al propietario) -->
+                <!-- Cliente pagador (puede ser distinto al propietario) + Modo de facturación -->
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-gutter-md p-gutter-md rounded bg-light-surface-container-low border border-light-outline-variant">
                   <div>
                     <label for="v-payer-select" class="block text-label-sm text-light-outline mb-1">Cliente pagador de la factura (puede diferir del propietario)</label>
                     <select id="v-payer-select" class="w-full h-9 px-gutter-sm rounded bg-light-surface-container-lowest border border-light-outline-variant text-body-sm text-light-on-surface"></select>
                   </div>
                   <div class="flex flex-col justify-center">
-                    <span class="text-label-sm text-light-outline">Criterio de aplicación</span>
-                    <p class="text-body-sm text-light-on-surface-variant mt-0.5">Los medicamentos se aplican como servicio clínico (10% IVA) y descuentan stock automáticamente.</p>
+                    <span class="text-label-sm text-light-outline">Organización de borradores y series</span>
+                    <p id="billing-mode-hint" class="text-body-sm text-light-on-surface-variant mt-0.5"></p>
                   </div>
                 </div>
 
                 <!-- Añadir concepto -->
-                <form id="add-concept-form" class="grid grid-cols-1 md:grid-cols-[140px_minmax(0,1fr)_72px_96px_auto] gap-gutter-sm items-end">
+                <form id="add-concept-form" class="grid grid-cols-1 md:grid-cols-[152px_minmax(0,1fr)_72px_96px_auto] gap-gutter-sm items-end">
                   <div>
                     <label for="c-kind" class="block text-label-sm text-light-outline mb-1">Tipo</label>
                     <select id="c-kind" class="w-full h-9 px-2 rounded bg-light-surface-container-low border border-light-outline-variant text-body-sm">
-                      <option value="Servicio">Servicio</option>
+                      <option value="Servicio">Servicio clínico</option>
                       <option value="Medicamento">Medicamento</option>
+                      <option value="Peluqueria">Peluquería</option>
                       <option value="Venta">Producto</option>
                     </select>
                   </div>
@@ -2021,13 +2024,8 @@ ${renderHeader()}
                   </button>
                 </form>
 
-                <!-- Tabla conceptos -->
-                <div class="border border-light-outline-variant rounded-md overflow-hidden">
-                  <div class="hidden xl:grid xl:grid-cols-[100px_minmax(0,1fr)_56px_64px_92px_40px] gap-gutter-sm px-gutter-md py-gutter-sm bg-light-surface-container-low border-b border-light-outline-variant text-label-sm uppercase text-light-outline">
-                    <span>Tipo</span><span>Concepto</span><span class="text-right">Ud.</span><span class="text-right">IVA</span><span class="text-right">Importe</span><span></span>
-                  </div>
-                  <div id="concepts-table" class="divide-y divide-light-outline-variant"></div>
-                </div>
+                <!-- Tabla / Bloques de conceptos por actividad -->
+                <div id="concepts-table" class="space-y-gutter-md"></div>
 
                 <!-- Desglose multi-IVA + botones independientes -->
                 <div class="flex flex-wrap items-end justify-between gap-gutter-lg pt-gutter-md border-t border-light-outline-variant">
@@ -2066,6 +2064,7 @@ ${renderHeader()}
                     <span class="text-label-md text-light-outline">Estado facturación</span>
                     <span id="side-billing-badge" class="px-2 py-0.5 rounded-sm text-label-sm bg-status-waiting-bg text-status-waiting-fg">Pendiente</span>
                   </div>
+                  <div id="side-activity-breakdown" hidden class="space-y-1 pt-1 border-t border-light-outline-variant/60 text-label-sm"></div>
                   <div class="flex items-center justify-between">
                     <span class="text-label-md text-light-outline">Total Consulta / Visita</span>
                     <span id="side-total" class="font-mono text-headline-md text-light-primary">0,00 €</span>
@@ -2266,14 +2265,26 @@ ${renderHeader()}
       </div>
     </div>
 
+    <dialog id="pdf-dialog" class="m-auto p-4 bg-white rounded-lg border border-light-outline-variant shadow-xl" style="width:min(980px,94vw)" aria-labelledby="pdf-title">
+      <div class="flex items-center gap-2 flex-wrap">
+        <h2 id="pdf-title" class="font-headline text-title-md mr-auto text-light-on-surface"></h2>
+        <button type="button" id="save-pdf" class="h-8 px-3 rounded bg-light-primary text-light-on-primary text-label-md inline-flex items-center gap-1"><span class="material-symbols-outlined text-[16px]">download</span>Descargar PDF</button>
+        <button type="button" id="close-pdf" class="h-8 px-3 rounded border border-light-outline-variant text-label-md text-light-on-surface">Cerrar</button>
+      </div>
+      <iframe title="Vista PDF de la factura" class="mt-3 w-full rounded border border-light-outline-variant bg-light-surface-container-low" style="height:75vh"></iframe>
+    </dialog>
+
 ${renderCheckoutModalHtml()}
 ${renderPreviewModalHtml()}
 
     <script>
 ${renderCoreRuntimeJs()}
 ${typeRuntime(true)}
+${consultationBilling.toString()}
+${consultationPdf.toString()}
       initShell();
       initPreviewModal();
+      const cvPdfHelper = consultationPdf(consultationBilling(), msg => { if (msg && window.showGlobalToast) window.showGlobalToast(msg); });
 
       // Dynamic Back button
       const from = urlParams.get('from');
@@ -2436,32 +2447,74 @@ ${typeRuntime(true)}
 
       document.getElementById('rx-meds-list').innerHTML = state.medications.map(m => \`<option value="\${escHtml(m.name)}"></option>\`).join('');
 
+      function populateKindSelect() {
+        const kindSel = document.getElementById('c-kind');
+        const prev = kindSel.value;
+        const opts = [
+          { value: 'Servicio', label: 'Servicio clínico' },
+          { value: 'Medicamento', label: 'Medicamento' },
+        ];
+        if (isActivityEnabled('grooming')) {
+          opts.push({ value: 'Peluqueria', label: 'Peluquería' });
+        }
+        opts.push({ value: 'Venta', label: isActivityEnabled('shop') ? 'Producto' : 'Material clínico' });
+        kindSel.innerHTML = opts.map(o => \`<option value="\${o.value}">\${escHtml(o.label)}</option>\`).join('');
+        kindSel.value = opts.some(o => o.value === prev) ? prev : 'Servicio';
+      }
+
       function populateConceptPreset() {
         const kind = document.getElementById('c-kind').value;
         const sel = document.getElementById('c-preset');
         const ownerCli = getClientById(visit.clientId);
         const isShelter = ownerCli && ownerCli.type === 'Refugio / Protectora';
+        const shopOn = isActivityEnabled('shop');
+        const groomingOn = isActivityEnabled('grooming');
         let list = [];
         if (kind === 'Servicio') {
-          list = getActiveServices().map(s => {
-            const useShelter = isShelter && s.shelterPvp != null;
-            const price = useShelter ? Number(s.shelterPvp) : Number(s.pvp || 0);
-            return {
-              val: s.id,
-              name: s.name,
-              label: '[' + s.type + '] ' + s.name + (useShelter ? ' · convenio' : ''),
-              price,
-              iva: Number(s.iva ?? 21),
-              refId: s.id,
-            };
-          });
+          list = getActiveServices()
+            .filter(s => !groomingOn || getServiceActivityId(s) !== 'grooming')
+            .map(s => {
+              const useShelter = isShelter && s.shelterPvp != null;
+              const price = useShelter ? Number(s.shelterPvp) : Number(s.pvp || 0);
+              return {
+                val: s.id,
+                name: s.name,
+                label: '[' + s.type + '] ' + s.name + (useShelter ? ' · convenio' : ''),
+                price,
+                iva: Number(s.iva ?? 21),
+                refId: s.id,
+                activityId: 'vet',
+              };
+            });
+        } else if (kind === 'Peluqueria') {
+          list = getActiveServices()
+            .filter(s => getServiceActivityId(s) === 'grooming')
+            .map(s => {
+              const useShelter = isShelter && s.shelterPvp != null;
+              const price = useShelter ? Number(s.shelterPvp) : Number(s.pvp || 0);
+              return {
+                val: s.id,
+                name: s.name,
+                label: '[' + s.type + '] ' + s.name + (useShelter ? ' · convenio' : ''),
+                price,
+                iva: Number(s.iva ?? 21),
+                refId: s.id,
+                activityId: 'grooming',
+              };
+            });
         } else if (kind === 'Medicamento') {
-          list = state.medications.map(m => ({ val: m.id, name: m.name + ' (aplicación clínica)', label: m.name + ' (aplicación clínica)', price: m.pvp, iva: m.iva || 10, refId: m.id }));
+          list = state.medications.map(m => ({ val: m.id, name: m.name + ' (aplicación clínica)', label: m.name + ' (aplicación clínica)', price: m.pvp, iva: m.iva || 10, refId: m.id, activityId: 'vet' }));
         } else {
-          list = state.products.map(p => ({ val: p.id, name: p.name, label: p.name, price: p.pvp, iva: p.iva, refId: p.id }));
+          const prods = shopOn ? state.products : state.products.filter(p => p.category === 'Material clínico');
+          list = prods.map(p => {
+            const act = getProductActivityId(p);
+            const tag = act === 'vet' ? '[Mat. clínico · Vet] ' : '[Tienda] ';
+            return { val: p.id, name: p.name, label: tag + p.name + ' · Stock: ' + p.stock, price: p.pvp, iva: p.iva, refId: p.id, activityId: act };
+          });
         }
-        sel.innerHTML = list.map(x => \`<option value="\${x.val}" data-name="\${escHtml(x.name)}" data-price="\${x.price}" data-iva="\${x.iva}" data-ref="\${x.refId || ''}">\${escHtml(x.label)} (\${fmtEuro(x.price)} · \${x.iva}%)</option>\`).join('');
+        sel.innerHTML = list.map(x => \`<option value="\${x.val}" data-name="\${escHtml(x.name)}" data-price="\${x.price}" data-iva="\${x.iva}" data-ref="\${x.refId || ''}" data-act="\${x.activityId || 'vet'}">\${escHtml(x.label)} (\${fmtEuro(x.price)} · \${x.iva}%)</option>\`).join('');
         if (list[0]) document.getElementById('c-price').value = list[0].price.toFixed(2);
+        else document.getElementById('c-price').value = '';
       }
 
       document.getElementById('c-kind').addEventListener('change', populateConceptPreset);
@@ -2469,6 +2522,7 @@ ${typeRuntime(true)}
         const opt = document.getElementById('c-preset').selectedOptions[0];
         if (opt) document.getElementById('c-price').value = Number(opt.dataset.price || 0).toFixed(2);
       });
+      populateKindSelect();
       populateConceptPreset();
 
       function syncVisitHeaderAndSide() {
@@ -2686,40 +2740,210 @@ ${typeRuntime(true)}
         });
       }
 
+      function renderBillingModeHint() {
+        const el = document.getElementById('billing-mode-hint');
+        if (!el) return;
+        const separate = isSeparateSeriesMode();
+        if (separate) {
+          const activeNames = ['vet', 'shop', 'grooming']
+            .filter(id => isActivityEnabled(id))
+            .map(id => getActivityBadgeMeta(id).label)
+            .join(' · ');
+          el.innerHTML = '<strong>Series diferenciadas:</strong> los conceptos se separan automáticamente por actividad (' + escHtml(activeNames) + '), sincronizados con Ventas y Peluquería. Los medicamentos (10 % IVA) y material clínico van a Veterinaria.';
+        } else {
+          el.innerHTML = '<strong>Serie única:</strong> todos los conceptos añadidos en esta consulta se agrupan en un único borrador y factura. Los medicamentos (10 % IVA) y productos descuentan stock automáticamente.';
+        }
+      }
+
+      function renderConceptRowHtml(block, item, idx) {
+        const isVet = block.kind === 'visit';
+        const price = Number(isVet ? item.unitPrice : item.pvp) || 0;
+        const lineTotal = (Number(item.qty) || 0) * price;
+        const kindLabel = isVet
+          ? (item.kind === 'Venta' ? 'Producto' : (item.kind || 'Servicio'))
+          : (block.kind === 'sale' ? 'Producto' : 'Peluquería');
+        const kindCls = kindLabel === 'Medicamento'
+          ? 'bg-status-consulting-bg text-status-consulting-fg'
+          : (kindLabel === 'Producto' ? 'bg-status-confirmed-bg text-status-confirmed-fg'
+            : (kindLabel === 'Peluquería' ? 'bg-status-scheduled-bg text-status-scheduled-fg' : 'bg-light-secondary-container text-light-on-secondary-container'));
+        const delAttr = isVet ? \`data-del-con="\${idx}"\` : \`data-del-linked="\${block.kind}:\${idx}"\`;
+        const qtyCtrl = isVet
+          ? \`<span class="font-mono text-right">\${item.qty}</span>\`
+          : \`<div class="flex items-center justify-end gap-1">
+              <button type="button" data-lqty="\${block.kind}:\${idx}:-1" \${block.locked ? 'disabled' : ''} class="w-6 h-6 rounded border border-light-outline-variant bg-light-surface-container-low hover:bg-light-surface-container text-label-md disabled:opacity-40">−</button>
+              <span class="w-6 text-center font-mono text-label-md">\${item.qty}</span>
+              <button type="button" data-lqty="\${block.kind}:\${idx}:1" \${block.locked ? 'disabled' : ''} class="w-6 h-6 rounded border border-light-outline-variant bg-light-surface-container-low hover:bg-light-surface-container text-label-md disabled:opacity-40">+</button>
+            </div>\`;
+        return \`<div class="grid grid-cols-1 xl:grid-cols-[108px_minmax(0,1fr)_88px_56px_92px_38px] gap-gutter-sm px-gutter-md py-gutter-sm items-center text-body-sm bg-light-surface-container-lowest">
+          <div><span class="px-2 py-0.5 rounded-sm text-label-sm \${kindCls}">\${escHtml(kindLabel)}</span></div>
+          <p class="text-light-on-surface truncate">\${escHtml(item.name || item.desc)}</p>
+          \${qtyCtrl}
+          <span class="font-mono text-right text-light-outline">\${item.iva}%</span>
+          <span class="font-mono text-right font-semibold text-light-on-surface">\${fmtEuro(lineTotal)}</span>
+          <button type="button" \${delAttr} \${block.locked ? 'disabled' : ''} aria-label="Eliminar concepto" class="w-7 h-7 rounded text-light-outline hover:text-status-cancelled-fg disabled:opacity-40 flex items-center justify-center justify-self-end"><span class="material-symbols-outlined text-[16px]">delete</span></button>
+        </div>\`;
+      }
+
       function renderConcepts() {
-        document.getElementById('tab-concepts-count').textContent = String(visit.concepts.length);
+        renderBillingModeHint();
+        const blocks = drafts.visitBlocks(visit);
+        const totalLines = blocks.reduce((s, b) => s + (b.items?.length || 0), 0);
+        document.getElementById('tab-concepts-count').textContent = String(totalLines);
         const tbl = document.getElementById('concepts-table');
-        tbl.innerHTML = visit.concepts.map((c, idx) => {
-          const lineTotal = c.qty * c.unitPrice;
-          return \`<div class="grid grid-cols-1 xl:grid-cols-[100px_minmax(0,1fr)_56px_64px_92px_40px] gap-gutter-sm px-gutter-md py-gutter-sm items-center text-body-sm">
-            <div><span class="px-2 py-0.5 rounded-sm text-label-sm \${c.kind === 'Medicamento' ? 'bg-status-consulting-bg text-status-consulting-fg' : (c.kind === 'Venta' ? 'bg-status-waiting-bg text-status-waiting-fg' : 'bg-status-scheduled-bg text-status-scheduled-fg')}">\${escHtml(c.kind)}</span></div>
-            <p class="text-light-on-surface truncate">\${escHtml(c.name)}</p>
-            <span class="font-mono text-right">\${c.qty}</span>
-            <span class="font-mono text-right text-light-outline">\${c.iva}%</span>
-            <span class="font-mono text-right font-semibold text-light-on-surface">\${fmtEuro(lineTotal)}</span>
-            <button type="button" data-del-con="\${idx}" class="w-7 h-7 rounded text-light-outline hover:text-status-cancelled-fg flex items-center justify-center justify-self-end"><span class="material-symbols-outlined text-[16px]">delete</span></button>
-          </div>\`;
-        }).join('');
+        const separate = isSeparateSeriesMode() || blocks.length > 1;
+        const headHtml = '<div class="hidden xl:grid xl:grid-cols-[108px_minmax(0,1fr)_88px_56px_92px_38px] gap-gutter-sm px-gutter-md py-gutter-sm bg-light-surface-container-low border-b border-light-outline-variant text-label-sm uppercase text-light-outline"><span>Tipo</span><span>Concepto</span><span class="text-right">Ud.</span><span class="text-right">IVA</span><span class="text-right">Importe</span><span></span></div>';
+
+        if (!separate) {
+          const vetBlock = blocks[0] || { activityId: 'vet', kind: 'visit', record: visit, doc: drafts.docFor(visit), items: visit.concepts || [], locked: drafts.locked(visit) };
+          const rowsHtml = (vetBlock.items || []).length
+            ? vetBlock.items.map((c, idx) => renderConceptRowHtml(vetBlock, c, idx)).join('')
+            : '<div class="p-gutter-lg text-center text-body-sm text-light-outline">Sin conceptos añadidos todavía.</div>';
+          tbl.innerHTML = '<div class="border border-light-outline-variant rounded-md overflow-hidden">' + headHtml + '<div class="divide-y divide-light-outline-variant">' + rowsHtml + '</div></div>';
+        } else {
+          tbl.innerHTML = blocks.map(b => {
+            const meta = getActivityBadgeMeta(b.activityId);
+            const doc = b.doc;
+            const isIssued = Boolean(doc && !doc.isDraft);
+            const seriesHint = drafts.seriesPrefix(state, { activityId: b.activityId, docKind: 'ordinary' });
+            const statusText = isIssued ? ('Facturada · ' + doc.id) : (b.locked ? 'Sin documento' : ('Borrador · ' + seriesHint));
+            const statusCls = isIssued ? 'bg-status-confirmed-bg text-status-confirmed-fg' : 'bg-status-scheduled-bg text-status-scheduled-fg';
+            const linkHref = b.kind === 'sale'
+              ? '../ventas/Ventas.html?saleId=' + encodeURIComponent(b.record.id)
+              : (b.kind === 'grooming' ? '../peluqueria/Peluqueria.html?groomingId=' + encodeURIComponent(b.record.id) : '');
+            const linkLabel = b.kind === 'sale' ? ('Venta ' + b.record.id) : (b.kind === 'grooming' ? ('Peluquería ' + b.record.id) : '');
+            const paidInfo = b.paid > 0 ? ('Cobrado: ' + fmtEuro(b.paid)) : '';
+            const blockBr = calcInvoiceBreakdown(b.items || []);
+            const blockActions = isIssued
+              ? \`<button type="button" data-block-pdf-view="\${b.activityId}" title="Ver PDF \${escHtml(doc.id)}" class="h-7 px-2 rounded border border-light-outline-variant bg-light-surface-container-lowest text-label-sm text-light-primary hover:bg-light-surface-container-low inline-flex items-center gap-1"><span class="material-symbols-outlined text-[15px]">visibility</span><span>PDF</span></button>
+                 <button type="button" data-block-pdf-dl="\${b.activityId}" title="Descargar PDF \${escHtml(doc.id)}" class="h-7 w-7 rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-primary hover:bg-light-surface-container-low inline-flex items-center justify-center"><span class="material-symbols-outlined text-[15px]">download</span></button>\`
+              : (b.canIssue
+                ? \`<button type="button" data-block-issue="\${b.activityId}" class="h-7 px-2.5 rounded border border-light-primary bg-light-surface-container-lowest text-label-sm text-light-primary hover:bg-light-secondary-container/40 inline-flex items-center gap-1"><span class="material-symbols-outlined text-[15px]">receipt_long</span><span>Emitir</span></button>\`
+                : '');
+            const rowsHtml = (b.items || []).length
+              ? b.items.map((it, idx) => renderConceptRowHtml(b, it, idx)).join('')
+              : '<div class="p-gutter-md text-center text-body-sm text-light-outline">Sin conceptos en esta actividad.</div>';
+            return \`<div data-activity-block="\${b.activityId}" class="border border-light-outline-variant rounded-md overflow-hidden">
+              <div class="px-gutter-md py-gutter-sm bg-light-surface-container-low/70 border-b border-light-outline-variant flex flex-wrap items-center justify-between gap-2">
+                <div class="flex flex-wrap items-center gap-2 min-w-0">
+                  <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-sm text-label-sm font-medium \${meta.cls}"><span class="material-symbols-outlined text-[15px]">\${meta.icon}</span><span>\${escHtml(meta.fullLabel)}</span></span>
+                  <span class="px-2 py-0.5 rounded-sm text-label-sm font-mono \${statusCls}">\${escHtml(statusText)}</span>
+                  \${linkHref ? \`<a href="\${linkHref}" class="text-label-sm text-light-primary hover:underline inline-flex items-center gap-0.5"><span>\${escHtml(linkLabel)}</span><span class="material-symbols-outlined text-[13px]">open_in_new</span></a>\` : ''}
+                  \${paidInfo ? \`<span class="text-label-sm text-status-confirmed-fg font-mono">\${escHtml(paidInfo)}</span>\` : ''}
+                </div>
+                <div class="flex items-center gap-1.5 shrink-0">
+                  \${blocks.length > 1 ? \`<span class="font-mono text-label-md text-light-on-surface font-semibold mr-1">\${fmtEuro(blockBr.total)}</span>\` : ''}
+                  \${blockActions}
+                </div>
+              </div>
+              \${headHtml}
+              <div class="divide-y divide-light-outline-variant">\${rowsHtml}</div>
+            </div>\`;
+          }).join('');
+        }
 
         tbl.querySelectorAll('[data-del-con]').forEach(btn => {
           btn.addEventListener('click', () => {
-            if(drafts.locked(visit)||!drafts.fresh())return;
-            const idx=Number(btn.dataset.delCon), line=visit.concepts[idx];
-            if(visit.total-line.qty*line.unitPrice+0.005<drafts.paid(drafts.docFor(visit)))return window.showGlobalToast('No se puede reducir el total por debajo de lo cobrado.');
-            const product=(line.kind==='Medicamento'?state.medications:state.products).find(p=>p.id===line.refId);
-            if(product && line.stockTaken){product.stock+=line.stockTaken;if(line.kind==='Medicamento')product.status=computeMedStatus(product);}
-            visit.concepts.splice(idx,1);
+            if (drafts.locked(visit) || !drafts.fresh()) return;
+            const idx = Number(btn.dataset.delCon), line = visit.concepts[idx];
+            if (!line) return;
+            const nextTotal = calcInvoiceBreakdown(visit.concepts.filter((_, i) => i !== idx)).total;
+            if (nextTotal + 0.005 < drafts.paid(drafts.docFor(visit))) return window.showGlobalToast('No se puede reducir el total por debajo de lo cobrado.');
+            const product = (line.kind === 'Medicamento' ? state.medications : state.products).find(p => p.id === line.refId);
+            if (product && line.stockTaken) { product.stock += line.stockTaken; if (line.kind === 'Medicamento') product.status = computeMedStatus(product); }
+            visit.concepts.splice(idx, 1);
             drafts.sync(visit);
             saveState(state);
             renderConcepts();
+            populateConceptPreset();
           });
         });
 
-        const br = calcInvoiceBreakdown(visit.concepts);
-        if(!drafts.locked(visit))visit.total = Number(br.total.toFixed(2));
+        tbl.querySelectorAll('[data-lqty]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            if (!drafts.fresh()) return;
+            const [kind, rawIdx, rawDelta] = btn.dataset.lqty.split(':');
+            const idx = Number(rawIdx), delta = Number(rawDelta);
+            const rec = kind === 'grooming' ? drafts.findLinkedGrooming(visit) : drafts.findLinkedSale(visit);
+            if (!rec || drafts.locked(rec)) return;
+            const item = rec.items[idx];
+            if (!item) return;
+            const nextQty = item.qty + delta;
+            if (nextQty < 1) return;
+            if (delta < 0) {
+              const nextItems = rec.items.map((x, i) => i === idx ? { ...x, qty: nextQty } : x);
+              if (calcInvoiceBreakdown(nextItems).total + 0.005 < drafts.paid(drafts.docFor(rec))) {
+                return window.showGlobalToast('No se puede reducir el total por debajo de lo cobrado.');
+              }
+            }
+            if (kind === 'sale' && item.prodId) {
+              const prod = state.products.find(p => p.id === item.prodId);
+              if (prod) {
+                if (delta > 0 && prod.stock < delta) return window.showGlobalToast('No hay suficientes unidades disponibles en almacén.');
+                prod.stock = Math.max(0, prod.stock - delta);
+              }
+            }
+            item.qty = nextQty;
+            drafts.sync(rec, kind === 'grooming' ? 'grooming' : true);
+            saveState(state);
+            renderConcepts();
+            populateConceptPreset();
+          });
+        });
+
+        tbl.querySelectorAll('[data-del-linked]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            if (!drafts.fresh()) return;
+            const [kind, rawIdx] = btn.dataset.delLinked.split(':');
+            const idx = Number(rawIdx);
+            const rec = kind === 'grooming' ? drafts.findLinkedGrooming(visit) : drafts.findLinkedSale(visit);
+            if (!rec || drafts.locked(rec)) return;
+            const item = rec.items[idx];
+            if (!item) return;
+            const nextItems = rec.items.filter((_, i) => i !== idx);
+            if (calcInvoiceBreakdown(nextItems).total + 0.005 < drafts.paid(drafts.docFor(rec))) {
+              return window.showGlobalToast('No se puede reducir el total por debajo de lo cobrado.');
+            }
+            if (kind === 'sale' && item.prodId) {
+              const prod = state.products.find(p => p.id === item.prodId);
+              if (prod) prod.stock += item.qty;
+            }
+            rec.items.splice(idx, 1);
+            if (!rec.items.length) drafts.cleanupLinked(visit, kind);
+            else drafts.sync(rec, kind === 'grooming' ? 'grooming' : true);
+            saveState(state);
+            renderConcepts();
+            populateConceptPreset();
+          });
+        });
+
+        tbl.querySelectorAll('[data-block-issue]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const b = drafts.visitBlocks(visit).find(x => x.activityId === btn.dataset.blockIssue);
+            if (!b?.doc) return;
+            drafts.issue(b.doc, () => { syncVisitHeaderAndSide(); renderConcepts(); });
+          });
+        });
+        tbl.querySelectorAll('[data-block-pdf-view]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const b = drafts.visitBlocks(visit).find(x => x.activityId === btn.dataset.blockPdfView);
+            if (b?.doc) cvPdfHelper([b.doc], true);
+          });
+        });
+        tbl.querySelectorAll('[data-block-pdf-dl]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const b = drafts.visitBlocks(visit).find(x => x.activityId === btn.dataset.blockPdfDl);
+            if (b?.doc) cvPdfHelper([b.doc], false);
+          });
+        });
+
+        const vetBr = calcInvoiceBreakdown(visit.concepts || []);
+        if (!drafts.locked(visit)) visit.total = Number(vetBr.total.toFixed(2));
+        const allItems = blocks.flatMap(b => (b.items || []).map(it => ({ qty: it.qty, unitPrice: b.kind === 'visit' ? it.unitPrice : it.pvp, iva: it.iva })));
+        const br = calcInvoiceBreakdown(allItems);
         updateEconomy();
         document.getElementById('side-total').textContent = fmtEuro(br.total);
         document.getElementById('visit-tax-breakdown').innerHTML = \`
+          \${br.base0 > 0 ? \`<p>Base exenta (0%): <strong class="font-mono">\${fmtEuro(br.base0)}</strong></p>\` : ''}
           \${br.base10 > 0 ? \`<p>Base 10%: <strong class="font-mono">\${fmtEuro(br.base10)}</strong> · IVA 10%: <strong class="font-mono">\${fmtEuro(br.iva10)}</strong></p>\` : ''}
           \${br.base21 > 0 ? \`<p>Base 21%: <strong class="font-mono">\${fmtEuro(br.base21)}</strong> · IVA 21%: <strong class="font-mono">\${fmtEuro(br.iva21)}</strong></p>\` : ''}
           <p class="text-title-md text-light-on-surface">Total IVA incluido: <strong class="font-mono text-light-primary">\${fmtEuro(br.total)}</strong></p>
@@ -2751,7 +2975,9 @@ ${typeRuntime(true)}
         visit.followupId = null;
         visit.petId = p.id;
         closeFollowStartForm();
-        drafts.sync(visit);saveState(state);
+        drafts.sync(visit);
+        drafts.syncVisitLinks(visit);
+        saveState(state);
         syncVisitHeaderAndSide();
         renderFollowupCard();
       });
@@ -2762,6 +2988,7 @@ ${typeRuntime(true)}
         syncLinkedAppointmentStatus('Finalizada');
         saveState(state);
         syncVisitHeaderAndSide();
+        renderConcepts();
         if (!wasFinalized) maybeOpenFollowupFinishPrompt();
       }
 
@@ -2771,28 +2998,83 @@ ${typeRuntime(true)}
           syncLinkedAppointmentStatus('En consulta');
           saveState(state);
           syncVisitHeaderAndSide();
+          renderConcepts();
         } else {
           markVisitCompleted();
         }
       });
       vetSel.addEventListener('change', () => { visit.vet = vetSel.value; saveState(state); syncVisitHeaderAndSide(); });
-      payerSel.addEventListener('change', () => { if(payerSel.disabled||!drafts.fresh())return;visit.payerClientId = payerSel.value; drafts.sync(visit);saveState(state); });
+      payerSel.addEventListener('change', () => {
+        if (payerSel.disabled || !drafts.fresh()) return;
+        visit.payerClientId = payerSel.value;
+        drafts.sync(visit);
+        drafts.syncVisitLinks(visit);
+        saveState(state);
+        renderConcepts();
+      });
 
-      // Add concept + auto stock deduction!
+      // Add concept + automatic split by activity (if Series diferenciadas) + auto stock deduction!
       document.getElementById('add-concept-form').addEventListener('submit', (e) => {
         e.preventDefault();
-        if(drafts.locked(visit)||!drafts.fresh())return;
+        if (!drafts.fresh()) return;
         const kind = document.getElementById('c-kind').value;
         const opt = document.getElementById('c-preset').selectedOptions[0];
+        if (!opt) return;
         const qty = Math.max(1, parseInt(document.getElementById('c-qty').value, 10) || 1);
         const price = Math.max(0, parseFloat(document.getElementById('c-price').value) || 0);
-        const iva = Number(opt?.dataset.iva) === 10 ? 10 : 21;
-        const refId = opt?.dataset.ref || null;
-        const stockItem=(kind==='Medicamento'?state.medications:kind==='Venta'?state.products:[]).find(p=>p.id===refId);
-        visit.concepts.push({ id: 'con-' + Date.now(), kind, name: opt?.dataset.name || 'Concepto', qty, unitPrice: price, iva, refId,stockTaken:Math.min(qty,stockItem?.stock||0) });
+        const ivaVal = Number(opt.dataset.iva);
+        const iva = [0, 10, 21].includes(ivaVal) ? ivaVal : 21;
+        const refId = opt.dataset.ref || null;
+        const targetAct = opt.dataset.act || (kind === 'Peluqueria' ? 'grooming' : 'vet');
+        const separate = isSeparateSeriesMode();
+
+        if (separate && targetAct === 'shop' && isActivityEnabled('shop')) {
+          const existingSale = drafts.findLinkedSale(visit);
+          if (existingSale && drafts.locked(existingSale)) {
+            return window.showGlobalToast('La factura de Tienda de esta consulta ya está emitida.');
+          }
+          const prod = state.products.find(p => p.id === refId);
+          if (prod && prod.stock < qty) {
+            return window.showGlobalToast('No hay suficientes unidades disponibles en almacén.');
+          }
+          const sale = drafts.ensureLinkedSale(visit);
+          const match = sale.items.find(i => i.prodId === refId && Math.abs(i.pvp - price) < 0.005 && i.iva === iva);
+          if (match) match.qty += qty;
+          else sale.items.push({ prodId: refId, name: opt.dataset.name || 'Producto', qty, pvp: price, iva });
+          if (prod) prod.stock = Math.max(0, prod.stock - qty);
+          drafts.sync(sale, true);
+          document.getElementById('c-qty').value = '1';
+          saveState(state);
+          renderConcepts();
+          populateConceptPreset();
+          return;
+        }
+
+        if (separate && targetAct === 'grooming' && isActivityEnabled('grooming')) {
+          const existingGr = drafts.findLinkedGrooming(visit);
+          if (existingGr && drafts.locked(existingGr)) {
+            return window.showGlobalToast('La factura de Peluquería de esta consulta ya está emitida.');
+          }
+          const srv = (state.services || []).find(s => s.id === refId);
+          const gr = drafts.ensureLinkedGrooming(visit);
+          const match = gr.items.find(i => i.srvId === refId && Math.abs(i.pvp - price) < 0.005 && i.iva === iva);
+          if (match) match.qty += qty;
+          else gr.items.push({ srvId: refId, code: srv?.code || '', name: opt.dataset.name || 'Peluquería', qty, pvp: price, iva });
+          drafts.sync(gr, 'grooming');
+          document.getElementById('c-qty').value = '1';
+          saveState(state);
+          renderConcepts();
+          return;
+        }
+
+        if (drafts.locked(visit)) {
+          return window.showGlobalToast('La factura de Veterinaria de esta consulta ya está emitida.');
+        }
+        const stockItem = (kind === 'Medicamento' ? state.medications : kind === 'Venta' ? state.products : []).find(p => p.id === refId);
+        const lineKind = kind === 'Peluqueria' ? 'Peluquería' : kind;
+        visit.concepts.push({ id: 'con-' + Date.now(), kind: lineKind, name: opt.dataset.name || 'Concepto', qty, unitPrice: price, iva, refId, stockTaken: Math.min(qty, stockItem?.stock || 0) });
         drafts.sync(visit);
 
-        // Automatic stock deduction for Medicamento or Producto
         if (kind === 'Medicamento' && refId) {
           const med = state.medications.find(m => m.id === refId);
           if (med) { med.stock = Math.max(0, med.stock - qty); med.status = computeMedStatus(med); }
@@ -2800,32 +3082,132 @@ ${typeRuntime(true)}
           const prod = state.products.find(p => p.id === refId);
           if (prod) { prod.stock = Math.max(0, prod.stock - qty); }
         }
+        document.getElementById('c-qty').value = '1';
         saveState(state);
         renderConcepts();
+        populateConceptPreset();
       });
 
       function updateEconomy() {
-        const doc=drafts.docFor(visit), locked=drafts.locked(visit);
-        const badge=document.getElementById('side-billing-badge');
-        const text=doc?drafts.stateOf(doc):locked?'Sin documento':'Borrador';
-        badge.textContent=text;
-        badge.className='px-2 py-0.5 rounded-sm text-label-sm '+badgeClassFor(text);
-        const issue=document.getElementById('create-invoice-btn');
-        issue.disabled=!drafts.canIssue(doc);issue.hidden=!!doc&&!doc.isDraft;
-        issue.title=visit.status!=='Finalizada'?'Finaliza la consulta antes de facturar':drafts.shared(doc)?'Emite esta visita desde Consultas':'';
-        const checkout=document.getElementById('side-checkout-btn');
-        checkout.disabled=!doc || drafts.shared(doc) || !getInvoicePending(doc);
-        payerSel.disabled=locked || !!drafts.paid(doc);
-        patSel.disabled=locked || !!drafts.paid(doc) || patSel.options.length<=1;
-        document.getElementById('delete-visit-btn').disabled=!!drafts.paid(doc);
-        document.querySelectorAll('#add-concept-form input,#add-concept-form select,#add-concept-form button,[data-del-con]').forEach(el=>{el.disabled=locked;});
-        const msg=document.getElementById('visit-billing-feedback');
-        msg.textContent=drafts.shared(doc)?'Documento compartido. Gestiona la emisión desde Consultas.':locked && !doc?'Registro histórico sin documento vinculado.':doc && !doc.isDraft?'Factura '+doc.id:'Los conceptos se guardan automáticamente. Solo se puede facturar una consulta finalizada.';
-        msg.hidden=false;
-        document.getElementById('visit-payment-info').textContent=drafts.shared(doc)?'Documento compartido':drafts.summary(doc);
+        const blocks = drafts.visitBlocks(visit);
+        const vetBlock = blocks.find(b => b.kind === 'visit');
+        const docs = blocks.map(b => b.doc).filter(Boolean);
+        const draftDocs = docs.filter(d => d.isDraft);
+        const issuedDocs = docs.filter(d => !d.isDraft);
+        const issuableDocs = blocks.filter(b => b.canIssue && b.doc).map(b => b.doc);
+        const payableDocs = blocks.filter(b => b.doc && !(b.doc.isDraft && b.shared) && b.pending > 0.005).map(b => b.doc);
+        const anyLocked = blocks.some(b => b.locked);
+        const anyPaid = blocks.some(b => b.paid > 0);
+        const anyShared = blocks.some(b => b.shared);
+        const hasLinked = blocks.some(b => b.kind !== 'visit');
+
+        const badge = document.getElementById('side-billing-badge');
+        let badgeText = 'Borrador';
+        let badgeKey = 'Borrador';
+        if (!docs.length) {
+          badgeText = drafts.locked(visit) ? 'Sin documento' : 'Borrador';
+          badgeKey = badgeText;
+        } else if (draftDocs.length && issuedDocs.length) {
+          badgeText = 'Parcial (' + issuedDocs.length + '/' + docs.length + ')';
+          badgeKey = 'Parcial';
+        } else if (issuedDocs.length && !draftDocs.length) {
+          badgeText = issuedDocs.length > 1 ? ('Facturada (' + issuedDocs.length + ')') : 'Facturada';
+          badgeKey = 'Facturada';
+        } else {
+          badgeText = draftDocs.length > 1 ? (draftDocs.length + ' borradores') : 'Borrador';
+          badgeKey = 'Borrador';
+        }
+        badge.textContent = badgeText;
+        badge.className = 'px-2 py-0.5 rounded-sm text-label-sm ' + badgeClassFor(badgeKey);
+
+        const sideActBox = document.getElementById('side-activity-breakdown');
+        if (sideActBox) {
+          if (blocks.length > 1) {
+            sideActBox.hidden = false;
+            sideActBox.innerHTML = blocks.map(b => {
+              const m = getActivityBadgeMeta(b.activityId);
+              const stLbl = b.doc && !b.doc.isDraft ? b.doc.id : 'Borrador';
+              return \`<div class="flex items-center justify-between gap-2">
+                <span class="inline-flex items-center gap-1 min-w-0"><span class="px-1.5 py-0.5 rounded-sm text-[10px] font-medium \${m.cls}">\${escHtml(m.label)}</span><span class="text-light-outline truncate font-mono text-[11px]">\${escHtml(stLbl)}</span></span>
+                <span class="font-mono text-light-on-surface shrink-0">\${fmtEuro(b.total)}</span>
+              </div>\`;
+            }).join('');
+          } else {
+            sideActBox.hidden = true;
+            sideActBox.innerHTML = '';
+          }
+        }
+
+        const issue = document.getElementById('create-invoice-btn');
+        const vetDraftPending = Boolean(vetBlock?.doc?.isDraft);
+        const canIssueAll = issuableDocs.length > 0 && (!vetDraftPending || visit.status === 'Finalizada');
+        issue.hidden = !draftDocs.length && issuedDocs.length > 0;
+        issue.textContent = draftDocs.length > 1 ? ('Generar facturas (' + draftDocs.length + ')') : 'Generar factura';
+        issue.disabled = !canIssueAll;
+        issue.title = (vetDraftPending && visit.status !== 'Finalizada')
+          ? 'Finaliza la consulta antes de facturar la parte veterinaria'
+          : (anyShared ? 'Emite esta visita desde Consultas' : '');
+
+        const checkout = document.getElementById('side-checkout-btn');
+        checkout.disabled = !payableDocs.length;
+
+        payerSel.disabled = anyLocked || anyPaid;
+        patSel.disabled = anyLocked || anyPaid || patSel.options.length <= 1;
+        document.getElementById('delete-visit-btn').disabled = anyPaid || hasLinked || Boolean(vetBlock?.locked);
+
+        const separate = isSeparateSeriesMode();
+        const formFullyLocked = separate
+          ? ((drafts.locked(visit) && !drafts.docFor(visit)) || (
+              drafts.locked(visit)
+              && (!isActivityEnabled('shop') || drafts.locked(drafts.findLinkedSale(visit) || {}))
+              && (!isActivityEnabled('grooming') || drafts.locked(drafts.findLinkedGrooming(visit) || {}))
+            ))
+          : drafts.locked(visit);
+        document.querySelectorAll('#add-concept-form input,#add-concept-form select,#add-concept-form button').forEach(el => { el.disabled = formFullyLocked; });
+
+        const msg = document.getElementById('visit-billing-feedback');
+        if (anyShared) {
+          msg.textContent = 'Documento compartido. Gestiona la emisión desde Consultas.';
+        } else if (drafts.locked(visit) && !docs.length) {
+          msg.textContent = 'Registro histórico sin documento vinculado.';
+        } else if (issuedDocs.length && !draftDocs.length) {
+          msg.textContent = (issuedDocs.length === 1 ? 'Factura ' : 'Facturas ') + issuedDocs.map(d => d.id).join(' · ');
+        } else if (issuedDocs.length && draftDocs.length) {
+          msg.textContent = 'Emitidas: ' + issuedDocs.map(d => d.id).join(', ') + ' · Pendientes: ' + draftDocs.length + (draftDocs.length === 1 ? ' borrador.' : ' borradores.');
+        } else {
+          msg.textContent = draftDocs.length > 1
+            ? 'Los conceptos se guardan automáticamente separados por actividad. Finaliza la consulta para emitir todas las facturas a la vez, o emite Tienda / Peluquería por bloque.'
+            : 'Los conceptos se guardan automáticamente. Solo se puede facturar una consulta finalizada.';
+        }
+        msg.hidden = false;
+
+        const sumPaid = docs.reduce((s, d) => s + drafts.paid(d), 0);
+        const sumPending = docs.reduce((s, d) => s + getInvoicePending(d), 0);
+        document.getElementById('visit-payment-info').textContent = anyShared
+          ? 'Documento compartido'
+          : (docs.length ? ('Cobrado: ' + fmtEuro(sumPaid) + ' · Por cobrar: ' + fmtEuro(sumPending)) : '');
       }
-      document.getElementById('create-invoice-btn').onclick=()=>drafts.issue(drafts.docFor(visit),()=>{syncVisitHeaderAndSide();renderConcepts();});
-      document.getElementById('side-checkout-btn').onclick=()=>drafts.checkout(drafts.docFor(visit),updateEconomy);
+
+      document.getElementById('create-invoice-btn').onclick = () => {
+        const blocks = drafts.visitBlocks(visit);
+        const issuable = blocks.filter(b => b.canIssue && b.doc).map(b => b.doc);
+        if (!issuable.length) return;
+        drafts.issueMany(issuable, () => { syncVisitHeaderAndSide(); renderConcepts(); });
+      };
+      document.getElementById('side-checkout-btn').onclick = () => {
+        const blocks = drafts.visitBlocks(visit);
+        const payable = blocks.filter(b => b.doc && !(b.doc.isDraft && b.shared) && b.pending > 0.005).map(b => b.doc);
+        if (!payable.length) return;
+        const pet = getPetById(visit.petId);
+        drafts.checkoutMany(payable, {
+          payerClientId: visit.payerClientId || visit.clientId,
+          ownerClientId: visit.clientId,
+          petId: visit.petId,
+          petName: pet ? (pet.name + ' (' + pet.species + ')') : '',
+          referenceDate: visit.date,
+          detectTodayDrafts: true,
+        }, () => { syncVisitHeaderAndSide(); renderConcepts(); });
+      };
 
       // Prescribe modal
       document.getElementById('open-prescribe-modal-btn').addEventListener('click', () => { document.getElementById('prescribe-modal').hidden = false; });

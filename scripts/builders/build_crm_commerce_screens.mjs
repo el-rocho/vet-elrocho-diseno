@@ -1131,6 +1131,7 @@ ${billingList(true)}
                   <div class="flex flex-wrap items-center gap-gutter-sm">
                     <h1 id="se-heading" class="font-headline text-headline-lg text-light-on-surface">Nueva venta</h1>
                     <span id="se-status-badge" class="px-2 py-0.5 rounded-sm text-label-sm bg-status-scheduled-bg text-status-scheduled-fg">Borrador</span>
+                    <a id="se-from-visit-badge" hidden href="#" class="px-2 py-0.5 rounded-sm text-label-sm bg-light-secondary-container text-light-on-secondary-container hover:underline inline-flex items-center gap-1"><span class="material-symbols-outlined text-[14px]">stethoscope</span><span id="se-from-visit-label"></span></a>
                   </div>
                   <p class="text-body-sm text-light-outline mt-0.5">Venta de productos y material en mostrador (los medicamentos veterinarios se aplican en Consulta / Visita).</p>
                 </div>
@@ -1423,6 +1424,16 @@ ${saleRow.toString()}
         const stBadge = document.getElementById('se-status-badge');
         stBadge.textContent = editingSale.status;
         stBadge.className = 'px-2 py-0.5 rounded-sm text-label-sm ' + badgeClassFor(editingSale.status);
+        const fvBadge = document.getElementById('se-from-visit-badge');
+        if (fvBadge) {
+          if (editingSale.fromVisitId) {
+            fvBadge.hidden = false;
+            fvBadge.href = '../consulta-visita/ConsultaVisita.html?visitId=' + encodeURIComponent(editingSale.fromVisitId) + '&tab=billing';
+            document.getElementById('se-from-visit-label').textContent = 'Desde Consulta ' + editingSale.fromVisitId;
+          } else {
+            fvBadge.hidden = true;
+          }
+        }
 
         document.getElementById('se-client-search').value = cli.name;
         document.getElementById('se-payer-search').value = payer.name;
@@ -1579,6 +1590,7 @@ ${saleRow.toString()}
       function deleteSale(s){
         if(drafts.locked(s)||drafts.paid(drafts.docFor(s))||!confirm('¿Eliminar la venta '+s.id+' y devolver sus productos al almacén?'))return;
         if(!saveSale(s,{...s,items:[]}))return;
+        if(s.fromVisitId){const v=state.visits.find(x=>x.id===s.fromVisitId);if(v && v.linkedSaleId===s.id)v.linkedSaleId=null;}
         state.sales=state.sales.filter(item=>item!==s);
         saveState(state);showListView();
       }
