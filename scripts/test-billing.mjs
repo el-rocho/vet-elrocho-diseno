@@ -23,6 +23,7 @@ try {
   // 1. Estructura principal: ancho completo, sin panel derecho fijo, 4 tarjetas KPI, botón Libro registro PDF sin funcionalidad
   assert.equal(await p.title(), 'Facturación — VetElRocho');
   assert.equal(await count('#invoice-detail-panel'), 0, 'Sin panel lateral fijo');
+  assert.equal(await count('#bill-mode-filter'), 0, 'Desplegable de modalidad eliminado');
   assert.equal(await count('#billing-summary [data-card]'), 4, '4 tarjetas KPI');
   assert.ok(await p.isVisible('#open-recap-btn'), 'Botón Recapitulativa mensual');
   assert.ok(await p.isVisible('#income-book-pdf-btn'), 'Botón Libro registro PDF');
@@ -124,6 +125,57 @@ try {
   const stAfterRecap = await state();
   const newRecap = stAfterRecap.invoices.find(i => i.documentType === 'Recapitulativa' && /^RECV\d{4}-\d{4}$/.test(i.id));
   assert.ok(newRecap, 'Factura recapitulativa emitida con serie RECV según Clínica');
+  const recapYm = newRecap.origin.match(/20\d{2}-\d{2}/)[0];
+  await p.click('#close-doc-drawer');
+
+  // 6B. Detectar recapitulativa ya existente sin borradores pendientes
+  await p.click('#open-recap-btn');
+  await p.waitForSelector('#recap-dialog[open]');
+  await p.selectOption('#recap-year', recapYm.slice(0, 4));
+  await p.selectOption('#recap-month', recapYm.slice(5, 7));
+  await p.selectOption('#recap-activity', 'vet');
+  assert.ok(await p.isVisible('#recap-existing-alert'), 'Aviso de recapitulativa ya existente visible');
+  assert.match(await p.innerText('#recap-existing-alert'), new RegExp(newRecap.id));
+  await p.click('#close-recap-btn');
+
+  // 6C. Inyectar dos borradores pendientes en ese mismo mes y probar: incluir en existente + emitir rectificativa
+  await p.evaluate((ym) => {
+    const st = JSON.parse(localStorage.getItem('vetelrocho_state_v2'));
+    st.invoices.unshift(
+      { id: 'draft-extra-1', activityId: 'vet', isDraft: true, documentType: 'Borrador', date: ym + '-20', origin: 'Consulta / Visita · EXTRA1', ownerClientId: 'cli-shelter', payerClientId: 'cli-shelter', petId: 'pet5', petLabel: 'Canela (Perro)', status: 'Borrador', method: '—', paidAmount: 0, items: [{ desc: 'Cura extra 1', qty: 1, unitPrice: 25, iva: 21 }] },
+      { id: 'draft-extra-2', activityId: 'vet', isDraft: true, documentType: 'Borrador', date: ym + '-21', origin: 'Consulta / Visita · EXTRA2', ownerClientId: 'cli-shelter', payerClientId: 'cli-shelter', petId: 'pet6', petLabel: 'Bruma (Gato)', status: 'Borrador', method: '—', paidAmount: 0, items: [{ desc: 'Cura extra 2', qty: 1, unitPrice: 30, iva: 21 }] }
+    );
+    localStorage.setItem('vetelrocho_state_v2', JSON.stringify(st));
+  }, recapYm);
+  await p.reload();
+  await p.click('#open-recap-btn');
+  await p.waitForSelector('#recap-dialog[open]');
+  await p.selectOption('#recap-year', recapYm.slice(0, 4));
+  await p.selectOption('#recap-month', recapYm.slice(5, 7));
+  await p.selectOption('#recap-activity', 'vet');
+  const alertTxt = await p.innerText('#recap-existing-alert');
+  assert.match(alertTxt, /día 15 del mes siguiente/i, 'Menciona el plazo del día 15 del mes siguiente');
+  // Desmarcar el segundo borrador para incluir primero solo draft-extra-1 en la recapitulativa existente
+  await p.locator('.recap-item-chk[value="draft-extra-2"]').uncheck();
+  await p.click('#confirm-recap-btn');
+  await p.waitForSelector('#recap-dialog', { state: 'hidden' });
+  const stAfterInclude = await state();
+  const updatedRecap = stAfterInclude.invoices.find(i => i.id === newRecap.id);
+  assert.ok(updatedRecap.items.some(it => /Cura extra 1/.test(it.desc)), 'Borrador incluido en la recapitulativa existente');
+  await p.click('#close-doc-drawer');
+
+  // Ahora emitir rectificativa con el segundo borrador pendiente (draft-extra-2)
+  await p.click('#open-recap-btn');
+  await p.waitForSelector('#recap-dialog[open]');
+  await p.selectOption('#recap-year', recapYm.slice(0, 4));
+  await p.selectOption('#recap-month', recapYm.slice(5, 7));
+  await p.selectOption('#recap-activity', 'vet');
+  await p.locator('input[name="recap-existing-action"][value="rectify"]').check();
+  await p.click('#confirm-recap-btn');
+  await p.waitForSelector('#recap-dialog', { state: 'hidden' });
+  const stAfterRecapRect = await state();
+  const recapRect = stAfterRecapRect.invoices.find(i => i.documentType === 'Rectificativa' && i.corrects === newRecap.id);
+  assert.ok(recapRect, 'Rectificativa emitida desde el asistente recapitulativo');
   await p.click('#close-doc-drawer');
 
   // 7. Cambiar Configuración → Clínica a Serie Única + Periodicidad Mensual y comprobar numeración

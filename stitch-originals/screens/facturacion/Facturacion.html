@@ -82,7 +82,7 @@
       .filters-box [data-activity]:hover, .filters-box [data-activity][aria-pressed="true"] { background: #dfedff; font-weight: 600; }
       .filters-box [data-activity] { border: 1px solid #d5e1ee; background: #f8fbff; }
       .filters-box [data-activity][aria-pressed="true"] { border-color: #5087bb; background: #dfedff; }
-      .filter-grid-inv { display: grid; grid-template-columns: 1.1fr 0.95fr 1.25fr minmax(126px, 0.9fr) minmax(120px, 0.85fr) minmax(130px, 0.9fr); gap: 8px; }
+      .filter-grid-inv { display: grid; grid-template-columns: 1.15fr 1fr 1.35fr minmax(145px, 0.95fr) minmax(135px, 0.9fr); gap: 8px; }
       .filter-grid-qt { display: grid; grid-template-columns: 1.15fr 1fr 1.4fr minmax(145px, 0.95fr); gap: 8px; }
       .filters-box .hits { width: max(100%, 260px); max-width: 85vw; top: 40px; max-height: 270px; overflow: auto; padding: 4px; }
       .hits button { display: block; width: 100%; padding: 7px 10px; text-align: left; border-radius: 4px; overflow-wrap: anywhere; }
@@ -510,11 +510,6 @@
                     <option value="partial">Cobro parcial</option>
                     <option value="paid">Cobro completo</option>
                   </select>
-                  <select id="bill-mode-filter" aria-label="Modalidad de facturación">
-                    <option value="">Todas las modalidades</option>
-                    <option value="ordinary">Ordinaria</option>
-                    <option value="monthly">Recapitulativa mensual</option>
-                  </select>
                 </div>
                 <p id="bill-filter-note" class="text-amber-800 text-sm" role="status" hidden>La fecha inicial es posterior a la fecha final.</p>
               </section>
@@ -763,6 +758,8 @@
             <select id="recap-activity" class="w-full h-9 px-2.5 rounded bg-light-surface-container-low border border-light-outline-variant text-body-sm"></select>
           </div>
         </div>
+
+        <div id="recap-existing-alert" hidden class="p-3 rounded border text-body-sm space-y-2.5 shrink-0"></div>
 
         <div class="flex-1 min-h-0 flex flex-col gap-1.5">
           <div class="flex items-center justify-between text-label-md shrink-0">
@@ -4786,7 +4783,6 @@ async function exportBillingExcel(rows, clinicName, notice) {
           const words = terms($('invoice-search-input').value);
           const docFilter = $('invoice-status-filter').value;
           const payFilter = $('invoice-payment-filter').value;
-          const modeFilter = $('bill-mode-filter').value;
           const clientOk = billClientFinder.filter();
           const petOk = billPetFinder.filter();
 
@@ -4802,7 +4798,6 @@ async function exportBillingExcel(rows, clinicName, notice) {
               }
             }
             if (payFilter !== 'all' && r.payKind !== payFilter) return false;
-            if (modeFilter && r.monthly !== (modeFilter === 'monthly')) return false;
             if (!petOk(r.inv.petId)) return false;
             if (!(clientOk(r.inv.payerClientId) || clientOk(r.inv.ownerClientId))) return false;
             if (words.length && !matches(r.search, words)) return false;
@@ -5193,11 +5188,66 @@ async function exportBillingExcel(rows, clinicName, notice) {
           $('recap-dialog').showModal();
         }
 
+        function findExistingRecaps(clientId, monthYm, actFilter) {
+          if (!clientId || !monthYm) return [];
+          const separate = !!state.clinic?.separateSeriesByActivity;
+          return state.invoices.filter(inv => {
+            if (inv.isDraft || inv.status === 'Anulada' || inv.documentType !== 'Recapitulativa') return false;
+            if (inv.payerClientId !== clientId) return false;
+            const originYm = String(inv.origin || '').match(/20d{2}-d{2}/)?.[0] || '';
+            const opYm = (baseBilling.iso(inv.operationDate || inv.date) || '').slice(0, 7);
+            if ((originYm || opYm) !== monthYm) return false;
+            if (separate && actFilter && actFilter !== 'all' && drafts.activityOf(inv, state) !== actFilter) return false;
+            return true;
+          });
+        }
+
+        let currentExistingRecap = null;
+
         function renderRecapCandidates() {
           const cid = $('recap-client').value;
           const ym = getRecapYm();
           const act = $('recap-activity').value;
           const list = cid ? getRecapEligibleDrafts(cid, ym, act) : [];
+          const existingList = findExistingRecaps(cid, ym, act);
+          currentExistingRecap = existingList[0] || null;
+
+          const alertEl = $('recap-existing-alert');
+          const monthIdx = Math.max(0, Math.min(11, Number((ym || '').slice(5, 7)) - 1));
+          const periodLabel = ym ? MONTHS_ES[monthIdx] + ' ' + ym.slice(0, 4) : 'el periodo seleccionado';
+
+          if (currentExistingRecap) {
+            const exTot = fmtEuro(getInvoiceTotal(currentExistingRecap));
+            const exDate = formatIsoDateEs(baseBilling.iso(currentExistingRecap.date)) || currentExistingRecap.date;
+            if (!list.length) {
+              alertEl.className = 'p-3 rounded border border-blue-200 bg-blue-50/80 text-body-sm space-y-1.5 shrink-0';
+              alertEl.innerHTML = '<div class="flex items-start justify-between gap-2">'
+                + '<div class="flex items-start gap-2">' + icon('info') + '<div><strong>Ya existe una factura recapitulativa para ' + esc(periodLabel) + '</strong>'
+                + '<p class="text-label-sm text-light-on-surface-variant mt-0.5">Factura <strong class="font-mono">' + esc(currentExistingRecap.id) + '</strong> (emitida el ' + esc(exDate) + ' · ' + exTot + '). No quedan borradores pendientes de incluir en este periodo.</p></div></div>'
+                + '<button type="button" id="recap-open-existing" class="btn shrink-0">Ver factura</button></div>';
+            } else {
+              alertEl.className = 'p-3 rounded border border-amber-300 bg-amber-50/90 text-body-sm space-y-2.5 shrink-0';
+              alertEl.innerHTML = '<div class="flex items-start justify-between gap-2">'
+                + '<div class="flex items-start gap-2 text-amber-950">' + icon('warning') + '<div><strong>Ya existe la recapitulativa <span class="font-mono">' + esc(currentExistingRecap.id) + '</span> (' + exTot + ') en ' + esc(periodLabel) + ' y hay ' + list.length + (list.length === 1 ? ' borrador pendiente' : ' borradores pendientes') + '</strong>'
+                + '<p class="text-label-sm text-amber-900 mt-0.5">El plazo habitual de expedición y presentación es hasta el <strong>día 15 del mes siguiente</strong>. Indica si deseas incluirlos en la factura existente o emitir una rectificativa:</p></div></div>'
+                + '<button type="button" id="recap-open-existing" class="btn shrink-0">Ver ' + esc(currentExistingRecap.id) + '</button></div>'
+                + '<div class="grid grid-cols-1 sm:grid-cols-2 gap-2">'
+                + '<label class="flex items-start gap-2 p-2 rounded border border-amber-200 bg-white cursor-pointer has-[:checked]:border-light-primary has-[:checked]:bg-blue-50/40"><input type="radio" name="recap-existing-action" value="include" checked class="mt-0.5 text-light-primary"><span><strong class="block text-label-md text-light-on-surface">Incluir en ' + esc(currentExistingRecap.id) + '</strong><span class="block text-[11px] text-light-outline">Aún en plazo: incorpora los borradores a la recapitulativa existente.</span></span></label>'
+                + '<label class="flex items-start gap-2 p-2 rounded border border-amber-200 bg-white cursor-pointer has-[:checked]:border-light-primary has-[:checked]:bg-blue-50/40"><input type="radio" name="recap-existing-action" value="rectify" class="mt-0.5 text-light-primary"><span><strong class="block text-label-md text-light-on-surface">Emitir factura rectificativa</strong><span class="block text-[11px] text-light-outline">Fuera de plazo o ya presentada: crea una rectificativa vinculada a ' + esc(currentExistingRecap.id) + '.</span></span></label>'
+                + '</div>';
+            }
+            alertEl.hidden = false;
+            $('recap-open-existing')?.addEventListener('click', () => {
+              const idToOpen = currentExistingRecap.id;
+              $('recap-dialog').close();
+              openDocDrawer(idToOpen);
+            });
+            alertEl.querySelectorAll('input[name="recap-existing-action"]').forEach(r => { r.onchange = updateRecapSummary; });
+          } else {
+            alertEl.hidden = true;
+            alertEl.innerHTML = '';
+          }
+
           $('recap-candidates-count').textContent = String(list.length);
           $('recap-check-all').checked = list.length > 0;
           $('recap-check-all').disabled = !list.length;
@@ -5207,8 +5257,13 @@ async function exportBillingExcel(rows, clinicName, notice) {
             + '<div class="min-w-0"><p class="font-medium truncate">' + esc(r.inv.origin || r.inv.id) + ' · ' + esc(r.inv.petLabel || '—') + '</p>'
             + '<small class="truncate">' + esc(formatIsoDateEs(r.date) || r.inv.date) + ' · ' + r.actMeta.label + ' · ' + r.inv.items.length + ' conceptos' + (r.paid > 0 ? ' · Cobrado: ' + fmtEuro(r.paid) : '') + '</small></div></div>'
             + '<strong class="font-mono shrink-0">' + fmtEuro(r.br.total) + '</strong></label>'
-          ).join('') : '<div class="p-5 text-center text-body-sm text-light-outline">No hay borradores emitibles para este cliente, mes y actividad.</div>';
+          ).join('') : '<div class="p-5 text-center text-body-sm text-light-outline">' + (currentExistingRecap ? 'No quedan borradores pendientes para este periodo.' : 'No hay borradores emitibles para este cliente, mes y actividad.') + '</div>';
           updateRecapSummary();
+        }
+
+        function getRecapActionMode() {
+          if (!currentExistingRecap) return 'new';
+          return $('recap-existing-alert').querySelector('input[name="recap-existing-action"]:checked')?.value || 'include';
         }
 
         function updateRecapSummary() {
@@ -5217,10 +5272,21 @@ async function exportBillingExcel(rows, clinicName, notice) {
           const total = rows.reduce((s, r) => s + r.br.total, 0);
           const paid = rows.reduce((s, r) => s + r.paid, 0);
           const actId = $('recap-activity').value === 'all' ? 'vet' : $('recap-activity').value;
-          const prefix = drafts.seriesPrefix(state, { activityId: actId, docKind: 'recap' });
-          $('recap-series-preview').textContent = prefix + '-XXXX';
+          const mode = getRecapActionMode();
+          if (mode === 'include' && currentExistingRecap) {
+            $('recap-series-preview').textContent = 'Actualizar ' + currentExistingRecap.id;
+            $('confirm-recap-btn').innerHTML = icon('add_circle') + '<span>Incluir en ' + esc(currentExistingRecap.id) + '</span>';
+          } else if (mode === 'rectify' && currentExistingRecap) {
+            const rPrefix = drafts.seriesPrefix(state, { activityId: actId, docKind: 'rectifying' });
+            $('recap-series-preview').textContent = rPrefix + '-XXXX (sobre ' + currentExistingRecap.id + ')';
+            $('confirm-recap-btn').innerHTML = icon('assignment_return') + '<span>Emitir rectificativa</span>';
+          } else {
+            const prefix = drafts.seriesPrefix(state, { activityId: actId, docKind: 'recap' });
+            $('recap-series-preview').textContent = prefix + '-XXXX';
+            $('confirm-recap-btn').innerHTML = icon('receipt_long') + '<span>Emitir factura recapitulativa</span>';
+          }
           $('recap-total-preview').textContent = fmtEuro(total);
-          $('recap-paid-preview').textContent = paid > 0 ? 'Cobros previos conservados: ' + fmtEuro(paid) : 'Total a facturar (' + rows.length + ' borradores)';
+          $('recap-paid-preview').textContent = paid > 0 ? 'Cobros previos conservados: ' + fmtEuro(paid) : 'Importe seleccionado (' + rows.length + ' borradores)';
           $('confirm-recap-btn').disabled = !rows.length;
           $('recap-note').textContent = state.clinic?.separateSeriesByActivity
             ? 'Series diferenciadas activas en Configuración → Clínica: cada actividad genera su propia recapitulativa.'
@@ -5249,7 +5315,7 @@ async function exportBillingExcel(rows, clinicName, notice) {
           const ym = getRecapYm();
           const actId = $('recap-activity').value === 'all' ? (rows[0].actId || 'vet') : $('recap-activity').value;
           const today = baseBilling.day();
-          const newId = drafts.nextNumber(state, { activityId: actId, docKind: 'recap', dateIso: today });
+          const mode = getRecapActionMode();
           const combinedItems = [];
           let combinedPaid = 0;
           const petNames = new Set();
@@ -5273,38 +5339,82 @@ async function exportBillingExcel(rows, clinicName, notice) {
             }
           }
 
+          let targetId = '';
+          let msg = '';
           const payer = getClientById(cid);
-          const recapDoc = {
-            id: newId,
-            activityId: actId,
-            isDraft: false,
-            documentType: 'Recapitulativa',
-            date: today,
-            operationDate: ym ? ym + '-01' : today,
-            origin: 'Recapitulativa mensual · ' + (ym || today.slice(0, 7)),
-            ownerClientId: cid,
-            payerClientId: cid,
-            petId: null,
-            petLabel: petNames.size ? [...petNames].slice(0, 4).join(', ') + (petNames.size > 4 ? ' (+' + (petNames.size - 4) + ')' : '') : 'Varios pacientes',
-            method: combinedPaid > 0 ? (rows.find(r => r.paid > 0)?.inv.method || 'Transferencia') : '—',
-            paidAmount: Number(combinedPaid.toFixed(2)),
-            items: combinedItems,
-            parties: baseBilling.identities(state, payer),
-          };
-          recapDoc.status = drafts.settlement(recapDoc);
 
-          state.invoices = [recapDoc, ...state.invoices.filter(d => !consumedDraftIds.has(d.id))];
-          for (const v of state.visits) if (consumedDraftIds.has(v.invoiceId)) { v.invoiceId = newId; v.billingStatus = 'Facturada'; }
-          for (const s of state.sales) if (consumedDraftIds.has(s.invoiceId)) { s.invoiceId = newId; s.status = 'Facturada'; }
-          for (const g of (state.groomings || [])) if (consumedDraftIds.has(g.invoiceId)) { g.invoiceId = newId; g.status = 'Facturada'; }
+          if (mode === 'include' && currentExistingRecap) {
+            const target = state.invoices.find(d => d.id === currentExistingRecap.id);
+            if (!target) return;
+            target.items = [...(target.items || []), ...combinedItems];
+            target.paidAmount = Number(((Number(target.paidAmount) || 0) + combinedPaid).toFixed(2));
+            target.status = drafts.settlement(target);
+            const mergedPets = new Set([...String(target.petLabel || '').split(',').map(s => s.trim()).filter(Boolean), ...petNames]);
+            target.petLabel = [...mergedPets].slice(0, 4).join(', ') + (mergedPets.size > 4 ? ' (+' + (mergedPets.size - 4) + ')' : '');
+            state.invoices = state.invoices.filter(d => !consumedDraftIds.has(d.id));
+            targetId = target.id;
+            msg = 'Se han incluido ' + rows.length + (rows.length === 1 ? ' borrador' : ' borradores') + ' en la factura recapitulativa ' + target.id + '.';
+          } else if (mode === 'rectify' && currentExistingRecap) {
+            const rectId = drafts.nextNumber(state, { activityId: actId, docKind: 'rectifying', dateIso: today });
+            const rectDoc = {
+              id: rectId,
+              activityId: actId,
+              isDraft: false,
+              documentType: 'Rectificativa',
+              corrects: currentExistingRecap.id,
+              rectificationReason: 'Inclusión de operaciones pendientes del periodo ' + (ym || today.slice(0, 7)),
+              date: today,
+              operationDate: ym ? ym + '-01' : today,
+              origin: 'Rectificativa · ' + currentExistingRecap.id,
+              ownerClientId: cid,
+              payerClientId: cid,
+              petId: null,
+              petLabel: petNames.size ? [...petNames].slice(0, 4).join(', ') + (petNames.size > 4 ? ' (+' + (petNames.size - 4) + ')' : '') : 'Varios pacientes',
+              method: combinedPaid > 0 ? (rows.find(r => r.paid > 0)?.inv.method || 'Transferencia') : '—',
+              paidAmount: Number(combinedPaid.toFixed(2)),
+              items: combinedItems,
+              parties: baseBilling.identities(state, payer),
+            };
+            rectDoc.status = drafts.settlement(rectDoc);
+            state.invoices = [rectDoc, ...state.invoices.filter(d => !consumedDraftIds.has(d.id))];
+            targetId = rectId;
+            msg = 'Factura rectificativa ' + rectId + ' emitida sobre ' + currentExistingRecap.id + ' con ' + rows.length + (rows.length === 1 ? ' borrador.' : ' borradores.');
+          } else {
+            const newId = drafts.nextNumber(state, { activityId: actId, docKind: 'recap', dateIso: today });
+            const recapDoc = {
+              id: newId,
+              activityId: actId,
+              isDraft: false,
+              documentType: 'Recapitulativa',
+              date: today,
+              operationDate: ym ? ym + '-01' : today,
+              origin: 'Recapitulativa mensual · ' + (ym || today.slice(0, 7)),
+              ownerClientId: cid,
+              payerClientId: cid,
+              petId: null,
+              petLabel: petNames.size ? [...petNames].slice(0, 4).join(', ') + (petNames.size > 4 ? ' (+' + (petNames.size - 4) + ')' : '') : 'Varios pacientes',
+              method: combinedPaid > 0 ? (rows.find(r => r.paid > 0)?.inv.method || 'Transferencia') : '—',
+              paidAmount: Number(combinedPaid.toFixed(2)),
+              items: combinedItems,
+              parties: baseBilling.identities(state, payer),
+            };
+            recapDoc.status = drafts.settlement(recapDoc);
+            state.invoices = [recapDoc, ...state.invoices.filter(d => !consumedDraftIds.has(d.id))];
+            targetId = newId;
+            msg = 'Factura recapitulativa ' + newId + ' emitida agrupando ' + rows.length + ' borradores.';
+          }
+
+          for (const v of state.visits) if (consumedDraftIds.has(v.invoiceId)) { v.invoiceId = targetId; v.billingStatus = 'Facturada'; }
+          for (const s of state.sales) if (consumedDraftIds.has(s.invoiceId)) { s.invoiceId = targetId; s.status = 'Facturada'; }
+          for (const g of (state.groomings || [])) if (consumedDraftIds.has(g.invoiceId)) { g.invoiceId = targetId; g.status = 'Facturada'; }
 
           saveState(state);
           $('recap-dialog').close();
           rebuildInvoiceIndex();
           updateSectionTabs();
           renderBilling();
-          openDocDrawer(newId);
-          notice('Factura recapitulativa ' + newId + ' emitida agrupando ' + rows.length + ' borradores.');
+          openDocDrawer(targetId);
+          notice(msg);
         };
 
         // --- Eventos del listado de Facturación ---
@@ -5332,7 +5442,7 @@ async function exportBillingExcel(rows, clinicName, notice) {
             billPage = 1; selectedIds.clear(); renderBilling();
           };
         });
-        for (const id of ['bill-date-from', 'bill-date-to', 'invoice-search-input', 'invoice-status-filter', 'invoice-payment-filter', 'bill-mode-filter']) {
+        for (const id of ['bill-date-from', 'bill-date-to', 'invoice-search-input', 'invoice-status-filter', 'invoice-payment-filter']) {
           $(id).oninput = () => {
             if (id === 'bill-date-from' || id === 'bill-date-to') billRange = '';
             billPage = 1; selectedIds.clear(); notice(''); renderBilling();
@@ -5341,7 +5451,7 @@ async function exportBillingExcel(rows, clinicName, notice) {
         $('billing-reset').onclick = () => {
           $('bill-date-from').value = ''; $('bill-date-to').value = '';
           $('invoice-search-input').value = ''; $('invoice-status-filter').value = 'all';
-          $('invoice-payment-filter').value = 'all'; $('bill-mode-filter').value = '';
+          $('invoice-payment-filter').value = 'all';
           billRange = ''; billCard = 'all'; billActivity = 'all'; billPage = 1;
           selectedIds.clear(); billClientFinder.clear(); billPetFinder.clear(); notice('');
           renderBilling();
