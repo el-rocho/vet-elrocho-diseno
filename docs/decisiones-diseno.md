@@ -1,5 +1,21 @@
 # Registro de Decisiones de Diseño y Plan de Evolución — VetElRocho
 
+## Almacén · Gastos: filtros avanzados y libro de gastos anual (PDF y Excel) según configuración de facturación · 23 dic 2026
+
+- **Nuevos filtros en `Almacén → Gastos`** (`scripts/builders/build_expenses_screen.mjs`): se reorganiza la barra de filtros en dos filas responsivas añadiendo los filtros faltantes sobre los campos ya gestionados:
+  - **`Bien de inversión`:** `Todos`, `Solo bienes de inversión`, `Bienes activos (sin baja)`, `Bienes dados de baja` y `Excluir bienes de inversión`, con insignia visual y descripción del bien en el listado (y ejemplo inicial de bien de inversión en los datos semilla frescos).
+  - **`Actividad económica`:** filtra por cualquiera de las actividades activas, combinaciones configuradas de gastos comunes o registros `Sin asignar`.
+  - **`Impuestos / Retención`:** `Con retención IRPF`, `Sin retención IRPF`, `Con recargo de equivalencia` e `IVA 0 % / Exento`.
+  - **`Buscar`:** búsqueda libre instantánea por n.º de factura, proveedor, concepto, descripción de línea o descripción/tipo de bien de inversión.
+- **Libro de gastos anual en PDF y hoja de cálculo (`.xlsx`) conectado a `Configuración → Clínica`** (`scripts/builders/expenses_export.mjs`):
+  - Nuevos botones globales **`Libro anual YYYY (PDF)`** y **`Libro anual YYYY (Excel)`** en la cabecera de `Gastos` (junto a un indicador compacto de la configuración fiscal aplicada y enlace directo a `Configuración → Clínica → Facturación`), exportando el ejercicio fiscal completo seleccionado con independencia de los filtros o selección de filas de la tabla.
+  - **Adaptación automática a la configuración de facturación:**
+    - **Forma jurídica (`Autónomo / Persona física (IRPF)`, `Comunidad de bienes`, `Sociedad mercantil / IS`):** adapta título legal del libro, etiqueta de concepto (`Concepto IRPF` vs. `Concepto de gasto`), régimen directo e inclusión de columnas de `Recargo de equivalencia` (solo cuando aplica o existen importes con RE).
+    - **Sectores diferenciados de IVA (`Art. 9.1º.c / 101 LIVA`) y series diferenciadas:** separa los registros por sector/actividad económica y gastos comunes tanto en el PDF (bloques y subtotales por sector) como en el Excel (hojas independientes por sector además del libro unificado), incorporando cálculo orientativo de IVA deducible según régimen de cada sector y prorrata provisional configurada para comunes; en modo actividad unificada y serie única genera un registro continuo sin separación artificial ni columnas de prorrata.
+    - **Periodicidad de series (`Anual` vs. `Mensual`):** añade resumen mensual enero–diciembre cuando la clínica trabaja con periodicidad mensual.
+    - **Anexos y trazabilidad:** NIF/CIF del proveedor desde `Almacén → Proveedores`, desglose anual por tipos de IVA (`21 %`, `10 %`, `4 %`, `0 %`), resumen por concepto, detalle de líneas y anexo obligatorio de **Libro registro de bienes de inversión** en ambos formatos (PDF vectorial A4 horizontal paginado).
+- **Verificación:** `node scripts/test-expenses.mjs` y `node scripts/test-grooming.mjs` (Playwright + Edge a `1440×900`, `1280×900` y `1100×900`, 0 errores de consola, 0 desbordamiento horizontal y comprobación de PDF y XLSX en ambos escenarios fiscales: Autónomo IRPF con sectores diferenciados y Sociedad mercantil IS con serie única mensual).
+
 ## Conexiones con organismos oficiales (VERI*FACTU y PRESVET) · 23 dic 2026
 
 - **Rediseño de `Conexiones con organismos oficiales` en `Configuración → Aplicación`** (`scripts/builders/build_config_app_screen.mjs`): sustituye las simulaciones iniciales por formularios estructurados listos para introducir parámetros reales de producción y preproducción, manteniendo la restricción del prototipo de **no persistir secretos en claro** en `localStorage` (solo se guardan parámetros no sensibles e indicadores booleanos de credencial configurada).

@@ -65,12 +65,19 @@
 .exp{--action:#004F88;font-size:14px;font-variant-numeric:tabular-nums;--line:#dce3e5;--soft:#f5f8f9;--muted:#586970}
 .exp .box,.exp dialog{background:white;border:1px solid var(--line);border-radius:10px;color:inherit}
 .exp .bar,.exp .actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.exp .bar{justify-content:space-between}
-.exp button{font-weight:600;cursor:pointer}.exp button:disabled{opacity:.45;cursor:default}.exp .btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:8px 13px;border:1px solid var(--line);background:white;border-radius:7px;font-size:13px}.exp .btn:hover{filter:brightness(.96)}.exp .material-symbols-outlined{font-size:19px}
+.exp button{font-weight:600;cursor:pointer}.exp button:disabled{opacity:.45;cursor:default}.exp .btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:8px 13px;border:1px solid var(--line);background:white;border-radius:7px;font-size:13px}.exp .btn:hover:not(:disabled){filter:brightness(.96)}.exp .material-symbols-outlined{font-size:19px}
 .exp small,.exp label{display:block;color:var(--muted);font-size:12px}.exp label{font-weight:600;min-width:0}.exp select,.exp input:not([type=checkbox]){width:100%;margin-top:5px;border:1px solid #ccd6d9;border-radius:6px;padding:7px 10px;font-size:14px;color:#21353b;font-weight:400;height:37px}.exp select{padding-right:30px;text-overflow:ellipsis}
-.exp .filters{display:grid;grid-template-columns:95px 120px 145px 1.3fr 1fr auto;align-items:end;gap:12px;padding:16px}.exp article{padding:15px 19px}.exp article strong{font-size:25px;letter-spacing:-.6px}.exp article footer{border-top:1px solid var(--line);margin-top:10px;padding-top:9px;font-size:13px}.exp article p{margin-top:4px;color:var(--muted);font-size:13px}
-.exp table{width:100%;font-size:13px}.exp th,.exp td{padding:10px 12px;border-top:1px solid var(--line);text-align:left;overflow-wrap:anywhere}.exp th{background:var(--soft);font-size:12px;color:var(--muted)}.exp :is(td,th):nth-last-child(-n+4){text-align:right;white-space:nowrap}.exp tbody tr:hover,.exp tr:has(:checked){background:#EEF6FF}.exp input[type=checkbox]{border-radius:4px;cursor:pointer}.exp dialog{margin:auto;padding:24px;width:min(94vw,800px)}.exp dialog::backdrop{background:#152c3966}.exp dialog label{margin-bottom:14px}.exp .strip{background:var(--soft);border-block:1px solid var(--line);padding:10px 16px}.exp .primary{background:var(--action,#005F9E);color:white;border-color:transparent}
-@media(max-width:1190px){.exp .filters{grid-template-columns:repeat(3,minmax(0,1fr))}.exp article{padding:12px}.exp td,.exp th{padding:9px 6px}}
-@media(max-width:950px){.exp .filters{grid-template-columns:repeat(2,minmax(0,1fr))}.exp thead{display:none}.exp tr{display:flex;flex-wrap:wrap;align-items:center;border-top:1px solid var(--line)}.exp td{border:0}.exp td[data-label]:before{content:attr(data-label)' ';color:var(--muted)}}
+.exp .filters{display:grid;gap:10px;padding:14px 16px;border-bottom:1px solid var(--line);background:#fbfdfe}
+.exp .filter-row-1{display:grid;grid-template-columns:94px 128px 136px minmax(185px,1.15fr) minmax(210px,1.35fr);align-items:end;gap:10px}
+.exp .filter-row-2{display:grid;grid-template-columns:minmax(200px,1.35fr) minmax(170px,1.1fr) minmax(180px,1.05fr) minmax(175px,1fr) auto;align-items:end;gap:10px}
+.exp .table-wrap{overflow-x:auto;max-inline-size:100%}
+.exp article{padding:15px 19px}.exp article strong{font-size:25px;letter-spacing:-.6px}.exp article footer{border-top:1px solid var(--line);margin-top:10px;padding-top:9px;font-size:13px}.exp article p{margin-top:4px;color:var(--muted);font-size:13px}
+.exp table{width:100%;font-size:13px;border-collapse:collapse}.exp th,.exp td{padding:7px 9px;border-top:1px solid var(--line);text-align:left;overflow-wrap:anywhere}.exp th{background:var(--soft);font-size:12px;color:var(--muted);position:sticky;inset-block-start:0;z-index:1}.exp :is(td,th):nth-last-child(-n+5){text-align:right;white-space:nowrap}.exp tbody tr:hover,.exp tr:has(:checked){background:#EEF6FF}.exp input[type=checkbox]{border-radius:4px;cursor:pointer}.exp dialog{margin:auto;padding:24px;width:min(94vw,800px)}.exp dialog::backdrop{background:#152c3966}.exp dialog label{margin-bottom:14px}.exp .strip{background:var(--soft);border-block:1px solid var(--line);padding:10px 16px}.exp .primary{background:var(--action,#005F9E);color:white;border-color:transparent}
+.exp .fiscal-pill{display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:999px;background:#edf4fa;color:#174e88;font-size:12px;font-weight:500}
+.exp .asset-badge{display:inline-flex;align-items:center;gap:3px;padding:1px 6px;border-radius:4px;background:#e8f2fc;color:#004F88;font-size:11px;font-weight:600;margin-top:2px}
+.exp .asset-badge.off{background:#f1f5f9;color:#475569}
+@media(max-width:1190px){.exp .filter-row-1,.exp .filter-row-2{grid-template-columns:repeat(3,minmax(0,1fr))}.exp article{padding:12px}.exp td,.exp th{padding:7px 6px}}
+@media(max-width:950px){.exp .filter-row-1,.exp .filter-row-2{grid-template-columns:repeat(2,minmax(0,1fr))}.exp thead{display:none}.exp tr{display:flex;flex-wrap:wrap;align-items:center;border-top:1px solid var(--line)}.exp td{border:0}.exp td[data-label]:before{content:attr(data-label)' ';color:var(--muted)}}
 @media print{body:has(#preview-modal:not([hidden])) > .min-h-screen{display:none!important}#preview-modal:not([hidden]){position:static!important;display:block!important;background:white!important;padding:0!important}#preview-modal *{max-height:none!important;overflow:visible!important;box-shadow:none!important}#preview-modal button{display:none!important}}
 #entry{width:min(96vw,1080px);max-height:94vh}
 #lineGrid{max-height:29vh;overflow:auto;padding:0 3px 3px;margin-top:8px;container-type:inline-size}
@@ -80,7 +87,7 @@
 #invoice .line>*{min-width:0;margin:0}#invoice .line output{overflow-wrap:anywhere}
 @container (max-width:820px){#invoice :is(.line,.lineHead){gap:5px;grid-template-columns:minmax(0,1.8fr) .75fr 1fr 1fr 68px 76px 1.12fr 28px}#invoice .line select{padding:4px 18px 4px 4px;background-position:right 1px center;background-size:16px}#invoice .line :is(input,select,output){font-size:12px;padding-inline-start:3px}#invoice .lineHead{font-size:11px}}
 @container (max-width:570px){#invoice :is(.line,.lineHead){min-width:565px}}
-#invoice .line output{line-height:37px;text-align:right;font-weight:600}#invoice .line button:disabled{visibility:hidden}#invoice .line select:disabled{background-color:var(--soft);color:var(--muted)}#amount{display:flex;gap:18px;align-items:center;justify-content:flex-end;flex-wrap:wrap}#amount b{display:block}#rows tr:has(input){cursor:pointer}.exp td,.exp th{padding:7px 9px}.exp :is(td,th):nth-last-child(5){text-align:right;white-space:nowrap}.exp td:last-child button{margin-left:auto}.exp .trash .material-symbols-outlined{font-size:16px}
+#invoice .line output{line-height:37px;text-align:right;font-weight:600}#invoice .line button:disabled{visibility:hidden}#invoice .line select:disabled{background-color:var(--soft);color:var(--muted)}#amount{display:flex;gap:18px;align-items:center;justify-content:flex-end;flex-wrap:wrap}#amount b{display:block}#rows tr:has(input){cursor:pointer}.exp td:last-child button{margin-left:auto}.exp .trash .material-symbols-outlined{font-size:16px}
 @media(max-width:1050px){.exp td,.exp th{padding:6px}}
 #invoice label:has(>#off){display:flex;align-items:center;height:37px}#invoice label{margin-bottom:0}#invoice .line input.amount-source{border-color:#004F88;background:#EEF6FF}#invoice [hidden]{display:none!important}#invoice fieldset{min-width:0}#invoice .line input[type=number]{appearance:textfield}#invoice .line input::-webkit-inner-spin-button{appearance:none}#invoice .line input{padding-inline:7px}#invoice .line input[type=number]{text-align:right}#invoice input[type=checkbox]{margin-right:6px;border-radius:4px}#invoice .foot{position:sticky;bottom:-24px;background:white;padding:14px 0 20px;z-index:1}#invoice #assetFields{border:1px solid var(--line);border-radius:8px;padding:12px}
 </style>
@@ -379,15 +386,18 @@
           </div>
         </header>
 <main class="exp p-page-margin space-y-5">
-<header class="bar"><div><h1 class="font-headline text-headline-lg">Almacén · Gastos</h1><small>Resumen de la clínica · Comparativa de ingresos y gastos sin IVA</small></div>
-<div class="actions"><button class="btn text-light-primary" id="dossier"><span class="material-symbols-outlined">folder_zip</span>Dossier trimestral</button><button class="btn primary" id="add"><span class="material-symbols-outlined">add</span>Registrar factura</button></div></header>
+<header class="bar"><div><h1 class="font-headline text-headline-lg">Almacén · Gastos</h1><small>Resumen de la clínica · Comparativa de ingresos y gastos sin IVA</small><div id="fiscalScope" class="flex flex-wrap items-center gap-2 mt-1.5"></div></div>
+<div class="actions"><button class="btn text-light-primary" id="annualPdf" title="Descargar el libro de gastos anual en PDF según la configuración de facturación"><span class="material-symbols-outlined">menu_book</span><span id="annualPdfLabel">Libro anual PDF</span></button><button class="btn text-light-primary" id="annualExcel" title="Descargar el libro de gastos anual en hoja de cálculo (.xlsx) según la configuración de facturación"><span class="material-symbols-outlined">table_view</span><span id="annualExcelLabel">Libro anual Excel</span></button><button class="btn text-light-primary" id="dossier"><span class="material-symbols-outlined">folder_zip</span>Dossier trimestral</button><button class="btn primary" id="add"><span class="material-symbols-outlined">add</span>Registrar factura</button></div></header>
 <section id="overview" class="grid lg:grid-cols-3 gap-4"></section>
-<section class="box overflow-hidden"><div class="bar px-4 pt-4"><h2 class="font-headline text-title-md">Facturas de gasto</h2><div class="actions"><small id="scope"></small><button class="btn" id="pdf"><span class="material-symbols-outlined">print</span>Imprimir PDF</button><button class="btn" id="excel"><span class="material-symbols-outlined">download</span>Descargar Excel</button></div></div>
-<div class="filters" id="filters"><label>Año fiscal<select id="year"></select></label><label>Trimestre fiscal<select id="quarter"></select></label><label>Mes de factura<select id="month"></select></label><label>Concepto IRPF<select id="category"></select></label><label>Proveedor<select id="vendor"></select></label><button id="clear" class="text-light-primary h-9">Limpiar filtros</button></div>
-<table><thead><tr><th><input class="text-light-primary" type="checkbox" id="all" aria-label="Seleccionar todas las facturas filtradas"></th><th>Fecha / Fiscal</th><th>N.º factura</th><th>Proveedor</th><th>Concepto IRPF</th><th>Base</th><th>IVA</th><th>Retención</th><th>Total a pagar</th><th aria-label="Acciones"></th></tr></thead><tbody id="rows"></tbody></table>
+<section class="box overflow-hidden"><div class="bar px-4 pt-4 pb-3"><h2 class="font-headline text-title-md">Facturas de gasto</h2><div class="actions"><small id="scope"></small><button class="btn" id="pdf"><span class="material-symbols-outlined">print</span>Imprimir PDF</button><button class="btn" id="excel"><span class="material-symbols-outlined">download</span>Descargar Excel</button></div></div>
+<div class="filters" id="filters">
+<div class="filter-row-1"><label>Año fiscal<select id="year"></select></label><label>Trimestre fiscal<select id="quarter"></select></label><label>Mes de factura<select id="month"></select></label><label>Actividad económica<select id="activityFilter"></select></label><label>Buscar<input type="search" id="search" placeholder="N.º factura, proveedor, concepto o bien…"></label></div>
+<div class="filter-row-2"><label><span id="categoryLabel">Concepto IRPF</span><select id="category"></select></label><label>Proveedor<select id="vendor"></select></label><label>Bien de inversión<select id="assetFilter"></select></label><label>Impuestos / Retención<select id="taxFilter"></select></label><button type="button" id="clear" class="text-light-primary h-9 px-2 whitespace-nowrap">Limpiar filtros</button></div>
+</div>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Listado de facturas de gasto"><table><thead><tr><th><input class="text-light-primary" type="checkbox" id="all" aria-label="Seleccionar todas las facturas filtradas"></th><th>Fecha / Fiscal</th><th>N.º factura</th><th>Proveedor</th><th id="conceptColHead">Concepto IRPF</th><th>Base</th><th>IVA</th><th>Retención</th><th>Total a pagar</th><th aria-label="Acciones"></th></tr></thead><tbody id="rows"></tbody></table></div>
 <div id="subtotal" class="bar strip"></div><footer class="bar p-3"><small id="range"></small><div class="actions"><button class="btn" id="prev">Anterior</button><span id="page"></span><button class="btn" id="next">Siguiente</button></div></footer></section>
 <dialog id="entry" aria-labelledby="entryTitle"><form id="invoice"><h2 id="entryTitle" class="font-headline text-title-md mb-5"></h2><div class="grid md:grid-cols-[minmax(0,1fr)_380px] gap-5"><div class="grid grid-cols-2 gap-3"><label class="col-span-2">Proveedor<input required list="names" id="supplier" placeholder="Elegir o escribir proveedor" maxlength="85"><datalist id="names"></datalist></label><label>N.º de factura<input required maxlength="32" id="number"></label><label>Fecha de factura<input type="date" required id="date" min="2000-01-01" max="2099-12-31"></label><label>Año fiscal<input id="fy" type="number" min="2000" max="2099" required></label><label>Trimestre fiscal<select id="fq" required></select></label></div>
-<div class="rounded-lg bg-light-surface-container-low p-4"><label>Actividad económica<select id="activity" required></select></label><label class="mt-3">Concepto IRPF<select id="concept" required></select></label><small id="regime" class="mt-3"></small></div></div>
+<div class="rounded-lg bg-light-surface-container-low p-4"><label>Actividad económica<select id="activity" required></select></label><label class="mt-3"><span id="conceptFormLabel">Concepto IRPF</span><select id="concept" required></select></label><small id="regime" class="mt-3"></small></div></div>
 <div class="bar mt-4"><h3 class="font-semibold">Líneas de factura</h3><button type="button" class="btn text-light-primary" id="newLine"><span class="material-symbols-outlined">add</span>Añadir línea</button></div>
 <div id="lineGrid"><div class="lineHead" aria-hidden="true"><span>Descripción</span><span>Cant.</span><span>Bruto sin IVA (€)</span><span>PVP con IVA (€)</span><span>IVA</span><span>Recargo</span><span>Total (€)</span><span></span></div><div id="lines"></div></div><small class="my-2 whitespace-pre-wrap">Importes por unidad  ·  Utiliza Bruto (sin IVA) o PVP (con IVA)  ·  Si modificas el IVA se recalcula con el importe resaltado  ·  RE se suma aparte.</small>
 <div class="bar strip mt-4 rounded"><label style="width:155px;margin:0">Retención IRPF (€)<input type="number" step="0.01" min="0" id="ret" required value="0"></label><div id="amount" aria-live="polite"></div></div>
@@ -4523,6 +4533,902 @@ const exportBook = async function exportBook(rows,period,sales,cash){
   pdf('Facturas de gastos',rows.map(x=>`${x.supplier} · ${x.activityName} · ${x.concept}\n${line(x)}  |  RE ${eur(x.re)}  |  Ret. ${eur(x.ret)}  |  A pagar ${eur(x.total)}`));
   save(await zip.generateAsync({type:'blob'}),`Dossier-${period}.zip`);
 };
+const exportAnnualExpensesBook = async function exportAnnualExpensesBook({ format, year, rows, clinic, suppliers, allActivities, commonGroups }) {
+  function load(key, path) {
+    if (window[key]) return Promise.resolve();
+    return new Promise((resolve, reject) => {
+      const script = document.createElement('script');
+      script.onload = () => resolve();
+      script.onerror = reject;
+      script.src = 'https://cdn.jsdelivr.net/npm/' + path;
+      document.head.append(script);
+    });
+  }
+
+  const fmtDate = d => {
+    if (!d) return '—';
+    if (typeof formatIsoDateEs === 'function') return formatIsoDateEs(d);
+    const m = String(d).match(/^(\d{4})-(\d{2})-(\d{2})/);
+    return m ? `${m[3]}/${m[2]}/${m[1]}` : String(d);
+  };
+  const eur = centsVal => ((Number(centsVal) || 0) / 100).toLocaleString('es-ES', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €';
+  const num = centsVal => Math.round(Number(centsVal) || 0) / 100;
+  const sum = (list, key) => list.reduce((acc, item) => acc + (Number(item[key]) || 0), 0);
+  const months = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
+
+  const cfg = clinic || {};
+  const legalName = cfg.legalName || cfg.name || 'Clínica veterinaria';
+  const tradeName = cfg.name || '';
+  const cif = cfg.cif || '—';
+  const fullAddress = [cfg.streetAddress, [cfg.postalCode, cfg.city].filter(Boolean).join(' '), cfg.province].filter(Boolean).join(' · ') || cfg.address || '';
+  const legalForm = cfg.legalForm || 'Autónomo / Persona física (IRPF)';
+  const isCompany = /Sociedad mercantil|Impuesto sobre Sociedades/i.test(legalForm);
+  const isCB = /Comunidad de bienes|Sociedad civil/i.test(legalForm);
+  const differentiatedSectors = !!cfg.differentiatedSectors;
+  const separateSeries = !!cfg.separateSeriesByActivity;
+  const periodicity = cfg.seriesPeriodicity === 'monthly' ? 'monthly' : 'annual';
+  const commonRule = cfg.commonExpensesRule || 'Imputación directa por sector + prorrata general en comunes';
+  const prorrata = Math.min(100, Math.max(0, Number(cfg.provisionalProrrata ?? 100)));
+  const fiscalNotes = String(cfg.fiscalNotes || '').trim();
+
+  const activities = Array.isArray(allActivities) ? allActivities : [];
+  const activeActivities = activities.filter(a => a.enabled !== false);
+  const groups = Array.isArray(commonGroups) ? commonGroups : [];
+
+  const supMap = new Map();
+  for (const s of (suppliers || [])) {
+    if (s.name) supMap.set(s.name.trim().toLowerCase(), s);
+    if (s.legalName) supMap.set(s.legalName.trim().toLowerCase(), s);
+  }
+
+  const ordered = [...(rows || [])].sort((a, b) =>
+    (a.fq - b.fq) || String(a.date || '').localeCompare(String(b.date || '')) || String(a.number || '').localeCompare(String(b.number || ''))
+  );
+
+  const hasREActivity = !isCompany && activeActivities.some(a => a.ivaRegime === 'Recargo de equivalencia');
+  const hasAnyRE = ordered.some(x => (x.re || 0) > 0);
+  const showRE = hasREActivity || hasAnyRE;
+  const splitBySector = differentiatedSectors || separateSeries;
+  const conceptColLabel = isCompany ? 'Concepto de gasto' : 'Concepto IRPF';
+
+  const bookTitle = isCompany
+    ? `LIBRO REGISTRO ANUAL DE FACTURAS RECIBIDAS Y GASTOS · ${year}`
+    : `LIBRO REGISTRO ANUAL DE COMPRAS, GASTOS Y FACTURAS RECIBIDAS · ${year}`;
+  const bookSubtitle = isCompany
+    ? `Impuesto sobre Sociedades (IS) e IVA · ${differentiatedSectors ? 'Sectores diferenciados de IVA' : 'Régimen general'}`
+    : `${isCB ? 'IRPF (Atribución de rentas)' : 'IRPF (Estimación directa)'} e IVA · ${differentiatedSectors ? 'Sectores diferenciados de IVA' : 'Actividad unificada'}`;
+
+  const enriched = ordered.map((x, idx) => {
+    const sup = supMap.get(String(x.supplier || '').trim().toLowerCase());
+    const act = activities.find(a => a.id === x.activity);
+    const cg = groups.find(g => g.id === x.activity);
+    const sectorKey = act ? act.id : (cg ? cg.id : (x.activity || '__unassigned__'));
+    const sectorName = act ? act.name : (cg ? cg.name : (x.activityName || 'Sin asignar'));
+    const cnaeIae = act
+      ? [act.cnae ? 'CNAE ' + act.cnae : '', act.iae ? 'IAE ' + act.iae : ''].filter(Boolean).join(' / ')
+      : (cg ? 'Común: ' + (cg.activityIds || []).map(id => activities.find(a => a.id === id)?.name || id).join(' + ') : '—');
+    const ivaRegime = act ? (act.ivaRegime || 'Régimen general') : (cg ? 'Gasto común' : 'Sin asignar');
+    const isNonDeductible = /no deducible/i.test(x.concept || '');
+
+    let deductPct = 100;
+    if (isNonDeductible) {
+      deductPct = 0;
+    } else if (act) {
+      if (act.ivaRegime === 'Recargo de equivalencia' || act.ivaRegime === 'Exento / No sujeto') deductPct = 0;
+      else if (differentiatedSectors && commonRule === 'Prorrata general única') deductPct = prorrata;
+      else deductPct = 100;
+    } else if (cg) {
+      const members = (cg.activityIds || []).map(id => activities.find(a => a.id === id)).filter(Boolean);
+      const allNonDed = members.length > 0 && members.every(m => m.ivaRegime === 'Recargo de equivalencia' || m.ivaRegime === 'Exento / No sujeto');
+      const anyNonDed = members.some(m => m.ivaRegime === 'Recargo de equivalencia' || m.ivaRegime === 'Exento / No sujeto');
+      if (allNonDed) deductPct = 0;
+      else if (differentiatedSectors && (anyNonDed || prorrata < 100)) deductPct = prorrata;
+      else deductPct = 100;
+    } else {
+      deductPct = 0;
+    }
+
+    const vatDed = Math.round((x.vat || 0) * deductPct / 100);
+    const grossTotal = (x.base || 0) + (x.vat || 0) + (x.re || 0);
+    return {
+      order: idx + 1,
+      raw: x,
+      date: x.date,
+      fy: x.fy,
+      fq: x.fq,
+      month: +String(x.date || '').slice(5, 7) || 1,
+      number: x.number,
+      supplier: x.supplier,
+      supplierCif: sup?.cif || '—',
+      sectorKey,
+      sectorName,
+      cnaeIae,
+      ivaRegime,
+      concept: x.concept || '—',
+      asset: x.asset || null,
+      base: x.base || 0,
+      vat: x.vat || 0,
+      re: x.re || 0,
+      ret: x.ret || 0,
+      grossTotal,
+      total: x.total || 0,
+      deductPct,
+      vatDed,
+      lines: Array.isArray(x.lines) ? x.lines : [],
+    };
+  });
+
+  // Agrupaciones
+  const byQuarter = [1, 2, 3, 4].map(q => {
+    const list = enriched.filter(r => r.fq === q);
+    return {
+      label: `${q}.º trimestre`,
+      short: `T${q}`,
+      count: list.length,
+      base: sum(list, 'base'),
+      vat: sum(list, 'vat'),
+      re: sum(list, 're'),
+      vatDed: sum(list, 'vatDed'),
+      ret: sum(list, 'ret'),
+      grossTotal: sum(list, 'grossTotal'),
+      total: sum(list, 'total'),
+    };
+  });
+
+  const byMonth = months.map((mName, i) => {
+    const list = enriched.filter(r => r.month === i + 1);
+    return {
+      label: mName,
+      count: list.length,
+      base: sum(list, 'base'),
+      vat: sum(list, 'vat'),
+      re: sum(list, 're'),
+      vatDed: sum(list, 'vatDed'),
+      ret: sum(list, 'ret'),
+      grossTotal: sum(list, 'grossTotal'),
+      total: sum(list, 'total'),
+    };
+  });
+
+  // Sectores en orden canónico (actividades activas, luego grupos comunes, luego otros/sin asignar)
+  const sectorOrder = [];
+  const seenKeys = new Set();
+  for (const a of activeActivities) {
+    sectorOrder.push({ key: a.id, name: a.name, ivaRegime: a.ivaRegime || 'Régimen general', cnaeIae: [a.cnae ? 'CNAE ' + a.cnae : '', a.iae ? 'IAE ' + a.iae : ''].filter(Boolean).join(' / ') });
+    seenKeys.add(a.id);
+  }
+  for (const g of groups) {
+    if (!seenKeys.has(g.id)) {
+      sectorOrder.push({ key: g.id, name: g.name, ivaRegime: 'Gasto común', cnaeIae: 'Prorrata / común' });
+      seenKeys.add(g.id);
+    }
+  }
+  for (const r of enriched) {
+    if (!seenKeys.has(r.sectorKey)) {
+      sectorOrder.push({ key: r.sectorKey, name: r.sectorName, ivaRegime: r.ivaRegime, cnaeIae: r.cnaeIae });
+      seenKeys.add(r.sectorKey);
+    }
+  }
+
+  const bySector = sectorOrder
+    .map(s => {
+      const list = enriched.filter(r => r.sectorKey === s.key);
+      return {
+        ...s,
+        rows: list,
+        count: list.length,
+        base: sum(list, 'base'),
+        vat: sum(list, 'vat'),
+        re: sum(list, 're'),
+        vatDed: sum(list, 'vatDed'),
+        ret: sum(list, 'ret'),
+        grossTotal: sum(list, 'grossTotal'),
+        total: sum(list, 'total'),
+      };
+    })
+    .filter(s => s.count > 0 || activeActivities.some(a => a.id === s.key));
+
+  // Resumen por concepto
+  const conceptMap = new Map();
+  for (const r of enriched) {
+    const cur = conceptMap.get(r.concept) || { concept: r.concept, count: 0, base: 0, vat: 0, re: 0, ret: 0, total: 0 };
+    cur.count += 1;
+    cur.base += r.base;
+    cur.vat += r.vat;
+    cur.re += r.re;
+    cur.ret += r.ret;
+    cur.total += r.total;
+    conceptMap.set(r.concept, cur);
+  }
+  const byConcept = [...conceptMap.values()].sort((a, b) => b.base - a.base);
+
+  // Desglose por tipo de IVA (y sector si differentiatedSectors)
+  const vatRates = [21, 10, 4, 0];
+  const vatBreakdown = [];
+  for (const rate of vatRates) {
+    const matched = [];
+    for (const r of enriched) {
+      for (const l of r.lines) {
+        if (Number(l.rate) === rate) matched.push({ r, l });
+      }
+    }
+    if (!matched.length) continue;
+    const base = matched.reduce((s, m) => s + (m.l.base || 0), 0);
+    const vat = matched.reduce((s, m) => s + (m.l.vat || 0), 0);
+    const re = matched.reduce((s, m) => s + (m.l.re || 0), 0);
+    const vatDed = matched.reduce((s, m) => s + Math.round((m.l.vat || 0) * m.r.deductPct / 100), 0);
+    vatBreakdown.push({ rate, linesCount: matched.length, base, vat, re, vatDed, total: base + vat + re });
+  }
+
+  const assets = enriched.filter(r => r.asset);
+
+  const totals = {
+    count: enriched.length,
+    base: sum(enriched, 'base'),
+    vat: sum(enriched, 'vat'),
+    re: sum(enriched, 're'),
+    vatDed: sum(enriched, 'vatDed'),
+    ret: sum(enriched, 'ret'),
+    grossTotal: sum(enriched, 'grossTotal'),
+    total: sum(enriched, 'total'),
+  };
+
+  function saveBlob(blob, filename) {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = filename;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 30000);
+  }
+
+  const generatedDateStr = new Date().toLocaleDateString('es-ES');
+
+  // ============================================================================
+  // FORMATO 1: HOJA DE CÁLCULO (.xlsx)
+  // ============================================================================
+  if (format === 'xlsx') {
+    await load('ExcelJS', 'exceljs@4.4.0/dist/exceljs.min.js');
+    const wb = new ExcelJS.Workbook();
+    wb.creator = tradeName || legalName || 'VetElRocho';
+    wb.created = new Date();
+
+    const usedNames = new Set();
+    function safeSheetName(raw) {
+      let base = String(raw || 'Hoja').replace(/[\\/*?:[\]]/g, '-').trim().slice(0, 31) || 'Hoja';
+      let name = base;
+      let idx = 2;
+      while (usedNames.has(name.toLowerCase())) {
+        const suffix = ` (${idx++})`;
+        name = base.slice(0, 31 - suffix.length) + suffix;
+      }
+      usedNames.add(name.toLowerCase());
+      return name;
+    }
+
+    function styleHeaderRow(row, color = 'FF004F88') {
+      row.font = { bold: true, color: { argb: 'FFFFFFFF' } };
+      row.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: color } };
+    }
+    function styleTotalRow(row) {
+      row.font = { bold: true };
+      row.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFEAF2FA' } };
+    }
+    function autoFit(ws, moneyCols = []) {
+      ws.columns.forEach((col, i) => {
+        const maxLen = Math.max(12, ...col.values.filter(v => v !== null && v !== undefined).map(v => String(v).length + 3));
+        col.width = Math.min(48, maxLen);
+        if (moneyCols.includes(i + 1)) col.numFmt = '#,##0.00';
+      });
+    }
+
+    // Hoja 1: Resumen anual y configuración aplicada
+    const wsRes = wb.addWorksheet(safeSheetName('Resumen anual'));
+    wsRes.addRow([bookTitle]);
+    wsRes.getRow(1).font = { bold: true, size: 13, color: { argb: 'FF004F88' } };
+    wsRes.addRow([bookSubtitle]);
+    wsRes.getRow(2).font = { italic: true, color: { argb: 'FF586970' } };
+    wsRes.addRow([]);
+
+    const cfgHead = wsRes.addRow(['CONFIGURACIÓN FISCAL Y DE FACTURACIÓN APLICADA', 'VALOR']);
+    styleHeaderRow(cfgHead);
+    const cfgRows = [
+      ['Titular / Razón social', legalName],
+      ['Nombre comercial', tradeName || '—'],
+      ['NIF / CIF', cif],
+      ['Domicilio fiscal', fullAddress || '—'],
+      ['Ejercicio fiscal', String(year)],
+      ['Fecha de generación', generatedDateStr],
+      ['Forma jurídica', legalForm],
+      ['Organización de series', separateSeries ? 'Series diferenciadas por actividad' : 'Serie única'],
+      ['Periodicidad de series', periodicity === 'monthly' ? 'Mensual (reinicio por mes)' : 'Anual (continua por ejercicio)'],
+      ['Sectores diferenciados de IVA', differentiatedSectors ? 'Sí (Art. 9.1º.c y 101 LIVA)' : 'No'],
+    ];
+    if (differentiatedSectors) {
+      cfgRows.push(['Criterio de gastos comunes', commonRule]);
+      cfgRows.push(['Prorrata provisional (%)', prorrata + ' %']);
+    }
+    if (fiscalNotes) cfgRows.push(['Notas fiscales / asesoría', fiscalNotes]);
+    cfgRows.forEach(r => wsRes.addRow(r));
+    wsRes.addRow([]);
+
+    const actHead = wsRes.addRow(['ACTIVIDADES ECONÓMICAS ACTIVAS', 'Principal', 'CNAE', 'IAE / Sección', 'Régimen IVA', 'IVA habitual', 'Régimen directo', 'Serie']);
+    styleHeaderRow(actHead);
+    for (const a of activeActivities) {
+      wsRes.addRow([a.name, a.isPrimary ? 'Sí' : 'No', a.cnae || '—', [a.iae, a.iaeSection].filter(Boolean).join(' · ') || '—', a.ivaRegime || '—', a.defaultIva || '—', a.directTaxRegime || '—', separateSeries ? (a.invoicePrefix || '—') : (cfg.invoicePrefix || '—')]);
+    }
+    wsRes.addRow([]);
+
+    // Resumen por trimestres
+    const qHeaders = ['TRIMESTRE FISCAL', 'Facturas', 'Base imponible', 'IVA soportado', ...(showRE ? ['Recargo eq.'] : []), ...(differentiatedSectors ? ['IVA deducible orient.'] : []), 'Retención IRPF', 'Total factura', 'Total a pagar'];
+    const qHeadRow = wsRes.addRow(qHeaders);
+    styleHeaderRow(qHeadRow);
+    for (const qItem of byQuarter) {
+      wsRes.addRow([qItem.label, qItem.count, num(qItem.base), num(qItem.vat), ...(showRE ? [num(qItem.re)] : []), ...(differentiatedSectors ? [num(qItem.vatDed)] : []), num(qItem.ret), num(qItem.grossTotal), num(qItem.total)]);
+    }
+    const qTotRow = wsRes.addRow(['TOTAL ANUAL ' + year, totals.count, num(totals.base), num(totals.vat), ...(showRE ? [num(totals.re)] : []), ...(differentiatedSectors ? [num(totals.vatDed)] : []), num(totals.ret), num(totals.grossTotal), num(totals.total)]);
+    styleTotalRow(qTotRow);
+    wsRes.addRow([]);
+
+    // Resumen mensual cuando la periodicidad es mensual
+    if (periodicity === 'monthly') {
+      const mHeadRow = wsRes.addRow(['RESUMEN MENSUAL (FECHA FACTURA)', 'Facturas', 'Base imponible', 'IVA soportado', ...(showRE ? ['Recargo eq.'] : []), ...(differentiatedSectors ? ['IVA deducible orient.'] : []), 'Retención IRPF', 'Total factura', 'Total a pagar']);
+      styleHeaderRow(mHeadRow, 'FF186763');
+      for (const mItem of byMonth) {
+        wsRes.addRow([mItem.label, mItem.count, num(mItem.base), num(mItem.vat), ...(showRE ? [num(mItem.re)] : []), ...(differentiatedSectors ? [num(mItem.vatDed)] : []), num(mItem.ret), num(mItem.grossTotal), num(mItem.total)]);
+      }
+      wsRes.addRow([]);
+    }
+
+    // Resumen por sector / actividad cuando hay sectores o series diferenciadas
+    if (splitBySector) {
+      const sHeadRow = wsRes.addRow(['ACTIVIDAD / SECTOR', 'Régimen IVA', 'Facturas', 'Base imponible', 'IVA soportado', ...(showRE ? ['Recargo eq.'] : []), ...(differentiatedSectors ? ['IVA deducible orient.'] : []), 'Retención IRPF', 'Total a pagar']);
+      styleHeaderRow(sHeadRow);
+      for (const s of bySector) {
+        wsRes.addRow([s.name, s.ivaRegime, s.count, num(s.base), num(s.vat), ...(showRE ? [num(s.re)] : []), ...(differentiatedSectors ? [num(s.vatDed)] : []), num(s.ret), num(s.total)]);
+      }
+      wsRes.addRow([]);
+    }
+
+    // Resumen por concepto
+    const cHeadRow = wsRes.addRow([conceptColLabel.toUpperCase(), 'Facturas', 'Base imponible', 'IVA soportado', ...(showRE ? ['Recargo eq.'] : []), 'Retención IRPF', 'Total a pagar']);
+    styleHeaderRow(cHeadRow);
+    for (const c of byConcept) {
+      wsRes.addRow([c.concept, c.count, num(c.base), num(c.vat), ...(showRE ? [num(c.re)] : []), num(c.ret), num(c.total)]);
+    }
+    wsRes.addRow([]);
+    wsRes.addRow(['Nota: Documento generado conforme a la configuración de facturación de la clínica. Los importes de prorrata e IVA deducible son orientativos y deben ser validados por asesoría fiscal.']);
+    autoFit(wsRes);
+
+    // Helper para hojas de registro (unificado o por sector)
+    function addRegisterSheet(name, list, includeSectorCols) {
+      const ws = wb.addWorksheet(safeSheetName(name), { views: [{ state: 'frozen', ySplit: 1 }] });
+      const headers = [
+        'N.º orden', 'Ejercicio', 'Trimestre', 'Fecha factura', 'N.º factura', 'NIF / CIF proveedor', 'Proveedor',
+        ...(includeSectorCols ? ['Actividad / Sector', 'CNAE / IAE', 'Régimen IVA'] : []),
+        conceptColLabel, 'Bien de inversión', 'Base imponible', 'IVA soportado',
+        ...(showRE ? ['Recargo eq.'] : []),
+        ...(differentiatedSectors ? ['% Ded. IVA orient.', 'IVA deducible orient.'] : []),
+        'Retención IRPF', 'Total factura', 'Total a pagar',
+      ];
+      const hRow = ws.addRow(headers);
+      styleHeaderRow(hRow);
+      const moneyIndices = [];
+      headers.forEach((h, i) => {
+        if (/Base|IVA soportado|Recargo|IVA deducible|Retención|Total/.test(h)) moneyIndices.push(i + 1);
+      });
+      list.forEach((r, idx) => {
+        ws.addRow([
+          includeSectorCols ? r.order : idx + 1,
+          r.fy,
+          'T' + r.fq,
+          fmtDate(r.date),
+          r.number,
+          r.supplierCif,
+          r.supplier,
+          ...(includeSectorCols ? [r.sectorName, r.cnaeIae, r.ivaRegime] : []),
+          r.concept,
+          r.asset ? 'Sí' : 'No',
+          num(r.base),
+          num(r.vat),
+          ...(showRE ? [num(r.re)] : []),
+          ...(differentiatedSectors ? [r.deductPct, num(r.vatDed)] : []),
+          num(r.ret),
+          num(r.grossTotal),
+          num(r.total),
+        ]);
+      });
+      if (list.length) {
+        const blanksBeforeMoney = headers.indexOf('Base imponible') - 1;
+        const totRow = ws.addRow([
+          'TOTAL',
+          ...Array(Math.max(0, blanksBeforeMoney)).fill(''),
+          num(sum(list, 'base')),
+          num(sum(list, 'vat')),
+          ...(showRE ? [num(sum(list, 're'))] : []),
+          ...(differentiatedSectors ? ['', num(sum(list, 'vatDed'))] : []),
+          num(sum(list, 'ret')),
+          num(sum(list, 'grossTotal')),
+          num(sum(list, 'total')),
+        ]);
+        styleTotalRow(totRow);
+      } else {
+        ws.addRow(['Sin facturas registradas en este bloque durante el ejercicio ' + year]);
+      }
+      autoFit(ws, moneyIndices);
+    }
+
+    // Hoja 2: Libro anual completo
+    addRegisterSheet('Libro anual gastos', enriched, true);
+
+    // Hojas por sector / actividad cuando aplica
+    if (splitBySector) {
+      for (const s of bySector) {
+        const prefix = differentiatedSectors && s.ivaRegime !== 'Gasto común' ? 'Sector - ' : '';
+        addRegisterSheet(prefix + s.name, s.rows, false);
+      }
+    }
+
+    // Hoja Desglose por tipos de IVA
+    const wsVat = wb.addWorksheet(safeSheetName('Desglose IVA'), { views: [{ state: 'frozen', ySplit: 1 }] });
+    const vatHeaders = ['Tipo IVA (%)', 'Líneas', 'Base imponible', 'Cuota IVA', ...(showRE ? ['Recargo eq.'] : []), ...(differentiatedSectors ? ['IVA deducible orient.'] : []), 'Total con impuestos'];
+    styleHeaderRow(wsVat.addRow(vatHeaders));
+    for (const v of vatBreakdown) {
+      wsVat.addRow([v.rate + ' %', v.linesCount, num(v.base), num(v.vat), ...(showRE ? [num(v.re)] : []), ...(differentiatedSectors ? [num(v.vatDed)] : []), num(v.total)]);
+    }
+    const vatMoneyCols = [3, 4, ...(showRE ? [5] : []), ...(differentiatedSectors ? [showRE ? 6 : 5] : []), vatHeaders.length];
+    autoFit(wsVat, vatMoneyCols);
+
+    // Hoja Líneas de gasto
+    const wsLines = wb.addWorksheet(safeSheetName('Líneas de gasto'), { views: [{ state: 'frozen', ySplit: 1 }] });
+    const lineHeaders = ['N.º orden', 'Fecha', 'Trimestre', 'N.º factura', 'Proveedor', 'Actividad / Sector', conceptColLabel, 'Descripción', 'Cantidad', 'Bruto sin IVA', 'PVP con IVA', 'Base', 'IVA (%)', 'Cuota IVA', ...(showRE ? ['RE (%)', 'Cuota RE'] : []), 'Total línea'];
+    styleHeaderRow(wsLines.addRow(lineHeaders));
+    for (const r of enriched) {
+      for (const l of r.lines) {
+        wsLines.addRow([
+          r.order, fmtDate(r.date), 'T' + r.fq, r.number, r.supplier, r.sectorName, r.concept,
+          l.desc || '', l.qty, num(l.price), num(l.pvp ?? Math.round(l.price * (100 + l.rate) / 100)),
+          num(l.base), l.rate, num(l.vat), ...(showRE ? [l.reRate || 0, num(l.re)] : []), num(l.total),
+        ]);
+      }
+    }
+    const lineMoneyCols = [10, 11, 12, 14, ...(showRE ? [16, 17] : [15])];
+    autoFit(wsLines, lineMoneyCols);
+
+    // Hoja Bienes de inversión (siempre presente en libro anual)
+    const wsAssets = wb.addWorksheet(safeSheetName('Bienes de inversión'), { views: [{ state: 'frozen', ySplit: 1 }] });
+    const assetHeaders = ['N.º orden', 'Fecha adquisición', 'Trimestre', 'N.º factura', 'NIF / CIF proveedor', 'Proveedor', 'Actividad / Sector', 'Descripción del bien', 'Tipo de bien', 'Base adquisición', 'IVA soportado', '% Amortización', 'Amort. anual orient.', 'Años regularización', 'Estado', 'Fecha de baja', 'Observaciones'];
+    styleHeaderRow(wsAssets.addRow(assetHeaders), 'FF186763');
+    if (assets.length) {
+      assets.forEach((r, idx) => {
+        const annualAmort = Math.round(r.base * (Number(r.asset.amort) || 0) / 100);
+        wsAssets.addRow([
+          idx + 1, fmtDate(r.date), 'T' + r.fq, r.number, r.supplierCif, r.supplier, r.sectorName,
+          r.asset.assetDesc || '', r.asset.assetType || '', num(r.base), num(r.vat),
+          Number(r.asset.amort) || 0, num(annualAmort), Number(r.asset.yearsRE) || 0,
+          r.asset.offDate ? 'Baja' : 'Activo', r.asset.offDate ? fmtDate(r.asset.offDate) : '', r.asset.notes || '',
+        ]);
+      });
+    } else {
+      wsAssets.addRow(['Sin bienes de inversión registrados en el ejercicio ' + year]);
+    }
+    autoFit(wsAssets, [10, 11, 13]);
+
+    const buf = await wb.xlsx.writeBuffer();
+    saveBlob(
+      new Blob([buf], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }),
+      `Libro_Gastos_Anual_${year}.xlsx`
+    );
+    return;
+  }
+
+  // ============================================================================
+  // FORMATO 2: PDF VECTORIAL (A4 HORIZONTAL · 297 x 210 mm)
+  // ============================================================================
+  await load('jspdf', 'jspdf@3.0.4/dist/jspdf.umd.min.js');
+  const doc = new jspdf.jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' });
+  doc.setProperties({ title: bookTitle, creator: tradeName || legalName || 'VetElRocho' });
+
+  const PAGE_W = 297;
+  const PAGE_H = 210;
+  const ML = 12;
+  const MR = 12;
+  const USABLE_W = PAGE_W - ML - MR; // 273 mm
+  const MAX_Y = PAGE_H - 16;
+  let y = 0;
+
+  function drawPageHeader() {
+    doc.setFillColor(0, 79, 136);
+    doc.rect(0, 0, PAGE_W, 17, 'F');
+    doc.setFont('helvetica', 'bold').setFontSize(11.5).setTextColor(255, 255, 255);
+    doc.text(bookTitle, ML, 7.8);
+    doc.setFont('helvetica', 'normal').setFontSize(8.2).setTextColor(218, 234, 248);
+    doc.text(bookSubtitle, ML, 13.2);
+    doc.setFont('helvetica', 'bold').setFontSize(9.5).setTextColor(255, 255, 255);
+    doc.text(tradeName || legalName, PAGE_W - MR, 7.8, { align: 'right' });
+    doc.setFont('helvetica', 'normal').setFontSize(8).setTextColor(218, 234, 248);
+    doc.text(`NIF/CIF ${cif} · Generado ${generatedDateStr}`, PAGE_W - MR, 13.2, { align: 'right' });
+    doc.setTextColor(33, 53, 59);
+    y = 23;
+  }
+
+  function ensureSpace(h) {
+    if (y + h > MAX_Y) {
+      doc.addPage();
+      drawPageHeader();
+      return true;
+    }
+    return false;
+  }
+
+  function sectionTitle(title, subtitle = '') {
+    ensureSpace(14);
+    doc.setFont('helvetica', 'bold').setFontSize(10.5).setTextColor(0, 79, 136);
+    doc.text(title, ML, y);
+    if (subtitle) {
+      doc.setFont('helvetica', 'normal').setFontSize(8).setTextColor(88, 105, 112);
+      doc.text(subtitle, PAGE_W - MR, y, { align: 'right' });
+    }
+    y += 2;
+    doc.setDrawColor(200, 214, 224).setLineWidth(0.3);
+    doc.line(ML, y, PAGE_W - MR, y);
+    y += 4;
+    doc.setTextColor(33, 53, 59);
+  }
+
+  function drawTable(columns, bodyRows, opts = {}) {
+    const fontSize = opts.fontSize || 7.6;
+    const lineH = opts.lineH || 3.6;
+    const padV = 1.6;
+    const padH = 1.5;
+
+    function drawHead() {
+      doc.setFillColor(236, 243, 249);
+      doc.rect(ML, y, USABLE_W, 6.5, 'F');
+      doc.setFont('helvetica', 'bold').setFontSize(fontSize).setTextColor(24, 56, 82);
+      let x = ML;
+      for (const col of columns) {
+        const align = col.align || 'left';
+        const tx = align === 'right' ? x + col.w - padH : x + padH;
+        doc.text(col.label, tx, y + 4.4, { align });
+        x += col.w;
+      }
+      doc.setDrawColor(190, 206, 220).setLineWidth(0.25);
+      doc.line(ML, y + 6.5, ML + USABLE_W, y + 6.5);
+      y += 6.5;
+    }
+
+    ensureSpace(14);
+    drawHead();
+
+    bodyRows.forEach((row, rIdx) => {
+      const isTotal = !!(row && row._total);
+      const cells = Array.isArray(row) ? row : row.cells;
+      doc.setFont('helvetica', isTotal ? 'bold' : 'normal').setFontSize(fontSize);
+      const wrapped = columns.map((col, cIdx) => {
+        const txt = String(cells[cIdx] ?? '');
+        return doc.splitTextToSize(txt, Math.max(6, col.w - padH * 2));
+      });
+      const maxLines = Math.max(1, ...wrapped.map(w => w.length));
+      const rowH = maxLines * lineH + padV * 2;
+
+      if (y + rowH > MAX_Y) {
+        doc.addPage();
+        drawPageHeader();
+        drawHead();
+        doc.setFont('helvetica', isTotal ? 'bold' : 'normal').setFontSize(fontSize);
+      }
+
+      if (isTotal) {
+        doc.setFillColor(232, 242, 252);
+        doc.rect(ML, y, USABLE_W, rowH, 'F');
+      } else if (rIdx % 2 === 1) {
+        doc.setFillColor(248, 250, 252);
+        doc.rect(ML, y, USABLE_W, rowH, 'F');
+      }
+
+      doc.setTextColor(isTotal ? 0 : 33, isTotal ? 65 : 53, isTotal ? 115 : 59);
+      let x = ML;
+      columns.forEach((col, cIdx) => {
+        const align = col.align || 'left';
+        const tx = align === 'right' ? x + col.w - padH : x + padH;
+        wrapped[cIdx].forEach((part, lIdx) => {
+          doc.text(part, tx, y + padV + lineH * (lIdx + 0.78), { align });
+        });
+        x += col.w;
+      });
+      doc.setDrawColor(220, 227, 232).setLineWidth(0.18);
+      doc.line(ML, y + rowH, ML + USABLE_W, y + rowH);
+      y += rowH;
+    });
+    y += 4;
+  }
+
+  drawPageHeader();
+
+  // Bloque 1: Ficha fiscal y configuración aplicada
+  sectionTitle('1. Identificación fiscal y configuración de facturación aplicada', `Ejercicio ${year}`);
+  const leftMeta = [
+    `Titular / Razón social: ${legalName}`,
+    tradeName && tradeName !== legalName ? `Nombre comercial: ${tradeName}` : '',
+    `NIF / CIF: ${cif}`,
+    fullAddress ? `Domicilio: ${fullAddress}` : '',
+    `Facturas en el libro: ${totals.count} · Bienes de inversión: ${assets.length}`,
+  ].filter(Boolean);
+  const rightMeta = [
+    `Forma jurídica: ${legalForm}`,
+    `Series: ${separateSeries ? 'Diferenciadas por actividad' : 'Serie única'} · Periodicidad: ${periodicity === 'monthly' ? 'Mensual' : 'Anual'}`,
+    `Sectores diferenciados IVA: ${differentiatedSectors ? `Sí (prorrata comunes ${prorrata} % · ${commonRule})` : 'No'}`,
+    `Actividades activas: ${activeActivities.map(a => `${a.name} (${a.ivaRegime})`).join(' · ') || '—'}`,
+    fiscalNotes ? `Notas fiscales: ${fiscalNotes}` : '',
+  ].filter(Boolean);
+
+  const boxStartY = y;
+  doc.setFont('helvetica', 'normal').setFontSize(8);
+  const leftLines = leftMeta.flatMap(t => doc.splitTextToSize(t, 126));
+  const rightLines = rightMeta.flatMap(t => doc.splitTextToSize(t, 134));
+  const metaH = Math.max(leftLines.length, rightLines.length) * 4.1 + 5;
+  doc.setFillColor(246, 249, 252);
+  doc.setDrawColor(210, 222, 232);
+  doc.roundedRect(ML, boxStartY, USABLE_W, metaH, 1.5, 1.5, 'FD');
+  doc.setTextColor(33, 53, 59);
+  leftLines.forEach((line, i) => doc.text(line, ML + 3, boxStartY + 4.5 + i * 4.1));
+  rightLines.forEach((line, i) => doc.text(line, ML + 134, boxStartY + 4.5 + i * 4.1));
+  y = boxStartY + metaH + 5;
+
+  // Bloque 2: Resumen anual por trimestre (y mensual si periodicidad mensual)
+  sectionTitle('2. Resumen anual por trimestres fiscales', 'Importes en euros');
+  const qCols = [
+    { label: 'Trimestre', w: 0 },
+    { label: 'Facturas', w: 20, align: 'right' },
+    { label: 'Base imponible', w: 31, align: 'right' },
+    { label: 'IVA soportado', w: 29, align: 'right' },
+    ...(showRE ? [{ label: 'Recargo eq.', w: 25, align: 'right' }] : []),
+    ...(differentiatedSectors ? [{ label: 'IVA ded. orient.', w: 30, align: 'right' }] : []),
+    { label: 'Retención IRPF', w: 27, align: 'right' },
+    { label: 'Total factura', w: 30, align: 'right' },
+    { label: 'Total a pagar', w: 30, align: 'right' },
+  ];
+  qCols[0].w = USABLE_W - qCols.slice(1).reduce((a, c) => a + c.w, 0);
+
+  drawTable(qCols, [
+    ...byQuarter.map(qItem => [
+      qItem.label, String(qItem.count), eur(qItem.base), eur(qItem.vat),
+      ...(showRE ? [eur(qItem.re)] : []),
+      ...(differentiatedSectors ? [eur(qItem.vatDed)] : []),
+      eur(qItem.ret), eur(qItem.grossTotal), eur(qItem.total),
+    ]),
+    {
+      _total: true,
+      cells: [
+        `TOTAL EJERCICIO ${year}`, String(totals.count), eur(totals.base), eur(totals.vat),
+        ...(showRE ? [eur(totals.re)] : []),
+        ...(differentiatedSectors ? [eur(totals.vatDed)] : []),
+        eur(totals.ret), eur(totals.grossTotal), eur(totals.total),
+      ],
+    },
+  ]);
+
+  if (periodicity === 'monthly') {
+    sectionTitle('2b. Resumen mensual (según periodicidad mensual configurada)', 'Agrupado por mes de fecha de factura');
+    drawTable(qCols, [
+      ...byMonth.filter(m => m.count > 0).map(mItem => [
+        mItem.label, String(mItem.count), eur(mItem.base), eur(mItem.vat),
+        ...(showRE ? [eur(mItem.re)] : []),
+        ...(differentiatedSectors ? [eur(mItem.vatDed)] : []),
+        eur(mItem.ret), eur(mItem.grossTotal), eur(mItem.total),
+      ]),
+    ]);
+  }
+
+  // Bloque 3: Resumen por sector / actividad (cuando aplica) y por tipos de IVA
+  let nextSec = 3;
+  if (splitBySector) {
+    sectionTitle(`${nextSec++}. Resumen por actividad económica / sector`, differentiatedSectors ? `Sectores diferenciados · Prorrata comunes ${prorrata} %` : 'Series diferenciadas por actividad');
+    const secCols = [
+      { label: 'Actividad / Sector', w: 56 },
+      { label: 'Régimen IVA', w: 40 },
+      { label: 'Fact.', w: 15, align: 'right' },
+      { label: 'Base', w: 30, align: 'right' },
+      { label: 'IVA sop.', w: 28, align: 'right' },
+      ...(showRE ? [{ label: 'RE', w: 24, align: 'right' }] : []),
+      ...(differentiatedSectors ? [{ label: 'IVA ded. orient.', w: 28, align: 'right' }] : []),
+      { label: 'Retención', w: 25, align: 'right' },
+      { label: 'Total a pagar', w: 0, align: 'right' },
+    ];
+    secCols[secCols.length - 1].w = USABLE_W - secCols.slice(0, -1).reduce((a, c) => a + c.w, 0);
+    drawTable(secCols, [
+      ...bySector.map(s => [
+        s.name, s.ivaRegime, String(s.count), eur(s.base), eur(s.vat),
+        ...(showRE ? [eur(s.re)] : []),
+        ...(differentiatedSectors ? [eur(s.vatDed)] : []),
+        eur(s.ret), eur(s.total),
+      ]),
+      {
+        _total: true,
+        cells: [
+          'TOTAL', '', String(totals.count), eur(totals.base), eur(totals.vat),
+          ...(showRE ? [eur(totals.re)] : []),
+          ...(differentiatedSectors ? [eur(totals.vatDed)] : []),
+          eur(totals.ret), eur(totals.total),
+        ],
+      },
+    ]);
+  }
+
+  // Desglose por tipos de IVA y conceptos
+  if (vatBreakdown.length) {
+    sectionTitle(`${nextSec++}. Desglose anual por tipos de IVA`, 'Suma de líneas de factura');
+    const vCols = [
+      { label: 'Tipo IVA', w: 34 },
+      { label: 'Líneas', w: 24, align: 'right' },
+      { label: 'Base imponible', w: 44, align: 'right' },
+      { label: 'Cuota IVA', w: 42, align: 'right' },
+      ...(showRE ? [{ label: 'Recargo eq.', w: 38, align: 'right' }] : []),
+      ...(differentiatedSectors ? [{ label: 'IVA ded. orient.', w: 42, align: 'right' }] : []),
+      { label: 'Total con impuestos', w: 0, align: 'right' },
+    ];
+    vCols[vCols.length - 1].w = USABLE_W - vCols.slice(0, -1).reduce((a, c) => a + c.w, 0);
+    drawTable(vCols, vatBreakdown.map(v => [
+      v.rate + ' %', String(v.linesCount), eur(v.base), eur(v.vat),
+      ...(showRE ? [eur(v.re)] : []),
+      ...(differentiatedSectors ? [eur(v.vatDed)] : []),
+      eur(v.total),
+    ]));
+  }
+
+  if (byConcept.length) {
+    sectionTitle(`${nextSec++}. Resumen anual por ${conceptColLabel.toLowerCase()}`, `${byConcept.length} conceptos`);
+    const cCols = [
+      { label: conceptColLabel, w: showRE ? 115 : 132 },
+      { label: 'Facturas', w: 20, align: 'right' },
+      { label: 'Base imponible', w: 32, align: 'right' },
+      { label: 'IVA soportado', w: 30, align: 'right' },
+      ...(showRE ? [{ label: 'Recargo eq.', w: 24, align: 'right' }] : []),
+      { label: 'Retención', w: 26, align: 'right' },
+      { label: 'Total a pagar', w: 0, align: 'right' },
+    ];
+    cCols[cCols.length - 1].w = USABLE_W - cCols.slice(0, -1).reduce((a, c) => a + c.w, 0);
+    drawTable(cCols, byConcept.map(c => [
+      c.concept, String(c.count), eur(c.base), eur(c.vat),
+      ...(showRE ? [eur(c.re)] : []),
+      eur(c.ret), eur(c.total),
+    ]));
+  }
+
+  // Bloque principal: Registro cronológico de facturas recibidas
+  function makeRegisterCols(includeActivity) {
+    const cols = [
+      { label: 'N.º', w: 9, align: 'right' },
+      { label: 'Fecha / Trim.', w: 22 },
+      { label: 'N.º factura', w: 24 },
+      { label: 'Proveedor / NIF', w: includeActivity ? 40 : 46 },
+      ...(includeActivity ? [{ label: 'Actividad', w: 26 }] : []),
+      { label: conceptColLabel, w: 0 },
+      { label: 'Base', w: 21, align: 'right' },
+      { label: 'IVA', w: 19, align: 'right' },
+      ...(showRE ? [{ label: 'RE', w: 16, align: 'right' }] : []),
+      ...(differentiatedSectors ? [{ label: 'IVA ded.', w: 20, align: 'right' }] : []),
+      { label: 'Ret.', w: 17, align: 'right' },
+      { label: 'A pagar', w: 23, align: 'right' },
+    ];
+    const conceptIdx = includeActivity ? 5 : 4;
+    cols[conceptIdx].w = USABLE_W - cols.reduce((a, c) => a + c.w, 0);
+    return cols;
+  }
+
+  function mapRegisterRows(list, includeActivity) {
+    const out = list.map((r, idx) => [
+      String(includeActivity ? r.order : idx + 1),
+      `${fmtDate(r.date)} · T${r.fq}`,
+      r.number,
+      r.supplierCif && r.supplierCif !== '—' ? `${r.supplier} (${r.supplierCif})` : r.supplier,
+      ...(includeActivity ? [r.sectorName] : []),
+      r.asset ? `${r.concept} [Bien inversión]` : r.concept,
+      eur(r.base),
+      eur(r.vat),
+      ...(showRE ? [eur(r.re)] : []),
+      ...(differentiatedSectors ? [eur(r.vatDed)] : []),
+      eur(r.ret),
+      eur(r.total),
+    ]);
+    const labelBlanks = (includeActivity ? 5 : 4);
+    out.push({
+      _total: true,
+      cells: [
+        'TOT',
+        ...Array(labelBlanks).fill(''),
+        eur(sum(list, 'base')),
+        eur(sum(list, 'vat')),
+        ...(showRE ? [eur(sum(list, 're'))] : []),
+        ...(differentiatedSectors ? [eur(sum(list, 'vatDed'))] : []),
+        eur(sum(list, 'ret')),
+        eur(sum(list, 'total')),
+      ],
+    });
+    return out;
+  }
+
+  if (differentiatedSectors) {
+    sectionTitle(`${nextSec++}. Registro anual de facturas recibidas por sector diferenciado`, 'Ordenado cronológicamente por trimestre y fecha');
+    const cols = makeRegisterCols(false);
+    for (const s of bySector) {
+      ensureSpace(16);
+      doc.setFont('helvetica', 'bold').setFontSize(9).setTextColor(24, 103, 99);
+      doc.text(`${s.name}  ·  ${s.ivaRegime}${s.cnaeIae ? '  ·  ' + s.cnaeIae : ''} (${s.count} facturas)`, ML, y);
+      y += 4;
+      if (s.rows.length) {
+        drawTable(cols, mapRegisterRows(s.rows, false), { fontSize: 7.2, lineH: 3.4 });
+      } else {
+        doc.setFont('helvetica', 'italic').setFontSize(8).setTextColor(100, 112, 120);
+        doc.text('Sin facturas registradas en este sector durante el ejercicio ' + year + '.', ML + 2, y + 2);
+        y += 8;
+      }
+    }
+  } else {
+    sectionTitle(`${nextSec++}. Registro cronológico anual de facturas recibidas y gastos`, `${enriched.length} registros`);
+    const cols = makeRegisterCols(true);
+    drawTable(cols, mapRegisterRows(enriched, true), { fontSize: 7.2, lineH: 3.4 });
+  }
+
+  // Anexo: Libro registro de bienes de inversión
+  sectionTitle(`${nextSec++}. Libro registro de bienes de inversión (${year})`, `${assets.length} bien${assets.length === 1 ? '' : 'es'}`);
+  if (assets.length) {
+    const aCols = [
+      { label: 'Fecha', w: 22 },
+      { label: 'Factura', w: 24 },
+      { label: 'Proveedor', w: 36 },
+      { label: 'Actividad', w: 26 },
+      { label: 'Descripción del bien', w: 46 },
+      { label: 'Tipo de bien', w: 32 },
+      { label: 'Base', w: 22, align: 'right' },
+      { label: 'IVA', w: 19, align: 'right' },
+      { label: '% Am.', w: 13, align: 'right' },
+      { label: 'Reg.', w: 11, align: 'right' },
+      { label: 'Estado', w: 0 },
+    ];
+    aCols[aCols.length - 1].w = USABLE_W - aCols.slice(0, -1).reduce((a, c) => a + c.w, 0);
+    drawTable(aCols, [
+      ...assets.map(r => [
+        fmtDate(r.date),
+        r.number,
+        r.supplier,
+        r.sectorName,
+        r.asset.assetDesc || '—',
+        r.asset.assetType || '—',
+        eur(r.base),
+        eur(r.vat),
+        (Number(r.asset.amort) || 0) + ' %',
+        String(Number(r.asset.yearsRE) || 0) + ' a',
+        r.asset.offDate ? 'Baja ' + fmtDate(r.asset.offDate) : 'Activo',
+      ]),
+      {
+        _total: true,
+        cells: [
+          'TOTAL', '', '', '', `${assets.length} bien${assets.length === 1 ? '' : 'es'} de inversión`, '',
+          eur(sum(assets, 'base')), eur(sum(assets, 'vat')), '', '', '',
+        ],
+      },
+    ], { fontSize: 7.2, lineH: 3.4 });
+  } else {
+    ensureSpace(10);
+    doc.setFont('helvetica', 'italic').setFontSize(8.2).setTextColor(95, 108, 118);
+    doc.text(`Sin bienes de inversión registrados en el ejercicio fiscal ${year}.`, ML, y + 3);
+    y += 8;
+  }
+
+  // Pie de página con numeración en todas las páginas
+  const totalPages = doc.getNumberOfPages();
+  for (let p = 1; p <= totalPages; p++) {
+    doc.setPage(p);
+    doc.setDrawColor(215, 224, 232).setLineWidth(0.2);
+    doc.line(ML, PAGE_H - 11, PAGE_W - MR, PAGE_H - 11);
+    doc.setFont('helvetica', 'normal').setFontSize(7.5).setTextColor(95, 108, 118);
+    doc.text(`${legalName} (${cif}) · Libro de gastos anual ${year} conforme a configuración fiscal · Uso orientativo`, ML, PAGE_H - 6.8);
+    doc.text(`Página ${p} / ${totalPages}`, PAGE_W - MR, PAGE_H - 6.8, { align: 'right' });
+  }
+
+  saveBlob(doc.output('blob'), `Libro_Gastos_Anual_${year}.pdf`);
+};
 (function expenses(){
   const el=id=>document.getElementById(id), val=id=>el(id).value, esc=escHtml;
   const money=n=>(n/100).toLocaleString('es-ES',{style:'currency',currency:'EUR'}), cents=n=>Math.round(Number(n)*100);
@@ -4563,10 +5469,12 @@ const exportBook = async function exportBook(rows,period,sales,cash){
   function expense(date,number,supplier,concept,base,rate,ret){
     const vat=Math.round(base*rate/100);return {date,number,supplier,concept,base,rate,ret,vat,total:base+vat-ret};
   }
-  const allActivities = state.clinic.economicActivities ?? SEED_DATA.clinic.economicActivities;
+  const clinicCfg = state.clinic || SEED_DATA.clinic;
+  const isCompany = /Sociedad mercantil|Impuesto sobre Sociedades/i.test(clinicCfg.legalForm || '');
+  const allActivities = clinicCfg.economicActivities ?? SEED_DATA.clinic.economicActivities;
   const active = allActivities.filter(a=>a.enabled);
-  const configuredCommonGroups = Array.isArray(state.clinic.commonExpenseGroups)
-    ? state.clinic.commonExpenseGroups
+  const configuredCommonGroups = Array.isArray(clinicCfg.commonExpenseGroups)
+    ? clinicCfg.commonExpenseGroups
     : (SEED_DATA.clinic.commonExpenseGroups || []);
   const activeIds = new Set(active.map(a => a.id));
   const commonGroups = configuredCommonGroups
@@ -4579,22 +5487,56 @@ const exportBook = async function exportBook(rows,period,sales,cash){
     .filter(g => g.activityIds.length >= 2 && g.activityIds.length === g.allIds.length);
   const common = commonGroups[0]?.name || 'Gasto común (todas las actividades)';
   const findCommonGroup = id => configuredCommonGroups.find(g => g.id === id);
+
+  if (isCompany) {
+    el('categoryLabel').textContent = 'Concepto de gasto';
+    el('conceptColHead').textContent = 'Concepto de gasto';
+    el('conceptFormLabel').textContent = 'Concepto de gasto';
+  }
+
+  function renderFiscalScope() {
+    const shortForm = isCompany
+      ? 'Sociedad mercantil (IS)'
+      : (/Comunidad de bienes|Sociedad civil/i.test(clinicCfg.legalForm || '') ? 'Comunidad de bienes (IRPF)' : 'Autónomo (IRPF)');
+    const sectorsTxt = clinicCfg.differentiatedSectors
+      ? `Sectores diferenciados · Prorrata comunes ${Number(clinicCfg.provisionalProrrata ?? 100)} %`
+      : 'Actividad unificada';
+    const seriesTxt = clinicCfg.separateSeriesByActivity ? 'Series por actividad' : 'Serie única';
+    const periodTxt = clinicCfg.seriesPeriodicity === 'monthly' ? 'Periodicidad mensual' : 'Periodicidad anual';
+    el('fiscalScope').innerHTML = `<span class="fiscal-pill"><span class="material-symbols-outlined text-[15px]">account_balance</span>${esc(shortForm)} · ${esc(sectorsTxt)} · ${esc(seriesTxt)} · ${esc(periodTxt)}</span><a href="../configuracion-clinica/ConfiguracionClinica.html?tab=facturacion" class="text-xs font-semibold text-light-primary hover:underline">Configurar facturación</a>`;
+  }
+  renderFiscalScope();
+
   const fresh=!state.expenses;
-  state.expenses ??= [[1,1,0,85,10],[4,3,1,76,21],[7,4,11,94,21],[10,2,0,165,21],[10,6,4,118,21],[11,7,9,180,21,27],[11,5,11,32,21],[12,0,0,128.4,10],[12,6,4,83.5,21],[12,3,1,45,21],[12,7,9,120,21,18],[12,4,11,90,21],[12,2,0,68,21],[12,1,0,92,10]].map(([m,s,c,b,r,t=0],i)=>expense(`2026-${pad(m)}-${pad(i+2)}`,`FV-26-${1041+i}`,suppliers[s]||'Proveedor clínico',({0:catalog.stock,1:catalog.stock,4:catalog.utilities,9:catalog.professional,11:catalog.external})[c],cents(b),r,cents(t)));
+  state.expenses ??= [
+    ...[[1,1,0,85,10],[4,3,1,76,21],[7,4,11,94,21],[10,2,0,165,21],[10,6,4,118,21],[11,7,9,180,21,27],[11,5,11,32,21],[12,0,0,128.4,10],[12,6,4,83.5,21],[12,3,1,45,21],[12,7,9,120,21,18],[12,4,11,90,21],[12,2,0,68,21],[12,1,0,92,10]].map(([m,s,c,b,r,t=0],i)=>expense(`2026-${pad(m)}-${pad(i+2)}`,`FV-26-${1041+i}`,suppliers[s]||'Proveedor clínico',({0:catalog.stock,1:catalog.stock,4:catalog.utilities,9:catalog.professional,11:catalog.external})[c],cents(b),r,cents(t))),
+    {
+      ...expense('2026-03-18','FV-26-1055',suppliers[3]||'B. Braun VetCare',catalog.amort,cents(1450),21,0),
+      _seedAct:'vet',
+      _seedDesc:'Autoclave de sobremesa Clase B 18L',
+      asset:{assetDesc:'Autoclave de sobremesa Clase B 18L',amort:12,yearsRE:5,assetType:'Maquinaria',notes:'Quirófano · Garantía 3 años',offDate:''}
+    },
+    {
+      ...expense('2026-09-14','FV-26-1056',suppliers[1]||'Centauro Veterinaria',catalog.stock,cents(112.5),21,0),
+      _seedAct:'grooming',
+      _seedDesc:'Cosmética dermatológica y cuchillas de peluquería'
+    }
+  ];
   const data=state.expenses, selected=new Set(), size=7;
   for(const x of data){
     x.concept=currentConcept(x.concept);
     for(const l of x.lines||[])if(l.concept)l.concept=currentConcept(l.concept);
     x.fy??=+x.date.slice(0,4);x.fq??=q(+x.date.slice(5,7));
     if(x.lines)continue;
-    const id=fresh?(['sup7','sup8'].some(k=>state.suppliers.some(s=>s.id===k&&s.name===x.supplier))?'common':x.supplier===suppliers[2]?'shop':'vet'):'';
+    const id=fresh?(x._seedAct||(['sup7','sup8'].some(k=>state.suppliers.some(s=>s.id===k&&s.name===x.supplier))?'common':x.supplier===suppliers[2]?'shop':'vet')):'';
     const a=active.find(a=>a.id===id);
     const cg=commonGroups.find(g=>g.id===id);
     x.activity=a?.id||(cg?cg.id:'');
     x.activityName=a?.name||(cg?cg.name:'Sin asignar');x.re=0;
     const reRate=a?.ivaRegime==='Recargo de equivalencia'?surcharge(x.rate):0;
     x.re=Math.round(x.base*Math.round(reRate*10)/1000);x.total+=x.re;
-    x.lines=[{desc:'',qty:1,price:x.base,base:x.base,rate:x.rate,vat:x.vat,reRate,re:x.re,total:x.total+x.ret}];
+    x.lines=[{desc:x._seedDesc||'',qty:1,price:x.base,base:x.base,rate:x.rate,vat:x.vat,reRate,re:x.re,total:x.total+x.ret}];
+    delete x._seedAct; delete x._seedDesc;
   }
   const trash=(attrs,title)=>`<button type="button" ${attrs} title="${esc(title)}" aria-label="${esc(title)}" class="trash w-7 h-7 rounded border border-light-outline-variant hover:bg-status-cancelled-bg text-status-cancelled-fg flex items-center justify-center"><span class="material-symbols-outlined">delete</span></button>`;
   let page=1, filtered=[], editing=null;
@@ -4602,18 +5544,73 @@ const exportBook = async function exportBook(rows,period,sales,cash){
   const fiscalQ=x=>x.fq??q(month(x));
   const sum=(rows,k)=>rows.reduce((s,x)=>s+x[k],0);
   const quarters=[1,2,3,4];
+
+  function populateActivityFilter() {
+    const prev = val('activityFilter');
+    const opts = [opt('', 'Todas las actividades')];
+    const seen = new Set();
+    for (const a of active) {
+      opts.push(opt(a.id, a.name));
+      seen.add(a.id);
+    }
+    for (const g of commonGroups) {
+      opts.push(opt(g.id, g.name));
+      seen.add(g.id);
+    }
+    for (const x of data) {
+      if (x.activity && !seen.has(x.activity)) {
+        opts.push(opt(x.activity, x.activityName || x.activity));
+        seen.add(x.activity);
+      }
+    }
+    if (data.some(x => !x.activity)) {
+      opts.push(opt('__unassigned__', 'Sin asignar'));
+    }
+    el('activityFilter').innerHTML = opts.join('');
+    if ([...el('activityFilter').options].some(o => o.value === prev)) el('activityFilter').value = prev;
+  }
+
   function options(y){
     const years=new Set([Y,Y-1,...[...data,...issued,...cash].map(x=>x.fy??Number(x.date.slice(0,4))).filter(Boolean)]);
     el('year').innerHTML=[...years].sort((a,b)=>b-a).map(n=>opt(n,n)).join('');el('year').value=y;
     el('vendor').innerHTML=opt('','Todos')+[...new Set([...suppliers,...data.map(x=>x.supplier)])].sort().map(s=>opt(s,s)).join('');
+    populateActivityFilter();
   }
   el('fq').innerHTML=quarters.map(n=>opt(n,n+'.º trimestre')).join('');
   const types=['Edificios y construcciones','Elementos de transporte','Equipos informáticos y software','Instalaciones y mobiliario','Maquinaria','Útiles y herramientas'];
   el('assetType').innerHTML=opt('','Seleccionar tipo')+types.map(t=>opt(t,t)).join('');
   options(Y);el('quarter').innerHTML=opt('','Todos')+quarters.map(n=>opt(n,`${n}.º trim.`)).join('');
   el('month').innerHTML=opt('','Todos')+months.map((s,i)=>opt(i+1,s)).join('');
-  const list=concepts.map(s=>opt(s,s)).join('');el('concept').innerHTML=opt('','Seleccionar concepto')+list;el('category').innerHTML=el('concept').innerHTML;
+  const list=concepts.map(s=>opt(s,s)).join('');el('concept').innerHTML=opt('','Seleccionar concepto')+list;el('category').innerHTML=opt('','Todos los conceptos')+list;
+  el('assetFilter').innerHTML=[
+    opt('','Todos'),
+    opt('only','Solo bienes de inversión'),
+    opt('active','Bienes activos (sin baja)'),
+    opt('off','Bienes dados de baja'),
+    opt('exclude','Excluir bienes de inversión')
+  ].join('');
+  el('taxFilter').innerHTML=[
+    opt('','Todos'),
+    opt('with-ret','Con retención IRPF'),
+    opt('no-ret','Sin retención IRPF'),
+    opt('with-re','Con recargo de equivalencia'),
+    opt('vat-0','IVA 0 % / Exento')
+  ].join('');
   el('names').innerHTML=suppliers.map(s=>opt(s,s)).join('');
+
+  function syncAnnualBookButtons() {
+    const y = year();
+    const yearCount = data.filter(inYear).length;
+    el('annualPdfLabel').textContent = `Libro anual ${y} (PDF)`;
+    el('annualExcelLabel').textContent = `Libro anual ${y} (Excel)`;
+    el('annualPdf').disabled = el('annualExcel').disabled = !yearCount;
+    const tip = yearCount
+      ? `Descargar libro de gastos anual ${y} (${yearCount} facturas) conforme a la configuración de facturación`
+      : `No hay facturas de gasto registradas en el año fiscal ${y}`;
+    el('annualPdf').title = tip;
+    el('annualExcel').title = tip;
+  }
+
   function reference(){return +val('month')||(+val('quarter')&&+val('quarter')!==q(M)?3*+val('quarter'):M)}
   function overview(){
     const m=reference(),t=+val('quarter')||q(m);
@@ -4632,19 +5629,67 @@ const exportBook = async function exportBook(rows,period,sales,cash){
   }
   function render(){
     const start=(page-1)*size, pages=Math.max(1,Math.ceil(filtered.length/size));
-    el('rows').innerHTML=filtered.slice(start,start+size).map((x,i)=>`<tr data-row="${start+i}" title="Doble clic para editar"><td><input type="checkbox" class="text-light-primary" data-index="${start+i}" aria-label="Seleccionar ${esc(x.number)}" ${selected.has(x)?'checked':''}></td><td>${formatIsoDateEs(x.date)}<small>T${x.fq} · ${x.fy}</small></td><td><button class="text-light-primary hover:underline" data-edit="${start+i}">${esc(x.number)}</button></td><td>${esc(x.supplier)}<small>${esc(x.activityName)}</small></td><td>${esc(x.concept)}${x.asset?'<small class="text-light-primary">Bien de inversión</small>':''}</td>${['base','vat','ret','total'].map((k,j)=>`<td class="${j===3?'font-bold':''}" data-label="${['Base','IVA','Ret.','Total'][j]}">${money(x[k])}${k==='vat'&&x.re?'<small>RE '+money(x.re)+'</small>':''}</td>`).join('')}<td>${trash('data-delete="'+(start+i)+'"','Eliminar factura '+x.number)}</td></tr>`).join('')||'<tr><td colspan="10" style="text-align:center;padding:32px">No hay facturas con estos filtros.</td></tr>';
+    el('rows').innerHTML=filtered.slice(start,start+size).map((x,i)=>{
+      const assetHtml=x.asset
+        ? `<div class="mt-0.5"><span class="asset-badge${x.asset.offDate?' off':''}" title="${esc(x.asset.assetDesc||'')}">${x.asset.offDate?'Bien de inversión · Baja':'Bien de inversión'}</span>${x.asset.assetDesc?`<small>${esc(x.asset.assetDesc)}</small>`:''}</div>`
+        : '';
+      return `<tr data-row="${start+i}" title="Doble clic para editar"><td><input type="checkbox" class="text-light-primary" data-index="${start+i}" aria-label="Seleccionar ${esc(x.number)}" ${selected.has(x)?'checked':''}></td><td>${formatIsoDateEs(x.date)}<small>T${x.fq} · ${x.fy}</small></td><td><button class="text-light-primary hover:underline" data-edit="${start+i}">${esc(x.number)}</button></td><td>${esc(x.supplier)}<small>${esc(x.activityName)}</small></td><td>${esc(x.concept)}${assetHtml}</td>${['base','vat','ret','total'].map((k,j)=>`<td class="${j===3?'font-bold':''}" data-label="${['Base','IVA','Ret.','Total'][j]}">${money(x[k])}${k==='vat'&&x.re?'<small>RE '+money(x.re)+'</small>':''}</td>`).join('')}<td>${trash('data-delete="'+(start+i)+'"','Eliminar factura '+x.number)}</td></tr>`;
+    }).join('')||'<tr><td colspan="10" style="text-align:center;padding:32px">No hay facturas con estos filtros.</td></tr>';
     el('range').textContent=`Mostrando ${filtered.length?start+1:0}–${Math.min(start+size,filtered.length)} de ${filtered.length}`;
     el('page').textContent=`${page}/${pages}`;el('prev').disabled=page===1;el('next').disabled=page>=pages;totals();
   }
+  function matchesAsset(x, mode) {
+    if (!mode) return true;
+    if (mode === 'only') return !!x.asset;
+    if (mode === 'active') return !!x.asset && !x.asset.offDate;
+    if (mode === 'off') return !!x.asset && !!x.asset.offDate;
+    if (mode === 'exclude') return !x.asset;
+    return true;
+  }
+  function matchesTax(x, mode) {
+    if (!mode) return true;
+    if (mode === 'with-ret') return (x.ret || 0) > 0;
+    if (mode === 'no-ret') return !(x.ret > 0);
+    if (mode === 'with-re') return (x.re || 0) > 0;
+    if (mode === 'vat-0') return (x.lines || []).some(l => Number(l.rate) === 0);
+    return true;
+  }
+  function matchesActivity(x, mode) {
+    if (!mode) return true;
+    if (mode === '__unassigned__') return !x.activity;
+    return x.activity === mode;
+  }
+  function matchesQuery(x, query) {
+    if (!query) return true;
+    const hay = [
+      x.number, x.supplier, x.concept, x.activityName,
+      x.asset?.assetDesc, x.asset?.assetType, x.asset?.notes,
+      ...(x.lines || []).map(l => l.desc)
+    ].filter(Boolean).join(' ').toLowerCase();
+    return hay.includes(query);
+  }
   function filter(){
     selected.clear();page=1;
-    filtered=data.filter(x=>inYear(x)&&(!val('quarter')||fiscalQ(x)===+val('quarter'))&&(!val('month')||month(x)===+val('month'))&&(!val('category')||(x.concept===val('category')||x.lines.some(l=>l.concept===val('category'))))&&(!val('vendor')||x.supplier===val('vendor'))).sort((a,b)=>b.date.localeCompare(a.date));
-    overview();render();
+    const qText = val('search').trim().toLowerCase();
+    const actF = val('activityFilter');
+    const assetF = val('assetFilter');
+    const taxF = val('taxFilter');
+    filtered=data.filter(x=>
+      inYear(x)
+      && (!val('quarter')||fiscalQ(x)===+val('quarter'))
+      && (!val('month')||month(x)===+val('month'))
+      && (!val('category')||(x.concept===val('category')||x.lines.some(l=>l.concept===val('category'))))
+      && (!val('vendor')||x.supplier===val('vendor'))
+      && matchesActivity(x, actF)
+      && matchesAsset(x, assetF)
+      && matchesTax(x, taxF)
+      && matchesQuery(x, qText)
+    ).sort((a,b)=>b.date.localeCompare(a.date));
+    overview();syncAnnualBookButtons();render();
   }
-  el('filters').onchange=({target})=>{
-    filter();
-  };
-  el('clear').onclick=()=>{['month','quarter','category','vendor'].forEach(id=>el(id).value='');filter()};
+  el('filters').onchange=()=>{filter()};
+  el('search').oninput=()=>{filter()};
+  el('clear').onclick=()=>{['month','quarter','activityFilter','search','category','vendor','assetFilter','taxFilter'].forEach(id=>el(id).value='');filter()};
   el('prev').onclick=()=>{page--;render()};el('next').onclick=()=>{page++;render()};
   el('all').onchange=e=>{selected.clear();if(e.target.checked)filtered.forEach(x=>selected.add(x));render()};
   el('rows').onchange=({target})=>{const x=filtered[target.dataset.index];target.checked?selected.add(x):selected.delete(x);totals()};
@@ -4656,7 +5701,7 @@ const exportBook = async function exportBook(rows,period,sales,cash){
   };
   el('confirmRemove').onclick=()=>{
     const i=data.indexOf(pending);if(i<0)return;
-    data.splice(i,1);saveState(state);el('remove').close();filter();window.showGlobalToast('Factura eliminada');
+    data.splice(i,1);saveState(state);el('remove').close();options(year());filter();window.showGlobalToast('Factura eliminada');
   };
   el('rows').ondblclick=({target})=>{
     const row=target.closest('[data-row]');if(row&&!target.closest('button,input'))openEntry(filtered[row.dataset.row]);
@@ -4761,7 +5806,7 @@ const exportBook = async function exportBook(rows,period,sales,cash){
     if(data.some(r=>r!==editing&&r.supplier.toLowerCase()===x.supplier.toLowerCase()&&r.number.toLowerCase()===x.number.toLowerCase()&&r.date.slice(0,4)===x.date.slice(0,4))){el('err').textContent='Factura ya registrada para este proveedor y año.';return}
     if(editing)data[data.indexOf(editing)]=x;else data.unshift(x);saveState(state);el('entry').close();options(x.fy);el('clear').click();window.showGlobalToast('Factura guardada');
   };
-  el('pdf').onclick=()=>{const a=chosen();openPreviewModal({title:'Facturas de gasto · '+year(),subtitle:`${a.length} facturas · Total a pagar ${money(sum(a,'total'))}`,html:`<table style="width:100%;font-size:11px;text-align:left"><thead><tr>${['Fecha','Factura','Proveedor / Actividad','Concepto IRPF','Base','IVA','RE','Ret.','A pagar'].map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${a.map(x=>`<tr>${[formatIsoDateEs(x.date)+' · T'+x.fq+'/'+x.fy,x.number,x.supplier+' · '+x.activityName,x.concept,...['base','vat','re','ret','total'].map(k=>money(x[k]))].map(s=>`<td style="padding:6px 3px;border-bottom:1px solid #ddd;overflow-wrap:anywhere">${esc(s)}</td>`).join('')}</tr>`).join('')}</tbody></table>`})};
+  el('pdf').onclick=()=>{const a=chosen();openPreviewModal({title:'Facturas de gasto · '+year(),subtitle:`${a.length} facturas · Total a pagar ${money(sum(a,'total'))}`,html:`<table style="width:100%;font-size:11px;text-align:left"><thead><tr>${['Fecha','Factura','Proveedor / Actividad',isCompany?'Concepto de gasto':'Concepto IRPF','Base','IVA','RE','Ret.','A pagar'].map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${a.map(x=>`<tr>${[formatIsoDateEs(x.date)+' · T'+x.fq+'/'+x.fy,x.number,x.supplier+' · '+x.activityName,x.concept+(x.asset?' (Bien inversión)':''),...['base','vat','re','ret','total'].map(k=>money(x[k]))].map(s=>`<td style="padding:6px 3px;border-bottom:1px solid #ddd;overflow-wrap:anywhere">${esc(s)}</td>`).join('')}</tr>`).join('')}</tbody></table>`})};
   const quarterRows=a=>a.filter(x=>inYear(x)&&fiscalQ(x)===+val('period'));
   function describe(){el('details').innerHTML=['Resumen fiscal · Ingresos, gastos, IVA y retenciones','Contabilidad · Facturas, cobros, gastos y arqueos',`Facturas emitidas (${quarterRows(issued).length})`,`Facturas de gastos (${quarterRows(data).length})`].map((s,i)=>`<div class="bar"><span>${s}</span><b class="text-light-primary">${i===1?'Excel':'PDF'}</b></div>`).join('')}
   el('period').onchange=describe;el('dossier').onclick=()=>{el('period').innerHTML=quarters.map(n=>opt(n,`${n}.º trimestre de ${year()}`)).join('');el('period').value=+val('quarter')||q(reference());describe();el('bundle').showModal()};
@@ -4771,6 +5816,37 @@ const exportBook = async function exportBook(rows,period,sales,cash){
     catch(e){console.error(e);alert('No se pudo preparar la descarga. Comprueba la conexión e inténtalo de nuevo.')}
     finally{button.innerHTML=label;button.disabled=false}
   }
+  async function downloadAnnualBook(format) {
+    const button = el(format === 'pdf' ? 'annualPdf' : 'annualExcel');
+    const origHtml = button.innerHTML;
+    const y = year();
+    const yearRows = data.filter(inYear);
+    if (!yearRows.length) return;
+    button.disabled = true;
+    button.textContent = 'Preparando…';
+    try {
+      await exportAnnualExpensesBook({
+        format,
+        year: y,
+        rows: yearRows,
+        clinic: clinicCfg,
+        suppliers: state.suppliers || [],
+        allActivities,
+        commonGroups: configuredCommonGroups,
+      });
+      if (window.showGlobalToast) {
+        window.showGlobalToast(`Libro de gastos anual ${y} descargado (${format === 'pdf' ? 'PDF' : 'Excel'})`);
+      }
+    } catch (e) {
+      console.error(e);
+      alert('No se pudo generar el libro de gastos anual. Comprueba la conexión e inténtalo de nuevo.');
+    } finally {
+      button.innerHTML = origHtml;
+      syncAnnualBookButtons();
+    }
+  }
+  el('annualPdf').onclick = () => downloadAnnualBook('pdf');
+  el('annualExcel').onclick = () => downloadAnnualBook('xlsx');
   el('zip').onclick=()=>download(true);el('excel').onclick=()=>download(false);filter();
 })();
 </script></body></html>

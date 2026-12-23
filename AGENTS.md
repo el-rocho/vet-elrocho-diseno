@@ -40,7 +40,7 @@
 | `scripts/builders/build_config_users_screen.mjs` | `ConfiguracionUsuarios.html` (`Configuración → Usuarios`: administrador principal permanente y autorización simulada por empleado; Mi seguridad del titular y permisos orientativos). |
 | `scripts/builders/build_config_app_screen.mjs` y `legal_docs.mjs` | `ConfiguracionAplicacion.html` (Configuración → Aplicación: mantenimiento, conexiones oficiales con VERI*FACTU en doble modo —pasarela API REST JSON y biblioteca `mdiago/VeriFactu`— y PRESVET vía API REST MAPA/REGEUS, puesta en marcha e información legal con Declaración responsable VERI*FACTU y Aviso de responsabilidad exportables a PDF; solo indicadores de configuración, nunca secretos en `localStorage`). Probar con `node scripts/test-legal-docs.mjs` y `node scripts/test-official-connections.mjs`. |
 | `scripts/builders/build_stock_screen.mjs` | `Stock.html` (`Almacén → Stock`: existencias consolidadas de medicamentos y productos con estados de color, filtros por tipo/estado y ajuste rápido de existencias). |
-| `scripts/builders/build_expenses_screen.mjs` y `expenses_export.mjs` | `Gastos.html` (Almacén → Gastos, registro y exportación local). |
+| `scripts/builders/build_expenses_screen.mjs` y `expenses_export.mjs` | `Gastos.html` (`Almacén → Gastos`: filtros por periodo, actividad, concepto, proveedor, bien de inversión, impuestos/retención y búsqueda libre; registro y exportación local + libro de gastos anual en PDF A4 horizontal y Excel `.xlsx` adaptado a `Configuración → Clínica`). Probar con `node scripts/test-expenses.mjs`. |
 | `prototype/index.html` | Portada/lanzador con Open Graph (`og-preview.png`) y botón de reinicio de datos. |
 | `docs/decisiones-diseno.md` | Registro histórico de decisiones aprobadas y limitaciones. |
 
