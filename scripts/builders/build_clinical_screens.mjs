@@ -2405,7 +2405,7 @@ ${consultationPdf.toString()}
       }
       if (!visit.prescriptions) visit.prescriptions = [];
       if (!visit.tests) visit.tests = [];
-      if (!visit.concepts) visit.concepts = (drafts.docFor(visit)?.items||visit.billingItems||[]).filter(l=>!l.visitId||l.visitId===visit.id).map((l,i)=>({id:visit.id+'-'+i,kind:'Servicio',name:l.desc,qty:l.qty,unitPrice:l.unitPrice,iva:l.iva}));
+      if (!visit.concepts) visit.concepts = (drafts.docFor(visit)?.items||visit.billingItems||[]).filter(l=>!l.visitId||l.visitId===visit.id).map((l,i)=>({id:visit.id+'-'+i,kind:'Servicio',name:l.desc,qty:l.qty,unitPrice:l.unitPrice,iva:l.iva,...(Number(l.discountPct)>0?{discountPct:l.discountPct,discountMode:l.discountMode,discountReason:l.discountReason}:{})}));
 
       // Populate patient selector EXCLUSIVELY with the pets of the current owner (scales cleanly to thousands of pets)
       const patSel = document.getElementById('visit-patient-select');
@@ -2761,8 +2761,7 @@ ${consultationPdf.toString()}
 
       function renderConceptRowHtml(block, item, idx) {
         const isVet = block.kind === 'visit';
-        const price = Number(isVet ? item.unitPrice : item.pvp) || 0;
-        const lineTotal = (Number(item.qty) || 0) * price;
+        const p = calcLinePricing(item);
         const kindLabel = isVet
           ? (item.kind === 'Venta' ? 'Producto' : (item.kind || 'Servicio'))
           : (block.kind === 'sale' ? 'Producto' : 'Peluquería');
@@ -2771,6 +2770,7 @@ ${consultationPdf.toString()}
           : (kindLabel === 'Producto' ? 'bg-status-confirmed-bg text-status-confirmed-fg'
             : (kindLabel === 'Peluquería' ? 'bg-status-scheduled-bg text-status-scheduled-fg' : 'bg-light-secondary-container text-light-on-secondary-container'));
         const delAttr = isVet ? \`data-del-con="\${idx}"\` : \`data-del-linked="\${block.kind}:\${idx}"\`;
+        const discAttr = isVet ? \`data-disc-con="\${idx}"\` : \`data-disc-linked="\${block.kind}:\${idx}"\`;
         const qtyCtrl = isVet
           ? \`<span class="font-mono text-right">\${item.qty}</span>\`
           : \`<div class="flex items-center justify-end gap-1">
@@ -2778,13 +2778,25 @@ ${consultationPdf.toString()}
               <span class="w-6 text-center font-mono text-label-md">\${item.qty}</span>
               <button type="button" data-lqty="\${block.kind}:\${idx}:1" \${block.locked ? 'disabled' : ''} class="w-6 h-6 rounded border border-light-outline-variant bg-light-surface-container-low hover:bg-light-surface-container text-label-md disabled:opacity-40">+</button>
             </div>\`;
-        return \`<div class="grid grid-cols-1 xl:grid-cols-[108px_minmax(0,1fr)_88px_56px_92px_38px] gap-gutter-sm px-gutter-md py-gutter-sm items-center text-body-sm bg-light-surface-container-lowest">
+        const discMetaHtml = p.hasDiscount
+          ? \`<p class="text-[11px] text-status-confirmed-fg truncate flex items-center gap-1 mt-0.5"><span class="px-1.5 py-0 rounded-sm bg-status-confirmed-bg font-mono font-semibold">\${p.discountPct >= 100 ? 'Gratis' : ('−' + fmtDiscountPct(p.discountPct))}</span>\${p.discountReason ? \`<span class="text-light-outline truncate">· \${escHtml(p.discountReason)}</span>\` : ''}</p>\`
+          : '';
+        const priceHtml = p.hasDiscount
+          ? \`<div class="text-right leading-tight"><span class="font-mono font-semibold text-status-confirmed-fg block">\${fmtEuro(p.netTotal)}</span><span class="font-mono text-[11px] text-light-outline line-through block">\${fmtEuro(p.grossTotal)}</span></div>\`
+          : \`<span class="font-mono text-right font-semibold text-light-on-surface">\${fmtEuro(p.netTotal)}</span>\`;
+        return \`<div class="grid grid-cols-1 xl:grid-cols-[104px_minmax(0,1fr)_84px_52px_108px_68px] gap-gutter-sm px-gutter-md py-gutter-sm items-center text-body-sm bg-light-surface-container-lowest">
           <div><span class="px-2 py-0.5 rounded-sm text-label-sm \${kindCls}">\${escHtml(kindLabel)}</span></div>
-          <p class="text-light-on-surface truncate">\${escHtml(item.name || item.desc)}</p>
+          <div class="min-w-0">
+            <p class="text-light-on-surface truncate">\${escHtml(item.name || item.desc)}</p>
+            \${discMetaHtml}
+          </div>
           \${qtyCtrl}
           <span class="font-mono text-right text-light-outline">\${item.iva}%</span>
-          <span class="font-mono text-right font-semibold text-light-on-surface">\${fmtEuro(lineTotal)}</span>
-          <button type="button" \${delAttr} \${block.locked ? 'disabled' : ''} aria-label="Eliminar concepto" class="w-7 h-7 rounded text-light-outline hover:text-status-cancelled-fg disabled:opacity-40 flex items-center justify-center justify-self-end"><span class="material-symbols-outlined text-[16px]">delete</span></button>
+          \${priceHtml}
+          <div class="flex items-center justify-end gap-1">
+            \${renderDiscountBtnHtml(discAttr, p, block.locked)}
+            <button type="button" \${delAttr} \${block.locked ? 'disabled' : ''} aria-label="Eliminar concepto" class="w-7 h-7 rounded text-light-outline hover:text-status-cancelled-fg disabled:opacity-40 flex items-center justify-center"><span class="material-symbols-outlined text-[16px]">delete</span></button>
+          </div>
         </div>\`;
       }
 
@@ -2795,7 +2807,7 @@ ${consultationPdf.toString()}
         document.getElementById('tab-concepts-count').textContent = String(totalLines);
         const tbl = document.getElementById('concepts-table');
         const separate = isSeparateSeriesMode() || blocks.length > 1;
-        const headHtml = '<div class="hidden xl:grid xl:grid-cols-[108px_minmax(0,1fr)_88px_56px_92px_38px] gap-gutter-sm px-gutter-md py-gutter-sm bg-light-surface-container-low border-b border-light-outline-variant text-label-sm uppercase text-light-outline"><span>Tipo</span><span>Concepto</span><span class="text-right">Ud.</span><span class="text-right">IVA</span><span class="text-right">Importe</span><span></span></div>';
+        const headHtml = '<div class="hidden xl:grid xl:grid-cols-[104px_minmax(0,1fr)_84px_52px_108px_68px] gap-gutter-sm px-gutter-md py-gutter-sm bg-light-surface-container-low border-b border-light-outline-variant text-label-sm uppercase text-light-outline"><span>Tipo</span><span>Concepto</span><span class="text-right">Ud.</span><span class="text-right">IVA</span><span class="text-right">Importe</span><span></span></div>';
 
         if (!separate) {
           const vetBlock = blocks[0] || { activityId: 'vet', kind: 'visit', record: visit, doc: drafts.docFor(visit), items: visit.concepts || [], locked: drafts.locked(visit) };
@@ -2844,6 +2856,58 @@ ${consultationPdf.toString()}
             </div>\`;
           }).join('');
         }
+
+        tbl.querySelectorAll('[data-disc-con]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            if (drafts.locked(visit) || !drafts.fresh()) return;
+            const idx = Number(btn.dataset.discCon), line = visit.concepts[idx];
+            if (!line) return;
+            const doc = drafts.docFor(visit);
+            const paidAmt = drafts.paid(doc);
+            const otherTotal = calcInvoiceBreakdown(visit.concepts.filter((_, i) => i !== idx)).total;
+            const minAllowedLineNet = Math.max(0, paidAmt - otherTotal);
+            openLineDiscountModal({
+              item: line,
+              minAllowedLineNet,
+              paidAmount: paidAmt,
+              onApply(res) {
+                if (drafts.locked(visit) || !drafts.fresh()) return;
+                applyDiscountToLine(line, res);
+                drafts.sync(visit);
+                saveState(state);
+                renderConcepts();
+              },
+            });
+          });
+        });
+
+        tbl.querySelectorAll('[data-disc-linked]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            if (!drafts.fresh()) return;
+            const [kind, rawIdx] = btn.dataset.discLinked.split(':');
+            const idx = Number(rawIdx);
+            const rec = kind === 'grooming' ? drafts.findLinkedGrooming(visit) : drafts.findLinkedSale(visit);
+            if (!rec || drafts.locked(rec)) return;
+            const item = rec.items[idx];
+            if (!item) return;
+            const doc = drafts.docFor(rec);
+            const paidAmt = drafts.paid(doc);
+            const otherTotal = calcInvoiceBreakdown(rec.items.filter((_, i) => i !== idx)).total;
+            const minAllowedLineNet = Math.max(0, paidAmt - otherTotal);
+            openLineDiscountModal({
+              item,
+              minAllowedLineNet,
+              paidAmount: paidAmt,
+              onApply(res) {
+                if (drafts.locked(rec) || !drafts.fresh()) return;
+                applyDiscountToLine(item, res);
+                drafts.sync(rec, kind === 'grooming' ? 'grooming' : true);
+                saveState(state);
+                renderConcepts();
+              },
+            });
+          });
+        });
 
         tbl.querySelectorAll('[data-del-con]').forEach(btn => {
           btn.addEventListener('click', () => {
@@ -2942,11 +3006,12 @@ ${consultationPdf.toString()}
 
         const vetBr = calcInvoiceBreakdown(visit.concepts || []);
         if (!drafts.locked(visit)) visit.total = Number(vetBr.total.toFixed(2));
-        const allItems = blocks.flatMap(b => (b.items || []).map(it => ({ qty: it.qty, unitPrice: b.kind === 'visit' ? it.unitPrice : it.pvp, iva: it.iva })));
+        const allItems = blocks.flatMap(b => (b.items || []).map(it => ({ qty: it.qty, unitPrice: b.kind === 'visit' ? it.unitPrice : it.pvp, iva: it.iva, discountPct: it.discountPct })));
         const br = calcInvoiceBreakdown(allItems);
         updateEconomy();
         document.getElementById('side-total').textContent = fmtEuro(br.total);
         document.getElementById('visit-tax-breakdown').innerHTML = \`
+          \${br.discountBase > 0.005 ? \`<p class="text-status-confirmed-fg">Descuentos aplicados (sobre bruto): <strong class="font-mono">−\${fmtEuro(br.discountBase)}</strong> <span class="text-light-outline">(ahorro PVP: −\${fmtEuro(br.discountTotal)})</span></p>\` : ''}
           \${br.base0 > 0 ? \`<p>Base exenta (0%): <strong class="font-mono">\${fmtEuro(br.base0)}</strong></p>\` : ''}
           \${br.base10 > 0 ? \`<p>Base 10%: <strong class="font-mono">\${fmtEuro(br.base10)}</strong> · IVA 10%: <strong class="font-mono">\${fmtEuro(br.iva10)}</strong></p>\` : ''}
           \${br.base21 > 0 ? \`<p>Base 21%: <strong class="font-mono">\${fmtEuro(br.base21)}</strong> · IVA 21%: <strong class="font-mono">\${fmtEuro(br.iva21)}</strong></p>\` : ''}
@@ -3043,7 +3108,7 @@ ${consultationPdf.toString()}
             return window.showGlobalToast('No hay suficientes unidades disponibles en almacén.');
           }
           const sale = drafts.ensureLinkedSale(visit);
-          const match = sale.items.find(i => i.prodId === refId && Math.abs(i.pvp - price) < 0.005 && i.iva === iva);
+          const match = sale.items.find(i => i.prodId === refId && Math.abs(i.pvp - price) < 0.005 && i.iva === iva && !(Number(i.discountPct) > 0));
           if (match) match.qty += qty;
           else sale.items.push({ prodId: refId, name: opt.dataset.name || 'Producto', qty, pvp: price, iva });
           if (prod) prod.stock = Math.max(0, prod.stock - qty);
@@ -3062,7 +3127,7 @@ ${consultationPdf.toString()}
           }
           const srv = (state.services || []).find(s => s.id === refId);
           const gr = drafts.ensureLinkedGrooming(visit);
-          const match = gr.items.find(i => i.srvId === refId && Math.abs(i.pvp - price) < 0.005 && i.iva === iva);
+          const match = gr.items.find(i => i.srvId === refId && Math.abs(i.pvp - price) < 0.005 && i.iva === iva && !(Number(i.discountPct) > 0));
           if (match) match.qty += qty;
           else gr.items.push({ srvId: refId, code: srv?.code || '', name: opt.dataset.name || 'Peluquería', qty, pvp: price, iva });
           drafts.sync(gr, 'grooming');

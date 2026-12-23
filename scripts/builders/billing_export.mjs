@@ -32,7 +32,7 @@ export async function exportBillingExcel(rows, clinicName, notice) {
     const r2 = n => Math.round((Number(n) || 0) * 100) / 100;
     addSheet(
       'Facturas',
-      ['Documento', 'Tipo', 'Actividad', 'Fecha expedición', 'Fecha operación', 'Cliente pagador', 'NIF / CIF', 'Paciente / Origen', 'Base 0%', 'Base 10%', 'IVA 10%', 'Base 21%', 'IVA 21%', 'Total', 'Cobrado', 'Pendiente', 'Estado cobro', 'Medio pago', 'Rectifica a'],
+      ['Documento', 'Tipo', 'Actividad', 'Fecha expedición', 'Fecha operación', 'Cliente pagador', 'NIF / CIF', 'Paciente / Origen', 'Descuentos (base)', 'Base 0%', 'Base 10%', 'IVA 10%', 'Base 21%', 'IVA 21%', 'Total', 'Cobrado', 'Pendiente', 'Estado cobro', 'Medio pago', 'Rectifica a'],
       rows.map(r => [
         r.inv.isDraft ? 'Borrador (' + r.inv.id + ')' : r.inv.id,
         r.docTypeLabel,
@@ -42,6 +42,7 @@ export async function exportBillingExcel(rows, clinicName, notice) {
         r.payer?.name || '',
         r.payer?.dni || '',
         r.inv.petLabel || r.inv.origin || '',
+        r2(r.br.discountBase),
         r2(r.br.base0),
         r2(r.br.base10),
         r2(r.br.iva10),

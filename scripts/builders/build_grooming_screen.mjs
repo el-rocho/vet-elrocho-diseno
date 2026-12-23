@@ -129,7 +129,7 @@ ${billingList("grooming")}
 
                   <!-- Tabla multi-línea de servicios -->
                   <div class="border border-light-outline-variant rounded-md overflow-hidden">
-                    <div class="hidden xl:grid xl:grid-cols-[minmax(0,1.6fr)_104px_86px_58px_92px_36px] gap-gutter-sm px-gutter-md py-gutter-sm bg-light-surface-container-low border-b border-light-outline-variant text-label-sm uppercase text-light-outline">
+                    <div class="hidden xl:grid xl:grid-cols-[minmax(0,1.5fr)_100px_86px_54px_108px_68px] gap-gutter-sm px-gutter-md py-gutter-sm bg-light-surface-container-low border-b border-light-outline-variant text-label-sm uppercase text-light-outline">
                       <span>Servicio</span><span class="text-center">Cantidad</span><span class="text-right">PVP ud.</span><span class="text-right">IVA</span><span class="text-right">Importe</span><span></span>
                     </div>
                     <div id="ge-lines-table" class="divide-y divide-light-outline-variant max-h-80 overflow-y-auto"></div>
@@ -399,10 +399,18 @@ ${groomingRow.toString()}
             const dur = Number(srv?.duration || 0);
             totalMinutes += dur * it.qty;
             const meta = [it.code || srv?.code, srv?.type || 'Peluquería', dur > 0 ? dur + ' min' : ''].filter(Boolean).join(' · ');
-            return \`<div class="grid grid-cols-1 xl:grid-cols-[minmax(0,1.6fr)_104px_86px_58px_92px_36px] gap-gutter-sm px-gutter-md py-gutter-sm items-center text-body-sm">
+            const pr = calcLinePricing(it);
+            const discMetaHtml = pr.hasDiscount
+              ? \`<p class="text-[11px] text-status-confirmed-fg truncate flex items-center gap-1 mt-0.5"><span class="px-1.5 py-0 rounded-sm bg-status-confirmed-bg font-mono font-semibold">\${pr.discountPct >= 100 ? 'Gratis' : ('−' + fmtDiscountPct(pr.discountPct))}</span>\${pr.discountReason ? \`<span class="text-light-outline truncate">· \${escHtml(pr.discountReason)}</span>\` : ''}</p>\`
+              : '';
+            const priceHtml = pr.hasDiscount
+              ? \`<div class="text-right leading-tight"><span class="font-mono font-semibold text-status-confirmed-fg block">\${fmtEuro(pr.netTotal)}</span><span class="font-mono text-[11px] text-light-outline line-through block">\${fmtEuro(pr.grossTotal)}</span></div>\`
+              : \`<span class="font-mono text-right font-semibold text-light-on-surface">\${fmtEuro(pr.netTotal)}</span>\`;
+            return \`<div class="grid grid-cols-1 xl:grid-cols-[minmax(0,1.5fr)_100px_86px_54px_108px_68px] gap-gutter-sm px-gutter-md py-gutter-sm items-center text-body-sm">
               <div class="min-w-0">
                 <p class="font-medium text-light-on-surface truncate">\${escHtml(it.name)}</p>
                 <p class="text-label-sm text-light-outline truncate">\${escHtml(meta)}</p>
+                \${discMetaHtml}
               </div>
               <div class="flex items-center justify-center gap-1">
                 <button type="button" data-qdec="\${idx}" class="w-7 h-7 rounded border border-light-outline-variant bg-light-surface-container-low hover:bg-light-surface-container text-label-lg">-</button>
@@ -411,8 +419,11 @@ ${groomingRow.toString()}
               </div>
               <span class="font-mono text-right text-light-on-surface-variant">\${fmtEuro(it.pvp)}</span>
               <span class="font-mono text-right text-light-outline">\${it.iva}%</span>
-              <span class="font-mono text-right font-semibold text-light-on-surface">\${fmtEuro(it.qty * it.pvp)}</span>
-              <button type="button" data-sdel="\${idx}" title="Eliminar línea" class="w-7 h-7 rounded text-light-outline hover:text-status-cancelled-fg flex items-center justify-center justify-self-end"><span class="material-symbols-outlined text-[16px]">delete</span></button>
+              \${priceHtml}
+              <div class="flex items-center justify-end gap-1">
+                \${renderDiscountBtnHtml('data-gdisc="' + idx + '"', pr, locked)}
+                <button type="button" data-sdel="\${idx}" title="Eliminar línea" class="w-7 h-7 rounded text-light-outline hover:text-status-cancelled-fg flex items-center justify-center"><span class="material-symbols-outlined text-[16px]">delete</span></button>
+              </div>
             </div>\`;
           }).join('');
 
@@ -426,6 +437,26 @@ ${groomingRow.toString()}
             b.addEventListener('click', () => {
               const it = editingGrooming.items[Number(b.dataset.qinc)];
               it.qty += 1; persistEditingGrooming();
+            });
+          });
+          tbl.querySelectorAll('[data-gdisc]').forEach(b => {
+            b.addEventListener('click', () => {
+              if (locked) return;
+              const idx = Number(b.dataset.gdisc);
+              const it = editingGrooming.items[idx];
+              if (!it) return;
+              const paidAmt = drafts.paid(doc);
+              const otherTotal = calcInvoiceBreakdown(editingGrooming.items.filter((_, i) => i !== idx)).total;
+              const minAllowedLineNet = Math.max(0, paidAmt - otherTotal);
+              openLineDiscountModal({
+                item: it,
+                minAllowedLineNet,
+                paidAmount: paidAmt,
+                onApply(res) {
+                  applyDiscountToLine(it, res);
+                  persistEditingGrooming();
+                },
+              });
             });
           });
           tbl.querySelectorAll('[data-sdel]').forEach(b => {
@@ -443,6 +474,7 @@ ${groomingRow.toString()}
         document.getElementById('ge-sum-pet').textContent = pet ? pet.name : '—';
         document.getElementById('ge-sum-units').textContent = totalUnits + ' / ' + totalMinutes + ' min';
         document.getElementById('ge-tax-breakdown').innerHTML = \`
+          \${br.discountBase > 0.005 ? \`<div class="flex justify-between text-status-confirmed-fg"><span>Descuentos (bruto)</span><span class="font-mono">−\${fmtEuro(br.discountBase)}</span></div>\` : ''}
           \${br.base0 > 0 ? \`<div class="flex justify-between"><span class="text-light-outline">Base exenta (0%)</span><span class="font-mono">\${fmtEuro(br.base0)}</span></div>\` : ''}
           \${br.base10 > 0 ? \`<div class="flex justify-between"><span class="text-light-outline">Base / IVA 10%</span><span class="font-mono">\${fmtEuro(br.base10)} / \${fmtEuro(br.iva10)}</span></div>\` : ''}
           \${br.base21 > 0 ? \`<div class="flex justify-between"><span class="text-light-outline">Base / IVA 21%</span><span class="font-mono">\${fmtEuro(br.base21)} / \${fmtEuro(br.iva21)}</span></div>\` : ''}
@@ -495,7 +527,7 @@ ${groomingRow.toString()}
         const finalPvp = Number.isFinite(pvp) ? pvp : effectiveServicePrice(srv);
         const ivaVal = Number(document.getElementById('ge-iva').value);
         const iva = [0, 10, 21].includes(ivaVal) ? ivaVal : 21;
-        const existing = editingGrooming.items.find(i => i.srvId === srv.id && Math.abs(i.pvp - finalPvp) < 0.005 && i.iva === iva);
+        const existing = editingGrooming.items.find(i => i.srvId === srv.id && Math.abs(i.pvp - finalPvp) < 0.005 && i.iva === iva && !(Number(i.discountPct) > 0));
         if (existing) existing.qty += qty;
         else editingGrooming.items.push({ srvId: srv.id, code: srv.code, name: srv.name, qty, pvp: finalPvp, iva });
         document.getElementById('ge-qty').value = '1';

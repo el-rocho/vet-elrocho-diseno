@@ -93,7 +93,12 @@ export function economicDrafts(st) {
     if(locked(r))return docFor(r);
     let doc=docFor(r);
     const lines=isLineItems?r.items:r.concepts;
-    const items=(lines||[]).map(i=>({desc:i.name||i.desc,qty:i.qty,unitPrice:i.unitPrice??i.pvp,iva:i.iva}));
+    const items=(lines||[]).map(i=>{
+      const out={desc:i.name||i.desc,qty:i.qty,unitPrice:i.unitPrice??i.pvp,iva:i.iva};
+      const dp=typeof clampDiscountPct==='function'?clampDiscountPct(i.discountPct):Math.max(0,Math.min(100,Number(i.discountPct)||0));
+      if(dp>0){out.discountPct=dp;if(i.discountMode)out.discountMode=i.discountMode;if(i.discountReason)out.discountReason=i.discountReason;}
+      return out;
+    });
     const total=Number(calcInvoiceBreakdown(items).total.toFixed(2));
     if(total<paid(doc))throw new Error('El total no puede ser inferior al importe ya cobrado.');
     if(!isLineItems){r.billingStatus='Borrador';r.total=total;}
@@ -232,6 +237,7 @@ export function economicDrafts(st) {
         const name=it.desc||it.name;
         const match=prev.find(l=>l.name===name);
         const common={name,qty:it.qty,iva:it.iva};
+        if(Number(it.discountPct)>0){common.discountPct=it.discountPct;if(it.discountMode)common.discountMode=it.discountMode;if(it.discountReason)common.discountReason=it.discountReason;}
         return sale?{...match,...common,pvp:it.unitPrice??it.pvp}:{id:r.id+'-'+i,kind:'Servicio',...match,...common,unitPrice:it.unitPrice??it.pvp};
       });
       if(sale)r.items=restored;

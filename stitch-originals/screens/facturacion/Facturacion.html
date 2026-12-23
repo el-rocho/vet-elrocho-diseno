@@ -49,6 +49,14 @@
       .bg-status-inasistencia-bg { background-color: #FFE4DA; }
       .text-status-inasistencia-fg { color: #7F4025; }
       .status-inasistencia { background-color: #FFE4DA; color: #7F4025; }
+      dialog:modal { overscroll-behavior: contain; }
+      dialog::backdrop { overflow: hidden; overscroll-behavior: contain; }
+      dialog.vet-discount-dialog { margin: auto; padding: 0; width: min(500px, 94vw); max-height: 92dvh; border: 1px solid #d7e2ee; border-radius: 12px; background: #ffffff; color: #1b2d40; box-shadow: 0 20px 64px rgba(15, 34, 58, 0.26); overflow: hidden; }
+      dialog.vet-discount-dialog[open] { display: flex; flex-direction: column; }
+      dialog.vet-discount-dialog::backdrop { background: rgba(18, 38, 63, 0.44); }
+      .ldm-seg-btn[aria-pressed="true"] { background: #ffffff; color: #004F88; box-shadow: 0 1px 2px rgba(15, 34, 58, 0.10); font-weight: 600; }
+      .ldm-chip[aria-pressed="true"] { background: #004F88; color: #ffffff; border-color: #004F88; font-weight: 600; }
+      .ldm-chip:hover:not([aria-pressed="true"]) { background: #edf5ff; border-color: #6292c6; color: #004F88; }
     </style>
   </head>
   <body class="bg-light-surface text-light-on-surface font-body antialiased">
@@ -1746,7 +1754,12 @@
     if(locked(r))return docFor(r);
     let doc=docFor(r);
     const lines=isLineItems?r.items:r.concepts;
-    const items=(lines||[]).map(i=>({desc:i.name||i.desc,qty:i.qty,unitPrice:i.unitPrice??i.pvp,iva:i.iva}));
+    const items=(lines||[]).map(i=>{
+      const out={desc:i.name||i.desc,qty:i.qty,unitPrice:i.unitPrice??i.pvp,iva:i.iva};
+      const dp=typeof clampDiscountPct==='function'?clampDiscountPct(i.discountPct):Math.max(0,Math.min(100,Number(i.discountPct)||0));
+      if(dp>0){out.discountPct=dp;if(i.discountMode)out.discountMode=i.discountMode;if(i.discountReason)out.discountReason=i.discountReason;}
+      return out;
+    });
     const total=Number(calcInvoiceBreakdown(items).total.toFixed(2));
     if(total<paid(doc))throw new Error('El total no puede ser inferior al importe ya cobrado.');
     if(!isLineItems){r.billingStatus='Borrador';r.total=total;}
@@ -1885,6 +1898,7 @@
         const name=it.desc||it.name;
         const match=prev.find(l=>l.name===name);
         const common={name,qty:it.qty,iva:it.iva};
+        if(Number(it.discountPct)>0){common.discountPct=it.discountPct;if(it.discountMode)common.discountMode=it.discountMode;if(it.discountReason)common.discountReason=it.discountReason;}
         return sale?{...match,...common,pvp:it.unitPrice??it.pvp}:{id:r.id+'-'+i,kind:'Servicio',...match,...common,unitPrice:it.unitPrice??it.pvp};
       });
       if(sale)r.items=restored;
@@ -2575,19 +2589,404 @@
       }
       window.syncHeaderActiveUser = syncHeaderActiveUser;
 
+      const DISCOUNT_REASONS = [
+        'Cortesía comercial / fidelización',
+        'Convenio protectora / asociación',
+        'Descuento pack / varias mascotas',
+        'Ajuste revisión / seguimiento',
+        'Incidencia en servicio',
+        'Personal de clínica / familiar',
+      ];
+
+      function clampDiscountPct(val) {
+        const n = Number(val);
+        if (!Number.isFinite(n) || n <= 0) return 0;
+        if (n >= 100) return 100;
+        return Math.round(n * 10000) / 10000;
+      }
+
+      function fmtDiscountPct(pct) {
+        const n = clampDiscountPct(pct);
+        if (n <= 0) return '0%';
+        if (n >= 100) return '100%';
+        const r2 = Math.round(n * 100) / 100;
+        if (Math.abs(r2 - Math.round(r2)) < 1e-6) return Math.round(r2) + '%';
+        return r2.toFixed(2).replace(/0$/, '').replace('.', ',') + '%';
+      }
+
+      function discountIconSvg(cls) {
+        const c = cls || 'w-[17px] h-[17px]';
+        return '<svg class="' + c + '" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
+          + '<circle cx="4.8" cy="6.2" r="1.45"/>'
+          + '<circle cx="10.2" cy="13.8" r="1.45"/>'
+          + '<path d="M10.5 5.2L4.5 14.8"/>'
+          + '<path d="M16 4.8v10.4m0 0-2.4-2.5m2.4 2.5 2.4-2.5"/>'
+          + '</svg>';
+      }
+
+      function calcLinePricing(item) {
+        const qty = Number(item?.qty) || 1;
+        const unitPvp = Number(item?.unitPrice ?? item?.pvp ?? item?.total) || 0;
+        const rawRate = Number(item?.iva);
+        const iva = rawRate === 0 ? 0 : rawRate === 10 ? 10 : 21;
+        const factor = 1 + iva / 100;
+        const discountPct = clampDiscountPct(item?.discountPct ?? item?.discount ?? 0);
+        const unitBase = unitPvp / factor;
+        const grossBase = qty * unitBase;
+        const discountBase = grossBase * (discountPct / 100);
+        const netBase = grossBase - discountBase;
+        const ivaAmount = netBase * (iva / 100);
+        const grossTotal = qty * unitPvp;
+        const netTotal = netBase + ivaAmount;
+        const discountTotal = grossTotal - netTotal;
+        const netUnitPvp = qty > 0 ? netTotal / qty : 0;
+        return {
+          qty,
+          iva,
+          unitPvp,
+          unitBase,
+          grossBase,
+          discountPct,
+          discountBase,
+          netBase,
+          ivaAmount,
+          grossTotal,
+          discountTotal,
+          netTotal,
+          netUnitPvp,
+          hasDiscount: discountPct > 0.00005,
+          discountReason: String(item?.discountReason || '').trim(),
+          discountMode: item?.discountMode === 'inverse' ? 'inverse' : 'direct',
+        };
+      }
+
       function calcInvoiceBreakdown(items) {
-        let total = 0, base0 = 0, base10 = 0, iva10 = 0, base21 = 0, iva21 = 0;
+        let total = 0, grossTotal = 0, discountTotal = 0;
+        let grossBase = 0, discountBase = 0;
+        let base0 = 0, base10 = 0, iva10 = 0, base21 = 0, iva21 = 0;
         (items || []).forEach(it => {
-          const lineTotal = (Number(it.qty) || 1) * (Number(it.unitPrice ?? it.pvp ?? it.total) || 0);
-          const rawRate = Number(it.iva);
-          const rate = rawRate === 0 ? 0 : rawRate === 10 ? 10 : 21;
-          const b = rate === 0 ? lineTotal : lineTotal / (1 + rate / 100);
-          total += lineTotal;
-          if (rate === 0) { base0 += b; }
-          else if (rate === 10) { base10 += b; iva10 += lineTotal - b; }
-          else { base21 += b; iva21 += lineTotal - b; }
+          const p = calcLinePricing(it);
+          grossTotal += p.grossTotal;
+          discountTotal += p.discountTotal;
+          total += p.netTotal;
+          grossBase += p.grossBase;
+          discountBase += p.discountBase;
+          if (p.iva === 0) { base0 += p.netBase; }
+          else if (p.iva === 10) { base10 += p.netBase; iva10 += p.ivaAmount; }
+          else { base21 += p.netBase; iva21 += p.ivaAmount; }
         });
-        return { total, base: base0 + base10 + base21, iva: iva10 + iva21, base0, base10, iva10, base21, iva21 };
+        return { total, grossTotal, discountTotal, grossBase, discountBase, base: base0 + base10 + base21, iva: iva10 + iva21, base0, base10, iva10, base21, iva21 };
+      }
+
+      function applyDiscountToLine(line, res) {
+        if (!line || !res) return;
+        const pct = clampDiscountPct(res.discountPct);
+        if (pct > 0) {
+          line.discountPct = pct;
+          line.discountMode = res.discountMode === 'inverse' ? 'inverse' : 'direct';
+          const reason = String(res.discountReason || '').trim();
+          if (reason) line.discountReason = reason;
+          else delete line.discountReason;
+        } else {
+          delete line.discountPct;
+          delete line.discountMode;
+          delete line.discountReason;
+        }
+      }
+
+      function renderDiscountBtnHtml(dataAttr, pricing, disabled) {
+        const has = pricing && pricing.hasDiscount;
+        const tip = has
+          ? ('Editar descuento (−' + fmtDiscountPct(pricing.discountPct) + (pricing.discountReason ? ' · ' + pricing.discountReason : '') + ')')
+          : 'Aplicar descuento sobre bruto';
+        const cls = has
+          ? 'w-7 h-7 rounded border border-status-confirmed-fg/30 bg-status-confirmed-bg/70 text-status-confirmed-fg hover:bg-status-confirmed-bg disabled:opacity-40 flex items-center justify-center'
+          : 'w-7 h-7 rounded text-light-outline hover:text-light-primary hover:bg-light-secondary-container/40 disabled:opacity-40 flex items-center justify-center';
+        return '<button type="button" ' + dataAttr + (disabled ? ' disabled' : '') + ' title="' + escHtml(tip) + '" aria-label="' + escHtml(tip) + '" class="' + cls + '">' + discountIconSvg('w-[17px] h-[17px]') + '</button>';
+      }
+
+      function openLineDiscountModal({ item, minAllowedLineNet = 0, paidAmount = 0, onApply }) {
+        if (!item) return;
+        let dlg = document.getElementById('line-discount-dialog');
+        if (!dlg) {
+          dlg = document.createElement('dialog');
+          dlg.id = 'line-discount-dialog';
+          dlg.className = 'vet-discount-dialog';
+          dlg.setAttribute('closedby', 'any');
+          dlg.setAttribute('aria-labelledby', 'ldm-title');
+          dlg.innerHTML = ''
+            + '<div class="px-5 py-3.5 border-b border-light-outline-variant bg-light-surface-container-low/60 flex items-start justify-between gap-3 shrink-0">'
+            + '  <div class="min-w-0">'
+            + '    <h1 id="ldm-title" class="font-headline text-title-lg text-light-on-surface flex items-center gap-2">' + discountIconSvg('w-5 h-5 text-light-primary shrink-0') + '<span id="ldm-heading-text">Aplicar descuento</span></h1>'
+            + '    <p id="ldm-subtitle" class="text-label-sm text-light-outline mt-0.5 truncate"></p>'
+            + '  </div>'
+            + '  <button type="button" id="ldm-close-btn" aria-label="Cerrar ventana de descuento" class="w-8 h-8 rounded border border-light-outline-variant bg-white text-light-on-surface-variant hover:bg-light-surface-container-low flex items-center justify-center shrink-0"><span class="material-symbols-outlined text-[18px]">close</span></button>'
+            + '</div>'
+            + '<form id="ldm-form" class="p-5 space-y-4 overflow-y-auto">'
+            + '  <div class="p-1 rounded-lg bg-light-surface-container border border-light-outline-variant grid grid-cols-2 gap-1" role="group" aria-label="Modo de cálculo del descuento">'
+            + '    <button type="button" id="ldm-mode-direct" class="ldm-seg-btn h-8 px-2 rounded-md text-label-md text-light-on-surface-variant transition-colors" aria-pressed="true">% Directo (sobre bruto)</button>'
+            + '    <button type="button" id="ldm-mode-inverse" class="ldm-seg-btn h-8 px-2 rounded-md text-label-md text-light-on-surface-variant transition-colors" aria-pressed="false">€ Inverso (importe final)</button>'
+            + '  </div>'
+            + '  <div id="ldm-direct-panel" class="space-y-2">'
+            + '    <label for="ldm-pct-input" class="block text-label-md text-light-on-surface font-medium">Cuánto se descuenta (sobre importe bruto)</label>'
+            + '    <div class="flex flex-wrap items-center gap-1.5">'
+            + '      <button type="button" data-ldm-preset="100" class="ldm-chip h-9 px-3 rounded-lg border border-light-outline-variant bg-white text-label-md text-light-on-surface transition-colors" aria-pressed="false">Gratis</button>'
+            + '      <button type="button" data-ldm-preset="50" class="ldm-chip h-9 px-2.5 rounded-lg border border-light-outline-variant bg-white text-label-md text-light-on-surface transition-colors" aria-pressed="false">−50%</button>'
+            + '      <button type="button" data-ldm-preset="25" class="ldm-chip h-9 px-2.5 rounded-lg border border-light-outline-variant bg-white text-label-md text-light-on-surface transition-colors" aria-pressed="false">−25%</button>'
+            + '      <button type="button" data-ldm-preset="15" class="ldm-chip h-9 px-2.5 rounded-lg border border-light-outline-variant bg-white text-label-md text-light-on-surface transition-colors" aria-pressed="false">−15%</button>'
+            + '      <button type="button" data-ldm-preset="10" class="ldm-chip h-9 px-2.5 rounded-lg border border-light-outline-variant bg-white text-label-md text-light-on-surface transition-colors" aria-pressed="false">−10%</button>'
+            + '      <div class="relative flex-1 min-w-[104px]">'
+            + '        <input id="ldm-pct-input" type="number" min="0" max="100" step="any" inputmode="decimal" autofocus class="w-full h-9 pl-3 pr-7 rounded-lg bg-light-surface-container-low border border-light-outline-variant font-mono text-body-md text-right text-light-on-surface focus:bg-white focus:border-light-primary focus:ring-2 focus:ring-light-primary/20" />'
+            + '        <span class="absolute right-2.5 top-1/2 -translate-y-1/2 text-label-md font-mono text-light-outline pointer-events-none">%</span>'
+            + '      </div>'
+            + '    </div>'
+            + '  </div>'
+            + '  <div id="ldm-inverse-panel" hidden class="space-y-2">'
+            + '    <div class="flex items-center justify-between gap-2">'
+            + '      <label for="ldm-target-input" class="block text-label-md text-light-on-surface font-medium">Importe final deseado de la línea (€ IVA incl.)</label>'
+            + '      <div class="flex items-center gap-1">'
+            + '        <button type="button" id="ldm-inv-free" class="px-2 py-0.5 rounded border border-light-outline-variant bg-white hover:bg-light-surface-container-low text-[11px] font-medium text-light-primary">Gratis (0 €)</button>'
+            + '        <button type="button" id="ldm-inv-full" class="px-2 py-0.5 rounded border border-light-outline-variant bg-white hover:bg-light-surface-container-low text-[11px] font-medium text-light-on-surface-variant">Tarifa</button>'
+            + '      </div>'
+            + '    </div>'
+            + '    <div class="relative">'
+            + '      <input id="ldm-target-input" type="number" min="0" step="0.01" inputmode="decimal" class="w-full h-10 pl-3 pr-8 rounded-lg bg-light-surface-container-low border border-light-outline-variant font-mono text-title-md text-right text-light-on-surface focus:bg-white focus:border-light-primary focus:ring-2 focus:ring-light-primary/20" />'
+            + '      <span class="absolute right-3 top-1/2 -translate-y-1/2 text-body-md font-mono text-light-outline pointer-events-none">€</span>'
+            + '    </div>'
+            + '    <p id="ldm-inverse-hint" class="text-label-sm text-light-primary font-medium"></p>'
+            + '  </div>'
+            + '  <div class="rounded-lg bg-light-surface-container-low border border-light-outline-variant overflow-hidden">'
+            + '    <div class="p-3.5 grid grid-cols-3 gap-2">'
+            + '      <div>'
+            + '        <span class="block text-label-sm text-light-outline">Precio de tarifa</span>'
+            + '        <strong id="ldm-sum-tariff" class="block font-mono text-title-md text-light-on-surface mt-0.5">0,00 €</strong>'
+            + '        <span id="ldm-sum-tariff-sub" class="block text-[11px] text-light-outline font-mono"></span>'
+            + '      </div>'
+            + '      <div>'
+            + '        <span class="block text-label-sm text-light-outline">Se descuenta</span>'
+            + '        <strong id="ldm-sum-discount" class="block font-mono text-title-md text-status-urgent-fg mt-0.5">0,00 €</strong>'
+            + '        <span id="ldm-sum-discount-sub" class="block text-[11px] text-status-urgent-fg/80 font-mono"></span>'
+            + '      </div>'
+            + '      <div class="text-right">'
+            + '        <span class="block text-label-sm text-light-outline">Total línea</span>'
+            + '        <strong id="ldm-sum-final" class="block font-mono text-title-md text-status-confirmed-fg mt-0.5">0,00 €</strong>'
+            + '        <span id="ldm-sum-final-sub" class="block text-[11px] text-light-outline font-mono"></span>'
+            + '      </div>'
+            + '    </div>'
+            + '    <div id="ldm-fiscal-strip" class="px-3.5 py-2 border-t border-light-outline-variant bg-white/65 text-[11px] font-mono text-light-on-surface-variant flex flex-wrap items-center justify-between gap-x-3 gap-y-0.5"></div>'
+            + '  </div>'
+            + '  <div class="space-y-1.5">'
+            + '    <label for="ldm-reason-select" class="block text-label-md text-light-on-surface font-medium">Motivo <span class="font-normal text-light-outline">(opcional · uso interno)</span></label>'
+            + '    <select id="ldm-reason-select" class="w-full h-9 px-3 rounded-lg bg-light-surface-container-low border border-light-outline-variant text-body-sm text-light-on-surface focus:bg-white focus:border-light-primary">'
+            + '      <option value="">Sin especificar…</option>'
+            + DISCOUNT_REASONS.map(r => '<option value="' + escHtml(r) + '">' + escHtml(r) + '</option>').join('')
+            + '      <option value="__other__">Otro motivo…</option>'
+            + '    </select>'
+            + '    <input id="ldm-reason-custom" hidden type="text" maxlength="90" placeholder="Escribe el motivo interno…" class="w-full h-9 px-3 rounded-lg bg-light-surface-container-low border border-light-outline-variant text-body-sm text-light-on-surface focus:bg-white focus:border-light-primary" />'
+            + '  </div>'
+            + '  <p id="ldm-error" hidden role="alert" class="p-2.5 rounded bg-status-urgent-bg text-status-urgent-fg text-label-md"></p>'
+            + '  <div class="pt-3 border-t border-light-outline-variant flex items-center justify-between gap-2">'
+            + '    <button type="button" id="ldm-remove-btn" hidden class="h-9 px-3 rounded border border-status-cancelled-fg/35 bg-white text-label-md text-status-cancelled-fg hover:bg-status-cancelled-bg/40">Quitar descuento</button>'
+            + '    <div class="flex items-center gap-2 ml-auto">'
+            + '      <button type="button" id="ldm-cancel-btn" class="h-9 px-4 rounded border border-light-outline-variant bg-white text-label-lg text-light-on-surface-variant hover:bg-light-surface-container-low">Cancelar</button>'
+            + '      <button type="submit" id="ldm-apply-btn" class="h-9 px-4 rounded bg-light-primary text-light-on-primary text-label-lg hover:bg-light-primary-container disabled:opacity-45">Aplicar descuento</button>'
+            + '    </div>'
+            + '  </div>'
+            + '</form>';
+          document.body.appendChild(dlg);
+          if (!('closedBy' in HTMLDialogElement.prototype)) {
+            const isOut = (e) => {
+              const r = dlg.getBoundingClientRect();
+              return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
+            };
+            let downOut = false;
+            dlg.addEventListener('pointerdown', (e) => { downOut = isOut(e); });
+            dlg.addEventListener('pointerup', (e) => { if (downOut && isOut(e)) dlg.close(); });
+          }
+        }
+
+        const basePricing = calcLinePricing(item);
+        const grossTotal = basePricing.grossTotal;
+        const minNet = Math.max(0, Number(minAllowedLineNet) || 0);
+        let mode = basePricing.discountMode || 'direct';
+        let currentPct = basePricing.discountPct;
+
+        const elHeading = document.getElementById('ldm-heading-text');
+        const elSubtitle = document.getElementById('ldm-subtitle');
+        const btnDirect = document.getElementById('ldm-mode-direct');
+        const btnInverse = document.getElementById('ldm-mode-inverse');
+        const directPanel = document.getElementById('ldm-direct-panel');
+        const inversePanel = document.getElementById('ldm-inverse-panel');
+        const pctInput = document.getElementById('ldm-pct-input');
+        const targetInput = document.getElementById('ldm-target-input');
+        const invHint = document.getElementById('ldm-inverse-hint');
+        const reasonSel = document.getElementById('ldm-reason-select');
+        const reasonCustom = document.getElementById('ldm-reason-custom');
+        const errEl = document.getElementById('ldm-error');
+        const removeBtn = document.getElementById('ldm-remove-btn');
+        const applyBtn = document.getElementById('ldm-apply-btn');
+
+        elHeading.textContent = basePricing.hasDiscount ? 'Editar descuento' : 'Aplicar descuento';
+        elSubtitle.textContent = (item.name || item.desc || 'Concepto') + ' · ' + basePricing.qty + (basePricing.qty === 1 ? ' ud.' : ' uds.') + ' · Tarifa ' + fmtEuro(grossTotal) + ' · IVA ' + basePricing.iva + '%';
+        removeBtn.hidden = !basePricing.hasDiscount;
+        targetInput.max = grossTotal > 0 ? grossTotal.toFixed(2) : '0';
+
+        // Initialize reason
+        if (!basePricing.discountReason) {
+          reasonSel.value = '';
+          reasonCustom.hidden = true;
+          reasonCustom.value = '';
+        } else if (DISCOUNT_REASONS.includes(basePricing.discountReason)) {
+          reasonSel.value = basePricing.discountReason;
+          reasonCustom.hidden = true;
+          reasonCustom.value = '';
+        } else {
+          reasonSel.value = '__other__';
+          reasonCustom.hidden = false;
+          reasonCustom.value = basePricing.discountReason;
+        }
+
+        function formatPctForInput(pct) {
+          const n = clampDiscountPct(pct);
+          if (Math.abs(n - Math.round(n)) < 1e-6) return String(Math.round(n));
+          const r2 = Math.round(n * 100) / 100;
+          if (Math.abs(n - r2) < 1e-4) return String(r2);
+          return String(Number(n.toFixed(4)));
+        }
+
+        function renderSummary(validationErr) {
+          const p = calcLinePricing({ ...item, discountPct: currentPct });
+          document.getElementById('ldm-sum-tariff').textContent = fmtEuro(p.grossTotal);
+          document.getElementById('ldm-sum-tariff-sub').textContent = p.qty > 1 ? (p.qty + ' × ' + fmtEuro(p.unitPvp)) : '';
+          document.getElementById('ldm-sum-discount').textContent = p.hasDiscount ? ('−' + fmtEuro(p.discountTotal)) : '0,00 €';
+          document.getElementById('ldm-sum-discount-sub').textContent = p.hasDiscount ? ('−' + fmtDiscountPct(p.discountPct) + ' sobre bruto') : 'Sin descuento';
+          document.getElementById('ldm-sum-final').textContent = fmtEuro(p.netTotal);
+          document.getElementById('ldm-sum-final-sub').textContent = p.qty > 1 ? (fmtEuro(p.netUnitPvp) + ' / ud.') : '';
+          document.getElementById('ldm-fiscal-strip').innerHTML = ''
+            + '<span>Bruto: <strong>' + fmtEuro(p.grossBase) + '</strong></span>'
+            + '<span>Dto. bruto: <strong class="text-status-urgent-fg">' + (p.hasDiscount ? '−' + fmtEuro(p.discountBase) : '0,00 €') + '</strong></span>'
+            + '<span>Base: <strong>' + fmtEuro(p.netBase) + '</strong></span>'
+            + '<span>IVA ' + p.iva + '%: <strong>' + fmtEuro(p.ivaAmount) + '</strong></span>';
+
+          dlg.querySelectorAll('[data-ldm-preset]').forEach(ch => {
+            const val = Number(ch.dataset.ldmPreset);
+            ch.setAttribute('aria-pressed', String(Math.abs(currentPct - val) < 0.0005));
+          });
+
+          if (mode === 'inverse') {
+            invHint.textContent = p.hasDiscount
+              ? ('Descuento calculado sobre bruto: −' + fmtDiscountPct(p.discountPct) + (p.qty > 1 ? ' · ' + fmtEuro(p.netUnitPvp) + '/ud.' : ''))
+              : 'Sin descuento aplicado (0 % sobre bruto).';
+          }
+
+          let err = validationErr || '';
+          if (!err && grossTotal <= 0 && currentPct > 0) {
+            err = 'Esta línea tiene tarifa 0,00 € y no admite descuento.';
+          } else if (!err && minNet > 0.005 && p.netTotal + 0.005 < minNet) {
+            const maxPct = grossTotal > 0 ? clampDiscountPct(((grossTotal - minNet) / grossTotal) * 100) : 0;
+            err = 'El borrador ya tiene ' + fmtEuro(paidAmount) + ' cobrados. Esta línea no puede quedar por debajo de ' + fmtEuro(minNet) + ' (máx. ' + fmtDiscountPct(maxPct) + ').';
+          }
+          errEl.textContent = err;
+          errEl.hidden = !err;
+          applyBtn.disabled = Boolean(err);
+        }
+
+        function setMode(nextMode, focusInput) {
+          mode = nextMode === 'inverse' ? 'inverse' : 'direct';
+          btnDirect.setAttribute('aria-pressed', String(mode === 'direct'));
+          btnInverse.setAttribute('aria-pressed', String(mode === 'inverse'));
+          directPanel.hidden = mode !== 'direct';
+          inversePanel.hidden = mode !== 'inverse';
+          const p = calcLinePricing({ ...item, discountPct: currentPct });
+          if (mode === 'direct') {
+            pctInput.value = formatPctForInput(currentPct);
+            if (focusInput) { pctInput.focus(); pctInput.select(); }
+          } else {
+            targetInput.value = p.netTotal.toFixed(2);
+            if (focusInput) { targetInput.focus(); targetInput.select(); }
+          }
+          renderSummary('');
+        }
+
+        btnDirect.onclick = () => setMode('direct', true);
+        btnInverse.onclick = () => setMode('inverse', true);
+
+        dlg.querySelectorAll('[data-ldm-preset]').forEach(ch => {
+          ch.onclick = () => {
+            currentPct = Number(ch.dataset.ldmPreset);
+            pctInput.value = formatPctForInput(currentPct);
+            renderSummary('');
+          };
+        });
+
+        pctInput.oninput = () => {
+          const raw = pctInput.value.trim();
+          if (raw === '') { currentPct = 0; renderSummary(''); return; }
+          const n = Number(raw);
+          if (!Number.isFinite(n) || n < 0 || n > 100) {
+            renderSummary('Introduce un porcentaje entre 0 % y 100 %.');
+            return;
+          }
+          currentPct = clampDiscountPct(n);
+          renderSummary('');
+        };
+
+        targetInput.oninput = () => {
+          const raw = targetInput.value.trim();
+          if (raw === '') { currentPct = 0; renderSummary(''); return; }
+          const target = Number(raw);
+          if (!Number.isFinite(target) || target < 0) {
+            renderSummary('El importe final no puede ser negativo.');
+            return;
+          }
+          if (target > grossTotal + 0.005) {
+            renderSummary('El importe final no puede superar el precio de tarifa (' + fmtEuro(grossTotal) + ').');
+            return;
+          }
+          currentPct = grossTotal > 0 ? clampDiscountPct(((grossTotal - target) / grossTotal) * 100) : 0;
+          renderSummary('');
+        };
+
+        document.getElementById('ldm-inv-free').onclick = () => {
+          currentPct = 100;
+          targetInput.value = '0.00';
+          renderSummary('');
+        };
+        document.getElementById('ldm-inv-full').onclick = () => {
+          currentPct = 0;
+          targetInput.value = grossTotal.toFixed(2);
+          renderSummary('');
+        };
+
+        reasonSel.onchange = () => {
+          reasonCustom.hidden = reasonSel.value !== '__other__';
+          if (!reasonCustom.hidden) reasonCustom.focus();
+        };
+
+        document.getElementById('ldm-close-btn').onclick = () => dlg.close();
+        document.getElementById('ldm-cancel-btn').onclick = () => dlg.close();
+        removeBtn.onclick = () => {
+          dlg.close();
+          if (typeof onApply === 'function') onApply({ discountPct: 0, discountMode: 'direct', discountReason: '' });
+        };
+
+        document.getElementById('ldm-form').onsubmit = (e) => {
+          e.preventDefault();
+          if (applyBtn.disabled) return;
+          const reason = reasonSel.value === '__other__' ? reasonCustom.value.trim() : reasonSel.value;
+          dlg.close();
+          if (typeof onApply === 'function') {
+            onApply({ discountPct: currentPct, discountMode: mode, discountReason: currentPct > 0 ? reason : '' });
+          }
+        };
+
+        setMode(mode, false);
+        dlg.showModal();
+        requestAnimationFrame(() => {
+          const targetFocus = mode === 'inverse' ? targetInput : pctInput;
+          targetFocus.focus();
+          targetFocus.select();
+        });
       }
 
       function getInvoiceTotal(inv) {
@@ -4699,7 +5098,11 @@ function consultationBilling() {
       const issued=doc && !doc.isDraft;
       const shared=doc && (counts.get(doc)>1 || doc.items?.some(i=>i.visitId) || doc.origin?.startsWith('Tareas en lote'));
       const source=v.concepts?.length ? v.concepts : v.billingItems?.length ? v.billingItems : v.items || [];
-      const own=source.map(i=>({desc:i.name || i.desc,qty:Number(i.qty??1),unitPrice:Number(i.unitPrice??i.pvp??i.total),iva:Number(i.iva??21)}));
+      const own=source.map(i=>{
+        const out={desc:i.name || i.desc,qty:Number(i.qty??1),unitPrice:Number(i.unitPrice??i.pvp??i.total),iva:Number(i.iva??21)};
+        if(Number(i.discountPct)>0){out.discountPct=Number(i.discountPct);if(i.discountMode)out.discountMode=i.discountMode;if(i.discountReason)out.discountReason=i.discountReason;}
+        return out;
+      });
       const tagged=doc?.items?.filter(i=>i.visitId===v.id) || [];
       const items=shared ? (tagged.length ? tagged : own) : doc ? doc.items || [] : own;
       const total=items.length ? calcInvoiceBreakdown(items).total : Number(v.total)||0;
@@ -4713,7 +5116,7 @@ function consultationBilling() {
       else if(!date || !payer || !pet) reason='Faltan datos de la consulta';
       else if(doc?.payerClientId && doc.payerClientId!==payer.id) reason='Revisar pagador del borrador';
       else if(shared && !tagged.length) reason='Revisar borrador compartido';
-      else if(!items.length || total<=0 || items.some(i=>!i.desc?.trim() || !(i.qty>0) || !Number.isFinite(Number(i.unitPrice)) || ![10,21].includes(Number(i.iva)))) reason='Revisar conceptos';
+      else if(!items.length || total<=0 || items.some(i=>!i.desc?.trim() || !(i.qty>0) || !Number.isFinite(Number(i.unitPrice)) || ![0,10,21].includes(Number(i.iva)))) reason='Revisar conceptos';
       const kind=issued ? 'issued' : v.billingStatus==='Sin cargo' ? 'free' : reason ? 'other' : 'pending';
       return {v,doc,owner,pet,payer,date,monthly,shared,items,total,reason,kind};
     }).sort((a,b)=>b.date.localeCompare(a.date)||String(b.v.time||'').localeCompare(String(a.v.time||'')));
@@ -4785,9 +5188,9 @@ function consultationPdf(billing, notice) {
     }
     function fields(values){
       doc.text(values[0],15,y);
-      values.slice(1).forEach((value,i)=>doc.text(String(value),[111,141,160,195][i],y,{align:'right'})); y+=6;
+      values.slice(1).forEach((value,i)=>doc.text(String(value),[104,130,149,166,195][i],y,{align:'right'})); y+=6;
     }
-    function heading(){doc.setFillColor(235,242,250).rect(12,y-5,186,8,'F');fields(['Concepto','Ud.','PVP','IVA','Importe']);y+=3;}
+    function heading(){doc.setFillColor(235,242,250).rect(12,y-5,186,8,'F');fields(['Concepto','Ud.','Bruto','Dto.','IVA','Importe']);y+=3;}
     start();
     if(inv.isQuote){
       text('Fecha de emisión: '+date(inv.date)+'     /     Válido hasta: '+date(inv.validUntil)+'     /     Estado: '+(inv.status||'Borrador'));
@@ -4809,13 +5212,19 @@ function consultationPdf(billing, notice) {
     }
     text('Paciente: '+(inv.petLabel || '—'));y+=5;heading();
     for(const it of (inv.items||[])) {
-      const desc=doc.splitTextToSize(String(it.desc || it.name || '—'),87),price=Number(it.unitPrice??it.pvp??it.total),qty=Number(it.qty||1);
+      const desc=doc.splitTextToSize(String(it.desc || it.name || '—'),82);
+      const p=typeof calcLinePricing==='function'?calcLinePricing(it):{qty:Number(it.qty||1),unitBase:(Number(it.unitPrice??it.pvp??it.total)||0)/(1+(Number(it.iva??21))/100),iva:Number(it.iva??21),hasDiscount:false,discountPct:0,netBase:(Number(it.qty||1)*(Number(it.unitPrice??it.pvp??it.total)||0))/(1+(Number(it.iva??21))/100)};
+      const dtoTxt=p.hasDiscount?('-'+fmtDiscountPct(p.discountPct)):'—';
       if(y+Math.min(desc.length*6+4,219)>275){doc.addPage();start();heading();}
-      fields([desc.shift()||'',qty,fmtEuro(price),(it.iva??21)+' %',fmtEuro(qty*price)]);
+      fields([desc.shift()||'',p.qty,fmtEuro(p.unitBase),dtoTxt,p.iva+' %',fmtEuro(p.netBase)]);
       for(const line of desc){space(6);doc.text(line,15,y);y+=6;}y+=1;
     }
-    space(42);y+=4;
+    space(48);y+=4;
     const br=calcInvoiceBreakdown(inv.items);
+    if(Math.abs(br.discountBase||0)>0.005){
+      text(`Importe bruto (sin IVA): ${fmtEuro(br.grossBase)}`,90,105);
+      text(`Descuentos aplicados (sobre bruto): ${fmtEuro(-br.discountBase)}`,90,105);
+    }
     if(br.base0) text(`Base exenta (0 %): ${fmtEuro(br.base0)}`,90,105);
     for(const rate of [10,21]) if(br['base'+rate]) text(`Base ${rate} %: ${fmtEuro(br['base'+rate])}     /     IVA: ${fmtEuro(br['iva'+rate])}`,90,105);
     y+=5; doc.setFont('helvetica','bold').setFontSize(13).text((inv.isQuote?'Total estimado   ':'Total   ')+fmtEuro(br.total),195,y,{align:'right'});
@@ -4900,7 +5309,7 @@ async function exportBillingExcel(rows, clinicName, notice) {
     const r2 = n => Math.round((Number(n) || 0) * 100) / 100;
     addSheet(
       'Facturas',
-      ['Documento', 'Tipo', 'Actividad', 'Fecha expedición', 'Fecha operación', 'Cliente pagador', 'NIF / CIF', 'Paciente / Origen', 'Base 0%', 'Base 10%', 'IVA 10%', 'Base 21%', 'IVA 21%', 'Total', 'Cobrado', 'Pendiente', 'Estado cobro', 'Medio pago', 'Rectifica a'],
+      ['Documento', 'Tipo', 'Actividad', 'Fecha expedición', 'Fecha operación', 'Cliente pagador', 'NIF / CIF', 'Paciente / Origen', 'Descuentos (base)', 'Base 0%', 'Base 10%', 'IVA 10%', 'Base 21%', 'IVA 21%', 'Total', 'Cobrado', 'Pendiente', 'Estado cobro', 'Medio pago', 'Rectifica a'],
       rows.map(r => [
         r.inv.isDraft ? 'Borrador (' + r.inv.id + ')' : r.inv.id,
         r.docTypeLabel,
@@ -4910,6 +5319,7 @@ async function exportBillingExcel(rows, clinicName, notice) {
         r.payer?.name || '',
         r.payer?.dni || '',
         r.inv.petLabel || r.inv.origin || '',
+        r2(r.br.discountBase),
         r2(r.br.base0),
         r2(r.br.base10),
         r2(r.br.iva10),
@@ -5486,11 +5896,21 @@ async function exportBillingExcel(rows, clinicName, notice) {
               : '<span class="text-label-sm text-light-outline">Documento numerado</span>')
             + '</div>'
             + '<div class="divide-y divide-light-outline-variant border border-light-outline-variant rounded overflow-hidden">'
-            + (inv.items || []).map((it, idx) => '<div class="px-3 py-2 flex items-center justify-between gap-2 text-body-sm bg-white"><div class="min-w-0"><p class="text-light-on-surface">' + esc(it.desc || it.name) + '</p><p class="text-label-sm font-mono text-light-outline">' + (it.qty || 1) + ' × ' + fmtEuro(it.unitPrice ?? it.pvp) + ' · IVA ' + (it.iva ?? 21) + '%</p></div><div class="flex items-center gap-2 shrink-0"><span class="font-mono font-semibold">' + fmtEuro((it.qty || 1) * (it.unitPrice ?? it.pvp ?? 0)) + '</span>' + (independent && drawerEditLines ? '<button type="button" data-dr-del="' + idx + '" class="text-light-outline hover:text-status-cancelled-fg" aria-label="Eliminar línea">' + icon('delete') + '</button>' : '') + '</div></div>').join('')
+            + (inv.items || []).map((it, idx) => {
+              const p = calcLinePricing(it);
+              const discLine = p.hasDiscount
+                ? '<p class="text-[11px] text-status-confirmed-fg mt-0.5 flex items-center gap-1"><span class="px-1.5 py-0 rounded-sm bg-status-confirmed-bg font-mono font-semibold">' + (p.discountPct >= 100 ? 'Gratis' : ('−' + fmtDiscountPct(p.discountPct))) + '</span>' + (p.discountReason ? '<span class="text-light-outline truncate">· ' + esc(p.discountReason) + '</span>' : '') + '</p>'
+                : '';
+              const amtHtml = p.hasDiscount
+                ? '<div class="text-right leading-tight"><span class="font-mono font-semibold text-status-confirmed-fg block">' + fmtEuro(p.netTotal) + '</span><span class="font-mono text-[11px] text-light-outline line-through block">' + fmtEuro(p.grossTotal) + '</span></div>'
+                : '<span class="font-mono font-semibold">' + fmtEuro(p.netTotal) + '</span>';
+              return '<div class="px-3 py-2 flex items-center justify-between gap-2 text-body-sm bg-white"><div class="min-w-0"><p class="text-light-on-surface">' + esc(it.desc || it.name) + '</p><p class="text-label-sm font-mono text-light-outline">' + p.qty + ' × ' + fmtEuro(p.unitPvp) + ' · IVA ' + p.iva + '%</p>' + discLine + '</div><div class="flex items-center gap-1.5 shrink-0">' + amtHtml + (independent && drawerEditLines ? renderDiscountBtnHtml('data-dr-disc="' + idx + '"', p, false) + '<button type="button" data-dr-del="' + idx + '" class="w-7 h-7 rounded text-light-outline hover:text-status-cancelled-fg flex items-center justify-center" aria-label="Eliminar línea">' + icon('delete') + '</button>' : '') + '</div></div>';
+            }).join('')
             + '</div>'
             + (independent ? '<form id="dr-add-line-form" class="grid grid-cols-[minmax(0,1fr)_82px_68px_auto] gap-1.5 pt-1"><input id="dr-desc" type="text" required placeholder="Añadir concepto..." class="h-8 px-2 rounded bg-light-surface-container-low border border-light-outline-variant text-body-sm"><input id="dr-price" type="number" step="0.01" required placeholder="PVP €" class="h-8 px-2 rounded bg-light-surface-container-low border border-light-outline-variant font-mono text-body-sm text-right"><select id="dr-iva" class="h-8 px-1 rounded bg-light-surface-container-low border border-light-outline-variant text-label-sm"><option value="21">21%</option><option value="10">10%</option><option value="0">0%</option></select><button type="submit" class="btn primary" style="min-height:32px;padding:0 10px">+</button></form>' : '')
             + '</div>'
             + '<div class="p-3.5 rounded bg-light-surface-container-low border border-light-outline-variant space-y-1 text-body-sm">'
+            + (Math.abs(br.discountBase) > 0.005 ? '<div class="flex justify-between text-status-confirmed-fg"><span>Descuentos (sobre bruto)</span><span class="font-mono">' + fmtEuro(-br.discountBase) + '</span></div>' : '')
             + (br.base0 ? '<div class="flex justify-between"><span class="text-light-outline">Base exenta (0%)</span><span class="font-mono">' + fmtEuro(br.base0) + '</span></div>' : '')
             + (br.base10 ? '<div class="flex justify-between"><span class="text-light-outline">Base / IVA 10%</span><span class="font-mono">' + fmtEuro(br.base10) + ' / ' + fmtEuro(br.iva10) + '</span></div>' : '')
             + (br.base21 ? '<div class="flex justify-between"><span class="text-light-outline">Base / IVA 21%</span><span class="font-mono">' + fmtEuro(br.base21) + ' / ' + fmtEuro(br.iva21) + '</span></div>' : '')
@@ -5519,10 +5939,31 @@ async function exportBillingExcel(rows, clinicName, notice) {
             inv.payerClientId = e.target.value; saveState(state); rebuildInvoiceIndex(); renderBilling(); renderDocDrawer();
           });
           $('dr-toggle-edit')?.addEventListener('click', () => { drawerEditLines = !drawerEditLines; renderDocDrawer(); });
+          $('doc-drawer-body').querySelectorAll('[data-dr-disc]').forEach(btn => {
+            btn.onclick = () => {
+              const idx = Number(btn.dataset.drDisc);
+              const it = inv.items[idx];
+              if (!it) return;
+              const otherTotal = calcInvoiceBreakdown(inv.items.filter((_, i) => i !== idx)).total;
+              const minAllowedLineNet = Math.max(0, paid - otherTotal);
+              openLineDiscountModal({
+                item: it,
+                minAllowedLineNet,
+                paidAmount: paid,
+                onApply(res) {
+                  applyDiscountToLine(it, res);
+                  saveState(state); rebuildInvoiceIndex(); renderBilling(); renderDocDrawer();
+                },
+              });
+            };
+          });
           $('doc-drawer-body').querySelectorAll('[data-dr-del]').forEach(btn => {
             btn.onclick = () => {
               if (inv.items.length <= 1) return;
-              inv.items.splice(Number(btn.dataset.drDel), 1);
+              const idx = Number(btn.dataset.drDel);
+              const nextTotal = calcInvoiceBreakdown(inv.items.filter((_, i) => i !== idx)).total;
+              if (nextTotal + 0.005 < paid) { notice('No se puede reducir el total por debajo de lo cobrado.'); return; }
+              inv.items.splice(idx, 1);
               saveState(state); rebuildInvoiceIndex(); renderBilling(); renderDocDrawer();
             };
           });
@@ -5582,26 +6023,35 @@ async function exportBillingExcel(rows, clinicName, notice) {
         }
         function resetRectifyLines(mode) {
           const inv = rectifySourceRow.inv;
-          rectifyItems = (inv.items || []).map(it => ({
-            desc: (mode === 'full' ? 'Abono · ' : 'Ajuste · ') + (it.desc || it.name),
-            qty: Number(it.qty) || 1,
-            unitPrice: mode === 'full' ? -Math.abs(Number(it.unitPrice ?? it.pvp) || 0) : -Math.abs(Number(it.unitPrice ?? it.pvp) || 0),
-            iva: Number(it.iva ?? 21),
-          }));
+          rectifyItems = (inv.items || []).map(it => {
+            const out = {
+              desc: (mode === 'full' ? 'Abono · ' : 'Ajuste · ') + (it.desc || it.name),
+              qty: Number(it.qty) || 1,
+              unitPrice: mode === 'full' ? -Math.abs(Number(it.unitPrice ?? it.pvp) || 0) : -Math.abs(Number(it.unitPrice ?? it.pvp) || 0),
+              iva: Number(it.iva ?? 21),
+            };
+            if (Number(it.discountPct) > 0) {
+              out.discountPct = Number(it.discountPct);
+              if (it.discountMode) out.discountMode = it.discountMode;
+              if (it.discountReason) out.discountReason = it.discountReason;
+            }
+            return out;
+          });
           $('rect-add-line').hidden = mode === 'full';
           renderRectifyLines(mode === 'partial');
         }
         function renderRectifyLines(editable) {
-          $('rect-lines').innerHTML = rectifyItems.map((it, idx) =>
-            editable
+          $('rect-lines').innerHTML = rectifyItems.map((it, idx) => {
+            const p = calcLinePricing(it);
+            return editable
               ? '<div class="p-2 grid grid-cols-[minmax(0,1.6fr)_62px_94px_66px_30px] gap-1.5 items-center bg-white">'
                 + '<input type="text" data-rfield="desc" data-ridx="' + idx + '" value="' + esc(it.desc) + '" class="h-8 px-2 rounded border border-light-outline-variant text-body-sm">'
                 + '<input type="number" step="1" min="1" data-rfield="qty" data-ridx="' + idx + '" value="' + it.qty + '" class="h-8 px-1.5 rounded border border-light-outline-variant font-mono text-body-sm text-right">'
                 + '<input type="number" step="0.01" data-rfield="unitPrice" data-ridx="' + idx + '" value="' + Number(it.unitPrice).toFixed(2) + '" class="h-8 px-1.5 rounded border border-light-outline-variant font-mono text-body-sm text-right">'
                 + '<select data-rfield="iva" data-ridx="' + idx + '" class="h-8 px-1 rounded border border-light-outline-variant text-label-sm"><option value="21" ' + (it.iva === 21 ? 'selected' : '') + '>21%</option><option value="10" ' + (it.iva === 10 ? 'selected' : '') + '>10%</option><option value="0" ' + (it.iva === 0 ? 'selected' : '') + '>0%</option></select>'
                 + '<button type="button" data-rdel="' + idx + '" class="text-light-outline hover:text-status-cancelled-fg" ' + (rectifyItems.length <= 1 ? 'disabled' : '') + '>' + icon('delete') + '</button></div>'
-              : '<div class="px-3 py-2 flex items-center justify-between gap-2 text-body-sm bg-white"><div class="min-w-0"><p class="truncate">' + esc(it.desc) + '</p><small>' + it.qty + ' × ' + fmtEuro(it.unitPrice) + ' · IVA ' + it.iva + '%</small></div><strong class="font-mono">' + fmtEuro(it.qty * it.unitPrice) + '</strong></div>'
-          ).join('');
+              : '<div class="px-3 py-2 flex items-center justify-between gap-2 text-body-sm bg-white"><div class="min-w-0"><p class="truncate">' + esc(it.desc) + '</p><small>' + p.qty + ' × ' + fmtEuro(p.unitPvp) + (p.hasDiscount ? ' · Dto. −' + fmtDiscountPct(p.discountPct) : '') + ' · IVA ' + p.iva + '%</small></div><strong class="font-mono">' + fmtEuro(p.netTotal) + '</strong></div>';
+          }).join('');
           updateRectifyPreview();
         }
         function updateRectifyPreview() {
@@ -5662,7 +6112,15 @@ async function exportBillingExcel(rows, clinicName, notice) {
             status: br.total <= 0 ? 'Pagada' : 'Pendiente',
             method: br.total <= 0 ? (orig.method || '—') : '—',
             paidAmount: br.total <= 0 ? 0 : 0,
-            items: rectifyItems.map(i => ({ desc: i.desc.trim(), qty: Number(i.qty) || 1, unitPrice: Number(i.unitPrice) || 0, iva: Number(i.iva ?? 21) })),
+            items: rectifyItems.map(i => {
+              const out = { desc: i.desc.trim(), qty: Number(i.qty) || 1, unitPrice: Number(i.unitPrice) || 0, iva: Number(i.iva ?? 21) };
+              if (Number(i.discountPct) > 0) {
+                out.discountPct = Number(i.discountPct);
+                if (i.discountMode) out.discountMode = i.discountMode;
+                if (i.discountReason) out.discountReason = i.discountReason;
+              }
+              return out;
+            }),
             parties: baseBilling.identities(state, getClientById(orig.payerClientId)),
           };
           state.invoices.unshift(rectDoc);
@@ -6194,7 +6652,16 @@ async function exportBillingExcel(rows, clinicName, notice) {
             + '<div class="space-y-2">'
             + '<h2 class="text-title-md text-light-on-surface">Conceptos presupuestados (' + (qt.items || []).length + ')</h2>'
             + '<div class="divide-y divide-light-outline-variant border border-light-outline-variant rounded overflow-hidden">'
-            + (qt.items || []).map((it, idx) => '<div class="px-3 py-2 flex items-center justify-between gap-2 text-body-sm bg-white"><div class="min-w-0"><p>' + esc(it.desc) + '</p><small>' + (it.qty || 1) + ' × ' + fmtEuro(it.unitPrice) + ' · IVA ' + (it.iva ?? 21) + '%</small></div><div class="flex items-center gap-2 shrink-0"><strong class="font-mono">' + fmtEuro((it.qty || 1) * (it.unitPrice || 0)) + '</strong>' + (editable ? '<button type="button" data-qdel="' + idx + '" class="text-light-outline hover:text-status-cancelled-fg" aria-label="Quitar línea">' + icon('delete') + '</button>' : '') + '</div></div>').join('')
+            + (qt.items || []).map((it, idx) => {
+              const p = calcLinePricing(it);
+              const discLine = p.hasDiscount
+                ? '<p class="text-[11px] text-status-confirmed-fg mt-0.5 flex items-center gap-1"><span class="px-1.5 py-0 rounded-sm bg-status-confirmed-bg font-mono font-semibold">' + (p.discountPct >= 100 ? 'Gratis' : ('−' + fmtDiscountPct(p.discountPct))) + '</span>' + (p.discountReason ? '<span class="text-light-outline truncate">· ' + esc(p.discountReason) + '</span>' : '') + '</p>'
+                : '';
+              const amtHtml = p.hasDiscount
+                ? '<div class="text-right leading-tight"><strong class="font-mono text-status-confirmed-fg block">' + fmtEuro(p.netTotal) + '</strong><span class="font-mono text-[11px] text-light-outline line-through block">' + fmtEuro(p.grossTotal) + '</span></div>'
+                : '<strong class="font-mono">' + fmtEuro(p.netTotal) + '</strong>';
+              return '<div class="px-3 py-2 flex items-center justify-between gap-2 text-body-sm bg-white"><div class="min-w-0"><p>' + esc(it.desc) + '</p><small>' + p.qty + ' × ' + fmtEuro(p.unitPvp) + ' · IVA ' + p.iva + '%</small>' + discLine + '</div><div class="flex items-center gap-1.5 shrink-0">' + amtHtml + (editable ? renderDiscountBtnHtml('data-qdisc="' + idx + '"', p, false) + '<button type="button" data-qdel="' + idx + '" class="w-7 h-7 rounded text-light-outline hover:text-status-cancelled-fg flex items-center justify-center" aria-label="Quitar línea">' + icon('delete') + '</button>' : '') + '</div></div>';
+            }).join('')
             + '</div>'
             + (editable
               ? '<form id="qd-add-form" class="p-3 rounded bg-light-surface-container-low border border-light-outline-variant space-y-2">'
@@ -6210,6 +6677,8 @@ async function exportBillingExcel(rows, clinicName, notice) {
             + '</div>'
             + '<div><label for="qd-notes" class="block text-label-sm text-light-outline mb-1">Observaciones / condiciones</label><textarea id="qd-notes" rows="2" ' + (editable ? '' : 'disabled') + ' class="w-full p-2 rounded bg-light-surface-container-low border border-light-outline-variant text-body-sm">' + esc(qt.notes || '') + '</textarea></div>'
             + '<div class="p-3.5 rounded bg-light-surface-container-low border border-light-outline-variant space-y-1 text-body-sm">'
+            + (br.discountBase > 0.005 ? '<div class="flex justify-between text-status-confirmed-fg"><span>Descuentos (sobre bruto)</span><span class="font-mono">−' + fmtEuro(br.discountBase) + '</span></div>' : '')
+            + (br.base0 ? '<div class="flex justify-between"><span class="text-light-outline">Base exenta (0%)</span><span class="font-mono">' + fmtEuro(br.base0) + '</span></div>' : '')
             + (br.base10 ? '<div class="flex justify-between"><span class="text-light-outline">Base / IVA 10%</span><span class="font-mono">' + fmtEuro(br.base10) + ' / ' + fmtEuro(br.iva10) + '</span></div>' : '')
             + (br.base21 ? '<div class="flex justify-between"><span class="text-light-outline">Base / IVA 21%</span><span class="font-mono">' + fmtEuro(br.base21) + ' / ' + fmtEuro(br.iva21) + '</span></div>' : '')
             + '<div class="flex justify-between items-center pt-1.5 border-t border-light-outline-variant"><span class="text-title-md">Total presupuesto</span><span class="font-mono text-headline-md text-light-primary">' + fmtEuro(br.total) + '</span></div>'
@@ -6239,6 +6708,20 @@ async function exportBillingExcel(rows, clinicName, notice) {
             qt.petLabel = p ? p.name + ' (' + p.species + ')' : '—';
             saveState(state); renderQuotes();
           };
+          $('quote-drawer-body').querySelectorAll('[data-qdisc]').forEach(b => {
+            b.onclick = () => {
+              const idx = Number(b.dataset.qdisc);
+              const it = qt.items[idx];
+              if (!it) return;
+              openLineDiscountModal({
+                item: it,
+                onApply(res) {
+                  applyDiscountToLine(it, res);
+                  saveState(state); renderQuotes(); renderQuoteDrawer();
+                },
+              });
+            };
+          });
           $('quote-drawer-body').querySelectorAll('[data-qdel]').forEach(b => {
             b.onclick = () => {
               if (qt.items.length <= 1) return;

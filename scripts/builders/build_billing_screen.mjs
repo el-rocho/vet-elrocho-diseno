@@ -1021,11 +1021,21 @@ ${exportBillingExcel.toString()}
               : '<span class="text-label-sm text-light-outline">Documento numerado</span>')
             + '</div>'
             + '<div class="divide-y divide-light-outline-variant border border-light-outline-variant rounded overflow-hidden">'
-            + (inv.items || []).map((it, idx) => '<div class="px-3 py-2 flex items-center justify-between gap-2 text-body-sm bg-white"><div class="min-w-0"><p class="text-light-on-surface">' + esc(it.desc || it.name) + '</p><p class="text-label-sm font-mono text-light-outline">' + (it.qty || 1) + ' × ' + fmtEuro(it.unitPrice ?? it.pvp) + ' · IVA ' + (it.iva ?? 21) + '%</p></div><div class="flex items-center gap-2 shrink-0"><span class="font-mono font-semibold">' + fmtEuro((it.qty || 1) * (it.unitPrice ?? it.pvp ?? 0)) + '</span>' + (independent && drawerEditLines ? '<button type="button" data-dr-del="' + idx + '" class="text-light-outline hover:text-status-cancelled-fg" aria-label="Eliminar línea">' + icon('delete') + '</button>' : '') + '</div></div>').join('')
+            + (inv.items || []).map((it, idx) => {
+              const p = calcLinePricing(it);
+              const discLine = p.hasDiscount
+                ? '<p class="text-[11px] text-status-confirmed-fg mt-0.5 flex items-center gap-1"><span class="px-1.5 py-0 rounded-sm bg-status-confirmed-bg font-mono font-semibold">' + (p.discountPct >= 100 ? 'Gratis' : ('−' + fmtDiscountPct(p.discountPct))) + '</span>' + (p.discountReason ? '<span class="text-light-outline truncate">· ' + esc(p.discountReason) + '</span>' : '') + '</p>'
+                : '';
+              const amtHtml = p.hasDiscount
+                ? '<div class="text-right leading-tight"><span class="font-mono font-semibold text-status-confirmed-fg block">' + fmtEuro(p.netTotal) + '</span><span class="font-mono text-[11px] text-light-outline line-through block">' + fmtEuro(p.grossTotal) + '</span></div>'
+                : '<span class="font-mono font-semibold">' + fmtEuro(p.netTotal) + '</span>';
+              return '<div class="px-3 py-2 flex items-center justify-between gap-2 text-body-sm bg-white"><div class="min-w-0"><p class="text-light-on-surface">' + esc(it.desc || it.name) + '</p><p class="text-label-sm font-mono text-light-outline">' + p.qty + ' × ' + fmtEuro(p.unitPvp) + ' · IVA ' + p.iva + '%</p>' + discLine + '</div><div class="flex items-center gap-1.5 shrink-0">' + amtHtml + (independent && drawerEditLines ? renderDiscountBtnHtml('data-dr-disc="' + idx + '"', p, false) + '<button type="button" data-dr-del="' + idx + '" class="w-7 h-7 rounded text-light-outline hover:text-status-cancelled-fg flex items-center justify-center" aria-label="Eliminar línea">' + icon('delete') + '</button>' : '') + '</div></div>';
+            }).join('')
             + '</div>'
             + (independent ? '<form id="dr-add-line-form" class="grid grid-cols-[minmax(0,1fr)_82px_68px_auto] gap-1.5 pt-1"><input id="dr-desc" type="text" required placeholder="Añadir concepto..." class="h-8 px-2 rounded bg-light-surface-container-low border border-light-outline-variant text-body-sm"><input id="dr-price" type="number" step="0.01" required placeholder="PVP €" class="h-8 px-2 rounded bg-light-surface-container-low border border-light-outline-variant font-mono text-body-sm text-right"><select id="dr-iva" class="h-8 px-1 rounded bg-light-surface-container-low border border-light-outline-variant text-label-sm"><option value="21">21%</option><option value="10">10%</option><option value="0">0%</option></select><button type="submit" class="btn primary" style="min-height:32px;padding:0 10px">+</button></form>' : '')
             + '</div>'
             + '<div class="p-3.5 rounded bg-light-surface-container-low border border-light-outline-variant space-y-1 text-body-sm">'
+            + (Math.abs(br.discountBase) > 0.005 ? '<div class="flex justify-between text-status-confirmed-fg"><span>Descuentos (sobre bruto)</span><span class="font-mono">' + fmtEuro(-br.discountBase) + '</span></div>' : '')
             + (br.base0 ? '<div class="flex justify-between"><span class="text-light-outline">Base exenta (0%)</span><span class="font-mono">' + fmtEuro(br.base0) + '</span></div>' : '')
             + (br.base10 ? '<div class="flex justify-between"><span class="text-light-outline">Base / IVA 10%</span><span class="font-mono">' + fmtEuro(br.base10) + ' / ' + fmtEuro(br.iva10) + '</span></div>' : '')
             + (br.base21 ? '<div class="flex justify-between"><span class="text-light-outline">Base / IVA 21%</span><span class="font-mono">' + fmtEuro(br.base21) + ' / ' + fmtEuro(br.iva21) + '</span></div>' : '')
@@ -1054,10 +1064,31 @@ ${exportBillingExcel.toString()}
             inv.payerClientId = e.target.value; saveState(state); rebuildInvoiceIndex(); renderBilling(); renderDocDrawer();
           });
           $('dr-toggle-edit')?.addEventListener('click', () => { drawerEditLines = !drawerEditLines; renderDocDrawer(); });
+          $('doc-drawer-body').querySelectorAll('[data-dr-disc]').forEach(btn => {
+            btn.onclick = () => {
+              const idx = Number(btn.dataset.drDisc);
+              const it = inv.items[idx];
+              if (!it) return;
+              const otherTotal = calcInvoiceBreakdown(inv.items.filter((_, i) => i !== idx)).total;
+              const minAllowedLineNet = Math.max(0, paid - otherTotal);
+              openLineDiscountModal({
+                item: it,
+                minAllowedLineNet,
+                paidAmount: paid,
+                onApply(res) {
+                  applyDiscountToLine(it, res);
+                  saveState(state); rebuildInvoiceIndex(); renderBilling(); renderDocDrawer();
+                },
+              });
+            };
+          });
           $('doc-drawer-body').querySelectorAll('[data-dr-del]').forEach(btn => {
             btn.onclick = () => {
               if (inv.items.length <= 1) return;
-              inv.items.splice(Number(btn.dataset.drDel), 1);
+              const idx = Number(btn.dataset.drDel);
+              const nextTotal = calcInvoiceBreakdown(inv.items.filter((_, i) => i !== idx)).total;
+              if (nextTotal + 0.005 < paid) { notice('No se puede reducir el total por debajo de lo cobrado.'); return; }
+              inv.items.splice(idx, 1);
               saveState(state); rebuildInvoiceIndex(); renderBilling(); renderDocDrawer();
             };
           });
@@ -1117,26 +1148,35 @@ ${exportBillingExcel.toString()}
         }
         function resetRectifyLines(mode) {
           const inv = rectifySourceRow.inv;
-          rectifyItems = (inv.items || []).map(it => ({
-            desc: (mode === 'full' ? 'Abono · ' : 'Ajuste · ') + (it.desc || it.name),
-            qty: Number(it.qty) || 1,
-            unitPrice: mode === 'full' ? -Math.abs(Number(it.unitPrice ?? it.pvp) || 0) : -Math.abs(Number(it.unitPrice ?? it.pvp) || 0),
-            iva: Number(it.iva ?? 21),
-          }));
+          rectifyItems = (inv.items || []).map(it => {
+            const out = {
+              desc: (mode === 'full' ? 'Abono · ' : 'Ajuste · ') + (it.desc || it.name),
+              qty: Number(it.qty) || 1,
+              unitPrice: mode === 'full' ? -Math.abs(Number(it.unitPrice ?? it.pvp) || 0) : -Math.abs(Number(it.unitPrice ?? it.pvp) || 0),
+              iva: Number(it.iva ?? 21),
+            };
+            if (Number(it.discountPct) > 0) {
+              out.discountPct = Number(it.discountPct);
+              if (it.discountMode) out.discountMode = it.discountMode;
+              if (it.discountReason) out.discountReason = it.discountReason;
+            }
+            return out;
+          });
           $('rect-add-line').hidden = mode === 'full';
           renderRectifyLines(mode === 'partial');
         }
         function renderRectifyLines(editable) {
-          $('rect-lines').innerHTML = rectifyItems.map((it, idx) =>
-            editable
+          $('rect-lines').innerHTML = rectifyItems.map((it, idx) => {
+            const p = calcLinePricing(it);
+            return editable
               ? '<div class="p-2 grid grid-cols-[minmax(0,1.6fr)_62px_94px_66px_30px] gap-1.5 items-center bg-white">'
                 + '<input type="text" data-rfield="desc" data-ridx="' + idx + '" value="' + esc(it.desc) + '" class="h-8 px-2 rounded border border-light-outline-variant text-body-sm">'
                 + '<input type="number" step="1" min="1" data-rfield="qty" data-ridx="' + idx + '" value="' + it.qty + '" class="h-8 px-1.5 rounded border border-light-outline-variant font-mono text-body-sm text-right">'
                 + '<input type="number" step="0.01" data-rfield="unitPrice" data-ridx="' + idx + '" value="' + Number(it.unitPrice).toFixed(2) + '" class="h-8 px-1.5 rounded border border-light-outline-variant font-mono text-body-sm text-right">'
                 + '<select data-rfield="iva" data-ridx="' + idx + '" class="h-8 px-1 rounded border border-light-outline-variant text-label-sm"><option value="21" ' + (it.iva === 21 ? 'selected' : '') + '>21%</option><option value="10" ' + (it.iva === 10 ? 'selected' : '') + '>10%</option><option value="0" ' + (it.iva === 0 ? 'selected' : '') + '>0%</option></select>'
                 + '<button type="button" data-rdel="' + idx + '" class="text-light-outline hover:text-status-cancelled-fg" ' + (rectifyItems.length <= 1 ? 'disabled' : '') + '>' + icon('delete') + '</button></div>'
-              : '<div class="px-3 py-2 flex items-center justify-between gap-2 text-body-sm bg-white"><div class="min-w-0"><p class="truncate">' + esc(it.desc) + '</p><small>' + it.qty + ' × ' + fmtEuro(it.unitPrice) + ' · IVA ' + it.iva + '%</small></div><strong class="font-mono">' + fmtEuro(it.qty * it.unitPrice) + '</strong></div>'
-          ).join('');
+              : '<div class="px-3 py-2 flex items-center justify-between gap-2 text-body-sm bg-white"><div class="min-w-0"><p class="truncate">' + esc(it.desc) + '</p><small>' + p.qty + ' × ' + fmtEuro(p.unitPvp) + (p.hasDiscount ? ' · Dto. −' + fmtDiscountPct(p.discountPct) : '') + ' · IVA ' + p.iva + '%</small></div><strong class="font-mono">' + fmtEuro(p.netTotal) + '</strong></div>';
+          }).join('');
           updateRectifyPreview();
         }
         function updateRectifyPreview() {
@@ -1197,7 +1237,15 @@ ${exportBillingExcel.toString()}
             status: br.total <= 0 ? 'Pagada' : 'Pendiente',
             method: br.total <= 0 ? (orig.method || '—') : '—',
             paidAmount: br.total <= 0 ? 0 : 0,
-            items: rectifyItems.map(i => ({ desc: i.desc.trim(), qty: Number(i.qty) || 1, unitPrice: Number(i.unitPrice) || 0, iva: Number(i.iva ?? 21) })),
+            items: rectifyItems.map(i => {
+              const out = { desc: i.desc.trim(), qty: Number(i.qty) || 1, unitPrice: Number(i.unitPrice) || 0, iva: Number(i.iva ?? 21) };
+              if (Number(i.discountPct) > 0) {
+                out.discountPct = Number(i.discountPct);
+                if (i.discountMode) out.discountMode = i.discountMode;
+                if (i.discountReason) out.discountReason = i.discountReason;
+              }
+              return out;
+            }),
             parties: baseBilling.identities(state, getClientById(orig.payerClientId)),
           };
           state.invoices.unshift(rectDoc);
@@ -1729,7 +1777,16 @@ ${exportBillingExcel.toString()}
             + '<div class="space-y-2">'
             + '<h2 class="text-title-md text-light-on-surface">Conceptos presupuestados (' + (qt.items || []).length + ')</h2>'
             + '<div class="divide-y divide-light-outline-variant border border-light-outline-variant rounded overflow-hidden">'
-            + (qt.items || []).map((it, idx) => '<div class="px-3 py-2 flex items-center justify-between gap-2 text-body-sm bg-white"><div class="min-w-0"><p>' + esc(it.desc) + '</p><small>' + (it.qty || 1) + ' × ' + fmtEuro(it.unitPrice) + ' · IVA ' + (it.iva ?? 21) + '%</small></div><div class="flex items-center gap-2 shrink-0"><strong class="font-mono">' + fmtEuro((it.qty || 1) * (it.unitPrice || 0)) + '</strong>' + (editable ? '<button type="button" data-qdel="' + idx + '" class="text-light-outline hover:text-status-cancelled-fg" aria-label="Quitar línea">' + icon('delete') + '</button>' : '') + '</div></div>').join('')
+            + (qt.items || []).map((it, idx) => {
+              const p = calcLinePricing(it);
+              const discLine = p.hasDiscount
+                ? '<p class="text-[11px] text-status-confirmed-fg mt-0.5 flex items-center gap-1"><span class="px-1.5 py-0 rounded-sm bg-status-confirmed-bg font-mono font-semibold">' + (p.discountPct >= 100 ? 'Gratis' : ('−' + fmtDiscountPct(p.discountPct))) + '</span>' + (p.discountReason ? '<span class="text-light-outline truncate">· ' + esc(p.discountReason) + '</span>' : '') + '</p>'
+                : '';
+              const amtHtml = p.hasDiscount
+                ? '<div class="text-right leading-tight"><strong class="font-mono text-status-confirmed-fg block">' + fmtEuro(p.netTotal) + '</strong><span class="font-mono text-[11px] text-light-outline line-through block">' + fmtEuro(p.grossTotal) + '</span></div>'
+                : '<strong class="font-mono">' + fmtEuro(p.netTotal) + '</strong>';
+              return '<div class="px-3 py-2 flex items-center justify-between gap-2 text-body-sm bg-white"><div class="min-w-0"><p>' + esc(it.desc) + '</p><small>' + p.qty + ' × ' + fmtEuro(p.unitPvp) + ' · IVA ' + p.iva + '%</small>' + discLine + '</div><div class="flex items-center gap-1.5 shrink-0">' + amtHtml + (editable ? renderDiscountBtnHtml('data-qdisc="' + idx + '"', p, false) + '<button type="button" data-qdel="' + idx + '" class="w-7 h-7 rounded text-light-outline hover:text-status-cancelled-fg flex items-center justify-center" aria-label="Quitar línea">' + icon('delete') + '</button>' : '') + '</div></div>';
+            }).join('')
             + '</div>'
             + (editable
               ? '<form id="qd-add-form" class="p-3 rounded bg-light-surface-container-low border border-light-outline-variant space-y-2">'
@@ -1745,6 +1802,8 @@ ${exportBillingExcel.toString()}
             + '</div>'
             + '<div><label for="qd-notes" class="block text-label-sm text-light-outline mb-1">Observaciones / condiciones</label><textarea id="qd-notes" rows="2" ' + (editable ? '' : 'disabled') + ' class="w-full p-2 rounded bg-light-surface-container-low border border-light-outline-variant text-body-sm">' + esc(qt.notes || '') + '</textarea></div>'
             + '<div class="p-3.5 rounded bg-light-surface-container-low border border-light-outline-variant space-y-1 text-body-sm">'
+            + (br.discountBase > 0.005 ? '<div class="flex justify-between text-status-confirmed-fg"><span>Descuentos (sobre bruto)</span><span class="font-mono">−' + fmtEuro(br.discountBase) + '</span></div>' : '')
+            + (br.base0 ? '<div class="flex justify-between"><span class="text-light-outline">Base exenta (0%)</span><span class="font-mono">' + fmtEuro(br.base0) + '</span></div>' : '')
             + (br.base10 ? '<div class="flex justify-between"><span class="text-light-outline">Base / IVA 10%</span><span class="font-mono">' + fmtEuro(br.base10) + ' / ' + fmtEuro(br.iva10) + '</span></div>' : '')
             + (br.base21 ? '<div class="flex justify-between"><span class="text-light-outline">Base / IVA 21%</span><span class="font-mono">' + fmtEuro(br.base21) + ' / ' + fmtEuro(br.iva21) + '</span></div>' : '')
             + '<div class="flex justify-between items-center pt-1.5 border-t border-light-outline-variant"><span class="text-title-md">Total presupuesto</span><span class="font-mono text-headline-md text-light-primary">' + fmtEuro(br.total) + '</span></div>'
@@ -1774,6 +1833,20 @@ ${exportBillingExcel.toString()}
             qt.petLabel = p ? p.name + ' (' + p.species + ')' : '—';
             saveState(state); renderQuotes();
           };
+          $('quote-drawer-body').querySelectorAll('[data-qdisc]').forEach(b => {
+            b.onclick = () => {
+              const idx = Number(b.dataset.qdisc);
+              const it = qt.items[idx];
+              if (!it) return;
+              openLineDiscountModal({
+                item: it,
+                onApply(res) {
+                  applyDiscountToLine(it, res);
+                  saveState(state); renderQuotes(); renderQuoteDrawer();
+                },
+              });
+            };
+          });
           $('quote-drawer-body').querySelectorAll('[data-qdel]').forEach(b => {
             b.onclick = () => {
               if (qt.items.length <= 1) return;

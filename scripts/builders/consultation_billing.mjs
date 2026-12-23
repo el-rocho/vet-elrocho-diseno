@@ -42,7 +42,11 @@ export function consultationBilling() {
       const issued=doc && !doc.isDraft;
       const shared=doc && (counts.get(doc)>1 || doc.items?.some(i=>i.visitId) || doc.origin?.startsWith('Tareas en lote'));
       const source=v.concepts?.length ? v.concepts : v.billingItems?.length ? v.billingItems : v.items || [];
-      const own=source.map(i=>({desc:i.name || i.desc,qty:Number(i.qty??1),unitPrice:Number(i.unitPrice??i.pvp??i.total),iva:Number(i.iva??21)}));
+      const own=source.map(i=>{
+        const out={desc:i.name || i.desc,qty:Number(i.qty??1),unitPrice:Number(i.unitPrice??i.pvp??i.total),iva:Number(i.iva??21)};
+        if(Number(i.discountPct)>0){out.discountPct=Number(i.discountPct);if(i.discountMode)out.discountMode=i.discountMode;if(i.discountReason)out.discountReason=i.discountReason;}
+        return out;
+      });
       const tagged=doc?.items?.filter(i=>i.visitId===v.id) || [];
       const items=shared ? (tagged.length ? tagged : own) : doc ? doc.items || [] : own;
       const total=items.length ? calcInvoiceBreakdown(items).total : Number(v.total)||0;
@@ -56,7 +60,7 @@ export function consultationBilling() {
       else if(!date || !payer || !pet) reason='Faltan datos de la consulta';
       else if(doc?.payerClientId && doc.payerClientId!==payer.id) reason='Revisar pagador del borrador';
       else if(shared && !tagged.length) reason='Revisar borrador compartido';
-      else if(!items.length || total<=0 || items.some(i=>!i.desc?.trim() || !(i.qty>0) || !Number.isFinite(Number(i.unitPrice)) || ![10,21].includes(Number(i.iva)))) reason='Revisar conceptos';
+      else if(!items.length || total<=0 || items.some(i=>!i.desc?.trim() || !(i.qty>0) || !Number.isFinite(Number(i.unitPrice)) || ![0,10,21].includes(Number(i.iva)))) reason='Revisar conceptos';
       const kind=issued ? 'issued' : v.billingStatus==='Sin cargo' ? 'free' : reason ? 'other' : 'pending';
       return {v,doc,owner,pet,payer,date,monthly,shared,items,total,reason,kind};
     }).sort((a,b)=>b.date.localeCompare(a.date)||String(b.v.time||'').localeCompare(String(a.v.time||'')));

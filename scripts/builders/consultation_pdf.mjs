@@ -39,9 +39,9 @@ export function consultationPdf(billing, notice) {
     }
     function fields(values){
       doc.text(values[0],15,y);
-      values.slice(1).forEach((value,i)=>doc.text(String(value),[111,141,160,195][i],y,{align:'right'})); y+=6;
+      values.slice(1).forEach((value,i)=>doc.text(String(value),[104,130,149,166,195][i],y,{align:'right'})); y+=6;
     }
-    function heading(){doc.setFillColor(235,242,250).rect(12,y-5,186,8,'F');fields(['Concepto','Ud.','PVP','IVA','Importe']);y+=3;}
+    function heading(){doc.setFillColor(235,242,250).rect(12,y-5,186,8,'F');fields(['Concepto','Ud.','Bruto','Dto.','IVA','Importe']);y+=3;}
     start();
     if(inv.isQuote){
       text('Fecha de emisión: '+date(inv.date)+'     /     Válido hasta: '+date(inv.validUntil)+'     /     Estado: '+(inv.status||'Borrador'));
@@ -63,13 +63,19 @@ export function consultationPdf(billing, notice) {
     }
     text('Paciente: '+(inv.petLabel || '—'));y+=5;heading();
     for(const it of (inv.items||[])) {
-      const desc=doc.splitTextToSize(String(it.desc || it.name || '—'),87),price=Number(it.unitPrice??it.pvp??it.total),qty=Number(it.qty||1);
+      const desc=doc.splitTextToSize(String(it.desc || it.name || '—'),82);
+      const p=typeof calcLinePricing==='function'?calcLinePricing(it):{qty:Number(it.qty||1),unitBase:(Number(it.unitPrice??it.pvp??it.total)||0)/(1+(Number(it.iva??21))/100),iva:Number(it.iva??21),hasDiscount:false,discountPct:0,netBase:(Number(it.qty||1)*(Number(it.unitPrice??it.pvp??it.total)||0))/(1+(Number(it.iva??21))/100)};
+      const dtoTxt=p.hasDiscount?('-'+fmtDiscountPct(p.discountPct)):'—';
       if(y+Math.min(desc.length*6+4,219)>275){doc.addPage();start();heading();}
-      fields([desc.shift()||'',qty,fmtEuro(price),(it.iva??21)+' %',fmtEuro(qty*price)]);
+      fields([desc.shift()||'',p.qty,fmtEuro(p.unitBase),dtoTxt,p.iva+' %',fmtEuro(p.netBase)]);
       for(const line of desc){space(6);doc.text(line,15,y);y+=6;}y+=1;
     }
-    space(42);y+=4;
+    space(48);y+=4;
     const br=calcInvoiceBreakdown(inv.items);
+    if(Math.abs(br.discountBase||0)>0.005){
+      text(`Importe bruto (sin IVA): ${fmtEuro(br.grossBase)}`,90,105);
+      text(`Descuentos aplicados (sobre bruto): ${fmtEuro(-br.discountBase)}`,90,105);
+    }
     if(br.base0) text(`Base exenta (0 %): ${fmtEuro(br.base0)}`,90,105);
     for(const rate of [10,21]) if(br['base'+rate]) text(`Base ${rate} %: ${fmtEuro(br['base'+rate])}     /     IVA: ${fmtEuro(br['iva'+rate])}`,90,105);
     y+=5; doc.setFont('helvetica','bold').setFontSize(13).text((inv.isQuote?'Total estimado   ':'Total   ')+fmtEuro(br.total),195,y,{align:'right'});

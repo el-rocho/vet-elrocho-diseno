@@ -49,6 +49,14 @@
       .bg-status-inasistencia-bg { background-color: #FFE4DA; }
       .text-status-inasistencia-fg { color: #7F4025; }
       .status-inasistencia { background-color: #FFE4DA; color: #7F4025; }
+      dialog:modal { overscroll-behavior: contain; }
+      dialog::backdrop { overflow: hidden; overscroll-behavior: contain; }
+      dialog.vet-discount-dialog { margin: auto; padding: 0; width: min(500px, 94vw); max-height: 92dvh; border: 1px solid #d7e2ee; border-radius: 12px; background: #ffffff; color: #1b2d40; box-shadow: 0 20px 64px rgba(15, 34, 58, 0.26); overflow: hidden; }
+      dialog.vet-discount-dialog[open] { display: flex; flex-direction: column; }
+      dialog.vet-discount-dialog::backdrop { background: rgba(18, 38, 63, 0.44); }
+      .ldm-seg-btn[aria-pressed="true"] { background: #ffffff; color: #004F88; box-shadow: 0 1px 2px rgba(15, 34, 58, 0.10); font-weight: 600; }
+      .ldm-chip[aria-pressed="true"] { background: #004F88; color: #ffffff; border-color: #004F88; font-weight: 600; }
+      .ldm-chip:hover:not([aria-pressed="true"]) { background: #edf5ff; border-color: #6292c6; color: #004F88; }
     </style>
   </head>
   <body class="bg-light-surface text-light-on-surface font-body antialiased">
@@ -1284,7 +1292,12 @@
     if(locked(r))return docFor(r);
     let doc=docFor(r);
     const lines=isLineItems?r.items:r.concepts;
-    const items=(lines||[]).map(i=>({desc:i.name||i.desc,qty:i.qty,unitPrice:i.unitPrice??i.pvp,iva:i.iva}));
+    const items=(lines||[]).map(i=>{
+      const out={desc:i.name||i.desc,qty:i.qty,unitPrice:i.unitPrice??i.pvp,iva:i.iva};
+      const dp=typeof clampDiscountPct==='function'?clampDiscountPct(i.discountPct):Math.max(0,Math.min(100,Number(i.discountPct)||0));
+      if(dp>0){out.discountPct=dp;if(i.discountMode)out.discountMode=i.discountMode;if(i.discountReason)out.discountReason=i.discountReason;}
+      return out;
+    });
     const total=Number(calcInvoiceBreakdown(items).total.toFixed(2));
     if(total<paid(doc))throw new Error('El total no puede ser inferior al importe ya cobrado.');
     if(!isLineItems){r.billingStatus='Borrador';r.total=total;}
@@ -1423,6 +1436,7 @@
         const name=it.desc||it.name;
         const match=prev.find(l=>l.name===name);
         const common={name,qty:it.qty,iva:it.iva};
+        if(Number(it.discountPct)>0){common.discountPct=it.discountPct;if(it.discountMode)common.discountMode=it.discountMode;if(it.discountReason)common.discountReason=it.discountReason;}
         return sale?{...match,...common,pvp:it.unitPrice??it.pvp}:{id:r.id+'-'+i,kind:'Servicio',...match,...common,unitPrice:it.unitPrice??it.pvp};
       });
       if(sale)r.items=restored;
@@ -2113,19 +2127,404 @@
       }
       window.syncHeaderActiveUser = syncHeaderActiveUser;
 
+      const DISCOUNT_REASONS = [
+        'Cortesía comercial / fidelización',
+        'Convenio protectora / asociación',
+        'Descuento pack / varias mascotas',
+        'Ajuste revisión / seguimiento',
+        'Incidencia en servicio',
+        'Personal de clínica / familiar',
+      ];
+
+      function clampDiscountPct(val) {
+        const n = Number(val);
+        if (!Number.isFinite(n) || n <= 0) return 0;
+        if (n >= 100) return 100;
+        return Math.round(n * 10000) / 10000;
+      }
+
+      function fmtDiscountPct(pct) {
+        const n = clampDiscountPct(pct);
+        if (n <= 0) return '0%';
+        if (n >= 100) return '100%';
+        const r2 = Math.round(n * 100) / 100;
+        if (Math.abs(r2 - Math.round(r2)) < 1e-6) return Math.round(r2) + '%';
+        return r2.toFixed(2).replace(/0$/, '').replace('.', ',') + '%';
+      }
+
+      function discountIconSvg(cls) {
+        const c = cls || 'w-[17px] h-[17px]';
+        return '<svg class="' + c + '" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
+          + '<circle cx="4.8" cy="6.2" r="1.45"/>'
+          + '<circle cx="10.2" cy="13.8" r="1.45"/>'
+          + '<path d="M10.5 5.2L4.5 14.8"/>'
+          + '<path d="M16 4.8v10.4m0 0-2.4-2.5m2.4 2.5 2.4-2.5"/>'
+          + '</svg>';
+      }
+
+      function calcLinePricing(item) {
+        const qty = Number(item?.qty) || 1;
+        const unitPvp = Number(item?.unitPrice ?? item?.pvp ?? item?.total) || 0;
+        const rawRate = Number(item?.iva);
+        const iva = rawRate === 0 ? 0 : rawRate === 10 ? 10 : 21;
+        const factor = 1 + iva / 100;
+        const discountPct = clampDiscountPct(item?.discountPct ?? item?.discount ?? 0);
+        const unitBase = unitPvp / factor;
+        const grossBase = qty * unitBase;
+        const discountBase = grossBase * (discountPct / 100);
+        const netBase = grossBase - discountBase;
+        const ivaAmount = netBase * (iva / 100);
+        const grossTotal = qty * unitPvp;
+        const netTotal = netBase + ivaAmount;
+        const discountTotal = grossTotal - netTotal;
+        const netUnitPvp = qty > 0 ? netTotal / qty : 0;
+        return {
+          qty,
+          iva,
+          unitPvp,
+          unitBase,
+          grossBase,
+          discountPct,
+          discountBase,
+          netBase,
+          ivaAmount,
+          grossTotal,
+          discountTotal,
+          netTotal,
+          netUnitPvp,
+          hasDiscount: discountPct > 0.00005,
+          discountReason: String(item?.discountReason || '').trim(),
+          discountMode: item?.discountMode === 'inverse' ? 'inverse' : 'direct',
+        };
+      }
+
       function calcInvoiceBreakdown(items) {
-        let total = 0, base0 = 0, base10 = 0, iva10 = 0, base21 = 0, iva21 = 0;
+        let total = 0, grossTotal = 0, discountTotal = 0;
+        let grossBase = 0, discountBase = 0;
+        let base0 = 0, base10 = 0, iva10 = 0, base21 = 0, iva21 = 0;
         (items || []).forEach(it => {
-          const lineTotal = (Number(it.qty) || 1) * (Number(it.unitPrice ?? it.pvp ?? it.total) || 0);
-          const rawRate = Number(it.iva);
-          const rate = rawRate === 0 ? 0 : rawRate === 10 ? 10 : 21;
-          const b = rate === 0 ? lineTotal : lineTotal / (1 + rate / 100);
-          total += lineTotal;
-          if (rate === 0) { base0 += b; }
-          else if (rate === 10) { base10 += b; iva10 += lineTotal - b; }
-          else { base21 += b; iva21 += lineTotal - b; }
+          const p = calcLinePricing(it);
+          grossTotal += p.grossTotal;
+          discountTotal += p.discountTotal;
+          total += p.netTotal;
+          grossBase += p.grossBase;
+          discountBase += p.discountBase;
+          if (p.iva === 0) { base0 += p.netBase; }
+          else if (p.iva === 10) { base10 += p.netBase; iva10 += p.ivaAmount; }
+          else { base21 += p.netBase; iva21 += p.ivaAmount; }
         });
-        return { total, base: base0 + base10 + base21, iva: iva10 + iva21, base0, base10, iva10, base21, iva21 };
+        return { total, grossTotal, discountTotal, grossBase, discountBase, base: base0 + base10 + base21, iva: iva10 + iva21, base0, base10, iva10, base21, iva21 };
+      }
+
+      function applyDiscountToLine(line, res) {
+        if (!line || !res) return;
+        const pct = clampDiscountPct(res.discountPct);
+        if (pct > 0) {
+          line.discountPct = pct;
+          line.discountMode = res.discountMode === 'inverse' ? 'inverse' : 'direct';
+          const reason = String(res.discountReason || '').trim();
+          if (reason) line.discountReason = reason;
+          else delete line.discountReason;
+        } else {
+          delete line.discountPct;
+          delete line.discountMode;
+          delete line.discountReason;
+        }
+      }
+
+      function renderDiscountBtnHtml(dataAttr, pricing, disabled) {
+        const has = pricing && pricing.hasDiscount;
+        const tip = has
+          ? ('Editar descuento (−' + fmtDiscountPct(pricing.discountPct) + (pricing.discountReason ? ' · ' + pricing.discountReason : '') + ')')
+          : 'Aplicar descuento sobre bruto';
+        const cls = has
+          ? 'w-7 h-7 rounded border border-status-confirmed-fg/30 bg-status-confirmed-bg/70 text-status-confirmed-fg hover:bg-status-confirmed-bg disabled:opacity-40 flex items-center justify-center'
+          : 'w-7 h-7 rounded text-light-outline hover:text-light-primary hover:bg-light-secondary-container/40 disabled:opacity-40 flex items-center justify-center';
+        return '<button type="button" ' + dataAttr + (disabled ? ' disabled' : '') + ' title="' + escHtml(tip) + '" aria-label="' + escHtml(tip) + '" class="' + cls + '">' + discountIconSvg('w-[17px] h-[17px]') + '</button>';
+      }
+
+      function openLineDiscountModal({ item, minAllowedLineNet = 0, paidAmount = 0, onApply }) {
+        if (!item) return;
+        let dlg = document.getElementById('line-discount-dialog');
+        if (!dlg) {
+          dlg = document.createElement('dialog');
+          dlg.id = 'line-discount-dialog';
+          dlg.className = 'vet-discount-dialog';
+          dlg.setAttribute('closedby', 'any');
+          dlg.setAttribute('aria-labelledby', 'ldm-title');
+          dlg.innerHTML = ''
+            + '<div class="px-5 py-3.5 border-b border-light-outline-variant bg-light-surface-container-low/60 flex items-start justify-between gap-3 shrink-0">'
+            + '  <div class="min-w-0">'
+            + '    <h1 id="ldm-title" class="font-headline text-title-lg text-light-on-surface flex items-center gap-2">' + discountIconSvg('w-5 h-5 text-light-primary shrink-0') + '<span id="ldm-heading-text">Aplicar descuento</span></h1>'
+            + '    <p id="ldm-subtitle" class="text-label-sm text-light-outline mt-0.5 truncate"></p>'
+            + '  </div>'
+            + '  <button type="button" id="ldm-close-btn" aria-label="Cerrar ventana de descuento" class="w-8 h-8 rounded border border-light-outline-variant bg-white text-light-on-surface-variant hover:bg-light-surface-container-low flex items-center justify-center shrink-0"><span class="material-symbols-outlined text-[18px]">close</span></button>'
+            + '</div>'
+            + '<form id="ldm-form" class="p-5 space-y-4 overflow-y-auto">'
+            + '  <div class="p-1 rounded-lg bg-light-surface-container border border-light-outline-variant grid grid-cols-2 gap-1" role="group" aria-label="Modo de cálculo del descuento">'
+            + '    <button type="button" id="ldm-mode-direct" class="ldm-seg-btn h-8 px-2 rounded-md text-label-md text-light-on-surface-variant transition-colors" aria-pressed="true">% Directo (sobre bruto)</button>'
+            + '    <button type="button" id="ldm-mode-inverse" class="ldm-seg-btn h-8 px-2 rounded-md text-label-md text-light-on-surface-variant transition-colors" aria-pressed="false">€ Inverso (importe final)</button>'
+            + '  </div>'
+            + '  <div id="ldm-direct-panel" class="space-y-2">'
+            + '    <label for="ldm-pct-input" class="block text-label-md text-light-on-surface font-medium">Cuánto se descuenta (sobre importe bruto)</label>'
+            + '    <div class="flex flex-wrap items-center gap-1.5">'
+            + '      <button type="button" data-ldm-preset="100" class="ldm-chip h-9 px-3 rounded-lg border border-light-outline-variant bg-white text-label-md text-light-on-surface transition-colors" aria-pressed="false">Gratis</button>'
+            + '      <button type="button" data-ldm-preset="50" class="ldm-chip h-9 px-2.5 rounded-lg border border-light-outline-variant bg-white text-label-md text-light-on-surface transition-colors" aria-pressed="false">−50%</button>'
+            + '      <button type="button" data-ldm-preset="25" class="ldm-chip h-9 px-2.5 rounded-lg border border-light-outline-variant bg-white text-label-md text-light-on-surface transition-colors" aria-pressed="false">−25%</button>'
+            + '      <button type="button" data-ldm-preset="15" class="ldm-chip h-9 px-2.5 rounded-lg border border-light-outline-variant bg-white text-label-md text-light-on-surface transition-colors" aria-pressed="false">−15%</button>'
+            + '      <button type="button" data-ldm-preset="10" class="ldm-chip h-9 px-2.5 rounded-lg border border-light-outline-variant bg-white text-label-md text-light-on-surface transition-colors" aria-pressed="false">−10%</button>'
+            + '      <div class="relative flex-1 min-w-[104px]">'
+            + '        <input id="ldm-pct-input" type="number" min="0" max="100" step="any" inputmode="decimal" autofocus class="w-full h-9 pl-3 pr-7 rounded-lg bg-light-surface-container-low border border-light-outline-variant font-mono text-body-md text-right text-light-on-surface focus:bg-white focus:border-light-primary focus:ring-2 focus:ring-light-primary/20" />'
+            + '        <span class="absolute right-2.5 top-1/2 -translate-y-1/2 text-label-md font-mono text-light-outline pointer-events-none">%</span>'
+            + '      </div>'
+            + '    </div>'
+            + '  </div>'
+            + '  <div id="ldm-inverse-panel" hidden class="space-y-2">'
+            + '    <div class="flex items-center justify-between gap-2">'
+            + '      <label for="ldm-target-input" class="block text-label-md text-light-on-surface font-medium">Importe final deseado de la línea (€ IVA incl.)</label>'
+            + '      <div class="flex items-center gap-1">'
+            + '        <button type="button" id="ldm-inv-free" class="px-2 py-0.5 rounded border border-light-outline-variant bg-white hover:bg-light-surface-container-low text-[11px] font-medium text-light-primary">Gratis (0 €)</button>'
+            + '        <button type="button" id="ldm-inv-full" class="px-2 py-0.5 rounded border border-light-outline-variant bg-white hover:bg-light-surface-container-low text-[11px] font-medium text-light-on-surface-variant">Tarifa</button>'
+            + '      </div>'
+            + '    </div>'
+            + '    <div class="relative">'
+            + '      <input id="ldm-target-input" type="number" min="0" step="0.01" inputmode="decimal" class="w-full h-10 pl-3 pr-8 rounded-lg bg-light-surface-container-low border border-light-outline-variant font-mono text-title-md text-right text-light-on-surface focus:bg-white focus:border-light-primary focus:ring-2 focus:ring-light-primary/20" />'
+            + '      <span class="absolute right-3 top-1/2 -translate-y-1/2 text-body-md font-mono text-light-outline pointer-events-none">€</span>'
+            + '    </div>'
+            + '    <p id="ldm-inverse-hint" class="text-label-sm text-light-primary font-medium"></p>'
+            + '  </div>'
+            + '  <div class="rounded-lg bg-light-surface-container-low border border-light-outline-variant overflow-hidden">'
+            + '    <div class="p-3.5 grid grid-cols-3 gap-2">'
+            + '      <div>'
+            + '        <span class="block text-label-sm text-light-outline">Precio de tarifa</span>'
+            + '        <strong id="ldm-sum-tariff" class="block font-mono text-title-md text-light-on-surface mt-0.5">0,00 €</strong>'
+            + '        <span id="ldm-sum-tariff-sub" class="block text-[11px] text-light-outline font-mono"></span>'
+            + '      </div>'
+            + '      <div>'
+            + '        <span class="block text-label-sm text-light-outline">Se descuenta</span>'
+            + '        <strong id="ldm-sum-discount" class="block font-mono text-title-md text-status-urgent-fg mt-0.5">0,00 €</strong>'
+            + '        <span id="ldm-sum-discount-sub" class="block text-[11px] text-status-urgent-fg/80 font-mono"></span>'
+            + '      </div>'
+            + '      <div class="text-right">'
+            + '        <span class="block text-label-sm text-light-outline">Total línea</span>'
+            + '        <strong id="ldm-sum-final" class="block font-mono text-title-md text-status-confirmed-fg mt-0.5">0,00 €</strong>'
+            + '        <span id="ldm-sum-final-sub" class="block text-[11px] text-light-outline font-mono"></span>'
+            + '      </div>'
+            + '    </div>'
+            + '    <div id="ldm-fiscal-strip" class="px-3.5 py-2 border-t border-light-outline-variant bg-white/65 text-[11px] font-mono text-light-on-surface-variant flex flex-wrap items-center justify-between gap-x-3 gap-y-0.5"></div>'
+            + '  </div>'
+            + '  <div class="space-y-1.5">'
+            + '    <label for="ldm-reason-select" class="block text-label-md text-light-on-surface font-medium">Motivo <span class="font-normal text-light-outline">(opcional · uso interno)</span></label>'
+            + '    <select id="ldm-reason-select" class="w-full h-9 px-3 rounded-lg bg-light-surface-container-low border border-light-outline-variant text-body-sm text-light-on-surface focus:bg-white focus:border-light-primary">'
+            + '      <option value="">Sin especificar…</option>'
+            + DISCOUNT_REASONS.map(r => '<option value="' + escHtml(r) + '">' + escHtml(r) + '</option>').join('')
+            + '      <option value="__other__">Otro motivo…</option>'
+            + '    </select>'
+            + '    <input id="ldm-reason-custom" hidden type="text" maxlength="90" placeholder="Escribe el motivo interno…" class="w-full h-9 px-3 rounded-lg bg-light-surface-container-low border border-light-outline-variant text-body-sm text-light-on-surface focus:bg-white focus:border-light-primary" />'
+            + '  </div>'
+            + '  <p id="ldm-error" hidden role="alert" class="p-2.5 rounded bg-status-urgent-bg text-status-urgent-fg text-label-md"></p>'
+            + '  <div class="pt-3 border-t border-light-outline-variant flex items-center justify-between gap-2">'
+            + '    <button type="button" id="ldm-remove-btn" hidden class="h-9 px-3 rounded border border-status-cancelled-fg/35 bg-white text-label-md text-status-cancelled-fg hover:bg-status-cancelled-bg/40">Quitar descuento</button>'
+            + '    <div class="flex items-center gap-2 ml-auto">'
+            + '      <button type="button" id="ldm-cancel-btn" class="h-9 px-4 rounded border border-light-outline-variant bg-white text-label-lg text-light-on-surface-variant hover:bg-light-surface-container-low">Cancelar</button>'
+            + '      <button type="submit" id="ldm-apply-btn" class="h-9 px-4 rounded bg-light-primary text-light-on-primary text-label-lg hover:bg-light-primary-container disabled:opacity-45">Aplicar descuento</button>'
+            + '    </div>'
+            + '  </div>'
+            + '</form>';
+          document.body.appendChild(dlg);
+          if (!('closedBy' in HTMLDialogElement.prototype)) {
+            const isOut = (e) => {
+              const r = dlg.getBoundingClientRect();
+              return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
+            };
+            let downOut = false;
+            dlg.addEventListener('pointerdown', (e) => { downOut = isOut(e); });
+            dlg.addEventListener('pointerup', (e) => { if (downOut && isOut(e)) dlg.close(); });
+          }
+        }
+
+        const basePricing = calcLinePricing(item);
+        const grossTotal = basePricing.grossTotal;
+        const minNet = Math.max(0, Number(minAllowedLineNet) || 0);
+        let mode = basePricing.discountMode || 'direct';
+        let currentPct = basePricing.discountPct;
+
+        const elHeading = document.getElementById('ldm-heading-text');
+        const elSubtitle = document.getElementById('ldm-subtitle');
+        const btnDirect = document.getElementById('ldm-mode-direct');
+        const btnInverse = document.getElementById('ldm-mode-inverse');
+        const directPanel = document.getElementById('ldm-direct-panel');
+        const inversePanel = document.getElementById('ldm-inverse-panel');
+        const pctInput = document.getElementById('ldm-pct-input');
+        const targetInput = document.getElementById('ldm-target-input');
+        const invHint = document.getElementById('ldm-inverse-hint');
+        const reasonSel = document.getElementById('ldm-reason-select');
+        const reasonCustom = document.getElementById('ldm-reason-custom');
+        const errEl = document.getElementById('ldm-error');
+        const removeBtn = document.getElementById('ldm-remove-btn');
+        const applyBtn = document.getElementById('ldm-apply-btn');
+
+        elHeading.textContent = basePricing.hasDiscount ? 'Editar descuento' : 'Aplicar descuento';
+        elSubtitle.textContent = (item.name || item.desc || 'Concepto') + ' · ' + basePricing.qty + (basePricing.qty === 1 ? ' ud.' : ' uds.') + ' · Tarifa ' + fmtEuro(grossTotal) + ' · IVA ' + basePricing.iva + '%';
+        removeBtn.hidden = !basePricing.hasDiscount;
+        targetInput.max = grossTotal > 0 ? grossTotal.toFixed(2) : '0';
+
+        // Initialize reason
+        if (!basePricing.discountReason) {
+          reasonSel.value = '';
+          reasonCustom.hidden = true;
+          reasonCustom.value = '';
+        } else if (DISCOUNT_REASONS.includes(basePricing.discountReason)) {
+          reasonSel.value = basePricing.discountReason;
+          reasonCustom.hidden = true;
+          reasonCustom.value = '';
+        } else {
+          reasonSel.value = '__other__';
+          reasonCustom.hidden = false;
+          reasonCustom.value = basePricing.discountReason;
+        }
+
+        function formatPctForInput(pct) {
+          const n = clampDiscountPct(pct);
+          if (Math.abs(n - Math.round(n)) < 1e-6) return String(Math.round(n));
+          const r2 = Math.round(n * 100) / 100;
+          if (Math.abs(n - r2) < 1e-4) return String(r2);
+          return String(Number(n.toFixed(4)));
+        }
+
+        function renderSummary(validationErr) {
+          const p = calcLinePricing({ ...item, discountPct: currentPct });
+          document.getElementById('ldm-sum-tariff').textContent = fmtEuro(p.grossTotal);
+          document.getElementById('ldm-sum-tariff-sub').textContent = p.qty > 1 ? (p.qty + ' × ' + fmtEuro(p.unitPvp)) : '';
+          document.getElementById('ldm-sum-discount').textContent = p.hasDiscount ? ('−' + fmtEuro(p.discountTotal)) : '0,00 €';
+          document.getElementById('ldm-sum-discount-sub').textContent = p.hasDiscount ? ('−' + fmtDiscountPct(p.discountPct) + ' sobre bruto') : 'Sin descuento';
+          document.getElementById('ldm-sum-final').textContent = fmtEuro(p.netTotal);
+          document.getElementById('ldm-sum-final-sub').textContent = p.qty > 1 ? (fmtEuro(p.netUnitPvp) + ' / ud.') : '';
+          document.getElementById('ldm-fiscal-strip').innerHTML = ''
+            + '<span>Bruto: <strong>' + fmtEuro(p.grossBase) + '</strong></span>'
+            + '<span>Dto. bruto: <strong class="text-status-urgent-fg">' + (p.hasDiscount ? '−' + fmtEuro(p.discountBase) : '0,00 €') + '</strong></span>'
+            + '<span>Base: <strong>' + fmtEuro(p.netBase) + '</strong></span>'
+            + '<span>IVA ' + p.iva + '%: <strong>' + fmtEuro(p.ivaAmount) + '</strong></span>';
+
+          dlg.querySelectorAll('[data-ldm-preset]').forEach(ch => {
+            const val = Number(ch.dataset.ldmPreset);
+            ch.setAttribute('aria-pressed', String(Math.abs(currentPct - val) < 0.0005));
+          });
+
+          if (mode === 'inverse') {
+            invHint.textContent = p.hasDiscount
+              ? ('Descuento calculado sobre bruto: −' + fmtDiscountPct(p.discountPct) + (p.qty > 1 ? ' · ' + fmtEuro(p.netUnitPvp) + '/ud.' : ''))
+              : 'Sin descuento aplicado (0 % sobre bruto).';
+          }
+
+          let err = validationErr || '';
+          if (!err && grossTotal <= 0 && currentPct > 0) {
+            err = 'Esta línea tiene tarifa 0,00 € y no admite descuento.';
+          } else if (!err && minNet > 0.005 && p.netTotal + 0.005 < minNet) {
+            const maxPct = grossTotal > 0 ? clampDiscountPct(((grossTotal - minNet) / grossTotal) * 100) : 0;
+            err = 'El borrador ya tiene ' + fmtEuro(paidAmount) + ' cobrados. Esta línea no puede quedar por debajo de ' + fmtEuro(minNet) + ' (máx. ' + fmtDiscountPct(maxPct) + ').';
+          }
+          errEl.textContent = err;
+          errEl.hidden = !err;
+          applyBtn.disabled = Boolean(err);
+        }
+
+        function setMode(nextMode, focusInput) {
+          mode = nextMode === 'inverse' ? 'inverse' : 'direct';
+          btnDirect.setAttribute('aria-pressed', String(mode === 'direct'));
+          btnInverse.setAttribute('aria-pressed', String(mode === 'inverse'));
+          directPanel.hidden = mode !== 'direct';
+          inversePanel.hidden = mode !== 'inverse';
+          const p = calcLinePricing({ ...item, discountPct: currentPct });
+          if (mode === 'direct') {
+            pctInput.value = formatPctForInput(currentPct);
+            if (focusInput) { pctInput.focus(); pctInput.select(); }
+          } else {
+            targetInput.value = p.netTotal.toFixed(2);
+            if (focusInput) { targetInput.focus(); targetInput.select(); }
+          }
+          renderSummary('');
+        }
+
+        btnDirect.onclick = () => setMode('direct', true);
+        btnInverse.onclick = () => setMode('inverse', true);
+
+        dlg.querySelectorAll('[data-ldm-preset]').forEach(ch => {
+          ch.onclick = () => {
+            currentPct = Number(ch.dataset.ldmPreset);
+            pctInput.value = formatPctForInput(currentPct);
+            renderSummary('');
+          };
+        });
+
+        pctInput.oninput = () => {
+          const raw = pctInput.value.trim();
+          if (raw === '') { currentPct = 0; renderSummary(''); return; }
+          const n = Number(raw);
+          if (!Number.isFinite(n) || n < 0 || n > 100) {
+            renderSummary('Introduce un porcentaje entre 0 % y 100 %.');
+            return;
+          }
+          currentPct = clampDiscountPct(n);
+          renderSummary('');
+        };
+
+        targetInput.oninput = () => {
+          const raw = targetInput.value.trim();
+          if (raw === '') { currentPct = 0; renderSummary(''); return; }
+          const target = Number(raw);
+          if (!Number.isFinite(target) || target < 0) {
+            renderSummary('El importe final no puede ser negativo.');
+            return;
+          }
+          if (target > grossTotal + 0.005) {
+            renderSummary('El importe final no puede superar el precio de tarifa (' + fmtEuro(grossTotal) + ').');
+            return;
+          }
+          currentPct = grossTotal > 0 ? clampDiscountPct(((grossTotal - target) / grossTotal) * 100) : 0;
+          renderSummary('');
+        };
+
+        document.getElementById('ldm-inv-free').onclick = () => {
+          currentPct = 100;
+          targetInput.value = '0.00';
+          renderSummary('');
+        };
+        document.getElementById('ldm-inv-full').onclick = () => {
+          currentPct = 0;
+          targetInput.value = grossTotal.toFixed(2);
+          renderSummary('');
+        };
+
+        reasonSel.onchange = () => {
+          reasonCustom.hidden = reasonSel.value !== '__other__';
+          if (!reasonCustom.hidden) reasonCustom.focus();
+        };
+
+        document.getElementById('ldm-close-btn').onclick = () => dlg.close();
+        document.getElementById('ldm-cancel-btn').onclick = () => dlg.close();
+        removeBtn.onclick = () => {
+          dlg.close();
+          if (typeof onApply === 'function') onApply({ discountPct: 0, discountMode: 'direct', discountReason: '' });
+        };
+
+        document.getElementById('ldm-form').onsubmit = (e) => {
+          e.preventDefault();
+          if (applyBtn.disabled) return;
+          const reason = reasonSel.value === '__other__' ? reasonCustom.value.trim() : reasonSel.value;
+          dlg.close();
+          if (typeof onApply === 'function') {
+            onApply({ discountPct: currentPct, discountMode: mode, discountReason: currentPct > 0 ? reason : '' });
+          }
+        };
+
+        setMode(mode, false);
+        dlg.showModal();
+        requestAnimationFrame(() => {
+          const targetFocus = mode === 'inverse' ? targetInput : pctInput;
+          targetFocus.focus();
+          targetFocus.select();
+        });
       }
 
       function getInvoiceTotal(inv) {
