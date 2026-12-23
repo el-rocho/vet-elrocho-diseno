@@ -1,5 +1,15 @@
 # Registro de Decisiones de Diseño y Plan de Evolución — VetElRocho
 
+## Documentación legal y Declaración responsable VERI*FACTU · 23 dic 2026
+
+- **Nueva sección `Información legal y cumplimiento` en `Configuración → Aplicación`** (`scripts/builders/build_config_app_screen.mjs` + `scripts/builders/legal_docs.mjs`): incorpora dos documentos individualizados y de solo lectura con resumen en el panel derecho (`380 px`), modal amplio de lectura (`<dialog closedby="any">` con contención de scroll) y descarga en **PDF A4** (`jsPDF`):
+  - **Declaración responsable (VERI\*FACTU · AEAT):** estructurada según el artículo 15 de la Orden HAC/1177/2024 (`1.a` a `1.l` + Anexo), ligada dinámicamente a la versión instalada (`app.version`, p. ej. `1.4.0` → `1.4.1`), con modalidad exclusiva VERI\*FACTU, un único obligado tributario, corrección de marca (`VetElRocho`, código `VR`), precisión sobre no procedencia de firma individual ni registros de eventos firmados (art. 9 y 15.1.g) y licencia provisional **GNU GPL v3**. Los datos identificativos del productor y repositorio permanecen como marcadores pendientes de cumplimentar antes de publicación oficial.
+  - **Aviso de exención y limitación de responsabilidad:** texto completo de 6 apartados bajo licencia **GNU GPL v3**, con referencia cruzada a la declaración responsable VERI\*FACTU.
+- **Accesos rápidos sin duplicar contenido:**
+  - Enlace fijo **`Legal · VERI*FACTU`** en el pie del menú lateral (`common_v2.mjs`, encima de `Contraer menú`, colapsable a icono `gavel`) que abre directamente `Configuración → Aplicación` en la declaración responsable (`?section=declaracion`).
+  - Enlace contextual **`Ver declaración responsable`** dentro del apartado `VERI*FACTU` y mención en el paso final del `Asistente de instalación`.
+- Verificado con `node scripts/test-legal-docs.mjs` (Playwright + Edge a `1440×900`, descargas PDF, sincronización de versión y 0 errores de consola/desbordamiento).
+
 ## Hospitalización integrada en Consulta / Visita y flujo de alta/baja · 23 dic 2026
 
 - **Nueva pestaña `4. Hospitalización` en `Consulta / Visita`** (antes de **`5. Conceptos y cobro`**): permite registrar nuevos ingresos en jaula disponible (con tarifa protectora automática), gestionar estado clínico, traslados, pautas y constantes de un ingreso activo, y **dar de alta / baja incorporando la estancia directamente a la consulta actual** (añadiendo la línea de estancia a `5. Conceptos y cobro` y sincronizando su borrador sin duplicar documentos).
