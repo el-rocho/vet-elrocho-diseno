@@ -1,5 +1,5 @@
 // Se serializa con la pantalla. Las bibliotecas solo se solicitan al descargar.
-export async function exportBook(rows,period,sales,cash){
+export async function exportBook(rows,period,sales,cash,attachments){
   function load(key,path){
     if(window[key])return;
     return new Promise((resolve,reject)=>{
@@ -14,8 +14,8 @@ export async function exportBook(rows,period,sales,cash){
     s.getRow(1).font={bold:true,color:{argb:'FFFFFFFF'}};s.getRow(1).fill={type:'pattern',pattern:'solid',fgColor:{argb:'FF186763'}};
     s.columns.forEach(c=>{c.width=Math.min(60,Math.max(14,...c.values.filter(Boolean).map(v=>String(v).length+3)))});
   }
-  const columns=['Fecha','Año fiscal','Trimestre fiscal','Factura','Proveedor','Actividad','Concepto IRPF'];
-  const common=x=>[x.date,x.fy,x.fq,x.number,x.supplier,x.activityName,x.concept];
+  const columns=['Fecha','Año fiscal','Trimestre fiscal','Tipo doc.','Operación','Factura','Proveedor','Actividad','Concepto IRPF','Pago','Medio'];
+  const common=x=>[x.date,x.fy,x.fq,x.docType||'Factura ordinaria',x.operationType||'Nacional',x.number,x.supplier,x.activityName,x.concept,x.paymentStatus||'Pagada',x.paymentMethod||'—'];
   sheet('Libro de gastos',[...columns,'Bien de inversión','Base','IVA','Recargo','Retención','A pagar'],rows.map(x=>[...common(x),x.asset?'Sí':'No',x.base/100,x.vat/100,x.re/100,x.ret/100,x.total/100]));
   sheet('Líneas de gasto',[...columns,'Descripción','Cantidad','Bruto sin IVA','PVP con IVA','Base','IVA (%)','IVA','RE (%)','Recargo','Total antes de retención'],rows.flatMap(x=>x.lines.map(l=>[...common(x),l.desc,l.qty,l.price/100,(l.pvp??Math.round(l.price*(100+l.rate))/100)/100,l.base/100,l.rate,l.vat/100,l.reRate,l.re/100,l.total/100])));
   const assets=rows.filter(x=>x.asset);
@@ -39,7 +39,17 @@ export async function exportBook(rows,period,sales,cash){
   pdf('Resumen fiscal',['Ingresos sin IVA: '+sum(sales,'base'),'IVA repercutido: '+sum(sales,'vat'),'Gastos sin IVA: '+sum(rows,'base'),'IVA soportado: '+sum(rows,'vat'),'Recargo de equivalencia: '+sum(rows,'re'),'Retenciones en gastos: '+sum(rows,'ret'),'Cobros: acumulado de las facturas emitidas en el trimestre, no por fecha de pago.']);
   const line=x=>`${formatIsoDateEs(x.date)}  |  ${x.number}  |  Base ${eur(x.base)}  |  IVA ${eur(x.vat)}`;
   pdf('Facturas emitidas',sales.map(x=>`${line(x)}  |  Total ${eur(x.total)}`));
-  pdf('Facturas de gastos',rows.map(x=>`${x.supplier} · ${x.activityName} · ${x.concept}\n${line(x)}  |  RE ${eur(x.re)}  |  Ret. ${eur(x.ret)}  |  A pagar ${eur(x.total)}`));
+  pdf('Facturas de gastos',rows.map(x=>`${x.supplier} · ${x.activityName} · ${x.concept}${x.docType&&x.docType!=='Factura ordinaria'?' · '+x.docType:''}\n${line(x)}  |  RE ${eur(x.re)}  |  Ret. ${eur(x.ret)}  |  A pagar ${eur(x.total)}`));
+  if(attachments && attachments.size){
+    for(const x of rows){
+      const att = attachments.get(x) || (x.attachment?.dataUrl ? x.attachment : null);
+      if(!att || !att.dataUrl) continue;
+      const base64 = String(att.dataUrl).split(',')[1];
+      if(!base64) continue;
+      const safeName = `${x.number || 'factura'}_${att.name || 'justificante'}`.replace(/[^\w.-]/g,'_');
+      zip.file('Justificantes/' + safeName, base64, { base64: true });
+    }
+  }
   save(await zip.generateAsync({type:'blob'}),`Dossier-${period}.zip`);
 }
 
@@ -146,6 +156,11 @@ export async function exportAnnualExpensesBook({ format, year, rows, clinic, sup
       order: idx + 1,
       raw: x,
       date: x.date,
+      receiptDate: x.receiptDate || x.date,
+      docType: x.docType || (x.isAmortization ? 'Asiento de amortización' : 'Factura ordinaria'),
+      operationType: x.operationType || 'Nacional',
+      paymentStatus: x.isAmortization ? 'No aplica' : (x.paymentStatus || 'Pagada'),
+      paymentMethod: x.isAmortization ? '—' : (x.paymentMethod || '—'),
       fy: x.fy,
       fq: x.fq,
       month: +String(x.date || '').slice(5, 7) || 1,
@@ -415,9 +430,9 @@ export async function exportAnnualExpensesBook({ format, year, rows, clinic, sup
     function addRegisterSheet(name, list, includeSectorCols) {
       const ws = wb.addWorksheet(safeSheetName(name), { views: [{ state: 'frozen', ySplit: 1 }] });
       const headers = [
-        'N.º orden', 'Ejercicio', 'Trimestre', 'Fecha factura', 'N.º factura', 'NIF / CIF proveedor', 'Proveedor',
+        'N.º orden', 'Ejercicio', 'Trimestre', 'Fecha factura', 'Fecha recepción', 'Tipo documento', 'Operación', 'N.º factura', 'NIF / CIF proveedor', 'Proveedor',
         ...(includeSectorCols ? ['Actividad / Sector', 'CNAE / IAE', 'Régimen IVA'] : []),
-        conceptColLabel, 'Bien de inversión', 'Base imponible', 'IVA soportado',
+        conceptColLabel, 'Bien de inversión', 'Pago', 'Medio', 'Base imponible', 'IVA soportado',
         ...(showRE ? ['Recargo eq.'] : []),
         ...(differentiatedSectors ? ['% Ded. IVA orient.', 'IVA deducible orient.'] : []),
         'Retención IRPF', 'Total factura', 'Total a pagar',
@@ -434,12 +449,17 @@ export async function exportAnnualExpensesBook({ format, year, rows, clinic, sup
           r.fy,
           'T' + r.fq,
           fmtDate(r.date),
+          fmtDate(r.receiptDate),
+          r.docType,
+          r.operationType,
           r.number,
           r.supplierCif,
           r.supplier,
           ...(includeSectorCols ? [r.sectorName, r.cnaeIae, r.ivaRegime] : []),
           r.concept,
           r.asset ? 'Sí' : 'No',
+          r.paymentStatus,
+          r.paymentMethod,
           num(r.base),
           num(r.vat),
           ...(showRE ? [num(r.re)] : []),
@@ -829,20 +849,27 @@ export async function exportAnnualExpensesBook({ format, year, rows, clinic, sup
   }
 
   function mapRegisterRows(list, includeActivity) {
-    const out = list.map((r, idx) => [
-      String(includeActivity ? r.order : idx + 1),
-      `${fmtDate(r.date)} · T${r.fq}`,
-      r.number,
-      r.supplierCif && r.supplierCif !== '—' ? `${r.supplier} (${r.supplierCif})` : r.supplier,
-      ...(includeActivity ? [r.sectorName] : []),
-      r.asset ? `${r.concept} [Bien inversión]` : r.concept,
-      eur(r.base),
-      eur(r.vat),
-      ...(showRE ? [eur(r.re)] : []),
-      ...(differentiatedSectors ? [eur(r.vatDed)] : []),
-      eur(r.ret),
-      eur(r.total),
-    ]);
+    const out = list.map((r, idx) => {
+      const tags = [
+        r.docType !== 'Factura ordinaria' ? r.docType : '',
+        r.operationType !== 'Nacional' ? r.operationType : '',
+        r.asset ? 'Bien inversión' : '',
+      ].filter(Boolean);
+      return [
+        String(includeActivity ? r.order : idx + 1),
+        `${fmtDate(r.date)} · T${r.fq}`,
+        r.number,
+        r.supplierCif && r.supplierCif !== '—' ? `${r.supplier} (${r.supplierCif})` : r.supplier,
+        ...(includeActivity ? [r.sectorName] : []),
+        tags.length ? `${r.concept} [${tags.join(' · ')}]` : r.concept,
+        eur(r.base),
+        eur(r.vat),
+        ...(showRE ? [eur(r.re)] : []),
+        ...(differentiatedSectors ? [eur(r.vatDed)] : []),
+        eur(r.ret),
+        eur(r.total),
+      ];
+    });
     const labelBlanks = (includeActivity ? 5 : 4);
     out.push({
       _total: true,

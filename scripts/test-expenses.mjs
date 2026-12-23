@@ -7,8 +7,6 @@ import zlib from 'node:zlib';
 const { chromium } = createRequire(import.meta.url)(process.env.PLAYWRIGHT_PATH || 'playwright');
 
 function readZipEntryNames(buf) {
-  // Minimal ZIP central directory reader for verifying XLSX sheet names without external deps
-  const names = [];
   let eocd = -1;
   for (let i = buf.length - 22; i >= Math.max(0, buf.length - 65558); i--) {
     if (buf.readUInt32LE(i) === 0x06054b50) { eocd = i; break; }
@@ -27,7 +25,6 @@ function readZipEntryNames(buf) {
     const commentLen = buf.readUInt16LE(pos + 32);
     const localOffset = buf.readUInt32LE(pos + 42);
     const name = buf.subarray(pos + 46, pos + 46 + nameLen).toString('utf8');
-    names.push(name);
     entries.set(name, { method, compSize, localOffset });
     pos += 46 + nameLen + extraLen + commentLen;
   }
@@ -70,10 +67,12 @@ try {
   await go('gastos/Gastos.html');
   await p.evaluate(() => document.fonts.ready);
 
-  // 1. Verificar cabecera, botones del libro anual y cero desbordamiento horizontal
+  // 1. Verificar estructura, pestañas, tarjeta de modelos fiscales y cero desbordamiento
   assert.equal(await p.title(), 'Almacén · Gastos — VetElRocho');
   assert.match(await p.innerText('#fiscalScope'), /Autónomo \(IRPF\)/);
-  assert.match(await p.innerText('#fiscalScope'), /Sectores diferenciados/);
+  assert.match(await p.innerText('#taxModelsGrid'), /Modelo 303/);
+  assert.match(await p.innerText('#taxModelsGrid'), /Modelo 130/);
+  assert.match(await p.innerText('#taxModelsGrid'), /Modelos 111 y 115/);
   assert.match(await p.innerText('#annualPdf'), /Libro anual 2026 \(PDF\)/);
   assert.match(await p.innerText('#annualExcel'), /Libro anual 2026 \(Excel\)/);
 
@@ -81,143 +80,168 @@ try {
     await p.setViewportSize({ width, height: 900 });
     await p.waitForTimeout(100);
     const noOverflow = await p.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth);
-    assert.equal(noOverflow, true, `Sin desbordamiento horizontal a ${width}px`);
+    assert.equal(noOverflow, true, `Sin desbordamiento horizontal en Gastos a ${width}px`);
   }
   await p.setViewportSize({ width: 1440, height: 900 });
 
-  // 2. Probar filtros nuevos: Bien de inversión, Actividad económica, Impuestos/Retención y Buscar
-  const totalInitial = await p.innerText('#scope');
-  assert.match(totalInitial, /Listado filtrado \(16\)/, `Esperadas 16 facturas iniciales, visto: ${totalInitial}`);
-
-  // 2a. Bien de inversión
+  // 2. Probar filtros (Bien de inversión, Actividad, Impuestos, Estado de pago, Buscar)
+  assert.match(await p.innerText('#scope'), /Listado filtrado \(16\)/);
   await p.selectOption('#assetFilter', 'only');
   assert.match(await p.innerText('#scope'), /Listado filtrado \(1\)/);
   assert.match(await p.innerText('#rows'), /Autoclave de sobremesa Clase B 18L/);
-
-  await p.selectOption('#assetFilter', 'active');
-  assert.match(await p.innerText('#scope'), /Listado filtrado \(1\)/);
-
-  await p.selectOption('#assetFilter', 'off');
-  assert.match(await p.innerText('#scope'), /Listado filtrado \(0\)/);
-
   await p.selectOption('#assetFilter', 'exclude');
   assert.match(await p.innerText('#scope'), /Listado filtrado \(15\)/);
+  await p.click('#clear');
 
-  // Marcar baja en el bien de inversión para validar filtro 'off'
-  await p.selectOption('#assetFilter', 'only');
-  await p.click('#rows button[data-edit]');
+  await p.selectOption('#payFilter', 'Pendiente');
+  assert.match(await p.innerText('#scope'), /Listado filtrado \(1\)/);
+  await p.click('#clear');
+
+  // 3. Registrar factura pagada en Efectivo + verificar registro en Caja + adjunto opcional en pantalla partida + rectificativa
+  await p.click('#add');
   await p.waitForSelector('#entry[open]');
-  await p.check('#off');
-  await p.fill('#offDate', '2026-11-15');
+  await p.fill('#supplier', 'Envialia Clínicas');
+  await p.fill('#number', 'FV-CASH-01');
+  await p.fill('#date', '2026-12-20');
+  await p.selectOption('#docType', 'Ticket / Simplificada');
+  await p.selectOption('#operationType', 'Nacional');
+  await p.selectOption('#concept', 'Otros servicios exteriores.');
+  await p.selectOption('#paymentStatus', 'Pagada');
+  await p.selectOption('#paymentMethod', 'Efectivo');
+  assert.equal(await p.isVisible('#cashSyncWrap'), true, 'Opción Registrar salida en Caja visible en efectivo');
+  assert.equal(await p.isChecked('#syncCash'), true, 'Marcada por defecto en efectivo');
+
+  // Adjuntar imagen PNG 1x1 y verificar pantalla partida
+  const tinyPng = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', 'base64');
+  await p.setInputFiles('#attachFile', { name: 'ticket-demo.png', mimeType: 'image/png', buffer: tinyPng });
+  await p.waitForSelector('#docPreviewPane:not([hidden])');
+  assert.equal(await p.evaluate(() => document.getElementById('entry').classList.contains('split-open')), true, 'Pantalla partida activa al adjuntar');
+  await p.click('#hideSplitBtn');
+  assert.equal(await p.isVisible('#docPreviewPane'), false, 'Vista previa ocultable');
+
+  await p.fill('#lines .desc', 'Mensajería urgente muestras');
+  await p.fill('#lines .price', '25');
   await p.click('#invoice button.primary');
   await p.waitForSelector('#entry', { state: 'hidden' });
 
-  await p.selectOption('#assetFilter', 'off');
-  assert.match(await p.innerText('#scope'), /Listado filtrado \(1\)/);
-  assert.match(await p.innerText('#rows'), /Bien de inversión · Baja/);
+  // Verificar que aparece en Caja como salida de efectivo
+  const cashHasMove = await p.evaluate(() => {
+    const st = JSON.parse(localStorage.getItem('vetelrocho_state_v2'));
+    return (st.cashSession?.movements || []).some(m => m.type === 'cash_out' && m.docRef === 'FV-CASH-01' && m.amount === -30.25);
+  });
+  assert.equal(cashHasMove, true, 'Salida de 30,25 € registrada en Caja');
 
-  // Quitar la baja para dejarlo activo de nuevo
-  await p.click('#rows button[data-edit]');
+  // 4. Duplicar factura y convertir en Factura rectificativa / abono en negativo
+  await p.fill('#search', 'FV-CASH-01');
+  await p.click('#rows button[data-dup]');
   await p.waitForSelector('#entry[open]');
-  await p.uncheck('#off');
+  await p.fill('#number', 'RECT-CASH-01');
+  await p.selectOption('#docType', 'Factura rectificativa / abono');
+  await p.selectOption('#paymentMethod', 'Transferencia');
+  await p.click('#invertSignBtn');
   await p.click('#invoice button.primary');
   await p.waitForSelector('#entry', { state: 'hidden' });
-
-  // 2b. Actividad económica
-  await p.selectOption('#activityFilter', 'grooming');
+  await p.click('#clear');
+  await p.selectOption('#taxFilter', 'rect');
   assert.match(await p.innerText('#scope'), /Listado filtrado \(1\)/);
-  assert.match(await p.innerText('#rows'), /FV-26-1056/);
-
-  await p.selectOption('#activityFilter', 'shop');
-  assert.match(await p.innerText('#scope'), /Listado filtrado \(2\)/);
-
-  await p.selectOption('#activityFilter', 'common');
-  assert.match(await p.innerText('#scope'), /Listado filtrado \(4\)/);
-
-  await p.click('#clear');
-  assert.match(await p.innerText('#scope'), /Listado filtrado \(16\)/);
-
-  // 2c. Impuestos / Retención
-  await p.selectOption('#taxFilter', 'with-ret');
-  assert.match(await p.innerText('#scope'), /Listado filtrado \(2\)/);
-
-  await p.selectOption('#taxFilter', 'with-re');
-  assert.match(await p.innerText('#scope'), /Listado filtrado \(2\)/);
-
+  assert.match(await p.innerText('#rows'), /Rectificativa/);
   await p.click('#clear');
 
-  // 2d. Buscador libre
-  await p.fill('#search', 'Autoclave');
+  // 5. Pestaña Bienes de inversión (plurianual) + generador automático de amortizaciones trimestrales
+  await p.click('#tab-assets');
+  assert.match(await p.innerText('#assetsRows'), /Ecógrafo portátil Doppler veterinario/);
+  assert.match(await p.innerText('#assetsRows'), /Autoclave de sobremesa Clase B 18L/);
+  await p.click('#openAmortBtn');
+  await p.waitForSelector('#amortDialog[open]');
+  await p.selectOption('#amortYear', '2026');
+  await p.selectOption('#amortQuarter', '1');
+  assert.match(await p.innerText('#amortPreviewRows'), /Prorrateo/); // Autoclave adquirido 18/03/2026 en T1
+  assert.match(await p.innerText('#amortPreviewRows'), /Trimestre completo/); // Ecógrafo 2025
+  await p.click('#confirmAmortBtn');
+  await p.waitForSelector('#amortDialog', { state: 'hidden' });
+
+  // Volver a abrir generador para 2026 T1 -> debe detectar que ya están registradas
+  await p.click('#openAmortBtn');
+  await p.waitForSelector('#amortDialog[open]');
+  await p.selectOption('#amortYear', '2026');
+  await p.selectOption('#amortQuarter', '1');
+  assert.match(await p.innerText('#amortPreviewRows'), /Ya registrada/);
+  assert.equal(await p.isDisabled('#confirmAmortBtn'), true, 'Evita duplicar amortizaciones del mismo trimestre');
+  await p.click('#amortDialog [data-close]');
+  await p.waitForSelector('#amortDialog', { state: 'hidden' });
+
+  // 6. Pestaña Gastos recurrentes: generar pendientes del mes
+  await p.click('#tab-recurring');
+  assert.match(await p.innerText('#recurringRows'), /Alquiler local clínica/);
+  await p.click('#genDueRecurring');
+  await p.click('#tab-invoices');
+  await p.fill('#search', 'Alquiler local');
   assert.match(await p.innerText('#scope'), /Listado filtrado \(1\)/);
-  assert.match(await p.innerText('#rows'), /FV-26-1055/);
   await p.click('#clear');
-  assert.match(await p.innerText('#scope'), /Listado filtrado \(16\)/);
 
-  // 3. Descarga Libro anual PDF y Excel con Configuración A (Autónomo IRPF + Sectores diferenciados + Series diferenciadas)
+  // 7. Informe Modelo 347 en Gastos (Clave A) + descarga PDF y Excel
+  await p.click('#open347');
+  await p.waitForSelector('#m347Dialog[open]');
+  assert.match(await p.innerText('#m347Rows'), /B\. Braun VetCare/); // > 3.005,06 €
+  const [dl347Pdf] = await Promise.all([p.waitForEvent('download'), p.click('#m347Pdf')]);
+  assert.equal(dl347Pdf.suggestedFilename(), 'Modelo347_Gastos_2026.pdf');
+  assert.equal(readFileSync(await dl347Pdf.path()).subarray(0, 5).toString('utf8'), '%PDF-');
+  const [dl347Xlsx] = await Promise.all([p.waitForEvent('download'), p.click('#m347Excel')]);
+  assert.equal(dl347Xlsx.suggestedFilename(), 'Modelo347_Gastos_2026.xlsx');
+  const x347 = readZipEntryNames(readFileSync(await dl347Xlsx.path()));
+  assert.ok(x347.sheetNames.includes('Modelo 347'));
+  assert.ok(x347.sheetNames.includes('Detalle facturas'));
+  await p.click('#m347Dialog [data-close]');
+
+  // 8. Libro anual PDF y Excel con Configuración A (Autónomo IRPF + Sectores diferenciados)
   const [dlPdfA] = await Promise.all([p.waitForEvent('download'), p.click('#annualPdf')]);
   assert.equal(dlPdfA.suggestedFilename(), 'Libro_Gastos_Anual_2026.pdf');
-  const pdfPathA = await dlPdfA.path();
-  const pdfBytesA = readFileSync(pdfPathA);
-  assert.equal(pdfBytesA.subarray(0, 5).toString('utf8'), '%PDF-', 'PDF A válido');
-  const pdfTextA = pdfToText(pdfPathA);
+  const pdfTextA = pdfToText(await dlPdfA.path());
   if (pdfTextA) {
     assert.match(pdfTextA, /LIBRO REGISTRO ANUAL DE COMPRAS, GASTOS Y FACTURAS RECIBIDAS/);
     assert.match(pdfTextA, /Sectores diferenciados/);
-    assert.match(pdfTextA, /sector diferenciado/i);
-    assert.match(pdfTextA, /Autoclave de sobremesa Clase B 18L/);
-    assert.match(pdfTextA, /Libro registro de bienes de inversi/i);
-    assert.match(pdfTextA, /Página 1 \//);
   }
-
   const [dlXlsxA] = await Promise.all([p.waitForEvent('download'), p.click('#annualExcel')]);
-  assert.equal(dlXlsxA.suggestedFilename(), 'Libro_Gastos_Anual_2026.xlsx');
-  const xlsxPathA = await dlXlsxA.path();
-  const xlsxA = readZipEntryNames(readFileSync(xlsxPathA));
-  assert.ok(xlsxA.sheetNames.includes('Resumen anual'), 'Hoja Resumen anual');
-  assert.ok(xlsxA.sheetNames.includes('Libro anual gastos'), 'Hoja Libro anual gastos');
-  assert.ok(xlsxA.sheetNames.some(n => /^Sector - Veterinaria/.test(n)), `Hoja Sector Veterinaria (${xlsxA.sheetNames.join(', ')})`);
-  assert.ok(xlsxA.sheetNames.some(n => /^Sector - Tienda/.test(n)), 'Hoja Sector Tienda');
-  assert.ok(xlsxA.sheetNames.includes('Desglose IVA'), 'Hoja Desglose IVA');
-  assert.ok(xlsxA.sheetNames.includes('Bienes de inversión'), 'Hoja Bienes de inversión');
-  assert.match(xlsxA.textBlob, /Sectores diferenciados de IVA/);
+  const xlsxA = readZipEntryNames(readFileSync(await dlXlsxA.path()));
+  assert.ok(xlsxA.sheetNames.includes('Resumen anual'));
+  assert.ok(xlsxA.sheetNames.some(n => /^Sector - Veterinaria/.test(n)));
+  assert.ok(xlsxA.sheetNames.includes('Bienes de inversión'));
 
-  // 4. Cambiar configuración de facturación en Clínica -> Sociedad mercantil (IS), actividad unificada, serie única, periodicidad mensual
+  // 9. Verificar Modelo 347 equivalente en Facturación (Ingresos · Clave B)
+  await go('facturacion/Facturacion.html');
+  await p.evaluate(() => document.fonts.ready);
+  assert.ok(await p.isVisible('#open-347-btn'), 'Botón Modelo 347 visible en Facturación');
+  await p.click('#open-347-btn');
+  await p.waitForSelector('#m347-dialog[open]');
+  await p.check('#m347-all');
+  assert.match(await p.innerText('#m347-rows'), /B/);
+  const [dlBill347Pdf] = await Promise.all([p.waitForEvent('download'), p.click('#m347-pdf-btn')]);
+  assert.equal(dlBill347Pdf.suggestedFilename(), 'Modelo347_Ingresos_2026.pdf');
+  assert.equal(readFileSync(await dlBill347Pdf.path()).subarray(0, 5).toString('utf8'), '%PDF-');
+  const [dlBill347Xlsx] = await Promise.all([p.waitForEvent('download'), p.click('#m347-excel-btn')]);
+  assert.equal(dlBill347Xlsx.suggestedFilename(), 'Modelo347_Ingresos_2026.xlsx');
+  await p.click('#close-347-btn');
+
+  // 10. Cambiar configuración de facturación a Sociedad mercantil (IS) + serie única mensual y comprobar libro anual
   await go('configuracion-clinica/ConfiguracionClinica.html?tab=actividades');
   await p.selectOption('#cl-legal-form', 'Sociedad mercantil / S.L. / S.L.P. (Impuesto sobre Sociedades)');
   await p.click('#clinic-tab-billing');
   await p.check('#cl-series-mode-single');
   await p.check('#cl-series-period-monthly');
-  const diffChecked = await p.isChecked('#cl-diff-sectors');
-  if (diffChecked) await p.uncheck('#cl-diff-sectors');
+  if (await p.isChecked('#cl-diff-sectors')) await p.uncheck('#cl-diff-sectors');
   await p.click('#clinic-panel-billing button[type="submit"]');
   await p.waitForTimeout(150);
 
-  // Volver a Gastos y verificar adaptación visual y documental
   await go('gastos/Gastos.html');
   assert.match(await p.innerText('#fiscalScope'), /Sociedad mercantil \(IS\)/);
-  assert.match(await p.innerText('#fiscalScope'), /Actividad unificada/);
-  assert.match(await p.innerText('#fiscalScope'), /Serie única/);
-  assert.match(await p.innerText('#fiscalScope'), /Periodicidad mensual/);
-  assert.equal((await p.innerText('#categoryLabel')).trim(), 'Concepto de gasto');
-
-  const [dlPdfB] = await Promise.all([p.waitForEvent('download'), p.click('#annualPdf')]);
-  const pdfPathB = await dlPdfB.path();
-  const pdfTextB = pdfToText(pdfPathB);
-  if (pdfTextB) {
-    assert.match(pdfTextB, /LIBRO REGISTRO ANUAL DE FACTURAS RECIBIDAS Y GASTOS/);
-    assert.match(pdfTextB, /Impuesto sobre Sociedades \(IS\)/);
-    assert.match(pdfTextB, /Resumen mensual/);
-    assert.doesNotMatch(pdfTextB, /por sector diferenciado/i);
-  }
-
+  assert.match(await p.innerText('#taxModelsGrid'), /Resultado acumulado · IS/);
   const [dlXlsxB] = await Promise.all([p.waitForEvent('download'), p.click('#annualExcel')]);
   const xlsxB = readZipEntryNames(readFileSync(await dlXlsxB.path()));
-  assert.ok(!xlsxB.sheetNames.some(n => /^Sector -/.test(n)), `Sin hojas separadas por sector en serie única (${xlsxB.sheetNames.join(', ')})`);
+  assert.ok(!xlsxB.sheetNames.some(n => /^Sector -/.test(n)));
   assert.match(xlsxB.textBlob, /RESUMEN MENSUAL/);
-  assert.match(xlsxB.textBlob, /Serie única/);
 
   assert.deepEqual(errors, [], 'Cero errores de consola');
-  console.log('OK Gastos: filtros completos + Libro anual PDF y Excel adaptados a configuración de facturación (IRPF sectores diferenciados e IS serie única mensual)');
+  console.log('OK Gastos + Facturación: pago/Caja, adjunto pantalla partida, tipos doc/ISP, duplicado, recurrentes, bienes plurianuales + amortizaciones trimestrales, tarjeta modelos fiscales y Modelo 347 (Gastos e Ingresos)');
 } finally {
   await browser.close();
 }

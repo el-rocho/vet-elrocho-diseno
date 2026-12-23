@@ -3,7 +3,7 @@
     "id": "16590354596508879268",
     "title": "Gestión Clínica Veterinaria"
   },
-  "syncedAt": "2026-12-23T20:43:06.946Z",
+  "syncedAt": "2026-12-23T21:15:48.483Z",
   "screens": [
     {
       "index": 1,
@@ -28,9 +28,9 @@
       "title": "Facturación — VetElRocho",
       "id": "node_6304396508135639289",
       "file": "screens/facturacion/Facturacion.html",
-      "etag": "\"88d7522f0f29a78989bbc7ad0547767a13c220ebc88476e7767d19c58637e000\"",
-      "updateTime": "2026-12-23T16:06:30.577033Z",
-      "sizeBytes": 552884
+      "etag": "\"8ab71be97c69505d30d6baa2fa60a80b73ef2df00042ff0849d8fab453d8b4df\"",
+      "updateTime": "2026-12-23T21:15:42.638030Z",
+      "sizeBytes": 579798
     },
     {
       "index": 4,
@@ -214,9 +214,9 @@
       "index": 24,
       "id": "node_9059750379562214285",
       "file": "screens/gastos/Gastos.html",
-      "etag": "\"3663d79018c6c7966436470889c36d88a4cec2332b51828f6ade2eac7ed01c2f\"",
-      "updateTime": "2026-12-23T20:42:59.725653Z",
-      "sizeBytes": 466367
+      "etag": "\"05b69158ad3267f5939acd799a5a2bf23775717af586c36bbc29f9489fdd2677\"",
+      "updateTime": "2026-12-23T21:15:39.234141Z",
+      "sizeBytes": 554945
     },
     {
       "index": 25,

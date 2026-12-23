@@ -1,69 +1,338 @@
 import fs from 'node:fs';
 import { renderHead, renderSidebar, renderHeader, renderCoreRuntimeJs, renderPreviewModalHtml } from './common_v2.mjs';
 import { exportBook, exportAnnualExpensesBook } from './expenses_export.mjs';
+import { buildModel347Data, exportModel347 } from './model347_export.mjs';
 
 const html = `${renderHead('Almacén · Gastos').replace('</head>', '<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Cpath fill=%22%23005c55%22 d=%22M10 0h12v10h10v12H22v10H10V22H0V10h10z%22/%3E%3C/svg%3E"></head>')}
 <body class="bg-light-surface text-light-on-surface font-body antialiased">
 <style>
 @media(max-width:1190px){header .leading-tight:has(#header-user-name){display:none}header:has(#global-search-form){height:auto;min-height:56px;flex-wrap:wrap;padding-block:8px}header:has(#global-search-form)>div:last-child{flex-wrap:wrap;max-width:100%}}
 .exp{--action:#004F88;font-size:14px;font-variant-numeric:tabular-nums;--line:#dce3e5;--soft:#f5f8f9;--muted:#586970}
+.exp [hidden]{display:none!important}
 .exp .box,.exp dialog{background:white;border:1px solid var(--line);border-radius:10px;color:inherit}
-.exp .bar,.exp .actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.exp .bar{justify-content:space-between}
-.exp button{font-weight:600;cursor:pointer}.exp button:disabled{opacity:.45;cursor:default}.exp .btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:8px 13px;border:1px solid var(--line);background:white;border-radius:7px;font-size:13px}.exp .btn:hover:not(:disabled){filter:brightness(.96)}.exp .material-symbols-outlined{font-size:19px}
-.exp small,.exp label{display:block;color:var(--muted);font-size:12px}.exp label{font-weight:600;min-width:0}.exp select,.exp input:not([type=checkbox]){width:100%;margin-top:5px;border:1px solid #ccd6d9;border-radius:6px;padding:7px 10px;font-size:14px;color:#21353b;font-weight:400;height:37px}.exp select{padding-right:30px;text-overflow:ellipsis}
+.exp .bar,.exp .actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.exp .bar{justify-content:space-between}
+.exp button{font-weight:600;cursor:pointer}.exp button:disabled{opacity:.45;cursor:default}.exp .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:7px 12px;border:1px solid var(--line);background:white;border-radius:7px;font-size:13px}.exp .btn:hover:not(:disabled){filter:brightness(.96)}.exp .material-symbols-outlined{font-size:18px}
+.exp small,.exp label{display:block;color:var(--muted);font-size:12px}.exp label{font-weight:600;min-width:0}.exp select,.exp input:not([type=checkbox]){width:100%;margin-top:4px;border:1px solid #ccd6d9;border-radius:6px;padding:6px 9px;font-size:13.5px;color:#21353b;font-weight:400;height:36px}.exp select{padding-right:28px;text-overflow:ellipsis}
 .exp .filters{display:grid;gap:10px;padding:14px 16px;border-bottom:1px solid var(--line);background:#fbfdfe}
-.exp .filter-row-1{display:grid;grid-template-columns:94px 128px 136px minmax(185px,1.15fr) minmax(210px,1.35fr);align-items:end;gap:10px}
-.exp .filter-row-2{display:grid;grid-template-columns:minmax(200px,1.35fr) minmax(170px,1.1fr) minmax(180px,1.05fr) minmax(175px,1fr) auto;align-items:end;gap:10px}
+.exp .filter-row-1{display:grid;grid-template-columns:90px 126px 134px minmax(175px,1.1fr) minmax(200px,1.35fr);align-items:end;gap:10px}
+.exp .filter-row-2{display:grid;grid-template-columns:minmax(180px,1.3fr) minmax(150px,1fr) minmax(160px,1fr) minmax(155px,.95fr) minmax(140px,.85fr) auto;align-items:end;gap:10px}
 .exp .table-wrap{overflow-x:auto;max-inline-size:100%}
-.exp article{padding:15px 19px}.exp article strong{font-size:25px;letter-spacing:-.6px}.exp article footer{border-top:1px solid var(--line);margin-top:10px;padding-top:9px;font-size:13px}.exp article p{margin-top:4px;color:var(--muted);font-size:13px}
-.exp table{width:100%;font-size:13px;border-collapse:collapse}.exp th,.exp td{padding:7px 9px;border-top:1px solid var(--line);text-align:left;overflow-wrap:anywhere}.exp th{background:var(--soft);font-size:12px;color:var(--muted);position:sticky;inset-block-start:0;z-index:1}.exp :is(td,th):nth-last-child(-n+5){text-align:right;white-space:nowrap}.exp tbody tr:hover,.exp tr:has(:checked){background:#EEF6FF}.exp input[type=checkbox]{border-radius:4px;cursor:pointer}.exp dialog{margin:auto;padding:24px;width:min(94vw,800px)}.exp dialog::backdrop{background:#152c3966}.exp dialog label{margin-bottom:14px}.exp .strip{background:var(--soft);border-block:1px solid var(--line);padding:10px 16px}.exp .primary{background:var(--action,#005F9E);color:white;border-color:transparent}
+.exp article{padding:14px 18px}.exp article strong{font-size:23px;letter-spacing:-.5px}.exp article footer{border-top:1px solid var(--line);margin-top:9px;padding-top:8px;font-size:12.5px}.exp article p{margin-top:4px;color:var(--muted);font-size:12.5px}
+.exp table{width:100%;font-size:13px;border-collapse:collapse}.exp th,.exp td{padding:7px 9px;border-top:1px solid var(--line);text-align:left;overflow-wrap:anywhere}.exp th{background:var(--soft);font-size:12px;color:var(--muted);position:sticky;inset-block-start:0;z-index:1}.exp .num{text-align:right;white-space:nowrap}.exp tbody tr:hover,.exp tr:has(:checked){background:#EEF6FF}.exp input[type=checkbox]{border-radius:4px;cursor:pointer}.exp dialog{margin:auto;padding:22px;width:min(94vw,840px);max-height:94dvh;overflow:auto}.exp dialog::backdrop{background:#152c3966}.exp dialog label{margin-bottom:12px}.exp .strip{background:var(--soft);border-block:1px solid var(--line);padding:10px 16px}.exp .primary{background:var(--action,#005F9E);color:white;border-color:transparent}
 .exp .fiscal-pill{display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:999px;background:#edf4fa;color:#174e88;font-size:12px;font-weight:500}
-.exp .asset-badge{display:inline-flex;align-items:center;gap:3px;padding:1px 6px;border-radius:4px;background:#e8f2fc;color:#004F88;font-size:11px;font-weight:600;margin-top:2px}
-.exp .asset-badge.off{background:#f1f5f9;color:#475569}
-@media(max-width:1190px){.exp .filter-row-1,.exp .filter-row-2{grid-template-columns:repeat(3,minmax(0,1fr))}.exp article{padding:12px}.exp td,.exp th{padding:7px 6px}}
+.exp .pill{display:inline-flex;align-items:center;gap:3px;padding:1px 6px;border-radius:4px;font-size:11px;font-weight:600;white-space:nowrap}
+.exp .pill-blue{background:#e8f2fc;color:#004F88}
+.exp .pill-green{background:#e6f6ee;color:#156943}
+.exp .pill-amber{background:#fef3c7;color:#92400e}
+.exp .pill-red{background:#fee2e2;color:#991b1b}
+.exp .pill-slate{background:#f1f5f9;color:#475569}
+.exp .pill-purple{background:#f3e8ff;color:#6b21a8}
+.exp .row-acts{display:flex;align-items:center;justify-content:flex-end;gap:4px}
+.exp .icon-btn{width:28px;height:28px;border-radius:6px;border:1px solid var(--line);background:white;display:inline-flex;align-items:center;justify-content:center;color:#475569}
+.exp .icon-btn:hover{background:#f1f5f9;color:#004F88}.exp .icon-btn.danger{color:#b91c1c}.exp .icon-btn.danger:hover{background:#fef2f2}
+.exp .icon-btn .material-symbols-outlined{font-size:16px}
+.exp .tax-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.exp .tax-card{border:1px solid var(--line);border-radius:8px;padding:12px 14px;background:#fafcfe}
+.exp .prog{height:6px;border-radius:99px;background:#e2e8f0;overflow:hidden;margin-top:4px}.exp .prog>span{display:block;height:100%;background:#004F88;border-radius:99px}
+@media(max-width:1240px){.exp .filter-row-1,.exp .filter-row-2{grid-template-columns:repeat(3,minmax(0,1fr))}.exp .tax-grid{grid-template-columns:1fr}}
 @media(max-width:950px){.exp .filter-row-1,.exp .filter-row-2{grid-template-columns:repeat(2,minmax(0,1fr))}.exp thead{display:none}.exp tr{display:flex;flex-wrap:wrap;align-items:center;border-top:1px solid var(--line)}.exp td{border:0}.exp td[data-label]:before{content:attr(data-label)' ';color:var(--muted)}}
 @media print{body:has(#preview-modal:not([hidden])) > .min-h-screen{display:none!important}#preview-modal:not([hidden]){position:static!important;display:block!important;background:white!important;padding:0!important}#preview-modal *{max-height:none!important;overflow:visible!important;box-shadow:none!important}#preview-modal button{display:none!important}}
-#entry{width:min(96vw,1080px);max-height:94vh}
-#lineGrid{max-height:29vh;overflow:auto;padding:0 3px 3px;margin-top:8px;container-type:inline-size}
+#entry{width:min(96vw,1080px);max-height:94dvh;padding:20px}
+#entry.split-open{width:min(98vw,1520px);padding:16px}
+#entryShell{display:grid;grid-template-columns:1fr;gap:16px}
+#entry.split-open #entryShell{grid-template-columns:minmax(360px,43%) minmax(0,1fr);align-items:start}
+#docPreviewPane{border:1px solid var(--line);border-radius:8px;background:#f8fafc;display:flex;flex-direction:column;height:78dvh;position:sticky;top:0;overflow:hidden}
+#docPreviewBody{flex:1;overflow:auto;display:flex;align-items:center;justify-content:center;padding:8px;background:#e9eef4}
+#docPreviewBody iframe{width:100%;height:100%;border:0;background:white;border-radius:4px}
+#docPreviewBody img{max-width:100%;max-height:100%;object-fit:contain;border-radius:4px;box-shadow:0 2px 10px #00000018}
+@media(max-width:1050px){#entry.split-open #entryShell{grid-template-columns:1fr}#docPreviewPane{height:44dvh;position:static}}
+#lineGrid{max-height:26vh;overflow:auto;padding:0 3px 3px;margin-top:8px;container-type:inline-size}
 #invoice :is(.line,.lineHead){display:grid;grid-template-columns:minmax(0,2.4fr) .76fr 1.15fr 1.15fr .85fr 1fr 1.08fr 28px;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--line)}
 #invoice .lineHead{position:sticky;top:0;background:white;z-index:1;font-size:12px;color:var(--muted);font-weight:600;line-height:1.2}
 #invoice .lineHead span:is(:nth-child(2),:nth-child(3),:nth-child(4),:nth-child(7)){text-align:right}
 #invoice .line>*{min-width:0;margin:0}#invoice .line output{overflow-wrap:anywhere}
 @container (max-width:820px){#invoice :is(.line,.lineHead){gap:5px;grid-template-columns:minmax(0,1.8fr) .75fr 1fr 1fr 68px 76px 1.12fr 28px}#invoice .line select{padding:4px 18px 4px 4px;background-position:right 1px center;background-size:16px}#invoice .line :is(input,select,output){font-size:12px;padding-inline-start:3px}#invoice .lineHead{font-size:11px}}
 @container (max-width:570px){#invoice :is(.line,.lineHead){min-width:565px}}
-#invoice .line output{line-height:37px;text-align:right;font-weight:600}#invoice .line button:disabled{visibility:hidden}#invoice .line select:disabled{background-color:var(--soft);color:var(--muted)}#amount{display:flex;gap:18px;align-items:center;justify-content:flex-end;flex-wrap:wrap}#amount b{display:block}#rows tr:has(input){cursor:pointer}.exp td:last-child button{margin-left:auto}.exp .trash .material-symbols-outlined{font-size:16px}
-@media(max-width:1050px){.exp td,.exp th{padding:6px}}
-#invoice label:has(>#off){display:flex;align-items:center;height:37px}#invoice label{margin-bottom:0}#invoice .line input.amount-source{border-color:#004F88;background:#EEF6FF}#invoice [hidden]{display:none!important}#invoice fieldset{min-width:0}#invoice .line input[type=number]{appearance:textfield}#invoice .line input::-webkit-inner-spin-button{appearance:none}#invoice .line input{padding-inline:7px}#invoice .line input[type=number]{text-align:right}#invoice input[type=checkbox]{margin-right:6px;border-radius:4px}#invoice .foot{position:sticky;bottom:-24px;background:white;padding:14px 0 20px;z-index:1}#invoice #assetFields{border:1px solid var(--line);border-radius:8px;padding:12px}
+#invoice .line output{line-height:36px;text-align:right;font-weight:600}#invoice .line button:disabled{visibility:hidden}#invoice .line select:disabled{background-color:var(--soft);color:var(--muted)}#amount{display:flex;gap:16px;align-items:center;justify-content:flex-end;flex-wrap:wrap}#amount b{display:block}#rows tr:has(input){cursor:pointer}
+#invoice label:has(>#off){display:flex;align-items:center;height:36px}#invoice label{margin-bottom:0}#invoice .line input.amount-source{border-color:#004F88;background:#EEF6FF}#invoice fieldset{min-width:0}#invoice .line input[type=number]{appearance:textfield}#invoice .line input::-webkit-inner-spin-button{appearance:none}#invoice .line input{padding-inline:7px}#invoice .line input[type=number]{text-align:right}#invoice input[type=checkbox]{margin-right:6px;border-radius:4px}#invoice .foot{position:sticky;bottom:-20px;background:white;padding:12px 0 16px;z-index:1;border-top:1px solid var(--line);margin-top:12px}#invoice #assetFields{border:1px solid var(--line);border-radius:8px;padding:12px}
+#m347Dialog,#amortDialog{width:min(96vw,1060px)}
+#recDialog{width:min(94vw,720px)}
 </style>
 <div class="min-h-screen flex">${renderSidebar('gastos')}<div class="flex-1 min-w-0 flex flex-col">${renderHeader()}
-<main class="exp p-page-margin space-y-5">
-<header class="bar"><div><h1 class="font-headline text-headline-lg">Almacén · Gastos</h1><small>Resumen de la clínica · Comparativa de ingresos y gastos sin IVA</small><div id="fiscalScope" class="flex flex-wrap items-center gap-2 mt-1.5"></div></div>
-<div class="actions"><button class="btn text-light-primary" id="annualPdf" title="Descargar el libro de gastos anual en PDF según la configuración de facturación"><span class="material-symbols-outlined">menu_book</span><span id="annualPdfLabel">Libro anual PDF</span></button><button class="btn text-light-primary" id="annualExcel" title="Descargar el libro de gastos anual en hoja de cálculo (.xlsx) según la configuración de facturación"><span class="material-symbols-outlined">table_view</span><span id="annualExcelLabel">Libro anual Excel</span></button><button class="btn text-light-primary" id="dossier"><span class="material-symbols-outlined">folder_zip</span>Dossier trimestral</button><button class="btn primary" id="add"><span class="material-symbols-outlined">add</span>Registrar factura</button></div></header>
-<section id="overview" class="grid lg:grid-cols-3 gap-4"></section>
-<section class="box overflow-hidden"><div class="bar px-4 pt-4 pb-3"><h2 class="font-headline text-title-md">Facturas de gasto</h2><div class="actions"><small id="scope"></small><button class="btn" id="pdf"><span class="material-symbols-outlined">print</span>Imprimir PDF</button><button class="btn" id="excel"><span class="material-symbols-outlined">download</span>Descargar Excel</button></div></div>
-<div class="filters" id="filters">
-<div class="filter-row-1"><label>Año fiscal<select id="year"></select></label><label>Trimestre fiscal<select id="quarter"></select></label><label>Mes de factura<select id="month"></select></label><label>Actividad económica<select id="activityFilter"></select></label><label>Buscar<input type="search" id="search" placeholder="N.º factura, proveedor, concepto o bien…"></label></div>
-<div class="filter-row-2"><label><span id="categoryLabel">Concepto IRPF</span><select id="category"></select></label><label>Proveedor<select id="vendor"></select></label><label>Bien de inversión<select id="assetFilter"></select></label><label>Impuestos / Retención<select id="taxFilter"></select></label><button type="button" id="clear" class="text-light-primary h-9 px-2 whitespace-nowrap">Limpiar filtros</button></div>
+<main class="exp p-page-margin space-y-4">
+<header class="space-y-3">
+  <div class="bar">
+    <div>
+      <h1 class="font-headline text-headline-lg">Almacén · Gastos</h1>
+      <div id="fiscalScope" class="flex flex-wrap items-center gap-2 mt-1"></div>
+    </div>
+    <div class="actions">
+      <button class="btn text-light-primary" id="annualPdf" title="Descargar libro de gastos anual en PDF según la configuración de facturación"><span class="material-symbols-outlined">menu_book</span><span id="annualPdfLabel">Libro anual PDF</span></button>
+      <button class="btn text-light-primary" id="annualExcel" title="Descargar libro de gastos anual en Excel (.xlsx) según la configuración de facturación"><span class="material-symbols-outlined">table_view</span><span id="annualExcelLabel">Libro anual Excel</span></button>
+      <button class="btn text-light-primary" id="open347" title="Informe Modelo 347 de compras y gastos (Clave A · > 3.005,06 €)"><span class="material-symbols-outlined">summarize</span>Modelo 347</button>
+      <button class="btn text-light-primary" id="dossier"><span class="material-symbols-outlined">folder_zip</span>Dossier trimestral</button>
+      <button class="btn primary" id="add"><span class="material-symbols-outlined">add</span>Registrar factura</button>
+    </div>
+  </div>
+
+  <!-- Pestañas superiores unificadas -->
+  <div class="flex flex-wrap items-center justify-between gap-3 border-b border-light-outline-variant">
+    <div role="tablist" aria-label="Secciones de gastos" class="flex flex-wrap items-center gap-5">
+      <button type="button" role="tab" id="tab-invoices" data-gtab="invoices" aria-selected="true" class="gtab-btn pb-2.5 border-b-2 border-light-primary text-light-primary font-headline text-title-md inline-flex items-center gap-1.5">
+        <span class="material-symbols-outlined">receipt_long</span><span>Facturas de gasto</span>
+        <span id="tab-count-invoices" class="px-1.5 py-0.5 rounded-sm bg-light-secondary-container text-light-on-secondary-container font-mono text-label-sm">0</span>
+      </button>
+      <button type="button" role="tab" id="tab-assets" data-gtab="assets" aria-selected="false" class="gtab-btn pb-2.5 border-b-2 border-transparent text-light-on-surface-variant hover:text-light-on-surface font-headline text-title-md inline-flex items-center gap-1.5">
+        <span class="material-symbols-outlined">precision_manufacturing</span><span>Bienes de inversión</span>
+        <span id="tab-count-assets" class="px-1.5 py-0.5 rounded-sm bg-light-surface-container text-light-on-surface-variant font-mono text-label-sm">0</span>
+      </button>
+      <button type="button" role="tab" id="tab-recurring" data-gtab="recurring" aria-selected="false" class="gtab-btn pb-2.5 border-b-2 border-transparent text-light-on-surface-variant hover:text-light-on-surface font-headline text-title-md inline-flex items-center gap-1.5">
+        <span class="material-symbols-outlined">event_repeat</span><span>Gastos recurrentes</span>
+        <span id="tab-count-recurring" class="px-1.5 py-0.5 rounded-sm bg-light-surface-container text-light-on-surface-variant font-mono text-label-sm">0</span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<!-- ================= PESTAÑA 1: FACTURAS DE GASTO ================= -->
+<div id="panel-invoices" role="tabpanel" aria-labelledby="tab-invoices" class="space-y-4">
+  <section id="overview" class="grid lg:grid-cols-3 gap-4"></section>
+
+  <!-- Tarjeta resumen de bases y cuotas para modelos fiscales -->
+  <section id="taxModelsCard" class="box p-4 space-y-3" aria-label="Resumen de bases y cuotas para modelos fiscales">
+    <div class="bar">
+      <div>
+        <h2 class="font-headline text-title-md text-light-on-surface flex items-center gap-1.5"><span class="material-symbols-outlined text-light-primary">calculate</span>Resumen de bases y cuotas para modelos fiscales</h2>
+        <small id="taxModelsSubtitle">Cálculo orientativo según la configuración fiscal de la clínica.</small>
+      </div>
+      <div class="actions">
+        <label class="flex items-center gap-2 text-xs font-semibold m-0">Periodo de revisión
+          <select id="taxModelsPeriod" style="width:auto;margin:0;height:32px;font-size:12.5px"></select>
+        </label>
+        <button type="button" class="btn" id="toggleTaxModels" aria-expanded="true" style="padding:5px 10px;font-size:12px">Ocultar</button>
+      </div>
+    </div>
+    <div id="taxModelsBody" class="space-y-2">
+      <div id="taxModelsGrid" class="tax-grid"></div>
+      <small>Importes orientativos para revisión con asesoría fiscal. El Modelo 130 muestra el acumulado desde el 1 de enero hasta el trimestre seleccionado.</small>
+    </div>
+  </section>
+
+  <section class="box overflow-hidden">
+    <div class="bar px-4 pt-4 pb-3"><h2 class="font-headline text-title-md">Facturas de gasto</h2><div class="actions"><small id="scope"></small><button class="btn" id="pdf"><span class="material-symbols-outlined">print</span>Imprimir PDF</button><button class="btn" id="excel"><span class="material-symbols-outlined">download</span>Descargar Excel</button></div></div>
+    <div class="filters" id="filters">
+      <div class="filter-row-1"><label>Año fiscal<select id="year"></select></label><label>Trimestre fiscal<select id="quarter"></select></label><label>Mes de factura<select id="month"></select></label><label>Actividad económica<select id="activityFilter"></select></label><label>Buscar<input type="search" id="search" placeholder="N.º factura, proveedor, concepto o bien…"></label></div>
+      <div class="filter-row-2"><label><span id="categoryLabel">Concepto IRPF</span><select id="category"></select></label><label>Proveedor<select id="vendor"></select></label><label>Bien de inversión<select id="assetFilter"></select></label><label>Impuestos / Retención<select id="taxFilter"></select></label><label>Estado de pago<select id="payFilter"></select></label><button type="button" id="clear" class="text-light-primary h-9 px-2 whitespace-nowrap">Limpiar filtros</button></div>
+    </div>
+    <div class="table-wrap" tabindex="0" role="region" aria-label="Listado de facturas de gasto"><table><thead><tr><th><input class="text-light-primary" type="checkbox" id="all" aria-label="Seleccionar todas las facturas filtradas"></th><th>Fecha / Fiscal</th><th>N.º factura</th><th>Proveedor</th><th id="conceptColHead">Concepto IRPF</th><th>Pago</th><th class="num">Base</th><th class="num">IVA</th><th class="num">Retención</th><th class="num">Total a pagar</th><th class="num" aria-label="Acciones"></th></tr></thead><tbody id="rows"></tbody></table></div>
+    <div id="subtotal" class="bar strip"></div><footer class="bar p-3"><small id="range"></small><div class="actions"><button class="btn" id="prev">Anterior</button><span id="page"></span><button class="btn" id="next">Siguiente</button></div></footer>
+  </section>
 </div>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Listado de facturas de gasto"><table><thead><tr><th><input class="text-light-primary" type="checkbox" id="all" aria-label="Seleccionar todas las facturas filtradas"></th><th>Fecha / Fiscal</th><th>N.º factura</th><th>Proveedor</th><th id="conceptColHead">Concepto IRPF</th><th>Base</th><th>IVA</th><th>Retención</th><th>Total a pagar</th><th aria-label="Acciones"></th></tr></thead><tbody id="rows"></tbody></table></div>
-<div id="subtotal" class="bar strip"></div><footer class="bar p-3"><small id="range"></small><div class="actions"><button class="btn" id="prev">Anterior</button><span id="page"></span><button class="btn" id="next">Siguiente</button></div></footer></section>
-<dialog id="entry" aria-labelledby="entryTitle"><form id="invoice"><h2 id="entryTitle" class="font-headline text-title-md mb-5"></h2><div class="grid md:grid-cols-[minmax(0,1fr)_380px] gap-5"><div class="grid grid-cols-2 gap-3"><label class="col-span-2">Proveedor<input required list="names" id="supplier" placeholder="Elegir o escribir proveedor" maxlength="85"><datalist id="names"></datalist></label><label>N.º de factura<input required maxlength="32" id="number"></label><label>Fecha de factura<input type="date" required id="date" min="2000-01-01" max="2099-12-31"></label><label>Año fiscal<input id="fy" type="number" min="2000" max="2099" required></label><label>Trimestre fiscal<select id="fq" required></select></label></div>
-<div class="rounded-lg bg-light-surface-container-low p-4"><label>Actividad económica<select id="activity" required></select></label><label class="mt-3"><span id="conceptFormLabel">Concepto IRPF</span><select id="concept" required></select></label><small id="regime" class="mt-3"></small></div></div>
-<div class="bar mt-4"><h3 class="font-semibold">Líneas de factura</h3><button type="button" class="btn text-light-primary" id="newLine"><span class="material-symbols-outlined">add</span>Añadir línea</button></div>
-<div id="lineGrid"><div class="lineHead" aria-hidden="true"><span>Descripción</span><span>Cant.</span><span>Bruto sin IVA (€)</span><span>PVP con IVA (€)</span><span>IVA</span><span>Recargo</span><span>Total (€)</span><span></span></div><div id="lines"></div></div><small class="my-2 whitespace-pre-wrap">Importes por unidad  ·  Utiliza Bruto (sin IVA) o PVP (con IVA)  ·  Si modificas el IVA se recalcula con el importe resaltado  ·  RE se suma aparte.</small>
-<div class="bar strip mt-4 rounded"><label style="width:155px;margin:0">Retención IRPF (€)<input type="number" step="0.01" min="0" id="ret" required value="0"></label><div id="amount" aria-live="polite"></div></div>
-<label class="my-3 py-3"><input type="checkbox" id="asset" class="text-light-primary"><span class="text-sm text-light-on-surface">Bien de inversión</span></label>
-<fieldset id="assetFields" hidden disabled class="bg-light-surface-container-low grid grid-cols-2 md:grid-cols-6 gap-3">
-<label class="col-span-2">Descripción del bien<input id="assetDesc" maxlength="160" required pattern=".*\\S.*"></label><label>% Amortización<input id="amort" type="number" min="0" max="100" step="0.01" required></label><label>Años regularización<input id="yearsRE" type="number" min="0" max="999" required></label><label class="col-span-2">Tipo de bien<select id="assetType" required></select></label>
-<div class="col-span-2 md:col-span-3 flex items-end gap-3"><label class="flex items-center h-9 shrink-0"><input id="off" type="checkbox" class="text-light-primary">Baja</label><label>Fecha de baja<input type="date" id="offDate" disabled required></label></div><label class="col-span-2 md:col-span-3">Observaciones<input id="notes" maxlength="500"></label></fieldset>
-<p id="err" role="alert" class="text-red-700"></p><div class="actions foot justify-end"><button type="button" class="btn" data-close>Cancelar</button><button class="btn primary">Guardar factura</button></div></form></dialog>
-<dialog id="remove" style="max-width:440px" aria-labelledby="removeTitle"><h2 id="removeTitle" class="font-headline text-title-md">¿Eliminar factura de gasto?</h2><p id="removeInfo" class="my-4 break-words"></p><small>Se eliminarán todas sus líneas. Esta acción no se puede deshacer.</small><div class="actions mt-5 justify-end"><button data-close autofocus class="btn">Cancelar</button><button class="btn text-status-cancelled-fg" id="confirmRemove">Eliminar factura</button></div></dialog>
+
+<!-- ================= PESTAÑA 2: BIENES DE INVERSIÓN (PLURIANUAL + AMORTIZACIONES) ================= -->
+<div id="panel-assets" role="tabpanel" aria-labelledby="tab-assets" hidden class="space-y-4">
+  <section id="assetsOverview" class="grid sm:grid-cols-2 lg:grid-cols-4 gap-4"></section>
+  <section class="box overflow-hidden">
+    <div class="bar px-4 pt-4 pb-3 border-b border-light-outline-variant">
+      <div>
+        <h2 class="font-headline text-title-md">Registro plurianual de bienes de inversión</h2>
+        <small>Incluye bienes de todos los ejercicios para seguimiento de amortizaciones y regularización de IVA.</small>
+      </div>
+      <div class="actions">
+        <button type="button" class="btn primary" id="openAmortBtn"><span class="material-symbols-outlined">auto_mode</span>Generar amortizaciones trimestrales</button>
+      </div>
+    </div>
+    <div class="filters" style="grid-template-columns:repeat(3,minmax(160px,1fr)) auto;align-items:end">
+      <label>Estado del bien<select id="assetStateFilter"><option value="all">Todos</option><option value="active">Activos (sin baja)</option><option value="pending">Con valor pendiente</option><option value="reg">En periodo de regularización IVA</option><option value="amortized">Amortizados 100 %</option><option value="off">Dados de baja</option></select></label>
+      <label>Actividad económica<select id="assetActFilter"></select></label>
+      <label>Tipo de bien<select id="assetKindFilter"></select></label>
+      <button type="button" id="addAssetInvoice" class="btn text-light-primary h-9"><span class="material-symbols-outlined">add</span>Registrar nuevo bien</button>
+    </div>
+    <div class="table-wrap" tabindex="0" role="region" aria-label="Registro de bienes de inversión">
+      <table><thead><tr><th>Bien y adquisición</th><th>Actividad</th><th>Tipo</th><th class="num">Base adq.</th><th class="num">% / Cuota anual</th><th class="num">Cuota trim.</th><th>Amortización acumulada</th><th class="num">Valor neto</th><th>Regularización IVA</th><th class="num">Acciones</th></tr></thead><tbody id="assetsRows"></tbody></table>
+    </div>
+  </section>
+</div>
+
+<!-- ================= PESTAÑA 3: GASTOS RECURRENTES ================= -->
+<div id="panel-recurring" role="tabpanel" aria-labelledby="tab-recurring" hidden class="space-y-4">
+  <section class="box overflow-hidden">
+    <div class="bar px-4 pt-4 pb-3 border-b border-light-outline-variant">
+      <div>
+        <h2 class="font-headline text-title-md">Plantillas de gastos recurrentes</h2>
+        <small>Alquileres, suministros, asesoría, seguros y cuotas periódicas listas para registrar en un clic.</small>
+      </div>
+      <div class="actions">
+        <button type="button" class="btn text-light-primary" id="genDueRecurring"><span class="material-symbols-outlined">playlist_add_check</span>Generar pendientes del mes</button>
+        <button type="button" class="btn primary" id="newRecurring"><span class="material-symbols-outlined">add</span>Nueva plantilla</button>
+      </div>
+    </div>
+    <div class="table-wrap" tabindex="0" role="region" aria-label="Plantillas de gastos recurrentes">
+      <table><thead><tr><th>Plantilla / Proveedor</th><th>Actividad y concepto</th><th>Periodicidad</th><th>Medio pago</th><th class="num">Base</th><th class="num">IVA / Ret.</th><th class="num">Total est.</th><th>Último registro</th><th class="num">Acciones</th></tr></thead><tbody id="recurringRows"></tbody></table>
+    </div>
+  </section>
+</div>
+
+<!-- ================= MODAL: REGISTRAR / EDITAR FACTURA (CON PANTALLA PARTIDA OPCIONAL) ================= -->
+<dialog id="entry" aria-labelledby="entryTitle">
+  <div id="entryShell">
+    <aside id="docPreviewPane" hidden aria-label="Vista previa del documento adjunto">
+      <div class="bar px-3 py-2 border-b border-light-outline-variant bg-white">
+        <div class="min-w-0 flex items-center gap-1.5">
+          <span class="material-symbols-outlined text-light-primary">description</span>
+          <span id="docPreviewName" class="text-xs font-semibold truncate">Documento adjunto</span>
+        </div>
+        <div class="actions">
+          <a id="docDownloadLink" class="btn" style="padding:4px 8px;font-size:12px" download><span class="material-symbols-outlined">download</span></a>
+          <button type="button" id="hideSplitBtn" class="btn" style="padding:4px 8px;font-size:12px" title="Ocultar vista previa">Ocultar</button>
+        </div>
+      </div>
+      <div id="docPreviewBody"></div>
+    </aside>
+
+    <form id="invoice" class="min-w-0">
+      <div class="bar mb-4">
+        <h2 id="entryTitle" class="font-headline text-title-md"></h2>
+        <div class="actions">
+          <input type="file" id="attachFile" accept="application/pdf,image/png,image/jpeg,image/webp" hidden>
+          <button type="button" id="attachBtn" class="btn text-light-primary" title="Adjuntar factura en PDF o imagen (opcional) para verla en pantalla partida"><span class="material-symbols-outlined">attach_file</span><span id="attachBtnText">Adjuntar PDF / imagen</span></button>
+          <button type="button" id="toggleSplitBtn" class="btn" hidden><span class="material-symbols-outlined">vertical_split</span><span>Ver documento</span></button>
+          <button type="button" id="removeAttachBtn" class="btn text-status-cancelled-fg" hidden title="Quitar archivo adjunto"><span class="material-symbols-outlined">close</span></button>
+        </div>
+      </div>
+      <div id="attachNotice" hidden class="mb-3 px-3 py-2 rounded bg-light-surface-container-low border border-light-outline-variant text-xs flex items-center justify-between gap-2"></div>
+
+      <div class="grid md:grid-cols-[minmax(0,1fr)_380px] gap-4">
+        <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+          <label class="col-span-2 sm:col-span-3">Proveedor<input required list="names" id="supplier" placeholder="Elegir o escribir proveedor" maxlength="85"><datalist id="names"></datalist></label>
+          <label>Tipo de documento<select id="docType"><option value="Factura ordinaria">Factura ordinaria</option><option value="Ticket / Simplificada">Ticket / Simplificada</option><option value="Factura rectificativa / abono">Factura rectificativa / abono</option></select></label>
+          <label>Operación<select id="operationType"><option value="Nacional">Nacional</option><option value="Intracomunitaria (ISP)">Intracomunitaria (ISP)</option><option value="Importación">Importación</option></select></label>
+          <label>N.º de factura<input required maxlength="32" id="number"></label>
+          <label>Fecha de factura<input type="date" required id="date" min="2000-01-01" max="2099-12-31"></label>
+          <label>Fecha recepción <span class="font-normal">(opc.)</span><input type="date" id="receiptDate" min="2000-01-01" max="2099-12-31"></label>
+          <div class="grid grid-cols-2 gap-2">
+            <label>Año fiscal<input id="fy" type="number" min="2000" max="2099" required></label>
+            <label>Trimestre<select id="fq" required></select></label>
+          </div>
+        </div>
+        <div class="rounded-lg bg-light-surface-container-low p-3.5 space-y-2.5">
+          <label>Actividad económica<select id="activity" required></select></label>
+          <label><span id="conceptFormLabel">Concepto IRPF</span><select id="concept" required></select></label>
+          <div class="grid grid-cols-2 gap-2 pt-1 border-t border-light-outline-variant">
+            <label>Estado de pago<select id="paymentStatus"><option value="Pagada">Pagada</option><option value="Pendiente">Pendiente</option></select></label>
+            <label>Medio de pago<select id="paymentMethod"><option value="Transferencia">Transferencia</option><option value="Recibo domiciliado (SEPA)">Recibo domiciliado (SEPA)</option><option value="Tarjeta">Tarjeta</option><option value="Efectivo">Efectivo</option><option value="Bizum">Bizum</option></select></label>
+          </div>
+          <div id="cashSyncWrap" hidden class="pt-1">
+            <label class="flex items-center gap-1.5 text-xs text-light-on-surface cursor-pointer"><input type="checkbox" id="syncCash" class="text-light-primary"><span>Registrar salida en <strong>Caja</strong> (efectivo del cajón)</span></label>
+          </div>
+          <small id="regime"></small>
+        </div>
+      </div>
+
+      <div class="bar mt-4">
+        <h3 class="font-semibold">Líneas de factura</h3>
+        <div class="actions">
+          <button type="button" class="btn text-amber-800" id="invertSignBtn" hidden title="Invertir el signo de los importes para abono / rectificativa"><span class="material-symbols-outlined">exposure</span>Invertir signo (±)</button>
+          <button type="button" class="btn text-light-primary" id="newLine"><span class="material-symbols-outlined">add</span>Añadir línea</button>
+        </div>
+      </div>
+      <div id="lineGrid"><div class="lineHead" aria-hidden="true"><span>Descripción</span><span>Cant.</span><span>Bruto sin IVA (€)</span><span>PVP con IVA (€)</span><span>IVA</span><span>Recargo</span><span>Total (€)</span><span></span></div><div id="lines"></div></div>
+      <small class="my-2 whitespace-pre-wrap">Importes por unidad  ·  Utiliza Bruto (sin IVA) o PVP (con IVA)  ·  Si modificas el IVA se recalcula con el importe resaltado  ·  RE se suma aparte.</small>
+      <div class="bar strip mt-3 rounded"><label style="width:155px;margin:0">Retención IRPF (€)<input type="number" step="0.01" id="ret" required value="0"></label><div id="amount" aria-live="polite"></div></div>
+
+      <label class="my-3 py-2 flex items-center cursor-pointer"><input type="checkbox" id="asset" class="text-light-primary"><span class="text-sm text-light-on-surface">Bien de inversión</span></label>
+      <fieldset id="assetFields" hidden disabled class="bg-light-surface-container-low grid grid-cols-2 md:grid-cols-6 gap-3">
+        <label class="col-span-2">Descripción del bien<input id="assetDesc" maxlength="160" required pattern=".*\\S.*"></label>
+        <label>% Amortización<input id="amort" type="number" min="0" max="100" step="0.01" required></label>
+        <label>Años regularización<input id="yearsRE" type="number" min="0" max="999" required></label>
+        <label class="col-span-2">Tipo de bien<select id="assetType" required></select></label>
+        <div class="col-span-2 md:col-span-3 flex items-end gap-3"><label class="flex items-center h-9 shrink-0"><input id="off" type="checkbox" class="text-light-primary">Baja</label><label>Fecha de baja<input type="date" id="offDate" disabled required></label></div>
+        <label class="col-span-2 md:col-span-3">Observaciones<input id="notes" maxlength="500"></label>
+      </fieldset>
+      <p id="err" role="alert" class="text-red-700 text-sm mt-2"></p>
+      <div class="actions foot justify-end"><button type="button" class="btn" data-close>Cancelar</button><button class="btn primary">Guardar factura</button></div>
+    </form>
+  </div>
+</dialog>
+
+<!-- ================= MODAL: ELIMINAR FACTURA ================= -->
+<dialog id="remove" style="max-width:440px" aria-labelledby="removeTitle"><h2 id="removeTitle" class="font-headline text-title-md">¿Eliminar factura de gasto?</h2><p id="removeInfo" class="my-4 break-words"></p><small>Se eliminarán todas sus líneas y, si estaba enlazada a Caja, su movimiento de efectivo. Esta acción no se puede deshacer.</small><div class="actions mt-5 justify-end"><button data-close autofocus class="btn">Cancelar</button><button class="btn text-status-cancelled-fg" id="confirmRemove">Eliminar factura</button></div></dialog>
+
+<!-- ================= MODAL: DOSSIER TRIMESTRAL ================= -->
 <dialog id="bundle" style="max-width:480px" aria-labelledby="bundleTitle"><h2 class="font-headline text-title-md" id="bundleTitle">Dossier trimestral</h2><p class="my-3">Incluye el trimestre completo, sin aplicar los demás filtros ni la selección de filas.</p><label>Periodo<select id="period"></select></label><div id="details" class="space-y-3 my-5"></div><div class="actions justify-end"><button data-close class="btn">Cancelar</button><button class="btn primary" id="zip">Descargar ZIP</button></div></dialog>
+
+<!-- ================= MODAL: GENERAR AMORTIZACIONES TRIMESTRALES ================= -->
+<dialog id="amortDialog" aria-labelledby="amortTitle">
+  <div class="bar mb-3">
+    <div><h2 id="amortTitle" class="font-headline text-title-md">Generar amortizaciones trimestrales</h2><small>Calcula automáticamente la cuota trimestral de cada bien activo (prorrateando altas y bajas) para que la revises antes de registrar.</small></div>
+    <button type="button" class="btn" data-close aria-label="Cerrar"><span class="material-symbols-outlined">close</span></button>
+  </div>
+  <div class="grid sm:grid-cols-3 gap-3 mb-4 items-end">
+    <label>Año fiscal<select id="amortYear"></select></label>
+    <label>Trimestre fiscal<select id="amortQuarter"><option value="1">1.º trimestre (31/03)</option><option value="2">2.º trimestre (30/06)</option><option value="3">3.º trimestre (30/09)</option><option value="4">4.º trimestre (31/12)</option></select></label>
+    <div id="amortSummaryBadge" class="text-xs text-light-on-surface-variant pb-2"></div>
+  </div>
+  <div class="table-wrap border border-light-outline-variant rounded-lg mb-4" style="max-height:46dvh">
+    <table><thead><tr><th style="width:32px"></th><th>Bien de inversión</th><th>Actividad</th><th class="num">Base / %</th><th>Cálculo del trimestre</th><th class="num">Pendiente</th><th class="num" style="width:130px">Cuota a registrar (€)</th></tr></thead><tbody id="amortPreviewRows"></tbody></table>
+  </div>
+  <div class="bar">
+    <small id="amortTotalHint"></small>
+    <div class="actions"><button type="button" class="btn" data-close>Cancelar</button><button type="button" class="btn primary" id="confirmAmortBtn">Registrar amortizaciones</button></div>
+  </div>
+</dialog>
+
+<!-- ================= MODAL: NUEVA / EDITAR PLANTILLA RECURRENTE ================= -->
+<dialog id="recDialog" aria-labelledby="recTitle">
+  <form id="recForm">
+    <div class="bar mb-4"><h2 id="recTitle" class="font-headline text-title-md">Nueva plantilla de gasto recurrente</h2><button type="button" class="btn" data-close aria-label="Cerrar"><span class="material-symbols-outlined">close</span></button></div>
+    <div class="grid sm:grid-cols-2 gap-3">
+      <label class="sm:col-span-2">Nombre de la plantilla<input id="recName" required maxlength="90" placeholder="Ej. Alquiler local clínica"></label>
+      <label>Proveedor<input id="recSupplier" required list="names" maxlength="85"></label>
+      <label>Actividad económica<select id="recActivity" required></select></label>
+      <label class="sm:col-span-2">Concepto IRPF / Gasto<select id="recConcept" required></select></label>
+      <label>Periodicidad<select id="recFreq"><option value="Mensual">Mensual</option><option value="Bimestral">Bimestral</option><option value="Trimestral">Trimestral</option><option value="Anual">Anual</option></select></label>
+      <label>Día habitual del mes<input id="recDay" type="number" min="1" max="28" value="1" required></label>
+      <label>Medio de pago<select id="recPayMethod"><option value="Recibo domiciliado (SEPA)">Recibo domiciliado (SEPA)</option><option value="Transferencia">Transferencia</option><option value="Tarjeta">Tarjeta</option><option value="Efectivo">Efectivo</option><option value="Bizum">Bizum</option></select></label>
+      <label>IVA (%)<select id="recRate"><option value="21">21 %</option><option value="10">10 %</option><option value="4">4 %</option><option value="0">0 %</option></select></label>
+      <label>Base imponible (€)<input id="recBase" type="number" step="0.01" min="0.01" required></label>
+      <label>Retención IRPF (€)<input id="recRet" type="number" step="0.01" min="0" value="0" required></label>
+    </div>
+    <label class="mt-3 flex items-center cursor-pointer"><input type="checkbox" id="recActive" checked class="text-light-primary"><span class="text-sm text-light-on-surface">Plantilla activa (incluir al generar pendientes del mes)</span></label>
+    <div class="actions justify-end mt-5 pt-3 border-t border-light-outline-variant"><button type="button" class="btn" data-close>Cancelar</button><button class="btn primary">Guardar plantilla</button></div>
+  </form>
+</dialog>
+
+<!-- ================= MODAL: INFORME MODELO 347 (COMPRAS · CLAVE A) ================= -->
+<dialog id="m347Dialog" aria-labelledby="m347Title">
+  <div class="bar mb-3">
+    <div><h2 id="m347Title" class="font-headline text-title-md">Informe Modelo 347 · Gastos (Clave A)</h2><small>Operaciones anuales con proveedores superiores a 3.005,06 € (IVA incluido) con desglose trimestral.</small></div>
+    <button type="button" class="btn" data-close aria-label="Cerrar"><span class="material-symbols-outlined">close</span></button>
+  </div>
+  <div class="flex flex-wrap items-center gap-4 p-3 rounded-lg bg-light-surface-container-low border border-light-outline-variant mb-3">
+    <label class="flex items-center gap-2 m-0">Ejercicio<select id="m347Year" style="width:92px;margin:0;height:32px"></select></label>
+    <label class="flex items-center gap-1.5 m-0 cursor-pointer"><input type="checkbox" id="m347ExclRet" checked class="text-light-primary"><span>Excluir facturas con retención IRPF (Mod. 180/190)</span></label>
+    <label class="flex items-center gap-1.5 m-0 cursor-pointer"><input type="checkbox" id="m347ExclIntra" checked class="text-light-primary"><span>Excluir intracomunitarias (Mod. 349)</span></label>
+    <label class="flex items-center gap-1.5 m-0 cursor-pointer"><input type="checkbox" id="m347All" class="text-light-primary"><span>Mostrar también &le; 3.005,06 €</span></label>
+  </div>
+  <div id="m347Summary" class="grid sm:grid-cols-3 gap-3 mb-3"></div>
+  <div class="table-wrap border border-light-outline-variant rounded-lg mb-4" style="max-height:44dvh">
+    <table><thead><tr><th>NIF / CIF</th><th>Proveedor / Razón social</th><th>Prov.</th><th>Clave</th><th class="num">Fact.</th><th class="num">1T</th><th class="num">2T</th><th class="num">3T</th><th class="num">4T</th><th class="num">Total anual</th></tr></thead><tbody id="m347Rows"></tbody></table>
+  </div>
+  <div class="bar">
+    <small>Uso orientativo. Las compras en Recargo de equivalencia se señalan con [RE] para su revisión con asesoría.</small>
+    <div class="actions">
+      <button type="button" class="btn text-light-primary" id="m347Pdf"><span class="material-symbols-outlined">picture_as_pdf</span>Descargar PDF</button>
+      <button type="button" class="btn primary" id="m347Excel"><span class="material-symbols-outlined">table_view</span>Descargar Excel</button>
+    </div>
+  </div>
+</dialog>
 </main></div></div>${renderPreviewModalHtml()}<script>
 ${renderCoreRuntimeJs()}
 initShell(); initPreviewModal();
 const exportBook = ${exportBook.toString()};
 const exportAnnualExpensesBook = ${exportAnnualExpensesBook.toString()};
+const buildModel347Data = ${buildModel347Data.toString()};
+const exportModel347 = ${exportModel347.toString()};
 (${expenses.toString()})();
 </script></body></html>`;
 const dir = new URL('../../prototype/screens/gastos/',import.meta.url);
@@ -72,6 +341,7 @@ fs.mkdirSync(dir,{recursive:true});fs.writeFileSync(new URL('Gastos.html',dir),h
 function expenses(){
   const el=id=>document.getElementById(id), val=id=>el(id).value, esc=escHtml;
   const money=n=>(n/100).toLocaleString('es-ES',{style:'currency',currency:'EUR'}), cents=n=>Math.round(Number(n)*100);
+  const eurVal=n=>(Number(n)||0).toLocaleString('es-ES',{style:'currency',currency:'EUR'});
   const months='Enero Febrero Marzo Abril Mayo Junio Julio Agosto Septiembre Octubre Noviembre Diciembre'.split(' ');
   const catalog={
     amort:'Amortizaciones.',
@@ -100,9 +370,10 @@ function expenses(){
   const opt=(key,label)=>`<option value="${esc(key)}">${esc(label)}</option>`;
   const q=m=>Math.ceil(m/3), pad=n=>String(n).padStart(2,'0');
   const now=new Date(), Y=now.getFullYear(), M=now.getMonth()+1;
+  const todayIso=`${Y}-${pad(M)}-${pad(now.getDate())}`;
   const iso=d=>{if(/^\d{4}-/.test(d))return d;const [day,m,y]=String(d).split(' ');return `${y}-${pad(months.findIndex(x=>x.toLowerCase().startsWith(m?.slice(0,3).toLowerCase()))+1)}-${pad(day)}`};
   const suppliers=state.suppliers.map(x=>x.name);
-  const issued=state.invoices.filter(x=>!x.isDraft && x.status!=='Borrador').map(x=>{
+  const issued=state.invoices.filter(x=>!x.isDraft && x.status!=='Borrador' && x.status!=='Anulada').map(x=>{
     const b=calcInvoiceBreakdown(x.items);return {date:iso(x.date),number:x.id,base:cents(b.base),vat:cents(b.total)-cents(b.base),total:cents(b.total),paid:cents(x.paidAmount||0),method:x.method};
   });
   const cash=state.cashClosings.map(x=>({...x,date:iso(x.date)}));
@@ -147,19 +418,36 @@ function expenses(){
   }
   renderFiscalScope();
 
+  // Almacenamiento en memoria para adjuntos pesados de la sesión (evita QuotaExceededError en localStorage)
+  const sessionAttachments = new WeakMap();
+  let currentAttach = null;
+  let splitVisible = false;
+
   const fresh=!state.expenses;
   state.expenses ??= [
     ...[[1,1,0,85,10],[4,3,1,76,21],[7,4,11,94,21],[10,2,0,165,21],[10,6,4,118,21],[11,7,9,180,21,27],[11,5,11,32,21],[12,0,0,128.4,10],[12,6,4,83.5,21],[12,3,1,45,21],[12,7,9,120,21,18],[12,4,11,90,21],[12,2,0,68,21],[12,1,0,92,10]].map(([m,s,c,b,r,t=0],i)=>expense(`2026-${pad(m)}-${pad(i+2)}`,`FV-26-${1041+i}`,suppliers[s]||'Proveedor clínico',({0:catalog.stock,1:catalog.stock,4:catalog.utilities,9:catalog.professional,11:catalog.external})[c],cents(b),r,cents(t))),
     {
-      ...expense('2026-03-18','FV-26-1055',suppliers[3]||'B. Braun VetCare',catalog.amort,cents(1450),21,0),
+      ...expense('2026-03-18','FV-26-1055',suppliers[3]||'B. Braun VetCare',catalog.amort,cents(2650),21,0),
       _seedAct:'vet',
       _seedDesc:'Autoclave de sobremesa Clase B 18L',
+      paymentStatus:'Pagada',
+      paymentMethod:'Transferencia',
       asset:{assetDesc:'Autoclave de sobremesa Clase B 18L',amort:12,yearsRE:5,assetType:'Maquinaria',notes:'Quirófano · Garantía 3 años',offDate:''}
     },
     {
       ...expense('2026-09-14','FV-26-1056',suppliers[1]||'Centauro Veterinaria',catalog.stock,cents(112.5),21,0),
       _seedAct:'grooming',
-      _seedDesc:'Cosmética dermatológica y cuchillas de peluquería'
+      _seedDesc:'Cosmética dermatológica y cuchillas de peluquería',
+      paymentStatus:'Pendiente',
+      paymentMethod:'Recibo domiciliado (SEPA)'
+    },
+    {
+      ...expense('2025-05-10','FV-25-0812',suppliers[0]||'Distrivet · Covetrus',catalog.amort,cents(3800),21,0),
+      _seedAct:'vet',
+      _seedDesc:'Ecógrafo portátil Doppler veterinario',
+      paymentStatus:'Pagada',
+      paymentMethod:'Transferencia',
+      asset:{assetDesc:'Ecógrafo portátil Doppler veterinario',amort:12,yearsRE:4,assetType:'Maquinaria',notes:'Sala de imagen y consulta 2',offDate:''}
     }
   ];
   const data=state.expenses, selected=new Set(), size=7;
@@ -167,6 +455,14 @@ function expenses(){
     x.concept=currentConcept(x.concept);
     for(const l of x.lines||[])if(l.concept)l.concept=currentConcept(l.concept);
     x.fy??=+x.date.slice(0,4);x.fq??=q(+x.date.slice(5,7));
+    x.docType??=(x.isAmortization?'Asiento de amortización':'Factura ordinaria');
+    x.operationType??='Nacional';
+    x.receiptDate??='';
+    x.paymentStatus??=(x.isAmortization?'No aplica':'Pagada');
+    if(!x.paymentMethod){
+      const supObj=state.suppliers.find(s=>s.name===x.supplier);
+      x.paymentMethod=x.isAmortization?'—':(supObj?.paymentMethod==='Contado / Efectivo'?'Efectivo':(supObj?.paymentMethod||'Transferencia'));
+    }
     if(x.lines)continue;
     const id=fresh?(x._seedAct||(['sup7','sup8'].some(k=>state.suppliers.some(s=>s.id===k&&s.name===x.supplier))?'common':x.supplier===suppliers[2]?'shop':'vet')):'';
     const a=active.find(a=>a.id===id);
@@ -178,65 +474,219 @@ function expenses(){
     x.lines=[{desc:x._seedDesc||'',qty:1,price:x.base,base:x.base,rate:x.rate,vat:x.vat,reRate,re:x.re,total:x.total+x.ret}];
     delete x._seedAct; delete x._seedDesc;
   }
-  const trash=(attrs,title)=>`<button type="button" ${attrs} title="${esc(title)}" aria-label="${esc(title)}" class="trash w-7 h-7 rounded border border-light-outline-variant hover:bg-status-cancelled-bg text-status-cancelled-fg flex items-center justify-center"><span class="material-symbols-outlined">delete</span></button>`;
-  let page=1, filtered=[], editing=null;
+
+  // Plantillas de gastos recurrentes
+  state.recurringExpenses ??= [
+    { id:'rec-1', name:'Alquiler local clínica', supplier:'Patrimonial El Rocho S.L.', activity:commonGroups[0]?.id||'vet', concept:catalog.rent, freq:'Mensual', day:1, paymentMethod:'Transferencia', base:cents(1100), rate:21, ret:cents(209), active:true, lastGenerated:'' },
+    { id:'rec-2', name:'Suministro eléctrico clínica', supplier:suppliers[6]||'Iberdrola Energía', activity:commonGroups[0]?.id||'vet', concept:catalog.utilities, freq:'Mensual', day:5, paymentMethod:'Recibo domiciliado (SEPA)', base:cents(95), rate:21, ret:0, active:true, lastGenerated:'2026-12' },
+    { id:'rec-3', name:'Asesoría fiscal y laboral', supplier:suppliers[7]||'Gestoría Fiscal Sur', activity:commonGroups[0]?.id||'vet', concept:catalog.professional, freq:'Mensual', day:10, paymentMethod:'Recibo domiciliado (SEPA)', base:cents(120), rate:21, ret:cents(18), active:true, lastGenerated:'2026-12' },
+    { id:'rec-4', name:'Recogida residuos biosanitarios', supplier:suppliers[5]||'Envialia Clínicas', activity:'vet', concept:catalog.external, freq:'Trimestral', day:15, paymentMethod:'Recibo domiciliado (SEPA)', base:cents(78), rate:21, ret:0, active:true, lastGenerated:'2026-11' },
+  ];
+
+  const iconBtn=(attrs,icon,title,cls='')=>`<button type="button" ${attrs} title="${esc(title)}" aria-label="${esc(title)}" class="icon-btn ${cls}"><span class="material-symbols-outlined">${icon}</span></button>`;
+  let activeTab='invoices', page=1, filtered=[], editing=null, editingRec=null, pendingTemplate=null;
   const year=()=>+val('year'), month=x=>+x.date.slice(5,7), inYear=x=>(x.fy??+x.date.slice(0,4))===year();
   const fiscalQ=x=>x.fq??q(month(x));
-  const sum=(rows,k)=>rows.reduce((s,x)=>s+x[k],0);
+  const sum=(rows,k)=>rows.reduce((s,x)=>s+(Number(x[k])||0),0);
   const quarters=[1,2,3,4];
+
+  function safePersist() {
+    try {
+      saveState(state);
+    } catch {
+      // Si localStorage se llena por algún adjunto, quitamos los dataUrl grandes y guardamos el resto
+      for (const x of data) {
+        if (x.attachment?.dataUrl && x.attachment.dataUrl.length > 120000) {
+          sessionAttachments.set(x, { ...x.attachment });
+          x.attachment = { name: x.attachment.name, mime: x.attachment.mime, size: x.attachment.size, inSessionOnly: true };
+        }
+      }
+      saveState(state);
+    }
+  }
+
+  function setTab(tab) {
+    activeTab = tab;
+    document.querySelectorAll('.gtab-btn').forEach(btn => {
+      const on = btn.dataset.gtab === tab;
+      btn.setAttribute('aria-selected', on ? 'true' : 'false');
+      btn.className = 'gtab-btn pb-2.5 border-b-2 font-headline text-title-md inline-flex items-center gap-1.5 '
+        + (on ? 'border-light-primary text-light-primary' : 'border-transparent text-light-on-surface-variant hover:text-light-on-surface');
+    });
+    el('panel-invoices').hidden = tab !== 'invoices';
+    el('panel-assets').hidden = tab !== 'assets';
+    el('panel-recurring').hidden = tab !== 'recurring';
+    if (tab === 'assets') renderAssetsTab();
+    if (tab === 'recurring') renderRecurringTab();
+  }
+  document.querySelectorAll('.gtab-btn').forEach(b => b.onclick = () => setTab(b.dataset.gtab));
+
+  function updateTabCounts() {
+    el('tab-count-invoices').textContent = String(data.filter(inYear).length);
+    el('tab-count-assets').textContent = String(data.filter(x => x.asset).length);
+    el('tab-count-recurring').textContent = String((state.recurringExpenses || []).filter(r => r.active).length);
+  }
 
   function populateActivityFilter() {
     const prev = val('activityFilter');
+    const prevAsset = val('assetActFilter');
     const opts = [opt('', 'Todas las actividades')];
     const seen = new Set();
-    for (const a of active) {
-      opts.push(opt(a.id, a.name));
-      seen.add(a.id);
-    }
-    for (const g of commonGroups) {
-      opts.push(opt(g.id, g.name));
-      seen.add(g.id);
-    }
+    for (const a of active) { opts.push(opt(a.id, a.name)); seen.add(a.id); }
+    for (const g of commonGroups) { opts.push(opt(g.id, g.name)); seen.add(g.id); }
     for (const x of data) {
-      if (x.activity && !seen.has(x.activity)) {
-        opts.push(opt(x.activity, x.activityName || x.activity));
-        seen.add(x.activity);
-      }
+      if (x.activity && !seen.has(x.activity)) { opts.push(opt(x.activity, x.activityName || x.activity)); seen.add(x.activity); }
     }
-    if (data.some(x => !x.activity)) {
-      opts.push(opt('__unassigned__', 'Sin asignar'));
-    }
-    el('activityFilter').innerHTML = opts.join('');
+    if (data.some(x => !x.activity)) opts.push(opt('__unassigned__', 'Sin asignar'));
+    const htmlOpts = opts.join('');
+    el('activityFilter').innerHTML = htmlOpts;
+    el('assetActFilter').innerHTML = htmlOpts;
     if ([...el('activityFilter').options].some(o => o.value === prev)) el('activityFilter').value = prev;
+    if ([...el('assetActFilter').options].some(o => o.value === prevAsset)) el('assetActFilter').value = prevAsset;
   }
 
   function options(y){
     const years=new Set([Y,Y-1,...[...data,...issued,...cash].map(x=>x.fy??Number(x.date.slice(0,4))).filter(Boolean)]);
     el('year').innerHTML=[...years].sort((a,b)=>b-a).map(n=>opt(n,n)).join('');el('year').value=y;
-    el('vendor').innerHTML=opt('','Todos')+[...new Set([...suppliers,...data.map(x=>x.supplier)])].sort().map(s=>opt(s,s)).join('');
+    el('vendor').innerHTML=opt('','Todos')+[...new Set([...suppliers,...data.filter(x=>!x.isAmortization).map(x=>x.supplier)])].sort().map(s=>opt(s,s)).join('');
     populateActivityFilter();
   }
   el('fq').innerHTML=quarters.map(n=>opt(n,n+'.º trimestre')).join('');
   const types=['Edificios y construcciones','Elementos de transporte','Equipos informáticos y software','Instalaciones y mobiliario','Maquinaria','Útiles y herramientas'];
   el('assetType').innerHTML=opt('','Seleccionar tipo')+types.map(t=>opt(t,t)).join('');
+  el('assetKindFilter').innerHTML=opt('','Todos los tipos')+types.map(t=>opt(t,t)).join('');
   options(Y);el('quarter').innerHTML=opt('','Todos')+quarters.map(n=>opt(n,`${n}.º trim.`)).join('');
   el('month').innerHTML=opt('','Todos')+months.map((s,i)=>opt(i+1,s)).join('');
   const list=concepts.map(s=>opt(s,s)).join('');el('concept').innerHTML=opt('','Seleccionar concepto')+list;el('category').innerHTML=opt('','Todos los conceptos')+list;
-  el('assetFilter').innerHTML=[
-    opt('','Todos'),
-    opt('only','Solo bienes de inversión'),
-    opt('active','Bienes activos (sin baja)'),
-    opt('off','Bienes dados de baja'),
-    opt('exclude','Excluir bienes de inversión')
-  ].join('');
-  el('taxFilter').innerHTML=[
-    opt('','Todos'),
-    opt('with-ret','Con retención IRPF'),
-    opt('no-ret','Sin retención IRPF'),
-    opt('with-re','Con recargo de equivalencia'),
-    opt('vat-0','IVA 0 % / Exento')
-  ].join('');
+  el('recConcept').innerHTML=opt('','Seleccionar concepto')+list;
+  el('assetFilter').innerHTML=[opt('','Todos'),opt('only','Solo bienes de inversión'),opt('active','Bienes activos (sin baja)'),opt('off','Bienes dados de baja'),opt('exclude','Excluir bienes de inversión')].join('');
+  el('taxFilter').innerHTML=[opt('','Todos'),opt('with-ret','Con retención IRPF'),opt('no-ret','Sin retención IRPF'),opt('with-re','Con recargo de equivalencia'),opt('vat-0','IVA 0 % / Exento'),opt('intra','Intracomunitarias (ISP)'),opt('rect','Rectificativas / abonos'),opt('amort','Asientos de amortización')].join('');
+  el('payFilter').innerHTML=[opt('','Todos'),opt('Pagada','Pagadas'),opt('Pendiente','Pendientes'),opt('cash','Efectivo en Caja')].join('');
   el('names').innerHTML=suppliers.map(s=>opt(s,s)).join('');
+
+  // ---- Cálculo orientativo IVA deducible según configuración de Clínica ----
+  function getDeductPct(x) {
+    if (/no deducible/i.test(x.concept || '')) return 0;
+    const act = allActivities.find(a => a.id === x.activity);
+    const cg = findCommonGroup(x.activity);
+    const diffSectors = !!clinicCfg.differentiatedSectors;
+    const prorrata = Math.min(100, Math.max(0, Number(clinicCfg.provisionalProrrata ?? 100)));
+    const rule = clinicCfg.commonExpensesRule || '';
+    if (act) {
+      if (act.ivaRegime === 'Recargo de equivalencia' || act.ivaRegime === 'Exento / No sujeto') return 0;
+      if (diffSectors && rule === 'Prorrata general única') return prorrata;
+      return 100;
+    }
+    if (cg) {
+      const members = (cg.activityIds || []).map(id => allActivities.find(a => a.id === id)).filter(Boolean);
+      const allNonDed = members.length > 0 && members.every(m => m.ivaRegime === 'Recargo de equivalencia' || m.ivaRegime === 'Exento / No sujeto');
+      const anyNonDed = members.some(m => m.ivaRegime === 'Recargo de equivalencia' || m.ivaRegime === 'Exento / No sujeto');
+      if (allNonDed) return 0;
+      if (diffSectors && (anyNonDed || prorrata < 100)) return prorrata;
+      return 100;
+    }
+    return 0;
+  }
+
+  // ---- Tarjeta resumen de bases y cuotas para modelos fiscales ----
+  function syncTaxModelsPeriodOptions() {
+    const y = year();
+    const cur = el('taxModelsPeriod').value;
+    const defVal = val('quarter') ? 'T' + val('quarter') : 'T' + q(reference());
+    el('taxModelsPeriod').innerHTML = [
+      opt('T1', `1.º trimestre ${y}`),
+      opt('T2', `2.º trimestre ${y}`),
+      opt('T3', `3.º trimestre ${y}`),
+      opt('T4', `4.º trimestre ${y}`),
+      opt('ALL', `Ejercicio completo ${y}`),
+    ].join('');
+    el('taxModelsPeriod').value = cur && [...el('taxModelsPeriod').options].some(o => o.value === cur) ? cur : defVal;
+  }
+
+  function renderTaxModels() {
+    const y = year();
+    const mode = el('taxModelsPeriod').value || ('T' + q(reference()));
+    const isFull = mode === 'ALL';
+    const selQ = isFull ? 4 : Number(mode.slice(1));
+    const qMatch = x => (x.fy ?? +x.date.slice(0, 4)) === y && (isFull || fiscalQ(x) === selQ);
+    const ytMatch = x => (x.fy ?? +x.date.slice(0, 4)) === y && fiscalQ(x) <= selQ;
+
+    const expPeriod = data.filter(qMatch);
+    const incPeriod = issued.filter(x => +x.date.slice(0, 4) === y && (isFull || q(+x.date.slice(5, 7)) === selQ));
+    const expYtd = data.filter(ytMatch);
+    const incYtd = issued.filter(x => +x.date.slice(0, 4) === y && q(+x.date.slice(5, 7)) <= selQ);
+
+    const vatRep = sum(incPeriod, 'vat');
+    const vatSop = sum(expPeriod, 'vat');
+    const vatDed = expPeriod.reduce((s, x) => s + Math.round((x.vat || 0) * getDeductPct(x) / 100), 0);
+    const vatDiff = vatRep - vatDed;
+    const reTot = sum(expPeriod, 're');
+    const intraTot = expPeriod.filter(x => x.operationType === 'Intracomunitaria (ISP)').reduce((s, x) => s + (x.base || 0), 0);
+
+    const rateSums = [21, 10, 4, 0].map(r => {
+      const b = expPeriod.reduce((s, x) => s + (x.lines || []).filter(l => Number(l.rate) === r).reduce((ls, l) => ls + (l.base || 0), 0), 0);
+      return b ? `${r}%: ${money(b)}` : '';
+    }).filter(Boolean);
+
+    // Modelo 130 (acumulado YTD) o Resultado IS
+    const ytdIncome = sum(incYtd, 'base');
+    const ytdDedExpense = expYtd.reduce((s, x) => {
+      if (/no deducible/i.test(x.concept || '')) return s;
+      const dedVat = Math.round((x.vat || 0) * getDeductPct(x) / 100);
+      const nonDedTaxes = (x.vat || 0) - dedVat + (x.re || 0);
+      return s + (x.base || 0) + nonDedTaxes;
+    }, 0);
+    const ytdNet = ytdIncome - ytdDedExpense;
+    const est130 = ytdNet > 0 ? Math.round(ytdNet * 0.2) : 0;
+
+    // Modelos 111 y 115 (retenciones practicadas en el periodo)
+    const ret115Rows = expPeriod.filter(x => (x.ret || 0) > 0 && x.concept === catalog.rent);
+    const ret111Rows = expPeriod.filter(x => (x.ret || 0) > 0 && x.concept !== catalog.rent);
+    const ret115 = sum(ret115Rows, 'ret');
+    const ret111 = sum(ret111Rows, 'ret');
+    const ret115Parties = new Set(ret115Rows.map(x => x.supplier)).size;
+    const ret111Parties = new Set(ret111Rows.map(x => x.supplier)).size;
+
+    const periodLabel = isFull ? `Ejercicio ${y}` : `${selQ}.º trimestre ${y}`;
+    el('taxModelsSubtitle').textContent = `${periodLabel} · ${expPeriod.length} gastos y ${incPeriod.length} facturas emitidas`;
+    el('taxModelsGrid').innerHTML = `
+      <div class="tax-card">
+        <div class="bar mb-1"><b class="text-light-primary text-sm">Modelo 303 · IVA</b><span class="pill pill-blue">${esc(periodLabel)}</span></div>
+        <div class="space-y-1 text-xs">
+          <div class="bar"><span>IVA repercutido (ventas)</span><b>${money(vatRep)}</b></div>
+          <div class="bar"><span>IVA soportado (${clinicCfg.differentiatedSectors ? 'deducible orient.' : 'gastos'})</span><b>${money(vatDed)}${vatDed !== vatSop ? ` <span class="text-light-outline font-normal">(de ${money(vatSop)})</span>` : ''}</b></div>
+          <div class="bar pt-1 border-t border-light-outline-variant"><span>Diferencia orientativa</span><b class="${vatDiff >= 0 ? 'text-light-primary' : 'text-emerald-700'}">${money(vatDiff)}</b></div>
+          <small class="pt-1">Bases gastos: ${rateSums.length ? rateSums.join(' · ') : '0,00 €'}${reTot ? ` · RE ${money(reTot)}` : ''}${intraTot ? ` · ISP ${money(intraTot)}` : ''}</small>
+        </div>
+      </div>
+      <div class="tax-card">
+        <div class="bar mb-1"><b class="text-light-primary text-sm">${isCompany ? 'Resultado acumulado · IS' : 'Modelo 130 · IRPF'}</b><span class="pill pill-slate">Acum. T1–T${selQ} ${y}</span></div>
+        <div class="space-y-1 text-xs">
+          <div class="bar"><span>Ingresos acumulados (sin IVA)</span><b>${money(ytdIncome)}</b></div>
+          <div class="bar"><span>Gastos deducibles acumulados</span><b>${money(ytdDedExpense)}</b></div>
+          <div class="bar pt-1 border-t border-light-outline-variant"><span>Rendimiento neto orientativo</span><b class="${ytdNet < 0 ? 'text-red-700' : 'text-emerald-700'}">${money(ytdNet)}</b></div>
+          <small class="pt-1">${isCompany ? 'Base previa orientativa (Impuesto sobre Sociedades).' : `Pago fraccionado orientativo (20 %): ${money(est130)}`}</small>
+        </div>
+      </div>
+      <div class="tax-card">
+        <div class="bar mb-1"><b class="text-light-primary text-sm">Modelos 111 y 115 · Retenciones</b><span class="pill pill-amber">${esc(periodLabel)}</span></div>
+        <div class="space-y-1 text-xs">
+          <div class="bar"><span>Mod. 111 (profesionales · ${ret111Parties} perc.)</span><b>${money(ret111)}</b></div>
+          <div class="bar"><span>Mod. 115 (alquileres · ${ret115Parties} perc.)</span><b>${money(ret115)}</b></div>
+          <div class="bar pt-1 border-t border-light-outline-variant"><span>Total retenciones a ingresar</span><b class="text-light-primary">${money(ret111 + ret115)}</b></div>
+          <small class="pt-1">${(ret111 + ret115) > 0 ? 'Las facturas con retención se excluyen por defecto del Modelo 347.' : 'Sin retenciones practicadas en este periodo.'}</small>
+        </div>
+      </div>
+    `;
+  }
+  el('taxModelsPeriod').onchange = renderTaxModels;
+  el('toggleTaxModels').onclick = () => {
+    const body = el('taxModelsBody');
+    const willHide = !body.hidden;
+    body.hidden = willHide;
+    el('toggleTaxModels').textContent = willHide ? 'Mostrar' : 'Ocultar';
+    el('toggleTaxModels').setAttribute('aria-expanded', willHide ? 'false' : 'true');
+  };
 
   function syncAnnualBookButtons() {
     const y = year();
@@ -270,14 +720,36 @@ function expenses(){
   function render(){
     const start=(page-1)*size, pages=Math.max(1,Math.ceil(filtered.length/size));
     el('rows').innerHTML=filtered.slice(start,start+size).map((x,i)=>{
+      const idx = start + i;
+      const docTags = [
+        x.isAmortization ? '<span class="pill pill-purple">Amortización</span>' : (x.docType && x.docType !== 'Factura ordinaria' ? `<span class="pill ${x.docType.includes('rectificativa') ? 'pill-red' : 'pill-slate'}">${esc(x.docType.includes('rectificativa') ? 'Rectificativa' : 'Ticket')}</span>` : ''),
+        x.operationType && x.operationType !== 'Nacional' ? `<span class="pill pill-amber">${esc(x.operationType === 'Intracomunitaria (ISP)' ? 'ISP' : x.operationType)}</span>` : '',
+        (x.attachment || sessionAttachments.has(x)) ? '<span class="pill pill-slate" title="Tiene documento adjunto"><span class="material-symbols-outlined" style="font-size:13px">attach_file</span>Adj.</span>' : '',
+      ].filter(Boolean).join(' ');
       const assetHtml=x.asset
-        ? `<div class="mt-0.5"><span class="asset-badge${x.asset.offDate?' off':''}" title="${esc(x.asset.assetDesc||'')}">${x.asset.offDate?'Bien de inversión · Baja':'Bien de inversión'}</span>${x.asset.assetDesc?`<small>${esc(x.asset.assetDesc)}</small>`:''}</div>`
+        ? `<div class="mt-0.5"><span class="pill ${x.asset.offDate?'pill-slate':'pill-blue'}" title="${esc(x.asset.assetDesc||'')}">${x.asset.offDate?'Bien de inversión · Baja':'Bien de inversión'}</span>${x.asset.assetDesc?`<small>${esc(x.asset.assetDesc)}</small>`:''}</div>`
         : '';
-      return `<tr data-row="${start+i}" title="Doble clic para editar"><td><input type="checkbox" class="text-light-primary" data-index="${start+i}" aria-label="Seleccionar ${esc(x.number)}" ${selected.has(x)?'checked':''}></td><td>${formatIsoDateEs(x.date)}<small>T${x.fq} · ${x.fy}</small></td><td><button class="text-light-primary hover:underline" data-edit="${start+i}">${esc(x.number)}</button></td><td>${esc(x.supplier)}<small>${esc(x.activityName)}</small></td><td>${esc(x.concept)}${assetHtml}</td>${['base','vat','ret','total'].map((k,j)=>`<td class="${j===3?'font-bold':''}" data-label="${['Base','IVA','Ret.','Total'][j]}">${money(x[k])}${k==='vat'&&x.re?'<small>RE '+money(x.re)+'</small>':''}</td>`).join('')}<td>${trash('data-delete="'+(start+i)+'"','Eliminar factura '+x.number)}</td></tr>`;
-    }).join('')||'<tr><td colspan="10" style="text-align:center;padding:32px">No hay facturas con estos filtros.</td></tr>';
+      const payHtml = x.isAmortization
+        ? '<span class="pill pill-slate">Interno</span>'
+        : `<button type="button" data-toggle-pay="${idx}" title="Cambiar estado de pago" class="pill ${x.paymentStatus==='Pagada'?'pill-green':'pill-amber'}">${esc(x.paymentStatus||'Pagada')}</button><small>${esc(x.paymentMethod||'—')}${x.cashMovementId?' · <b class="text-light-primary">Caja</b>':''}</small>`;
+      return `<tr data-row="${idx}" title="Doble clic para editar">
+        <td><input type="checkbox" class="text-light-primary" data-index="${idx}" aria-label="Seleccionar ${esc(x.number)}" ${selected.has(x)?'checked':''}></td>
+        <td>${formatIsoDateEs(x.date)}<small>T${x.fq} · ${x.fy}</small></td>
+        <td><button class="text-light-primary hover:underline font-medium" data-edit="${idx}">${esc(x.number)}</button>${docTags?`<div class="flex flex-wrap gap-1 mt-0.5">${docTags}</div>`:''}</td>
+        <td>${esc(x.supplier)}<small>${esc(x.activityName)}</small></td>
+        <td>${esc(x.concept)}${assetHtml}</td>
+        <td data-label="Pago">${payHtml}</td>
+        <td class="num" data-label="Base">${money(x.base)}</td>
+        <td class="num" data-label="IVA">${money(x.vat)}${x.re?'<small>RE '+money(x.re)+'</small>':''}</td>
+        <td class="num" data-label="Ret.">${money(x.ret)}</td>
+        <td class="num font-bold" data-label="Total">${money(x.total)}</td>
+        <td><div class="row-acts">${x.isAmortization?'':iconBtn(`data-dup="${idx}"`,'content_copy','Duplicar factura '+x.number)}${iconBtn(`data-delete="${idx}"`,'delete','Eliminar factura '+x.number,'danger')}</div></td>
+      </tr>`;
+    }).join('')||'<tr><td colspan="11" style="text-align:center;padding:32px">No hay facturas con estos filtros.</td></tr>';
     el('range').textContent=`Mostrando ${filtered.length?start+1:0}–${Math.min(start+size,filtered.length)} de ${filtered.length}`;
     el('page').textContent=`${page}/${pages}`;el('prev').disabled=page===1;el('next').disabled=page>=pages;totals();
   }
+
   function matchesAsset(x, mode) {
     if (!mode) return true;
     if (mode === 'only') return !!x.asset;
@@ -292,7 +764,15 @@ function expenses(){
     if (mode === 'no-ret') return !(x.ret > 0);
     if (mode === 'with-re') return (x.re || 0) > 0;
     if (mode === 'vat-0') return (x.lines || []).some(l => Number(l.rate) === 0);
+    if (mode === 'intra') return x.operationType === 'Intracomunitaria (ISP)';
+    if (mode === 'rect') return x.docType === 'Factura rectificativa / abono';
+    if (mode === 'amort') return !!x.isAmortization;
     return true;
+  }
+  function matchesPay(x, mode) {
+    if (!mode) return true;
+    if (mode === 'cash') return !!x.cashMovementId;
+    return (x.paymentStatus || 'Pagada') === mode;
   }
   function matchesActivity(x, mode) {
     if (!mode) return true;
@@ -302,7 +782,7 @@ function expenses(){
   function matchesQuery(x, query) {
     if (!query) return true;
     const hay = [
-      x.number, x.supplier, x.concept, x.activityName,
+      x.number, x.supplier, x.concept, x.activityName, x.docType, x.operationType,
       x.asset?.assetDesc, x.asset?.assetType, x.asset?.notes,
       ...(x.lines || []).map(l => l.desc)
     ].filter(Boolean).join(' ').toLowerCase();
@@ -314,6 +794,7 @@ function expenses(){
     const actF = val('activityFilter');
     const assetF = val('assetFilter');
     const taxF = val('taxFilter');
+    const payF = val('payFilter');
     filtered=data.filter(x=>
       inYear(x)
       && (!val('quarter')||fiscalQ(x)===+val('quarter'))
@@ -323,33 +804,163 @@ function expenses(){
       && matchesActivity(x, actF)
       && matchesAsset(x, assetF)
       && matchesTax(x, taxF)
+      && matchesPay(x, payF)
       && matchesQuery(x, qText)
     ).sort((a,b)=>b.date.localeCompare(a.date));
-    overview();syncAnnualBookButtons();render();
+    overview();syncTaxModelsPeriodOptions();renderTaxModels();syncAnnualBookButtons();updateTabCounts();render();
   }
-  el('filters').onchange=()=>{filter()};
+  el('filters').onchange=({target})=>{if(target.id!=='search')filter()};
   el('search').oninput=()=>{filter()};
-  el('clear').onclick=()=>{['month','quarter','activityFilter','search','category','vendor','assetFilter','taxFilter'].forEach(id=>el(id).value='');filter()};
+  el('clear').onclick=()=>{['month','quarter','activityFilter','search','category','vendor','assetFilter','taxFilter','payFilter'].forEach(id=>el(id).value='');filter()};
   el('prev').onclick=()=>{page--;render()};el('next').onclick=()=>{page++;render()};
   el('all').onchange=e=>{selected.clear();if(e.target.checked)filtered.forEach(x=>selected.add(x));render()};
   el('rows').onchange=({target})=>{const x=filtered[target.dataset.index];target.checked?selected.add(x):selected.delete(x);totals()};
+
+  // ---- Sincronización con Caja cuando se paga en efectivo ----
+  function syncCashMovementForExpense(x, shouldSync) {
+    if (!state.cashSession) {
+      state.cashSession = { id: 'CAJA-' + Date.now(), date: todayIso, isOpen: true, openingFloat: 150, movements: [] };
+    }
+    state.cashSession.movements ??= [];
+    const movs = state.cashSession.movements;
+    const existingIdx = x.cashMovementId ? movs.findIndex(m => m.id === x.cashMovementId) : -1;
+
+    if (shouldSync && x.paymentStatus === 'Pagada' && x.paymentMethod === 'Efectivo' && x.total > 0 && !x.isAmortization) {
+      const amountEur = -Number((Math.abs(x.total) / 100).toFixed(2));
+      const label = `Pago gasto ${x.number} · ${x.supplier}`;
+      const staffName = (typeof getActiveUserStaff === 'function' ? getActiveUserStaff().name : clinicCfg.activeUser?.name) || 'Recepción';
+      const nowT = new Date().toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' });
+      if (existingIdx >= 0) {
+        movs[existingIdx].amount = amountEur;
+        movs[existingIdx].label = label;
+        movs[existingIdx].clientName = x.supplier;
+        movs[existingIdx].docRef = x.number;
+      } else {
+        const movId = 'mov-exp-' + Date.now() + '-' + Math.floor(Math.random() * 1000);
+        movs.push({
+          id: movId,
+          time: nowT,
+          type: 'cash_out',
+          method: 'Efectivo',
+          label,
+          clientName: x.supplier,
+          docRef: x.number,
+          amount: amountEur,
+          by: staffName,
+        });
+        x.cashMovementId = movId;
+      }
+      return true;
+    } else {
+      if (existingIdx >= 0) movs.splice(existingIdx, 1);
+      x.cashMovementId = '';
+      return false;
+    }
+  }
+
   let pending;
   el('rows').onclick=({target})=>{
     const del=target.closest('[data-delete]');
     if(del){pending=filtered[del.dataset.delete];el('removeInfo').textContent=`${pending.number} · ${pending.supplier} · ${money(pending.total)}`;el('remove').showModal();return}
+    const dup=target.closest('[data-dup]');
+    if(dup){openDuplicate(filtered[dup.dataset.dup]);return}
+    const togPay=target.closest('[data-toggle-pay]');
+    if(togPay){
+      const item=filtered[togPay.dataset.togglePay];
+      if(!item || item.isAmortization) return;
+      item.paymentStatus = item.paymentStatus === 'Pagada' ? 'Pendiente' : 'Pagada';
+      if (item.paymentStatus === 'Pendiente' && item.cashMovementId) {
+        syncCashMovementForExpense(item, false);
+        window.showGlobalToast('Factura marcada como pendiente (salida retirada de Caja)');
+      } else if (item.paymentStatus === 'Pagada' && item.paymentMethod === 'Efectivo') {
+        syncCashMovementForExpense(item, true);
+        window.showGlobalToast('Factura pagada en efectivo · salida registrada en Caja');
+      } else {
+        window.showGlobalToast(`Estado de pago actualizado a ${item.paymentStatus}`);
+      }
+      safePersist();
+      render();
+      return;
+    }
     if(target.dataset.edit!==undefined)openEntry(filtered[target.dataset.edit]);
   };
   el('confirmRemove').onclick=()=>{
     const i=data.indexOf(pending);if(i<0)return;
-    data.splice(i,1);saveState(state);el('remove').close();options(year());filter();window.showGlobalToast('Factura eliminada');
+    if(pending.cashMovementId) syncCashMovementForExpense(pending, false);
+    data.splice(i,1);safePersist();el('remove').close();options(year());filter();
+    if(activeTab==='assets')renderAssetsTab();
+    window.showGlobalToast('Factura eliminada');
   };
   el('rows').ondblclick=({target})=>{
     const row=target.closest('[data-row]');if(row&&!target.closest('button,input'))openEntry(filtered[row.dataset.row]);
   };
   document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>b.closest('dialog').close());
+
+  // ---- Gestión de adjunto y pantalla partida opcional ----
+  function renderAttachmentUi() {
+    const hasAtt = !!currentAttach;
+    el('attachBtnText').textContent = hasAtt ? 'Cambiar adjunto' : 'Adjuntar PDF / imagen';
+    el('toggleSplitBtn').hidden = !hasAtt;
+    el('removeAttachBtn').hidden = !hasAtt;
+    el('toggleSplitBtn').querySelector('span:last-child').textContent = splitVisible ? 'Ocultar documento' : 'Ver documento';
+
+    if (hasAtt) {
+      const kb = Math.max(1, Math.round((currentAttach.size || 0) / 1024));
+      el('attachNotice').hidden = false;
+      el('attachNotice').innerHTML = `<span><strong>Adjunto:</strong> ${esc(currentAttach.name)} (${kb} KB)${currentAttach.inSessionOnly ? ' · Solo disponible en esta sesión' : ''}</span><span class="text-light-primary font-semibold">${splitVisible ? 'Vista partida activa' : 'Vista previa oculta'}</span>`;
+    } else {
+      el('attachNotice').hidden = true;
+    }
+
+    const canShow = hasAtt && splitVisible && currentAttach.dataUrl;
+    el('entry').classList.toggle('split-open', !!canShow);
+    el('docPreviewPane').hidden = !canShow;
+    if (canShow) {
+      el('docPreviewName').textContent = currentAttach.name || 'Documento';
+      el('docDownloadLink').href = currentAttach.dataUrl;
+      el('docDownloadLink').download = currentAttach.name || 'factura';
+      if (/pdf/i.test(currentAttach.mime || '')) {
+        el('docPreviewBody').innerHTML = `<iframe src="${currentAttach.dataUrl}" title="Vista previa PDF de la factura"></iframe>`;
+      } else {
+        el('docPreviewBody').innerHTML = `<img src="${currentAttach.dataUrl}" alt="Vista previa de la factura adjunta">`;
+      }
+    } else {
+      el('docPreviewBody').innerHTML = '';
+    }
+  }
+  el('attachBtn').onclick = () => el('attachFile').click();
+  el('attachFile').onchange = e => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    if (file.size > 8 * 1024 * 1024) {
+      el('err').textContent = 'El archivo supera el límite de 8 MB.';
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = () => {
+      currentAttach = {
+        name: file.name,
+        mime: file.type || (file.name.toLowerCase().endsWith('.pdf') ? 'application/pdf' : 'image/png'),
+        size: file.size,
+        dataUrl: String(reader.result || ''),
+        inSessionOnly: file.size > 350 * 1024,
+      };
+      splitVisible = true;
+      el('err').textContent = '';
+      renderAttachmentUi();
+    };
+    reader.readAsDataURL(file);
+    e.target.value = '';
+  };
+  el('toggleSplitBtn').onclick = () => { splitVisible = !splitVisible; renderAttachmentUi(); };
+  el('hideSplitBtn').onclick = () => { splitVisible = false; renderAttachmentUi(); };
+  el('removeAttachBtn').onclick = () => { currentAttach = null; splitVisible = false; renderAttachmentUi(); };
+
+  // ---- Formulario factura de gasto ----
   const activity=()=>active.find(a=>a.id===val('activity'));
   const commonGroup=()=>findCommonGroup(val('activity'));
   const hasRE=()=>activity()?.ivaRegime==='Recargo de equivalencia';
+  const isRectDoc=()=>val('docType')==='Factura rectificativa / abono';
   const lines=()=>Array.from(el('lines').children);
   function surcharge(rate){return {21:5.2,10:1.4,4:0.5}[rate]||0}
   function updateRE(row){
@@ -359,14 +970,31 @@ function expenses(){
     field.innerHTML=(pct?opt(pct,String(pct).replace('.',',')+' %'):'')+opt(0,'Sin RE');
     if(row.dataset.exempt==='yes')field.value='0';
   }
+  function syncLineConstraints(){
+    const rect = isRectDoc();
+    el('invertSignBtn').hidden = !rect;
+    lines().forEach(row => {
+      for (const k of ['price', 'pvp']) {
+        const inp = row.querySelector('.' + k);
+        if (rect) inp.min = '-9999999';
+        else inp.min = '0.0001';
+      }
+    });
+  }
+  function syncCashWrap(defaultChecked) {
+    const show = val('paymentStatus') === 'Pagada' && val('paymentMethod') === 'Efectivo' && !editing?.isAmortization;
+    el('cashSyncWrap').hidden = !show;
+    if (show && defaultChecked !== undefined) el('syncCash').checked = !!defaultChecked;
+  }
   function addLine(l={}){
     const last=el('lines').lastElementChild,row=document.createElement('div');row.className='line';
+    const minAttr = isRectDoc() ? '-9999999' : '0.0001';
     row.innerHTML=`<input aria-label="Descripción" class="desc" maxlength="120" placeholder="Artículo o servicio" value="${esc(l.desc)}">
       <input aria-label="Cantidad" class="qty" type="number" min="0.001" max="100000" step="0.001" required value="${l.qty??1}">
-      <input aria-label="Bruto sin IVA (€)" class="price" type="number" min="0.0001" max="9999999" step="0.0001" required value="${l.price?Number((l.price/100).toFixed(4)):''}">
-      <input aria-label="PVP con IVA (€)" class="pvp" type="number" min="0.0001" max="12099999" step="0.0001" required value="${l.pvp?Number((l.pvp/100).toFixed(4)):''}">
+      <input aria-label="Bruto sin IVA (€)" class="price" type="number" min="${minAttr}" max="9999999" step="0.0001" required value="${l.price?Number((l.price/100).toFixed(4)):''}">
+      <input aria-label="PVP con IVA (€)" class="pvp" type="number" min="${minAttr}" max="12099999" step="0.0001" required value="${l.pvp?Number((l.pvp/100).toFixed(4)):''}">
       <select aria-label="IVA" class="rate">${[21,10,4,0].map(n=>opt(n,n+' %')).join('')}</select>
-      <select aria-label="Recargo" class="re"></select><output aria-label="Total de línea"></output>${trash('','Eliminar línea')}`;
+      <select aria-label="Recargo" class="re"></select><output aria-label="Total de línea"></output>${iconBtn('','delete','Eliminar línea','danger')}`;
     row.dataset.source=l.source||'price';
     row.querySelector('.rate').value=l.rate??last?.querySelector('.rate').value??21;
     if(l.reRate===0&&hasRE()&&l.rate)row.dataset.exempt='yes';
@@ -385,9 +1013,28 @@ function expenses(){
       return {desc:get('desc').trim(),source,qty,price,pvp,base,rate,reRate,vat,re,total:base+vat+re};
     });
     const ret=cents(val('ret'));
-    return {date:val('date'),number:val('number').trim(),supplier:val('supplier').trim(),activity:val('activity'),activityName:activity()?.name||commonGroup()?.name||(editing?.activity===val('activity')?editing.activityName:common),
-      fy:+val('fy'),fq:+val('fq'),asset:el('asset').checked?{assetDesc:val('assetDesc').trim(),amort:+val('amort'),yearsRE:+val('yearsRE'),assetType:val('assetType'),notes:val('notes'),offDate:el('off').checked?val('offDate'):''}:null,
-      lines:items,concept:val('concept'),base:sum(items,'base'),vat:sum(items,'vat'),re:sum(items,'re'),ret,total:sum(items,'total')-ret};
+    const attMeta = currentAttach
+      ? (currentAttach.inSessionOnly ? { name: currentAttach.name, mime: currentAttach.mime, size: currentAttach.size, inSessionOnly: true } : { ...currentAttach })
+      : null;
+    return {
+      date:val('date'), receiptDate:val('receiptDate'),
+      docType:editing?.isAmortization ? 'Asiento de amortización' : val('docType'),
+      operationType:val('operationType'),
+      number:val('number').trim(), supplier:val('supplier').trim(),
+      activity:val('activity'),
+      activityName:activity()?.name||commonGroup()?.name||(editing?.activity===val('activity')?editing.activityName:common),
+      fy:+val('fy'), fq:+val('fq'),
+      paymentStatus:editing?.isAmortization ? 'No aplica' : val('paymentStatus'),
+      paymentMethod:editing?.isAmortization ? '—' : val('paymentMethod'),
+      cashMovementId:editing?.cashMovementId || '',
+      isAmortization:!!editing?.isAmortization,
+      amortAssetKey:editing?.amortAssetKey || '',
+      attachment:attMeta,
+      asset:el('asset').checked?{assetDesc:val('assetDesc').trim(),amort:+val('amort'),yearsRE:+val('yearsRE'),assetType:val('assetType'),notes:val('notes'),offDate:el('off').checked?val('offDate'):''}:null,
+      lines:items, concept:val('concept'),
+      base:sum(items,'base'), vat:sum(items,'vat'), re:sum(items,'re'), ret,
+      total:sum(items,'total')-ret
+    };
   }
   function calculate(){
     const x=read();lines().forEach((row,i)=>{for(const k of ['price','pvp']){
@@ -413,46 +1060,569 @@ function expenses(){
     el('assetFields').hidden=el('assetFields').disabled=!el('asset').checked;
     el('offDate').disabled=!el('off').checked;el('offDate').min=val('date');
   }
-  function openEntry(x){
-    editing=x;el('invoice').reset();el('err').textContent='';el('entryTitle').textContent=x?'Editar factura de gasto':'Registrar factura de gasto';
+
+  function openEntry(x, opts = {}){
+    editing = opts.isDuplicate ? null : x;
+    pendingTemplate = opts.fromTemplate || null;
+    el('invoice').reset();el('err').textContent='';
+    el('entryTitle').textContent = editing ? 'Editar factura de gasto' : (opts.isDuplicate ? 'Duplicar factura de gasto' : (opts.fromTemplate ? 'Generar factura desde plantilla' : 'Registrar factura de gasto'));
     const extraLegacy=x&&x.activity&&!active.some(a=>a.id===x.activity)&&!commonGroups.some(g=>g.id===x.activity)?opt(x.activity,x.activityName||x.activity):'';
     el('activity').innerHTML=opt('','Seleccionar actividad')+active.map(a=>opt(a.id,a.name)).join('')+commonGroups.map(g=>opt(g.id,g.name)).join('')+extraLegacy;
     el('activity').value=x?x.activity:(active.find(a=>a.isPrimary)||active[0])?.id||'';
-    el('date').value=x?.date||`${Y}-${pad(M)}-${pad(now.getDate())}`;
+    const dVal = opts.overrideDate || (opts.isDuplicate ? todayIso : (x?.date || todayIso));
+    el('date').value=dVal;
+    el('receiptDate').value=opts.isDuplicate ? '' : (x?.receiptDate || '');
+    el('docType').value=(x?.docType && x.docType !== 'Asiento de amortización') ? x.docType : 'Factura ordinaria';
+    el('operationType').value=x?.operationType || 'Nacional';
     el('concept').value=concepts.includes(x?.concept)?x.concept:'';
-    el('fy').value=x?.fy||Y;el('fq').value=x?.fq||q(M);
-    manualPeriod=!!x&&(x.fy!==+x.date.slice(0,4)||x.fq!==q(month(x)));
-    el('asset').checked=!!x?.asset;el('off').checked=!!x?.asset?.offDate;
-    if(x?.asset)for(const k of ['assetDesc','amort','yearsRE','assetType','notes','offDate'])el(k).value=x.asset[k];
-    syncAsset();el('entry').scrollTop=0;
-    if(x){el('number').value=x.number;el('supplier').value=x.supplier;el('ret').value=x.ret/100}
-    el('lineGrid').scrollTo(0,0);el('lines').replaceChildren();(x?.lines||[{}]).forEach(addLine);regime();el('entry').showModal();
+    el('fy').value=(opts.isDuplicate || opts.overrideDate) ? +dVal.slice(0,4) : (x?.fy || Y);
+    el('fq').value=(opts.isDuplicate || opts.overrideDate) ? q(+dVal.slice(5,7)) : (x?.fq || q(M));
+    manualPeriod=!!editing&&(editing.fy!==+editing.date.slice(0,4)||editing.fq!==q(month(editing)));
+    el('paymentStatus').value=(x?.paymentStatus && x.paymentStatus !== 'No aplica') ? x.paymentStatus : 'Pagada';
+    el('paymentMethod').value=(x?.paymentMethod && x.paymentMethod !== '—') ? x.paymentMethod : 'Transferencia';
+    syncCashWrap(editing ? !!editing.cashMovementId : true);
+
+    const isAsset = opts.forceAsset ? true : (!opts.isDuplicate && !!x?.asset);
+    el('asset').checked=isAsset;el('off').checked=!opts.isDuplicate && !!x?.asset?.offDate;
+    if(isAsset && x?.asset) for(const k of ['assetDesc','amort','yearsRE','assetType','notes','offDate']) el(k).value=x.asset[k];
+    syncAsset();
+
+    // Adjunto
+    if (editing) {
+      currentAttach = sessionAttachments.get(editing) || (editing.attachment?.dataUrl ? { ...editing.attachment } : (editing.attachment ? { ...editing.attachment } : null));
+    } else {
+      currentAttach = null;
+    }
+    splitVisible = !!(currentAttach && currentAttach.dataUrl);
+    renderAttachmentUi();
+
+    el('entry').scrollTop=0;
+    if(x){
+      el('number').value = opts.isDuplicate ? '' : (x.number || '');
+      el('supplier').value = x.supplier || '';
+      el('ret').value = (x.ret || 0) / 100;
+    }
+    el('lineGrid').scrollTo(0,0);el('lines').replaceChildren();
+    (x?.lines||[{}]).forEach(addLine);
+    syncLineConstraints();
+    regime();
+    el('entry').showModal();
+    if (opts.isDuplicate || opts.fromTemplate) setTimeout(() => el('number').focus(), 40);
   }
+
+  function openDuplicate(x) {
+    openEntry(x, { isDuplicate: true });
+  }
+
   el('add').onclick=()=>openEntry(null);
-  el('newLine').onclick=()=>{const row=addLine();calculate();row.querySelector('input').focus()};
+  el('addAssetInvoice').onclick=()=>openEntry(null, { forceAsset: true });
+  el('newLine').onclick=()=>{const row=addLine();syncLineConstraints();calculate();row.querySelector('input').focus()};
+  el('invertSignBtn').onclick=()=>{
+    lines().forEach(row=>{
+      const src = row.dataset.source || 'price';
+      const inp = row.querySelector('.' + src);
+      if (inp.value) inp.value = String(-Number(inp.value));
+    });
+    calculate();
+  };
   el('lines').onclick=({target})=>{if(target.closest('button')&&lines().length>1){target.closest('.line').remove();calculate()}};
+  el('supplier').addEventListener('change', () => {
+    if (editing) return;
+    const sup = state.suppliers.find(s => s.name.toLowerCase() === val('supplier').trim().toLowerCase());
+    if (sup?.paymentMethod) {
+      const m = sup.paymentMethod === 'Contado / Efectivo' ? 'Efectivo' : sup.paymentMethod;
+      if ([...el('paymentMethod').options].some(o => o.value === m)) {
+        el('paymentMethod').value = m;
+        syncCashWrap(true);
+      }
+    }
+  });
   el('invoice').oninput=({target})=>{
     if(target.matches('.price,.pvp'))target.closest('.line').dataset.source=target.matches('.price')?'price':'pvp';
     if(target.matches('#fy,#fq'))manualPeriod=true;
     if(target.id==='date'&&!manualPeriod&&target.value){el('fy').value=target.value.slice(0,4);el('fq').value=q(+target.value.slice(5,7))}
     if(target.matches('#asset,#off,#date'))syncAsset();
+    if(target.id==='docType'){syncLineConstraints();calculate();return}
+    if(target.matches('#paymentStatus,#paymentMethod')){syncCashWrap(target.id==='paymentMethod'&&val('paymentMethod')==='Efectivo'?true:undefined);return}
     if(target.id==='activity')return regime();
     if(target.matches('.rate'))updateRE(target.closest('.line'));
     if(target.matches('.re'))target.closest('.line').dataset.exempt=target.value==='0'?'yes':'no';
     calculate();
   };
   el('invoice').onsubmit=e=>{e.preventDefault();const x=read();
-    if(!x.number||!x.supplier||x.ret>x.base||!x.base){el('err').textContent='Comprueba el proveedor, el número y la retención.';return}
-    if(data.some(r=>r!==editing&&r.supplier.toLowerCase()===x.supplier.toLowerCase()&&r.number.toLowerCase()===x.number.toLowerCase()&&r.date.slice(0,4)===x.date.slice(0,4))){el('err').textContent='Factura ya registrada para este proveedor y año.';return}
-    if(editing)data[data.indexOf(editing)]=x;else data.unshift(x);saveState(state);el('entry').close();options(x.fy);el('clear').click();window.showGlobalToast('Factura guardada');
+    const rect = x.docType === 'Factura rectificativa / abono';
+    if(!x.number||!x.supplier||(!rect && (x.ret>x.base||x.base<=0))||(rect && (x.base===0 || Math.abs(x.ret)>Math.abs(x.base)))){
+      el('err').textContent='Comprueba el proveedor, el número, el importe y la retención.';return
+    }
+    if(data.some(r=>r!==editing&&r.supplier.toLowerCase()===x.supplier.toLowerCase()&&r.number.toLowerCase()===x.number.toLowerCase()&&r.date.slice(0,4)===x.date.slice(0,4))){
+      el('err').textContent='Factura ya registrada para este proveedor y año.';return
+    }
+    const syncedCash = syncCashMovementForExpense(x, el('syncCash').checked);
+    if(editing){
+      const idx = data.indexOf(editing);
+      data[idx] = x;
+      if (currentAttach && currentAttach.dataUrl) sessionAttachments.set(x, { ...currentAttach });
+    } else {
+      data.unshift(x);
+      if (currentAttach && currentAttach.dataUrl) sessionAttachments.set(x, { ...currentAttach });
+    }
+    if (pendingTemplate) {
+      pendingTemplate.lastGenerated = x.date.slice(0, 7);
+      pendingTemplate = null;
+    }
+    safePersist();el('entry').close();options(x.fy);el('clear').click();
+    if(activeTab==='assets')renderAssetsTab();
+    if(activeTab==='recurring')renderRecurringTab();
+    window.showGlobalToast(syncedCash ? 'Factura guardada y salida anotada en Caja' : 'Factura guardada');
   };
-  el('pdf').onclick=()=>{const a=chosen();openPreviewModal({title:'Facturas de gasto · '+year(),subtitle:`${a.length} facturas · Total a pagar ${money(sum(a,'total'))}`,html:`<table style="width:100%;font-size:11px;text-align:left"><thead><tr>${['Fecha','Factura','Proveedor / Actividad',isCompany?'Concepto de gasto':'Concepto IRPF','Base','IVA','RE','Ret.','A pagar'].map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${a.map(x=>`<tr>${[formatIsoDateEs(x.date)+' · T'+x.fq+'/'+x.fy,x.number,x.supplier+' · '+x.activityName,x.concept+(x.asset?' (Bien inversión)':''),...['base','vat','re','ret','total'].map(k=>money(x[k]))].map(s=>`<td style="padding:6px 3px;border-bottom:1px solid #ddd;overflow-wrap:anywhere">${esc(s)}</td>`).join('')}</tr>`).join('')}</tbody></table>`})};
+
+  // ---- Pestaña 2: Bienes de inversión (plurianual + amortizaciones trimestrales) ----
+  const assetKeyOf = x => `${x.date}|${x.number}|${x.supplier}`;
+  function getAssetStats(x) {
+    const key = assetKeyOf(x);
+    const acqYear = +String(x.date || '').slice(0, 4);
+    const annualPct = Number(x.asset?.amort) || 0;
+    const annualQuota = Math.round((x.base || 0) * annualPct / 100);
+    const quarterQuota = Math.round(annualQuota / 4);
+    const recordedAmorts = data.filter(r => r.isAmortization && r.amortAssetKey === key);
+    const accumulated = Math.min(x.base || 0, sum(recordedAmorts, 'base'));
+    const netValue = Math.max(0, (x.base || 0) - accumulated);
+    const pctDone = x.base > 0 ? Math.min(100, Math.round((accumulated / x.base) * 100)) : 0;
+    const yearsRE = Number(x.asset?.yearsRE) || 0;
+    const regEndYear = acqYear + yearsRE;
+    const inRegWindow = yearsRE > 0 && !x.asset?.offDate && Y <= regEndYear;
+    return { key, acqYear, annualPct, annualQuota, quarterQuota, recordedCount: recordedAmorts.length, accumulated, netValue, pctDone, yearsRE, regEndYear, inRegWindow };
+  }
+
+  function renderAssetsTab() {
+    const allAssets = data.filter(x => x.asset).sort((a, b) => b.date.localeCompare(a.date));
+    const statsList = allAssets.map(x => ({ x, st: getAssetStats(x) }));
+
+    const totBase = statsList.reduce((s, o) => s + (o.x.base || 0), 0);
+    const totAccum = statsList.reduce((s, o) => s + o.st.accumulated, 0);
+    const totNet = statsList.reduce((s, o) => s + o.st.netValue, 0);
+    const activeCount = statsList.filter(o => !o.x.asset.offDate).length;
+    const regCount = statsList.filter(o => o.st.inRegWindow).length;
+
+    el('assetsOverview').innerHTML = [
+      ['Inversión total (base)', money(totBase), `${allAssets.length} bien${allAssets.length === 1 ? '' : 'es'} en inventario`],
+      ['Amortización acumulada', money(totAccum), `${totBase ? Math.round(totAccum / totBase * 100) : 0} % del valor de adquisición`],
+      ['Valor neto pendiente', money(totNet), `${activeCount} activo${activeCount === 1 ? '' : 's'} · ${allAssets.length - activeCount} baja`],
+      ['Regularización IVA vigente', String(regCount), `Con vigilancia de prorrata en ${Y}`],
+    ].map(([t, v, sub]) => `<article class="box"><small class="font-semibold text-light-primary">${t}</small><strong class="block mt-1">${v}</strong><p>${sub}</p></article>`).join('');
+
+    const stF = val('assetStateFilter'), actF = val('assetActFilter'), kindF = val('assetKindFilter');
+    const vis = statsList.filter(({ x, st }) => {
+      if (stF === 'active' && x.asset.offDate) return false;
+      if (stF === 'off' && !x.asset.offDate) return false;
+      if (stF === 'pending' && (x.asset.offDate || st.netValue <= 0)) return false;
+      if (stF === 'amortized' && st.netValue > 0) return false;
+      if (stF === 'reg' && !st.inRegWindow) return false;
+      if (actF && !matchesActivity(x, actF)) return false;
+      if (kindF && x.asset.assetType !== kindF) return false;
+      return true;
+    });
+
+    el('assetsRows').innerHTML = vis.map(({ x, st }) => {
+      const regBadge = st.yearsRE
+        ? (x.asset.offDate ? `<span class="pill pill-slate">Baja ${formatIsoDateEs(x.asset.offDate)}</span>` : (st.inRegWindow ? `<span class="pill pill-blue">${st.acqYear}–${st.regEndYear} · Vigente</span>` : `<span class="pill pill-slate">Finalizada (${st.regEndYear})</span>`))
+        : '<span class="pill pill-slate">No aplica</span>';
+      return `<tr>
+        <td><b>${esc(x.asset.assetDesc)}</b><small>${formatIsoDateEs(x.date)} · ${esc(x.number)} · ${esc(x.supplier)}</small></td>
+        <td>${esc(x.activityName)}</td>
+        <td>${esc(x.asset.assetType)}</td>
+        <td class="num font-semibold">${money(x.base)}</td>
+        <td class="num">${st.annualPct} %<small>${money(st.annualQuota)} / año</small></td>
+        <td class="num">${money(st.quarterQuota)}</td>
+        <td style="min-width:155px"><div class="bar text-xs"><span>${money(st.accumulated)}</span><span class="font-semibold">${st.pctDone} %</span></div><div class="prog"><span style="width:${st.pctDone}%"></span></div><small>${st.recordedCount} asiento${st.recordedCount===1?'':'s'} registrado${st.recordedCount===1?'':'s'}</small></td>
+        <td class="num font-bold">${money(st.netValue)}</td>
+        <td>${regBadge}</td>
+        <td class="num"><button type="button" class="btn" style="padding:4px 9px;font-size:12px" data-edit-asset="${data.indexOf(x)}">Editar</button></td>
+      </tr>`;
+    }).join('') || '<tr><td colspan="10" style="text-align:center;padding:30px">No hay bienes de inversión con estos filtros.</td></tr>';
+  }
+  el('assetStateFilter').onchange = el('assetActFilter').onchange = el('assetKindFilter').onchange = renderAssetsTab;
+  el('assetsRows').onclick = ({ target }) => {
+    const b = target.closest('[data-edit-asset]');
+    if (b) openEntry(data[Number(b.dataset.editAsset)]);
+  };
+
+  // ---- Generador automático revisable de amortizaciones trimestrales ----
+  function quarterBounds(ay, aq) {
+    const starts = ['', '01-01', '04-01', '07-01', '10-01'];
+    const ends = ['', '03-31', '06-30', '09-30', '12-31'];
+    return { start: `${ay}-${starts[aq]}`, end: `${ay}-${ends[aq]}` };
+  }
+  function daysInclusive(aIso, bIso) {
+    const a = new Date(aIso + 'T00:00:00Z'), b = new Date(bIso + 'T00:00:00Z');
+    return Math.max(0, Math.round((b - a) / 86400000) + 1);
+  }
+
+  let amortProposals = [];
+  function renderAmortPreview() {
+    const ay = +val('amortYear'), aq = +val('amortQuarter');
+    const { start, end } = quarterBounds(ay, aq);
+    const qDays = daysInclusive(start, end);
+    const allAssets = data.filter(x => x.asset);
+
+    amortProposals = allAssets.map(x => {
+      const st = getAssetStats(x);
+      const already = data.find(r => r.isAmortization && r.amortAssetKey === st.key && r.fy === ay && r.fq === aq);
+      const acqAfter = x.date > end;
+      const offBefore = x.asset.offDate && x.asset.offDate < start;
+      let status = 'ok', detail = 'Trimestre completo', suggested = 0;
+
+      if (already) { status = 'exists'; detail = `Ya registrada (${already.number})`; }
+      else if (acqAfter) { status = 'skip'; detail = `Adquirido después (${formatIsoDateEs(x.date)})`; }
+      else if (offBefore) { status = 'skip'; detail = `Dado de baja antes (${formatIsoDateEs(x.asset.offDate)})`; }
+      else if (st.annualPct <= 0) { status = 'skip'; detail = '0 % de amortización'; }
+      else if (st.netValue <= 0) { status = 'skip'; detail = 'Amortizado al 100 %'; }
+      else {
+        const effStart = x.date > start ? x.date : start;
+        const effEnd = (x.asset.offDate && x.asset.offDate < end) ? x.asset.offDate : end;
+        const activeDays = daysInclusive(effStart, effEnd);
+        const raw = activeDays === qDays ? st.quarterQuota : Math.round(st.quarterQuota * activeDays / qDays);
+        suggested = Math.min(st.netValue, Math.max(1, raw));
+        if (activeDays !== qDays) detail = `Prorrateo ${activeDays}/${qDays} días`;
+      }
+      return { x, st, status, detail, suggested, checked: status === 'ok', amountCents: suggested };
+    });
+
+    const eligibleCount = amortProposals.filter(p => p.status === 'ok').length;
+    const existsCount = amortProposals.filter(p => p.status === 'exists').length;
+    el('amortSummaryBadge').innerHTML = `<strong>${eligibleCount}</strong> pendiente${eligibleCount===1?'':'s'} · ${existsCount} ya registrada${existsCount===1?'':'s'}`;
+
+    el('amortPreviewRows').innerHTML = amortProposals.map((p, idx) => {
+      const disabled = p.status !== 'ok';
+      return `<tr class="${disabled ? 'opacity-60' : ''}">
+        <td><input type="checkbox" data-amort-check="${idx}" class="text-light-primary" ${p.checked ? 'checked' : ''} ${disabled ? 'disabled' : ''}></td>
+        <td><b>${esc(p.x.asset.assetDesc)}</b><small>${esc(p.x.number)} · Adq. ${formatIsoDateEs(p.x.date)}</small></td>
+        <td>${esc(p.x.activityName)}</td>
+        <td class="num">${money(p.x.base)}<small>${p.st.annualPct} % anual</small></td>
+        <td><span class="pill ${p.status==='ok'?'pill-blue':(p.status==='exists'?'pill-green':'pill-slate')}">${esc(p.detail)}</span></td>
+        <td class="num">${money(p.st.netValue)}</td>
+        <td class="num"><input type="number" step="0.01" min="0.01" max="${(p.st.netValue/100).toFixed(2)}" data-amort-amt="${idx}" value="${p.status==='ok'?(p.amountCents/100).toFixed(2):''}" ${disabled?'disabled':''} style="height:30px;margin:0;text-align:right"></td>
+      </tr>`;
+    }).join('') || '<tr><td colspan="7" style="text-align:center;padding:24px">No hay bienes de inversión registrados.</td></tr>';
+    syncAmortTotals();
+  }
+
+  function syncAmortTotals() {
+    const sel = amortProposals.filter(p => p.status === 'ok' && p.checked && p.amountCents > 0);
+    const totalCents = sel.reduce((s, p) => s + p.amountCents, 0);
+    el('confirmAmortBtn').disabled = !sel.length;
+    el('confirmAmortBtn').textContent = sel.length ? `Registrar amortizaciones (${sel.length})` : 'Nada pendiente por registrar';
+    el('amortTotalHint').textContent = sel.length ? `Se crearán ${sel.length} asiento${sel.length===1?'':'s'} en Concepto «Amortizaciones.» (IVA 0 %) por un total de ${money(totalCents)}.` : 'Selecciona al menos un bien pendiente para registrar.';
+  }
+
+  el('amortPreviewRows').oninput = ({ target }) => {
+    if (target.dataset.amortAmt !== undefined) {
+      const p = amortProposals[Number(target.dataset.amortAmt)];
+      if (p) { p.amountCents = Math.max(0, cents(target.value || 0)); syncAmortTotals(); }
+    }
+  };
+  el('amortPreviewRows').onchange = ({ target }) => {
+    if (target.dataset.amortCheck !== undefined) {
+      const p = amortProposals[Number(target.dataset.amortCheck)];
+      if (p) { p.checked = target.checked; syncAmortTotals(); }
+    }
+  };
+  el('amortYear').onchange = el('amortQuarter').onchange = renderAmortPreview;
+  el('openAmortBtn').onclick = () => {
+    const yrs = [...new Set([Y, Y - 1, ...data.map(x => x.fy)])].sort((a, b) => b - a);
+    el('amortYear').innerHTML = yrs.map(n => opt(n, n)).join('');
+    el('amortYear').value = year();
+    el('amortQuarter').value = +val('quarter') || q(M);
+    renderAmortPreview();
+    el('amortDialog').showModal();
+  };
+  el('confirmAmortBtn').onclick = () => {
+    const ay = +val('amortYear'), aq = +val('amortQuarter');
+    const { end } = quarterBounds(ay, aq);
+    const chosenProps = amortProposals.filter(p => p.status === 'ok' && p.checked && p.amountCents > 0);
+    if (!chosenProps.length) return;
+    let seq = data.filter(r => r.isAmortization && r.fy === ay && r.fq === aq).length + 1;
+    for (const p of chosenProps) {
+      const amt = Math.min(p.st.netValue, p.amountCents);
+      data.unshift({
+        date: end,
+        receiptDate: '',
+        docType: 'Asiento de amortización',
+        operationType: 'Nacional',
+        number: `AMORT-${ay}-T${aq}-${pad(seq++)}`,
+        supplier: 'Amortización inmovilizado',
+        activity: p.x.activity,
+        activityName: p.x.activityName,
+        fy: ay,
+        fq: aq,
+        paymentStatus: 'No aplica',
+        paymentMethod: '—',
+        cashMovementId: '',
+        isAmortization: true,
+        amortAssetKey: p.st.key,
+        attachment: null,
+        asset: null,
+        concept: catalog.amort,
+        lines: [{
+          desc: `Amortización T${aq}/${ay} · ${p.x.asset.assetDesc}`,
+          source: 'price', qty: 1, price: amt, pvp: amt, base: amt, rate: 0, reRate: 0, vat: 0, re: 0, total: amt
+        }],
+        base: amt, vat: 0, re: 0, ret: 0, total: amt,
+      });
+    }
+    safePersist();
+    el('amortDialog').close();
+    options(ay);
+    filter();
+    renderAssetsTab();
+    window.showGlobalToast(`${chosenProps.length} amortización${chosenProps.length===1?'':'es'} trimestral${chosenProps.length===1?'':'es'} registrada${chosenProps.length===1?'':'s'}`);
+  };
+
+  // ---- Pestaña 3: Gastos recurrentes ----
+  function renderRecurringTab() {
+    const recs = state.recurringExpenses || [];
+    const curYm = `${Y}-${pad(M)}`;
+    el('recurringRows').innerHTML = recs.map((r, idx) => {
+      const actName = allActivities.find(a => a.id === r.activity)?.name || findCommonGroup(r.activity)?.name || 'Sin asignar';
+      const vat = Math.round(r.base * (Number(r.rate) || 0) / 100);
+      const total = r.base + vat - (r.ret || 0);
+      const doneThisMonth = r.lastGenerated === curYm;
+      return `<tr class="${r.active ? '' : 'opacity-60'}">
+        <td><b>${esc(r.name)}</b><small>${esc(r.supplier)}${r.active ? '' : ' · Pausada'}</small></td>
+        <td>${esc(actName)}<small>${esc(r.concept)}</small></td>
+        <td><span class="pill pill-blue">${esc(r.freq)}</span><small>Día ${r.day || 1}</small></td>
+        <td>${esc(r.paymentMethod || 'Transferencia')}</td>
+        <td class="num">${money(r.base)}</td>
+        <td class="num">IVA ${r.rate}%${r.ret ? `<small>Ret. ${money(r.ret)}</small>` : ''}</td>
+        <td class="num font-bold">${money(total)}</td>
+        <td>${r.lastGenerated ? `<span class="pill ${doneThisMonth?'pill-green':'pill-slate'}">${esc(r.lastGenerated)}</span>` : '<span class="pill pill-amber">Sin generar</span>'}</td>
+        <td><div class="row-acts">
+          <button type="button" class="btn text-light-primary" style="padding:4px 9px;font-size:12px" data-rec-gen="${idx}">Generar</button>
+          ${iconBtn(`data-rec-edit="${idx}"`, 'edit', 'Editar plantilla')}
+          ${iconBtn(`data-rec-del="${idx}"`, 'delete', 'Eliminar plantilla', 'danger')}
+        </div></td>
+      </tr>`;
+    }).join('') || '<tr><td colspan="9" style="text-align:center;padding:30px">No hay plantillas de gastos recurrentes. Pulsa «Nueva plantilla» para crear una.</td></tr>';
+  }
+
+  function openRecurringModal(r) {
+    editingRec = r || null;
+    el('recForm').reset();
+    el('recTitle').textContent = editingRec ? 'Editar plantilla de gasto recurrente' : 'Nueva plantilla de gasto recurrente';
+    el('recActivity').innerHTML = opt('', 'Seleccionar actividad') + active.map(a => opt(a.id, a.name)).join('') + commonGroups.map(g => opt(g.id, g.name)).join('');
+    if (editingRec) {
+      el('recName').value = editingRec.name;
+      el('recSupplier').value = editingRec.supplier;
+      el('recActivity').value = editingRec.activity;
+      el('recConcept').value = editingRec.concept;
+      el('recFreq').value = editingRec.freq;
+      el('recDay').value = editingRec.day || 1;
+      el('recPayMethod').value = editingRec.paymentMethod || 'Transferencia';
+      el('recRate').value = String(editingRec.rate ?? 21);
+      el('recBase').value = (editingRec.base / 100).toFixed(2);
+      el('recRet').value = ((editingRec.ret || 0) / 100).toFixed(2);
+      el('recActive').checked = editingRec.active !== false;
+    } else {
+      el('recActivity').value = commonGroups[0]?.id || active[0]?.id || '';
+      el('recConcept').value = catalog.utilities;
+      el('recActive').checked = true;
+    }
+    el('recDialog').showModal();
+  }
+
+  el('newRecurring').onclick = () => openRecurringModal(null);
+  el('recForm').onsubmit = e => {
+    e.preventDefault();
+    const obj = {
+      id: editingRec?.id || ('rec-' + Date.now()),
+      name: val('recName').trim(),
+      supplier: val('recSupplier').trim(),
+      activity: val('recActivity'),
+      concept: val('recConcept'),
+      freq: val('recFreq'),
+      day: Math.min(28, Math.max(1, +val('recDay') || 1)),
+      paymentMethod: val('recPayMethod'),
+      rate: +val('recRate'),
+      base: cents(val('recBase')),
+      ret: cents(val('recRet')),
+      active: el('recActive').checked,
+      lastGenerated: editingRec?.lastGenerated || '',
+    };
+    if (editingRec) state.recurringExpenses[state.recurringExpenses.indexOf(editingRec)] = obj;
+    else state.recurringExpenses.push(obj);
+    safePersist();
+    el('recDialog').close();
+    updateTabCounts();
+    renderRecurringTab();
+    window.showGlobalToast('Plantilla recurrente guardada');
+  };
+
+  el('recurringRows').onclick = ({ target }) => {
+    const gen = target.closest('[data-rec-gen]');
+    if (gen) {
+      const r = state.recurringExpenses[Number(gen.dataset.recGen)];
+      if (!r) return;
+      const d = `${Y}-${pad(M)}-${pad(r.day || 1)}`;
+      const vat = Math.round(r.base * (Number(r.rate) || 0) / 100);
+      openEntry({
+        date: d, number: '', supplier: r.supplier, activity: r.activity, concept: r.concept,
+        docType: 'Factura ordinaria', operationType: 'Nacional',
+        paymentStatus: 'Pendiente', paymentMethod: r.paymentMethod || 'Transferencia',
+        ret: r.ret || 0,
+        lines: [{ desc: r.name, source: 'price', qty: 1, price: r.base, base: r.base, rate: r.rate, reRate: 0, vat, re: 0, total: r.base + vat }],
+      }, { fromTemplate: r, overrideDate: d });
+      return;
+    }
+    const ed = target.closest('[data-rec-edit]');
+    if (ed) { openRecurringModal(state.recurringExpenses[Number(ed.dataset.recEdit)]); return; }
+    const dl = target.closest('[data-rec-del]');
+    if (dl) {
+      state.recurringExpenses.splice(Number(dl.dataset.recDel), 1);
+      safePersist(); updateTabCounts(); renderRecurringTab();
+      window.showGlobalToast('Plantilla eliminada');
+    }
+  };
+
+  el('genDueRecurring').onclick = () => {
+    const curYm = `${Y}-${pad(M)}`;
+    const due = (state.recurringExpenses || []).filter(r => r.active && r.freq === 'Mensual' && r.lastGenerated !== curYm);
+    if (!due.length) {
+      window.showGlobalToast(`No hay plantillas mensuales pendientes para ${months[M - 1]} ${Y}`);
+      return;
+    }
+    let created = 0;
+    for (const r of due) {
+      const d = `${Y}-${pad(M)}-${pad(r.day || 1)}`;
+      const act = active.find(a => a.id === r.activity);
+      const cg = findCommonGroup(r.activity);
+      const vat = Math.round(r.base * (Number(r.rate) || 0) / 100);
+      const reRate = act?.ivaRegime === 'Recargo de equivalencia' ? surcharge(r.rate) : 0;
+      const re = Math.round(r.base * Math.round(reRate * 10) / 1000);
+      const numStr = `REC-${Y}${pad(M)}-${pad(created + 1)}`;
+      data.unshift({
+        date: d, receiptDate: '', docType: 'Factura ordinaria', operationType: 'Nacional',
+        number: numStr, supplier: r.supplier, activity: r.activity,
+        activityName: act?.name || cg?.name || common,
+        fy: Y, fq: q(M), paymentStatus: 'Pendiente', paymentMethod: r.paymentMethod || 'Transferencia',
+        cashMovementId: '', isAmortization: false, amortAssetKey: '', attachment: null, asset: null,
+        concept: r.concept,
+        lines: [{ desc: r.name, source: 'price', qty: 1, price: r.base, pvp: Math.round(r.base * (100 + r.rate) / 100), base: r.base, rate: r.rate, reRate, vat, re, total: r.base + vat + re }],
+        base: r.base, vat, re, ret: r.ret || 0, total: r.base + vat + re - (r.ret || 0),
+      });
+      r.lastGenerated = curYm;
+      created++;
+    }
+    safePersist();
+    options(Y);
+    filter();
+    renderRecurringTab();
+    window.showGlobalToast(`${created} factura${created===1?'':'s'} recurrente${created===1?'':'s'} generada${created===1?'':'s'} como Pendiente para revisión`);
+  };
+
+  // ---- Informe Modelo 347 (Gastos · Clave A) ----
+  let last347Report = null;
+  function buildExpenses347Records() {
+    const supByName = new Map();
+    for (const s of (state.suppliers || [])) {
+      if (s.name) supByName.set(s.name.trim().toLowerCase(), s);
+      if (s.legalName) supByName.set(s.legalName.trim().toLowerCase(), s);
+    }
+    return data.map(x => {
+      const sup = supByName.get(String(x.supplier || '').trim().toLowerCase());
+      return {
+        year: x.fy ?? +x.date.slice(0, 4),
+        quarter: fiscalQ(x),
+        date: x.date,
+        number: x.number,
+        docType: x.docType || 'Factura ordinaria',
+        name: sup?.legalName || x.supplier,
+        nif: sup?.cif || '',
+        postalCode: sup?.postalCode || '',
+        province: sup?.province || '',
+        country: sup?.country || 'España',
+        grossTotal: ((x.base || 0) + (x.vat || 0) + (x.re || 0)) / 100,
+        withholding: (x.ret || 0) / 100,
+        isIntracommunity: x.operationType === 'Intracomunitaria (ISP)',
+        isInternal: !!x.isAmortization,
+        hasRE: (x.re || 0) > 0,
+      };
+    });
+  }
+
+  function render347Modal() {
+    last347Report = buildModel347Data({
+      mode: 'expenses',
+      year: +val('m347Year'),
+      records: buildExpenses347Records(),
+      excludeWithheld: el('m347ExclRet').checked,
+      excludeIntracommunity: el('m347ExclIntra').checked,
+      includeBelowThreshold: el('m347All').checked,
+    });
+    const r = last347Report;
+    el('m347Summary').innerHTML = `
+      <div class="box p-3"><small>Proveedores declarables (&gt; 3.005,06 €)</small><strong class="text-xl text-light-primary">${r.totals.declarableCount}</strong></div>
+      <div class="box p-3"><small>Importe anual declarable (Clave A)</small><strong class="text-xl text-light-primary">${eurVal(r.totals.declarableTotal)}</strong></div>
+      <div class="box p-3"><small>Facturas excluidas automáticamente</small><strong class="text-base">${r.excludedWithheldCount} retención · ${r.excludedIntraCount} ISP</strong></div>
+    `;
+    el('m347Rows').innerHTML = r.rows.map(p => `<tr>
+      <td class="font-mono text-xs">${esc(p.nif)}</td>
+      <td><b>${esc(p.name)}</b>${p.hasRE ? ' <span class="pill pill-amber">RE</span>' : ''}${p.declarable ? '' : ' <span class="pill pill-slate">&le; 3.005,06 €</span>'}</td>
+      <td class="font-mono text-xs">${esc(p.provinceCode)}</td>
+      <td><span class="pill pill-blue">${p.operationKey}</span></td>
+      <td class="num">${p.invoiceCount}</td>
+      <td class="num">${eurVal(p.q1)}</td>
+      <td class="num">${eurVal(p.q2)}</td>
+      <td class="num">${eurVal(p.q3)}</td>
+      <td class="num">${eurVal(p.q4)}</td>
+      <td class="num font-bold">${eurVal(p.total)}</td>
+    </tr>`).join('') || `<tr><td colspan="10" style="text-align:center;padding:26px">Ningún proveedor supera los 3.005,06 € en ${r.year} con los criterios marcados. Marca «Mostrar también &le; 3.005,06 €» para ver el detalle completo.</td></tr>`;
+  }
+
+  el('open347').onclick = () => {
+    const yrs = [...new Set([Y, Y - 1, ...data.map(x => x.fy)])].sort((a, b) => b - a);
+    el('m347Year').innerHTML = yrs.map(n => opt(n, n)).join('');
+    el('m347Year').value = year();
+    render347Modal();
+    el('m347Dialog').showModal();
+  };
+  el('m347Year').onchange = el('m347ExclRet').onchange = el('m347ExclIntra').onchange = el('m347All').onchange = render347Modal;
+  async function download347(format) {
+    if (!last347Report) return;
+    const btn = el(format === 'pdf' ? 'm347Pdf' : 'm347Excel'), orig = btn.innerHTML;
+    btn.disabled = true; btn.textContent = 'Preparando…';
+    try {
+      await exportModel347({ format, report: last347Report, clinic: clinicCfg });
+      window.showGlobalToast(`Informe Modelo 347 (${last347Report.year}) descargado`);
+    } catch (e) { console.error(e); alert('No se pudo generar el informe Modelo 347.'); }
+    finally { btn.innerHTML = orig; btn.disabled = false; }
+  }
+  el('m347Pdf').onclick = () => download347('pdf');
+  el('m347Excel').onclick = () => download347('xlsx');
+
+  // ---- Impresión, Excel filtrado, Dossier trimestral y Libro anual ----
+  el('pdf').onclick=()=>{const a=chosen();openPreviewModal({title:'Facturas de gasto · '+year(),subtitle:`${a.length} facturas · Total a pagar ${money(sum(a,'total'))}`,html:`<table style="width:100%;font-size:11px;text-align:left"><thead><tr>${['Fecha','Factura','Proveedor / Actividad',isCompany?'Concepto de gasto':'Concepto IRPF','Pago','Base','IVA','RE','Ret.','A pagar'].map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${a.map(x=>`<tr>${[formatIsoDateEs(x.date)+' · T'+x.fq+'/'+x.fy,x.number,x.supplier+' · '+x.activityName,x.concept+(x.asset?' (Bien inversión)':''),x.paymentStatus||'Pagada',...['base','vat','re','ret','total'].map(k=>money(x[k]))].map(s=>`<td style="padding:6px 3px;border-bottom:1px solid #ddd;overflow-wrap:anywhere">${esc(s)}</td>`).join('')}</tr>`).join('')}</tbody></table>`})};
   const quarterRows=a=>a.filter(x=>inYear(x)&&fiscalQ(x)===+val('period'));
-  function describe(){el('details').innerHTML=['Resumen fiscal · Ingresos, gastos, IVA y retenciones','Contabilidad · Facturas, cobros, gastos y arqueos',`Facturas emitidas (${quarterRows(issued).length})`,`Facturas de gastos (${quarterRows(data).length})`].map((s,i)=>`<div class="bar"><span>${s}</span><b class="text-light-primary">${i===1?'Excel':'PDF'}</b></div>`).join('')}
+  function describe(){
+    const qExp = quarterRows(data);
+    const attCount = qExp.filter(x => sessionAttachments.has(x) || x.attachment?.dataUrl).length;
+    el('details').innerHTML=[
+      'Resumen fiscal · Ingresos, gastos, IVA y retenciones',
+      'Contabilidad · Facturas, cobros, gastos y arqueos',
+      `Facturas emitidas (${quarterRows(issued).length})`,
+      `Facturas de gastos (${qExp.length})`,
+      ...(attCount ? [`Justificantes adjuntos (${attCount})`] : []),
+    ].map((s,i)=>`<div class="bar"><span>${s}</span><b class="text-light-primary">${i===1?'Excel':(i===4?'Adjuntos':'PDF')}</b></div>`).join('');
+  }
   el('period').onchange=describe;el('dossier').onclick=()=>{el('period').innerHTML=quarters.map(n=>opt(n,`${n}.º trimestre de ${year()}`)).join('');el('period').value=+val('quarter')||q(reference());describe();el('bundle').showModal()};
   async function download(bundle){
     const button=el(bundle?'zip':'excel'),label=button.innerHTML;button.disabled=true;button.textContent='Preparando…';
-    try{await exportBook(bundle?quarterRows(data):chosen(),bundle?`${year()}-T${val('period')}`:'',quarterRows(issued),quarterRows(cash));if(bundle)el('bundle').close()}
+    try{
+      const rowsToExport = bundle ? quarterRows(data) : chosen();
+      const attMap = new Map();
+      if (bundle) for (const x of rowsToExport) { const a = sessionAttachments.get(x) || (x.attachment?.dataUrl ? x.attachment : null); if (a) attMap.set(x, a); }
+      await exportBook(rowsToExport,bundle?`${year()}-T${val('period')}`:'',quarterRows(issued),quarterRows(cash),attMap);
+      if(bundle)el('bundle').close();
+    }
     catch(e){console.error(e);alert('No se pudo preparar la descarga. Comprueba la conexión e inténtalo de nuevo.')}
     finally{button.innerHTML=label;button.disabled=false}
   }
@@ -466,17 +1636,10 @@ function expenses(){
     button.textContent = 'Preparando…';
     try {
       await exportAnnualExpensesBook({
-        format,
-        year: y,
-        rows: yearRows,
-        clinic: clinicCfg,
-        suppliers: state.suppliers || [],
-        allActivities,
-        commonGroups: configuredCommonGroups,
+        format, year: y, rows: yearRows, clinic: clinicCfg,
+        suppliers: state.suppliers || [], allActivities, commonGroups: configuredCommonGroups,
       });
-      if (window.showGlobalToast) {
-        window.showGlobalToast(`Libro de gastos anual ${y} descargado (${format === 'pdf' ? 'PDF' : 'Excel'})`);
-      }
+      if (window.showGlobalToast) window.showGlobalToast(`Libro de gastos anual ${y} descargado (${format === 'pdf' ? 'PDF' : 'Excel'})`);
     } catch (e) {
       console.error(e);
       alert('No se pudo generar el libro de gastos anual. Comprueba la conexión e inténtalo de nuevo.');
@@ -487,5 +1650,6 @@ function expenses(){
   }
   el('annualPdf').onclick = () => downloadAnnualBook('pdf');
   el('annualExcel').onclick = () => downloadAnnualBook('xlsx');
-  el('zip').onclick=()=>download(true);el('excel').onclick=()=>download(false);filter();
+  el('zip').onclick=()=>download(true);el('excel').onclick=()=>download(false);
+  filter();
 }

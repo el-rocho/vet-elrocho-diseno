@@ -12,6 +12,7 @@ import {
 import { consultationBilling } from "./consultation_billing.mjs";
 import { consultationPdf } from "./consultation_pdf.mjs";
 import { exportBillingExcel } from "./billing_export.mjs";
+import { buildModel347Data, exportModel347 } from "./model347_export.mjs";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const outRoot = path.resolve(__dirname, "../../prototype");
@@ -134,6 +135,10 @@ ${renderHeader()}
                 <button type="button" id="income-book-pdf-btn" class="btn" title="Libro registro de ingresos y ventas del año seleccionado (PDF)">
                   <span class="material-symbols-outlined">menu_book</span>
                   <span>Libro registro PDF</span>
+                </button>
+                <button type="button" id="open-347-btn" class="btn" title="Informe Modelo 347 de ingresos (Clave B · clientes > 3.005,06 €)">
+                  <span class="material-symbols-outlined">summarize</span>
+                  <span>Modelo 347</span>
                 </button>
                 <button type="button" id="export-excel-btn" class="btn" disabled title="Selecciona uno o más documentos para exportar a Excel">
                   <span class="material-symbols-outlined">download</span>
@@ -486,6 +491,50 @@ ${renderHeader()}
       </div>
     </dialog>
 
+    <!-- Modal: Informe Modelo 347 (Ingresos · Clave B) -->
+    <dialog id="m347-dialog" class="cd" style="width:min(96vw,1080px)" closedby="any" aria-labelledby="m347-title">
+      <div class="flex items-start justify-between gap-3 mb-3">
+        <div>
+          <h1 id="m347-title" class="font-headline text-headline-md text-light-on-surface">Informe Modelo 347 · Ingresos (Clave B)</h1>
+          <p class="text-label-sm text-light-outline mt-0.5">Clientes con facturación anual superior a 3.005,06 € (IVA incluido), desglose trimestral y control de cobros en efectivo (&gt; 6.000 €).</p>
+        </div>
+        <button type="button" id="close-347-btn" aria-label="Cerrar" class="w-8 h-8 rounded border border-light-outline-variant flex items-center justify-center hover:bg-light-surface-container-low"><span class="material-symbols-outlined">close</span></button>
+      </div>
+      <div class="flex flex-wrap items-center gap-4 p-3 rounded bg-light-surface-container-low border border-light-outline-variant mb-3 text-body-sm">
+        <label class="flex items-center gap-2 font-medium">Ejercicio <select id="m347-year" class="h-8 px-2 rounded border border-light-outline-variant bg-white font-mono"></select></label>
+        <label class="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" id="m347-excl-ret" checked><span>Excluir facturas con retención IRPF (Mod. 190)</span></label>
+        <label class="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" id="m347-all"><span>Mostrar también clientes &le; 3.005,06 €</span></label>
+      </div>
+      <div id="m347-summary" class="grid sm:grid-cols-3 gap-3 mb-3"></div>
+      <div class="border border-light-outline-variant rounded overflow-auto mb-4" style="max-height:44dvh">
+        <table class="w-full text-left border-collapse text-[13px]" style="font-variant-numeric:tabular-nums">
+          <thead class="bg-light-surface-container-low text-light-outline text-[12px] sticky top-0">
+            <tr>
+              <th class="py-2 px-2.5">NIF / CIF</th>
+              <th class="py-2 px-2.5">Cliente / Razón social</th>
+              <th class="py-2 px-2.5">Prov.</th>
+              <th class="py-2 px-2.5">Clave</th>
+              <th class="py-2 px-2.5 text-right">Fact.</th>
+              <th class="py-2 px-2.5 text-right">1T</th>
+              <th class="py-2 px-2.5 text-right">2T</th>
+              <th class="py-2 px-2.5 text-right">3T</th>
+              <th class="py-2 px-2.5 text-right">4T</th>
+              <th class="py-2 px-2.5 text-right">Total anual</th>
+              <th class="py-2 px-2.5 text-right">Efectivo</th>
+            </tr>
+          </thead>
+          <tbody id="m347-rows" class="divide-y divide-light-outline-variant"></tbody>
+        </table>
+      </div>
+      <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-light-outline-variant">
+        <span class="text-label-sm text-light-outline">Incluye facturas emitidas vigentes (ordinarias, simplificadas, recapitulativas y rectificativas); excluye borradores y anuladas.</span>
+        <div class="flex items-center gap-2">
+          <button type="button" id="m347-pdf-btn" class="btn"><span class="material-symbols-outlined">picture_as_pdf</span>Descargar PDF</button>
+          <button type="button" id="m347-excel-btn" class="btn primary"><span class="material-symbols-outlined">table_view</span>Descargar Excel</button>
+        </div>
+      </div>
+    </dialog>
+
     <!-- Modal: Vista previa y descarga de PDF real -->
     <dialog id="pdf-dialog" class="cd" closedby="any" aria-labelledby="pdf-title">
       <div class="flex items-center gap-2 flex-wrap">
@@ -507,6 +556,8 @@ ${renderCoreRuntimeJs()}
 ${consultationBilling.toString()}
 ${consultationPdf.toString()}
 ${exportBillingExcel.toString()}
+${buildModel347Data.toString()}
+${exportModel347.toString()}
 
       // Fallback light-dismiss para navegadores sin HTMLDialogElement.closedBy (Safari)
       if (!('closedBy' in HTMLDialogElement.prototype)) {
@@ -1627,6 +1678,86 @@ ${exportBillingExcel.toString()}
           exportBillingExcel(rows, state.clinic?.name, notice);
         };
         $('close-doc-drawer').onclick = () => $('doc-drawer').close();
+
+        // ================= INFORME MODELO 347 (INGRESOS · CLAVE B) =================
+        let lastBilling347 = null;
+        function buildIncome347Records() {
+          const isCompanyClinic = /Sociedad mercantil|Impuesto sobre Sociedades/i.test(state.clinic?.legalForm || '');
+          return indexedInvoices.map(r => {
+            const y = r.date ? Number(r.date.slice(0, 4)) : new Date().getFullYear();
+            const m = r.date ? Number(r.date.slice(5, 7)) : 1;
+            const hasRet = !isCompanyClinic && !!r.payer?.applyIrpf && r.actId === 'vet' && r.br.base > 0;
+            return {
+              year: y,
+              quarter: Math.ceil(m / 3),
+              date: r.date || '',
+              number: r.inv.id,
+              docType: r.docTypeLabel,
+              name: r.payer?.name || 'Cliente de mostrador',
+              nif: r.payer?.dni || '',
+              postalCode: r.payer?.postalCode || '',
+              province: r.payer?.province || '',
+              country: r.payer?.country || 'España',
+              grossTotal: r.br.total,
+              cashPaid: r.inv.method === 'Efectivo' ? r.paid : 0,
+              withholding: hasRet ? Math.round(r.br.base * 0.15 * 100) / 100 : 0,
+              isDraft: !!r.inv.isDraft,
+              isCancelled: r.inv.status === 'Anulada',
+            };
+          });
+        }
+        function renderBilling347() {
+          lastBilling347 = buildModel347Data({
+            mode: 'income',
+            year: Number($('m347-year').value),
+            records: buildIncome347Records(),
+            excludeWithheld: $('m347-excl-ret').checked,
+            excludeIntracommunity: false,
+            includeBelowThreshold: $('m347-all').checked,
+          });
+          const rep = lastBilling347;
+          $('m347-summary').innerHTML = \`
+            <div class="p-3 rounded border border-light-outline-variant bg-white"><small>Clientes declarables (&gt; 3.005,06 €)</small><strong class="text-xl text-light-primary">\${rep.totals.declarableCount}</strong></div>
+            <div class="p-3 rounded border border-light-outline-variant bg-white"><small>Importe anual declarable (Clave B)</small><strong class="text-xl text-light-primary">\${fmtEuro(rep.totals.declarableTotal)}</strong></div>
+            <div class="p-3 rounded border border-light-outline-variant bg-white"><small>Cobros en efectivo &gt; 6.000 €</small><strong class="text-xl \${rep.totals.cashOver6000Count ? 'text-amber-700' : 'text-light-on-surface'}">\${rep.totals.cashOver6000Count}</strong></div>
+          \`;
+          $('m347-rows').innerHTML = rep.rows.map(p => \`<tr>
+            <td class="py-2 px-2.5 font-mono text-xs">\${escHtml(p.nif)}</td>
+            <td class="py-2 px-2.5"><b>\${escHtml(p.name)}</b>\${p.declarable ? '' : ' <span class="px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 text-[11px]">&le; 3.005,06 €</span>'}</td>
+            <td class="py-2 px-2.5 font-mono text-xs">\${escHtml(p.provinceCode)}</td>
+            <td class="py-2 px-2.5"><span class="px-1.5 py-0.5 rounded bg-blue-50 text-blue-800 text-[11px] font-semibold">\${p.operationKey}</span></td>
+            <td class="py-2 px-2.5 text-right">\${p.invoiceCount}</td>
+            <td class="py-2 px-2.5 text-right">\${fmtEuro(p.q1)}</td>
+            <td class="py-2 px-2.5 text-right">\${fmtEuro(p.q2)}</td>
+            <td class="py-2 px-2.5 text-right">\${fmtEuro(p.q3)}</td>
+            <td class="py-2 px-2.5 text-right">\${fmtEuro(p.q4)}</td>
+            <td class="py-2 px-2.5 text-right font-bold">\${fmtEuro(p.total)}</td>
+            <td class="py-2 px-2.5 text-right \${p.cashOver6000 ? 'font-bold text-amber-800' : 'text-light-outline'}">\${p.cashTotal > 0 ? fmtEuro(p.cashTotal) + (p.cashOver6000 ? ' (>6k)' : '') : '—'}</td>
+          </tr>\`).join('') || \`<tr><td colspan="11" class="py-6 text-center text-light-outline">Ningún cliente supera los 3.005,06 € en \${rep.year} con los criterios seleccionados. Marca «Mostrar también clientes &le; 3.005,06 €» para ver el detalle completo.</td></tr>\`;
+        }
+        $('open-347-btn').onclick = () => {
+          const curY = new Date().getFullYear();
+          const yrs = [...new Set([curY, curY - 1, ...indexedInvoices.map(r => r.date ? Number(r.date.slice(0, 4)) : curY).filter(Boolean)])].sort((a, b) => b - a);
+          $('m347-year').innerHTML = yrs.map(y => \`<option value="\${y}">\${y}</option>\`).join('');
+          $('m347-year').value = String(curY);
+          renderBilling347();
+          $('m347-dialog').showModal();
+        };
+        $('close-347-btn').onclick = () => $('m347-dialog').close();
+        $('m347-year').onchange = $('m347-excl-ret').onchange = $('m347-all').onchange = renderBilling347;
+        async function runBilling347Export(format) {
+          if (!lastBilling347) return;
+          const btn = $(format === 'pdf' ? 'm347-pdf-btn' : 'm347-excel-btn');
+          const orig = btn.innerHTML;
+          btn.disabled = true; btn.textContent = 'Preparando…';
+          try {
+            await exportModel347({ format, report: lastBilling347, clinic: state.clinic });
+            if (window.showGlobalToast) window.showGlobalToast(\`Informe Modelo 347 ingresos (\${lastBilling347.year}) descargado\`);
+          } catch (e) { console.error(e); notice('No se pudo generar el informe Modelo 347.'); }
+          finally { btn.innerHTML = orig; btn.disabled = false; }
+        }
+        $('m347-pdf-btn').onclick = () => runBilling347Export('pdf');
+        $('m347-excel-btn').onclick = () => runBilling347Export('xlsx');
 
         // ================= PESTAÑA 2: PRESUPUESTOS =================
         function getFilteredQuotes() {
