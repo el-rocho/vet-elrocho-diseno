@@ -1,5 +1,17 @@
 # Registro de Decisiones de Diseño y Plan de Evolución — VetElRocho
 
+## Conexiones con organismos oficiales (VERI*FACTU y PRESVET) · 23 dic 2026
+
+- **Rediseño de `Conexiones con organismos oficiales` en `Configuración → Aplicación`** (`scripts/builders/build_config_app_screen.mjs`): sustituye las simulaciones iniciales por formularios estructurados listos para introducir parámetros reales de producción y preproducción, manteniendo la restricción del prototipo de **no persistir secretos en claro** en `localStorage` (solo se guardan parámetros no sensibles e indicadores booleanos de credencial configurada).
+- **VERI\*FACTU (AEAT) — Dos sistemas seleccionables:**
+  1. **Pasarela API REST externa (JSON):** selección de entorno (`Pruebas / Sandbox` vs. `Producción AEAT`), URL base por entorno, método de autenticación HTTP (`Bearer Token`, `Cabecera API Key` configurable o `ServiceKey`), clave API con conmutador mostrar/ocultar, cabeceras opcionales `Nif` e `Idempotency-Key`, y rutas de operación/timeout en bloque avanzado.
+  2. **Biblioteca `mdiago/VeriFactu` (SOAP directo AEAT, `https://github.com/mdiago/VeriFactu`):** alineado con `Settings.Current` y `VeriFactuEndPointPrefixes` (`prewww1.aeat.es` / `www1.agenciatributaria.gob.es` y `ValidarQR`), origen de certificado electrónico cualificado mTLS (`Archivo local .pfx/.p12` con `CertificatePath` + `CertificatePassword`, o `Almacén de Windows` con `CertificateThumbprint` / `CertificateSerial`), directorio de trabajo (`VeriFactuEnvironment.Path`) y opciones `SkipNifAeatValidation`, `SkipViesVatNumberValidation` y `LoggingEnabled`.
+  - El obligado tributario (`legalName` y `NIF`) se lee directamente de `Configuración → Clínica` y se conserva el enlace directo a la **Declaración responsable (VERI\*FACTU)**.
+- **PRESVET (MAPA · RD 666/2023):**
+  - Adaptado a la **API REST oficial de PRESVET**: autenticación mediante **usuario de Servicio Web y contraseña gestionados en REGEUS** (solicitados a la SGSHAT del MAPA); la aplicación obtiene y renueva automáticamente el **token temporal de sesión (30 minutos)** contra `POST /api/login/authenticate`, comprueba conectividad con `GET /api/comunicacionprescripcion/estaactivo` y remite prescripciones asíncronas con consulta de errores por `idTrabajo`.
+  - Entornos oficiales preconfigurados (`https://integracion-servicio.mapa.gob.es/presvet` y `https://servicio.mapa.gob.es/presvet`), perfil (`Veterinario / Centro` o `Plataforma autorizada`), modo de envío (`Automático al firmar` o `Manual / por lotes` dentro del plazo legal de 15 días), URL editable para pasarelas autonómicas interoperables y comprobación en vivo de DNI y n.º de colegiado de los veterinarios activos en `Equipo → Personal`.
+- **Verificación:** `node scripts/test-official-connections.mjs` y `node scripts/test-legal-docs.mjs` (Playwright + Edge a `1440×900`, 0 errores de consola, 0 desbordamiento horizontal y comprobación de que ningún secreto se escribe en `localStorage`).
+
 ## Documentación legal y Declaración responsable VERI*FACTU · 23 dic 2026
 
 - **Nueva sección `Información legal y cumplimiento` en `Configuración → Aplicación`** (`scripts/builders/build_config_app_screen.mjs` + `scripts/builders/legal_docs.mjs`): incorpora dos documentos individualizados y de solo lectura con resumen en el panel derecho (`380 px`), modal amplio de lectura (`<dialog closedby="any">` con contención de scroll) y descarga en **PDF A4** (`jsPDF`):
