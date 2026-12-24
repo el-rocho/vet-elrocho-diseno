@@ -34,7 +34,22 @@ try {
   }
   await p.setViewportSize({ width: 1440, height: 900 });
 
-  // 2. Cliente protectora: aplica tarifa convenio protectora (25€ + 16€ = 41€ por mascota) y preselecciona 1 borrador por consulta
+  // 1b. Al entrar desde el menú: formulario vacío sin insignia azul "En curso" junto al título
+  assert.equal(await p.isVisible('#batch-status-badge'), false, 'Sin insignia azul fija "En curso" junto al título');
+  assert.equal(await p.locator('#b-client-search').inputValue(), '', 'Cliente vacío por defecto');
+  assert.equal(await p.locator('#batch-tasks-list > div').count(), 0, 'Sin actuaciones prerrellenadas');
+  assert.equal(await p.locator('#batch-rows-list > div').count(), 0, 'Sin mascotas prerrellenadas');
+  assert.equal(await p.isDisabled('#save-batch-draft-btn'), true, 'Guardar lote en curso deshabilitado sin cliente');
+  assert.equal(await p.isDisabled('#confirm-batch-btn'), true, 'Confirmar deshabilitado con formulario vacío');
+
+  // 2. Seleccionar Protectora Huellas del Sur + aplicar protocolo Microchip + Pasaporte + añadir 3 mascotas
+  await p.fill('#b-client-search', 'Protectora Huellas del Sur');
+  await p.locator('#b-client-results .ac-opt').first().click();
+  await p.locator('[data-apply-tpl="tpl-id-pass"]').click();
+  // Seleccionar las 3 primeras mascotas (Bruma, Canela, Duke o orden alfabético)
+  await p.fill('#scan-pet-input', 'Canela'); await p.locator('#scan-suggestions .scan-opt').first().click();
+  await p.fill('#scan-pet-input', 'Bruma'); await p.locator('#scan-suggestions .scan-opt').first().click();
+  await p.fill('#scan-pet-input', 'Duke'); await p.locator('#scan-suggestions .scan-opt').first().click();
   assert.equal(await p.locator('#b-billing-dest').inputValue(), 'per-visit-draft', 'Preselecciona 1 borrador por consulta para pagador mensual');
   assert.ok(await p.isVisible('#batch-shelter-pill'), 'Insignia tarifa convenio protectora visible');
   assert.ok(await p.isVisible('#batch-monthly-pill'), 'Insignia facturación mensual visible');
@@ -138,14 +153,21 @@ try {
 
   // 5b. Lotes en curso simultáneos de distintos profesionales en Historial de lotes (guardar, crear otro, retomar y confirmar)
   await go('operacion-lote/OperacionLote.html');
+  await p.fill('#b-client-search', 'Protectora Huellas del Sur');
+  await p.locator('#b-client-results .ac-opt').first().click();
+  await p.locator('[data-apply-tpl="tpl-id-pass"]').click();
   await p.selectOption('#b-vet', 'Dra. Elena Pastor');
   await p.click('#save-batch-draft-btn');
   assert.ok(await p.isVisible('#goto-in-progress-btn'), 'Botón rápido de lotes en curso visible');
   assert.equal(await p.innerText('#tab-count-inprogress'), '1 en curso');
-  // Iniciar un segundo lote en curso de otro profesional/cliente
-  await p.click('#new-empty-batch-btn');
+  // Al recargar o volver al menú, la insignia azul junto al título NO aparece, solo la amarilla "1 en curso"
+  await go('operacion-lote/OperacionLote.html');
+  assert.equal(await p.isVisible('#batch-status-badge'), false, 'Al volver al menú no aparece insignia azul junto al título');
+  assert.equal(await p.isVisible('#goto-in-progress-btn'), true, 'Sí aparece la etiqueta amarilla "1 en curso" arriba a la derecha');
+  // Iniciar un segundo lote en curso de otro profesional/cliente directamente en el formulario vacío
   await p.fill('#b-client-search', 'Carlos Mendoza');
   await p.locator('#b-client-results .ac-opt').first().click();
+  await p.locator('[data-apply-tpl="tpl-annual-vax"]').click();
   await p.selectOption('#b-vet', 'Dr. Alejandro Vidal');
   await p.click('#picker-select-all-btn');
   await p.click('#picker-add-checked-btn');

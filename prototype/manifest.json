@@ -3,7 +3,7 @@
     "id": "16590354596508879268",
     "title": "Gestión Clínica Veterinaria"
   },
-  "syncedAt": "2026-12-24T15:42:49.935Z",
+  "syncedAt": "2026-12-24T15:52:34.778Z",
   "screens": [
     {
       "index": 1,
@@ -100,9 +100,9 @@
       "title": "Operaciones en lote — VetElRocho",
       "id": "node_16101962197908585524",
       "file": "screens/operacion-lote/OperacionLote.html",
-      "etag": "\"7335c9a2699a53ae5c80182d43e9dd411ff061a1a4a15bdb598c2ab709c08043\"",
-      "updateTime": "2026-12-24T15:42:44.528314Z",
-      "sizeBytes": 598427
+      "etag": "\"8c6ef6289444da9e6457eaeadb233d3e3f597fcf291bab922e845399316c8381\"",
+      "updateTime": "2026-12-24T15:52:29.438242Z",
+      "sizeBytes": 599081
     },
     {
       "index": 12,

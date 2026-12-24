@@ -33,7 +33,7 @@ ${renderHeader()}
               <div class="min-w-0">
                 <div class="flex flex-wrap items-center gap-gutter-sm">
                   <h1 class="font-headline text-headline-lg text-light-on-surface">Consultas en Lote</h1>
-                  <span id="batch-status-badge" class="px-2 py-0.5 rounded-sm text-label-sm bg-status-consulting-bg text-status-consulting-fg">En curso</span>
+                  <span id="batch-status-badge" hidden class="px-2 py-0.5 rounded-sm text-label-sm bg-status-waiting-bg text-status-waiting-fg"></span>
                 </div>
                 <p class="text-body-sm text-light-outline mt-0.5">Registra actuaciones veterinarias en grupo generando una Consulta / Visita por mascota con sus borradores y parte descargable.</p>
               </div>
@@ -118,7 +118,7 @@ ${renderHeader()}
                     </div>
                     <div>
                       <label for="b-common-exam" class="block text-label-sm text-light-outline mb-1">Exploración física común (se guarda en Exploración de cada visita)</label>
-                      <input id="b-common-exam" type="text" value="Exploración general previa sin incidencias. Paciente apto para el procedimiento." class="w-full h-9 px-gutter-md rounded bg-light-surface-container-low border border-light-outline-variant text-body-sm" />
+                      <input id="b-common-exam" type="text" value="" placeholder="Ej. Exploración general previa sin incidencias. Paciente apto para el procedimiento." class="w-full h-9 px-gutter-md rounded bg-light-surface-container-low border border-light-outline-variant text-body-sm" />
                     </div>
                   </div>
 
@@ -553,10 +553,13 @@ ${exportBatchReport.toString()}
 
       const linkedApt = paramAptId ? state.appointments.find(a => a.id === paramAptId) : null;
 
-      // Estado del lote actual
+      // Estado del lote actual (vacío por defecto salvo que se abra desde un cliente o cita concreta)
       let activeTab = (paramBatchId || paramTab === 'historial') ? 'historial' : 'nuevo';
-      let batchClientId = paramClientId || linkedApt?.clientId || 'cli-shelter';
+      let batchClientId = paramClientId || linkedApt?.clientId || '';
       let batchPayerId = batchClientId;
+      function getSelectedClient(id) {
+        return id ? (state.clients.find(c => c.id === id) || null) : null;
+      }
       let useShelterTariff = true;
       let billingDestUserTouched = false;
       let reasonUserTouched = false;
@@ -595,7 +598,7 @@ ${exportBatchReport.toString()}
       }
 
       function isCurrentClientShelter() {
-        const c = getClientById(batchClientId);
+        const c = getSelectedClient(batchClientId);
         return Boolean(c && c.type === 'Refugio / Protectora');
       }
 
@@ -1029,7 +1032,8 @@ ${exportBatchReport.toString()}
         document.addEventListener('click', (e) => {
           if (!resultsEl.hidden && !resultsEl.contains(e.target) && e.target !== inputEl) {
             resultsEl.hidden = true;
-            inputEl.value = getClientById(getSelectedId()).name;
+            const curCli = getSelectedClient(getSelectedId());
+            inputEl.value = curCli ? curCli.name : '';
           }
         });
       }
@@ -1039,12 +1043,12 @@ ${exportBatchReport.toString()}
 
       function updateRecommendedBillingDest() {
         if (editingBatchId || billingDestUserTouched) return;
-        const payer = getClientById(batchPayerId);
+        const payer = getSelectedClient(batchPayerId);
         billingDestSel.value = payer?.monthlyRecapBilling ? 'per-visit-draft' : 'batch-draft';
       }
 
       function updateBillingDestHint() {
-        const payer = getClientById(batchPayerId);
+        const payer = getSelectedClient(batchPayerId);
         const dest = billingDestSel.value;
         const hintEl = document.getElementById('b-billing-dest-hint');
         const series = drafts.seriesPrefix(state, { activityId: 'vet', docKind: 'ordinary', dateIso: dateInp.value });
@@ -1066,15 +1070,15 @@ ${exportBatchReport.toString()}
       });
 
       function syncClientAndPayerInputs() {
-        const cli = getClientById(batchClientId);
-        const payer = getClientById(batchPayerId);
-        bClientInput.value = cli.name;
-        bPayerInput.value = payer.name;
-        document.getElementById('b-payer-diff-note').hidden = (batchClientId === batchPayerId);
-        document.getElementById('batch-shelter-pill').hidden = !(cli.type === 'Refugio / Protectora' && useShelterTariff);
-        document.getElementById('batch-monthly-pill').hidden = !payer.monthlyRecapBilling;
-        const totalPets = state.pets.filter(p => p.clientId === batchClientId).length;
-        document.getElementById('batch-client-pets-pill').textContent = totalPets + (totalPets === 1 ? ' mascota' : ' mascotas');
+        const cli = getSelectedClient(batchClientId);
+        const payer = getSelectedClient(batchPayerId);
+        bClientInput.value = cli ? cli.name : '';
+        bPayerInput.value = payer ? payer.name : '';
+        document.getElementById('b-payer-diff-note').hidden = !(batchClientId && batchPayerId && batchClientId !== batchPayerId);
+        document.getElementById('batch-shelter-pill').hidden = !(cli && cli.type === 'Refugio / Protectora' && useShelterTariff);
+        document.getElementById('batch-monthly-pill').hidden = !(payer && payer.monthlyRecapBilling);
+        const totalPets = batchClientId ? state.pets.filter(p => p.clientId === batchClientId).length : 0;
+        document.getElementById('batch-client-pets-pill').textContent = cli ? (totalPets + (totalPets === 1 ? ' mascota' : ' mascotas')) : 'Sin cliente';
         updateRecommendedBillingDest();
         updateBillingDestHint();
       }
@@ -1144,6 +1148,7 @@ ${exportBatchReport.toString()}
       }
 
       function getPickerPets() {
+        if (!batchClientId) return [];
         const { q, sp, noChip, noPass } = getPetFilterState();
         return state.pets
           .filter(p => p.clientId === batchClientId && p.status !== 'Baja')
@@ -1180,6 +1185,11 @@ ${exportBatchReport.toString()}
         const inBatch = new Set(batchRows.map(r => r.petId));
 
         const grid = document.getElementById('picker-grid');
+        if (!batchClientId) {
+          grid.innerHTML = '<p class="col-span-full text-label-md text-light-outline py-2">Selecciona primero un cliente o entidad en el paso 1 para ver y elegir sus mascotas.</p>';
+          document.getElementById('picker-pagination').innerHTML = '<span class="font-mono">Mostrando 0–0 de 0 mascotas</span><div></div>';
+          return;
+        }
         grid.innerHTML = slice.length ? slice.map(p => {
           const added = inBatch.has(p.id);
           const checked = added || pickerChecked.has(p.id);
@@ -1622,7 +1632,7 @@ ${exportBatchReport.toString()}
       }
 
       function updateSummary() {
-        const cli = getClientById(batchClientId);
+        const cli = getSelectedClient(batchClientId);
         const nPets = batchRows.length;
         const nOpen = batchRows.filter(r => r.leaveOpen).length;
         const nClosed = nPets - nOpen;
@@ -1630,7 +1640,7 @@ ${exportBatchReport.toString()}
         const totalLines = virtualItems.length;
         const selectedVisitTypeLabel = visitTypeSel.selectedOptions[0]?.textContent || '—';
 
-        document.getElementById('sum-client').textContent = cli.name;
+        document.getElementById('sum-client').textContent = cli ? cli.name : 'Sin seleccionar';
         document.getElementById('sum-visit-type').textContent = selectedVisitTypeLabel;
         document.getElementById('sum-count').textContent = nPets === 0
           ? '0'
@@ -1697,7 +1707,8 @@ ${exportBatchReport.toString()}
           dupWarn.hidden = false;
         } else dupWarn.hidden = true;
 
-        document.getElementById('confirm-batch-btn').disabled = (nPets === 0 || totalLines === 0 || chipConflicts.length > 0);
+        document.getElementById('save-batch-draft-btn').disabled = !batchClientId;
+        document.getElementById('confirm-batch-btn').disabled = (!batchClientId || nPets === 0 || totalLines === 0 || chipConflicts.length > 0);
       }
 
       // Guardar / retomar lotes en curso (integrados en Historial de lotes)
@@ -1747,6 +1758,7 @@ ${exportBatchReport.toString()}
         document.getElementById('batch-result-box').hidden = true;
         document.getElementById('new-empty-batch-btn').hidden = false;
         const badge = document.getElementById('batch-status-badge');
+        badge.hidden = false;
         badge.textContent = 'Retomando lote en curso';
         badge.className = 'px-2 py-0.5 rounded-sm text-label-sm bg-status-waiting-bg text-status-waiting-fg';
         setActiveTab('nuevo');
@@ -1759,7 +1771,11 @@ ${exportBatchReport.toString()}
       }
 
       document.getElementById('save-batch-draft-btn').addEventListener('click', () => {
-        const cli = getClientById(batchClientId);
+        const cli = getSelectedClient(batchClientId);
+        if (!cli) {
+          window.showGlobalToast?.('Selecciona primero un cliente para guardar el lote en curso.');
+          return;
+        }
         const nowTime = new Date().toTimeString().slice(0, 5);
         const estTotal = Number(computeBatchBillingLines().breakdown.total.toFixed(2));
         const draftObj = {
@@ -1792,6 +1808,7 @@ ${exportBatchReport.toString()}
         renderHistory();
         document.getElementById('new-empty-batch-btn').hidden = false;
         const badge = document.getElementById('batch-status-badge');
+        badge.hidden = false;
         badge.textContent = 'Lote guardado en curso';
         badge.className = 'px-2 py-0.5 rounded-sm text-label-sm bg-status-waiting-bg text-status-waiting-fg';
         window.showGlobalToast?.('Lote guardado en curso. Puedes retomarlo desde Historial de lotes.');
@@ -2133,6 +2150,7 @@ ${exportBatchReport.toString()}
         renderHistory();
 
         const badge = document.getElementById('batch-status-badge');
+        badge.hidden = false;
         badge.textContent = wasEditing ? ('Lote ' + batchId + ' actualizado') : ('Lote ' + batchId + ' confirmado');
         badge.className = 'px-2 py-0.5 rounded-sm text-label-sm bg-status-confirmed-bg text-status-confirmed-fg';
 
@@ -2204,8 +2222,8 @@ ${exportBatchReport.toString()}
           batchRows = [];
           document.getElementById('batch-result-box').hidden = true;
           const badge = document.getElementById('batch-status-badge');
-          badge.textContent = 'En curso';
-          badge.className = 'px-2 py-0.5 rounded-sm text-label-sm bg-status-consulting-bg text-status-consulting-fg';
+          badge.hidden = true;
+          badge.textContent = '';
           renderPicker();
           renderBatchTable();
         }
@@ -2215,14 +2233,29 @@ ${exportBatchReport.toString()}
       document.getElementById('new-empty-batch-btn').addEventListener('click', () => {
         cancelEditingMode(false);
         activeDraftId = null;
+        batchClientId = '';
+        batchPayerId = '';
+        useShelterTariff = true;
+        billingDestUserTouched = false;
+        reasonUserTouched = false;
+        visitTypeUserTouched = false;
+        batchTasks = [];
         batchRows = [];
         pickerChecked.clear();
+        reasonInp.value = '';
+        examInp.value = '';
+        anamnesisInp.value = '';
+        diagInp.value = '';
+        rxInp.value = '';
         document.getElementById('batch-result-box').hidden = true;
         document.getElementById('new-empty-batch-btn').hidden = true;
         const badge = document.getElementById('batch-status-badge');
-        badge.textContent = 'En curso';
-        badge.className = 'px-2 py-0.5 rounded-sm text-label-sm bg-status-consulting-bg text-status-consulting-fg';
+        badge.hidden = true;
+        badge.textContent = '';
         setActiveTab('nuevo');
+        syncClientAndPayerInputs();
+        populateCatalogSelects();
+        renderBatchTasks();
         renderPicker();
         renderBatchTable();
       });
@@ -2563,8 +2596,9 @@ ${exportBatchReport.toString()}
         document.getElementById('editing-batch-text').textContent = 'Editando lote ' + b.id;
         document.getElementById('tab-nuevo-label').textContent = isEdit ? ('Editando ' + b.id) : 'Nuevo lote';
         const badge = document.getElementById('batch-status-badge');
-        badge.textContent = isEdit ? ('Editando ' + b.id) : 'En curso';
-        badge.className = 'px-2 py-0.5 rounded-sm text-label-sm ' + (isEdit ? 'bg-status-waiting-bg text-status-waiting-fg' : 'bg-status-consulting-bg text-status-consulting-fg');
+        badge.hidden = !isEdit;
+        badge.textContent = isEdit ? ('Editando ' + b.id) : '';
+        badge.className = 'px-2 py-0.5 rounded-sm text-label-sm bg-status-waiting-bg text-status-waiting-fg';
         setActiveTab('nuevo');
         syncClientAndPayerInputs();
         populateCatalogSelects();
@@ -2607,7 +2641,7 @@ ${exportBatchReport.toString()}
         });
       });
 
-      // Inicialización
+      // Inicialización limpia: formulario vacío salvo cuando se abre desde un cliente o cita concreta
       const pickerSpEl = document.getElementById('picker-species');
       if (pickerSpEl) {
         pickerSpEl.innerHTML = '<option value="all">Todas las especies</option>' + getSpeciesCatalog().map(s => '<option value="' + escHtml(s.name) + '">' + escHtml(s.name) + '</option>').join('');
@@ -2616,20 +2650,8 @@ ${exportBatchReport.toString()}
       applyTaskFormPreset('Implantación de microchip');
       renderTemplatesBar();
       renderDraftsDropdown();
-      // Precargar protocolo "Microchip + Pasaporte" con tarifa adaptada al cliente seleccionado para mostrar la mecánica lista en 1 clic
-      const starterTpl = (state.batchTemplates || []).find(t => t.id === 'tpl-id-pass');
-      if (starterTpl) {
-        (starterTpl.tasks || []).forEach(raw => {
-          const srv = raw.srvId ? getVetServices().find(s => s.id === raw.srvId) : null;
-          const pr = srv ? resolveServicePrice(srv) : { pvp: raw.pvp, iva: raw.iva, usedShelterPvp: false };
-          addTaskToBatch({ type: raw.type, srvId: raw.srvId, label: raw.label, pvp: pr.pvp, iva: pr.iva, usedShelterPvp: pr.usedShelterPvp });
-        });
-      }
       if (linkedApt && linkedApt.petId) {
         addPetToBatch(getPetById(linkedApt.petId));
-      } else {
-        const initPets = state.pets.filter(p => p.clientId === batchClientId && p.status !== 'Baja').slice(0, 3);
-        initPets.forEach(p => addPetToBatch(p));
       }
       refreshTariffsForClient();
       renderPicker();
