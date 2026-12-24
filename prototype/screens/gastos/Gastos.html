@@ -110,7 +110,21 @@
 @container (max-width:570px){#invoice :is(.line,.lineHead){min-width:565px}}
 #invoice .line output{line-height:36px;text-align:right;font-weight:600}#invoice .line button:disabled{visibility:hidden}#invoice .line select:disabled{background-color:var(--soft);color:var(--muted)}#amount{display:flex;gap:16px;align-items:center;justify-content:flex-end;flex-wrap:wrap}#amount b{display:block}#rows tr:has(input){cursor:pointer}
 #invoice label:has(>#off){display:flex;align-items:center;height:36px}#invoice label{margin-bottom:0}#invoice .line input.amount-source{border-color:#004F88;background:#EEF6FF}#invoice fieldset{min-width:0}#invoice .line input[type=number]{appearance:textfield}#invoice .line input::-webkit-inner-spin-button{appearance:none}#invoice .line input{padding-inline:7px}#invoice .line input[type=number]{text-align:right}#invoice input[type=checkbox]{margin-right:6px;border-radius:4px}#invoice .foot{position:sticky;bottom:-20px;background:white;padding:12px 0 16px;z-index:1;border-top:1px solid var(--line);margin-top:12px}#invoice #assetFields{border:1px solid var(--line);border-radius:8px;padding:12px}
+.exp dialog:modal{overscroll-behavior:contain}.exp dialog::backdrop{overflow:hidden;overscroll-behavior:contain}
+.exp .seg-bar{display:inline-flex;flex-wrap:wrap;align-items:center;gap:3px;padding:3px;border-radius:8px;background:#eef4f8;border:1px solid var(--line)}
+.exp .seg-btn{display:inline-flex;align-items:center;gap:6px;padding:6px 11px;border-radius:6px;font-size:13px;color:var(--muted);background:transparent;border:0;transition:background .12s,color .12s}
+.exp .seg-btn:hover{color:#0f293a}
+.exp .seg-btn[aria-selected="true"]{background:white;color:#004F88;box-shadow:0 1px 2px #0f172a18}
+.exp .seg-count{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11px;padding:1px 6px;border-radius:999px;background:#dce6ee;color:#334155}
+.exp .seg-btn[aria-selected="true"] .seg-count{background:#dbf0ff;color:#004F88}
+.exp .chip-btn{display:inline-flex;align-items:center;gap:4px;padding:4px 9px;border-radius:999px;border:1px solid #cbd9e6;background:#f4f9fd;color:#004F88;font-size:12px;font-weight:600}
+.exp .chip-btn:hover:not(:disabled){background:#e2f0fc}
+.exp .warn-box{border:1px solid #f59e0b;background:#fffbeb;color:#92400e;border-radius:8px;padding:9px 12px;font-size:12.5px}
+.exp .link-inline{color:#004F88;font-size:12px;font-weight:600;background:none;border:0;padding:0;text-decoration:none}
+.exp .link-inline:hover{text-decoration:underline}
 #m347Dialog,#amortDialog{width:min(96vw,1060px)}
+#assetAmortDialog{width:min(96vw,960px)}
+#amortFormDialog{width:min(94vw,660px)}
 #recDialog{width:min(94vw,720px)}
 </style>
 <div class="min-h-screen flex">      <aside id="app-sidebar" class="w-56 shrink-0 h-screen sticky top-0 bg-light-surface-container-lowest border-r border-light-outline-variant flex flex-col justify-between transition-colors duration-state-change relative">
@@ -476,28 +490,78 @@
   </section>
 </div>
 
-<!-- ================= PESTAÑA 2: BIENES DE INVERSIÓN (PLURIANUAL + AMORTIZACIONES) ================= -->
+<!-- ================= PESTAÑA 2: BIENES DE INVERSIÓN (INVENTARIO + AMORTIZACIONES + REGULARIZACIONES IVA) ================= -->
 <div id="panel-assets" role="tabpanel" aria-labelledby="tab-assets" hidden class="space-y-4">
   <section id="assetsOverview" class="grid sm:grid-cols-2 lg:grid-cols-4 gap-4"></section>
   <section class="box overflow-hidden">
-    <div class="bar px-4 pt-4 pb-3 border-b border-light-outline-variant">
-      <div>
-        <h2 class="font-headline text-title-md">Registro plurianual de bienes de inversión</h2>
-        <small>Incluye bienes de todos los ejercicios para seguimiento de amortizaciones y regularización de IVA.</small>
+    <div class="bar px-4 pt-4 pb-3 border-b border-light-outline-variant gap-3">
+      <div role="tablist" aria-label="Vistas de bienes de inversión" class="seg-bar">
+        <button type="button" role="tab" id="asub-inventory" data-asub="inventory" aria-selected="true" aria-controls="asub-panel-inventory" class="seg-btn">
+          <span class="material-symbols-outlined">inventory_2</span><span>Inventario de bienes</span><span id="asub-count-inventory" class="seg-count">0</span>
+        </button>
+        <button type="button" role="tab" id="asub-amortizations" data-asub="amortizations" aria-selected="false" aria-controls="asub-panel-amortizations" class="seg-btn">
+          <span class="material-symbols-outlined">trending_down</span><span>Amortizaciones registradas</span><span id="asub-count-amortizations" class="seg-count">0</span>
+        </button>
+        <button type="button" role="tab" id="asub-ivareg" data-asub="ivareg" aria-selected="false" aria-controls="asub-panel-ivareg" class="seg-btn">
+          <span class="material-symbols-outlined">balance</span><span>Regularizaciones de IVA</span><span id="asub-count-ivareg" class="seg-count">0</span>
+        </button>
       </div>
-      <div class="actions">
+      <div class="actions" id="assetsHeaderActions">
         <button type="button" class="btn text-light-primary" id="assetsBookBtn" title="Descargar Libro registro de Bienes de Inversión en PDF o CSV"><span class="material-symbols-outlined">menu_book</span>Libro de Bienes de Inversión</button>
+        <button type="button" class="btn text-light-primary" id="newManualAmortBtn" title="Registrar una amortización manual vinculada a un bien existente"><span class="material-symbols-outlined">edit_calendar</span>Nueva amortización manual</button>
         <button type="button" class="btn primary" id="openAmortBtn"><span class="material-symbols-outlined">auto_mode</span>Generar amortizaciones trimestrales</button>
+        <button type="button" class="btn text-light-primary" id="newManualIvaRegBtn" hidden disabled title="Disponible en una próxima revisión"><span class="material-symbols-outlined">edit_calendar</span>Nueva regularización manual</button>
+        <button type="button" class="btn primary" id="openIvaRegBtn" hidden disabled title="Disponible en una próxima revisión"><span class="material-symbols-outlined">auto_mode</span>Calcular regularización anual</button>
       </div>
     </div>
-    <div class="filters" style="grid-template-columns:repeat(3,minmax(160px,1fr)) auto;align-items:end">
-      <label>Estado del bien<select id="assetStateFilter"><option value="all">Todos</option><option value="active">Activos (sin baja)</option><option value="pending">Con valor pendiente</option><option value="reg">En periodo de regularización IVA</option><option value="amortized">Amortizados 100 %</option><option value="off">Dados de baja</option></select></label>
-      <label>Actividad económica<select id="assetActFilter"></select></label>
-      <label>Tipo de bien<select id="assetKindFilter"></select></label>
-      <button type="button" id="addAssetInvoice" class="btn text-light-primary h-9"><span class="material-symbols-outlined">add</span>Registrar nuevo bien</button>
+
+    <!-- Subvista 1: Inventario plurianual de bienes -->
+    <div id="asub-panel-inventory" role="tabpanel" aria-labelledby="asub-inventory">
+      <div class="filters" style="grid-template-columns:repeat(3,minmax(160px,1fr)) auto;align-items:end">
+        <label>Estado del bien<select id="assetStateFilter"><option value="all">Todos</option><option value="active">Activos (sin baja)</option><option value="pending">Con valor pendiente</option><option value="reg">En periodo de regularización IVA</option><option value="amortized">Amortizados 100 %</option><option value="off">Dados de baja</option></select></label>
+        <label>Actividad económica<select id="assetActFilter"></select></label>
+        <label>Tipo de bien<select id="assetKindFilter"></select></label>
+        <button type="button" id="addAssetInvoice" class="btn text-light-primary h-9"><span class="material-symbols-outlined">add</span>Registrar nuevo bien</button>
+      </div>
+      <div class="table-wrap" tabindex="0" role="region" aria-label="Registro de bienes de inversión">
+        <table><thead><tr><th>Bien y adquisición</th><th>Actividad</th><th>Tipo</th><th class="num">Base adq.</th><th class="num">% / Cuota anual</th><th class="num">Cuota trim.</th><th>Amortización acumulada</th><th class="num">Valor neto</th><th>Regularización IVA</th><th class="num">Acciones</th></tr></thead><tbody id="assetsRows"></tbody></table>
+      </div>
     </div>
-    <div class="table-wrap" tabindex="0" role="region" aria-label="Registro de bienes de inversión">
-      <table><thead><tr><th>Bien y adquisición</th><th>Actividad</th><th>Tipo</th><th class="num">Base adq.</th><th class="num">% / Cuota anual</th><th class="num">Cuota trim.</th><th>Amortización acumulada</th><th class="num">Valor neto</th><th>Regularización IVA</th><th class="num">Acciones</th></tr></thead><tbody id="assetsRows"></tbody></table>
+
+    <!-- Subvista 2: Revisión global de amortizaciones registradas -->
+    <div id="asub-panel-amortizations" role="tabpanel" aria-labelledby="asub-amortizations" hidden>
+      <div class="filters" style="grid-template-columns:150px 135px minmax(200px,1.4fr) 155px auto;align-items:end">
+        <label>Año fiscal<select id="amortListYear"></select></label>
+        <label>Trimestre fiscal<select id="amortListQuarter"><option value="">Todos</option><option value="1">1.º trim.</option><option value="2">2.º trim.</option><option value="3">3.º trim.</option><option value="4">4.º trim.</option></select></label>
+        <label>Bien de inversión<select id="amortListAsset"></select></label>
+        <label>Origen<select id="amortListOrigin"><option value="">Todos</option><option value="auto">Automática</option><option value="adjusted">Ajustada</option><option value="manual">Manual</option></select></label>
+        <button type="button" id="clearAmortFilters" class="text-light-primary h-9 px-2 whitespace-nowrap">Limpiar filtros</button>
+      </div>
+      <div class="table-wrap" tabindex="0" role="region" aria-label="Listado de amortizaciones registradas">
+        <table><thead><tr><th>Periodo / Fecha</th><th>Asiento</th><th>Bien de inversión</th><th>Actividad</th><th>Origen y motivo</th><th class="num">Importe</th><th class="num">Acciones</th></tr></thead><tbody id="amortListRows"></tbody></table>
+      </div>
+      <div id="amortListSummary" class="bar strip"></div>
+    </div>
+
+    <!-- Subvista 3: Regularizaciones de IVA (diseño preparado para próxima revisión) -->
+    <div id="asub-panel-ivareg" role="tabpanel" aria-labelledby="asub-ivareg" hidden>
+      <div class="bar px-4 py-2.5 border-b border-light-outline-variant bg-[#fbfdfe]">
+        <div class="flex flex-wrap items-center gap-2">
+          <h3 class="font-headline text-title-sm text-light-on-surface">Regularizaciones anuales de IVA en bienes de inversión</h3>
+          <span class="pill pill-blue">Próxima revisión</span>
+          <small class="w-full">Control anual de diferencias de prorrata (&gt; 10 puntos) y entregas durante el periodo de regularización (4 años general · 9 años edificaciones).</small>
+        </div>
+      </div>
+      <div class="filters" style="grid-template-columns:125px minmax(200px,1.4fr) 180px auto;align-items:end">
+        <label>Ejercicio<select id="ivaRegYear"></select></label>
+        <label>Bien de inversión<select id="ivaRegAsset"></select></label>
+        <label>Estado<select id="ivaRegState"><option value="all">Todos en vigilancia</option><option value="active">Vigente en el ejercicio</option><option value="ended">Periodo finalizado</option></select></label>
+        <div class="text-xs text-light-on-surface-variant pb-2" id="ivaRegProrrataInfo"></div>
+      </div>
+      <div class="table-wrap" tabindex="0" role="region" aria-label="Regularizaciones de IVA de bienes de inversión">
+        <table><thead><tr><th>Ejercicio</th><th>Bien de inversión</th><th>Adquisición / IVA sop.</th><th>Periodo legal</th><th class="num">Prorrata ref. / actual</th><th class="num">Ajuste IVA</th><th>Estado</th><th class="num">Acciones</th></tr></thead><tbody id="ivaRegRows"></tbody></table>
+      </div>
+      <div id="ivaRegSummary" class="bar strip"></div>
     </div>
   </section>
 </div>
@@ -603,8 +667,8 @@
   </div>
 </dialog>
 
-<!-- ================= MODAL: ELIMINAR FACTURA ================= -->
-<dialog id="remove" style="max-width:440px" aria-labelledby="removeTitle"><h2 id="removeTitle" class="font-headline text-title-md">¿Eliminar factura de gasto?</h2><p id="removeInfo" class="my-4 break-words"></p><small>Se eliminarán todas sus líneas y, si estaba enlazada a Caja, su movimiento de efectivo. Esta acción no se puede deshacer.</small><div class="actions mt-5 justify-end"><button data-close autofocus class="btn">Cancelar</button><button class="btn text-status-cancelled-fg" id="confirmRemove">Eliminar factura</button></div></dialog>
+<!-- ================= MODAL: ELIMINAR FACTURA / ASIENTO ================= -->
+<dialog id="remove" style="max-width:440px" aria-labelledby="removeTitle"><h2 id="removeTitle" class="font-headline text-title-md">¿Eliminar factura de gasto?</h2><p id="removeInfo" class="my-4 break-words"></p><small id="removeSmall">Se eliminarán todas sus líneas y, si estaba enlazada a Caja, su movimiento de efectivo. Esta acción no se puede deshacer.</small><div class="actions mt-5 justify-end"><button type="button" data-close autofocus class="btn">Cancelar</button><button type="button" class="btn text-status-cancelled-fg" id="confirmRemove">Eliminar factura</button></div></dialog>
 
 <!-- ================= MODAL: DOSSIER TRIMESTRAL ================= -->
 <dialog id="bundle" style="max-width:480px" aria-labelledby="bundleTitle"><h2 class="font-headline text-title-md" id="bundleTitle">Dossier trimestral</h2><p class="my-3">Incluye el trimestre completo, sin aplicar los demás filtros ni la selección de filas.</p><label>Periodo<select id="period"></select></label><div id="details" class="space-y-3 my-5"></div><div class="actions justify-end"><button data-close class="btn">Cancelar</button><button class="btn primary" id="zip">Descargar ZIP</button></div></dialog>
@@ -612,7 +676,7 @@
 <!-- ================= MODAL: GENERAR AMORTIZACIONES TRIMESTRALES ================= -->
 <dialog id="amortDialog" aria-labelledby="amortTitle">
   <div class="bar mb-3">
-    <div><h2 id="amortTitle" class="font-headline text-title-md">Generar amortizaciones trimestrales</h2><small>Calcula automáticamente la cuota trimestral de cada bien activo (prorrateando altas y bajas) para que la revises antes de registrar.</small></div>
+    <div><h2 id="amortTitle" class="font-headline text-title-md">Generar amortizaciones trimestrales</h2><small>Calcula automáticamente la cuota trimestral de cada bien activo (prorrateando altas y bajas) para que la revises antes de registrar. Si un trimestre ya existe, puedes ajustarlo directamente.</small></div>
     <button type="button" class="btn" data-close aria-label="Cerrar"><span class="material-symbols-outlined">close</span></button>
   </div>
   <div class="grid sm:grid-cols-3 gap-3 mb-4 items-end">
@@ -621,12 +685,95 @@
     <div id="amortSummaryBadge" class="text-xs text-light-on-surface-variant pb-2"></div>
   </div>
   <div class="table-wrap border border-light-outline-variant rounded-lg mb-4" style="max-height:46dvh">
-    <table><thead><tr><th style="width:32px"></th><th>Bien de inversión</th><th>Actividad</th><th class="num">Base / %</th><th>Cálculo del trimestre</th><th class="num">Pendiente</th><th class="num" style="width:130px">Cuota a registrar (€)</th></tr></thead><tbody id="amortPreviewRows"></tbody></table>
+    <table><thead><tr><th style="width:32px"></th><th>Bien de inversión</th><th>Actividad</th><th class="num">Base / %</th><th>Cálculo del trimestre</th><th class="num">Pendiente</th><th class="num" style="width:155px">Cuota / Revisión</th></tr></thead><tbody id="amortPreviewRows"></tbody></table>
   </div>
   <div class="bar">
     <small id="amortTotalHint"></small>
     <div class="actions"><button type="button" class="btn" data-close>Cancelar</button><button type="button" class="btn primary" id="confirmAmortBtn">Registrar amortizaciones</button></div>
   </div>
+</dialog>
+
+<!-- ================= MODAL: CUADRO DE AMORTIZACIONES DE UN BIEN ================= -->
+<dialog id="assetAmortDialog" closedby="any" aria-labelledby="assetAmortTitle">
+  <div class="bar mb-3">
+    <div class="min-w-0">
+      <h2 id="assetAmortTitle" class="font-headline text-title-md">Cuadro de amortizaciones</h2>
+      <small id="assetAmortMeta"></small>
+    </div>
+    <button type="button" class="btn" data-close aria-label="Cerrar"><span class="material-symbols-outlined">close</span></button>
+  </div>
+  <div id="assetAmortSummary" class="grid sm:grid-cols-4 gap-3 mb-4"></div>
+  <div class="table-wrap border border-light-outline-variant rounded-lg mb-4" style="max-height:44dvh">
+    <table><thead><tr><th>Periodo</th><th>Fecha</th><th>N.º asiento</th><th>Origen y motivo</th><th class="num">Importe</th><th class="num">Acciones</th></tr></thead><tbody id="assetAmortRows"></tbody></table>
+  </div>
+  <div class="bar">
+    <small id="assetAmortFootInfo"></small>
+    <div class="actions">
+      <button type="button" class="btn" id="assetAmortEditAssetBtn"><span class="material-symbols-outlined">edit</span>Editar ficha del bien</button>
+      <button type="button" class="btn primary" id="assetAmortAddBtn"><span class="material-symbols-outlined">add</span>Añadir amortización manual</button>
+      <button type="button" class="btn" data-close>Cerrar</button>
+    </div>
+  </div>
+</dialog>
+
+<!-- ================= MODAL: NUEVA / EDITAR AMORTIZACIÓN ================= -->
+<dialog id="amortFormDialog" aria-labelledby="amortFormTitle">
+  <form id="amortForm" novalidate>
+    <div class="bar mb-4">
+      <div class="flex flex-wrap items-center gap-2">
+        <h2 id="amortFormTitle" class="font-headline text-title-md">Nueva amortización manual</h2>
+        <span id="amortFormOriginBadge" class="pill pill-purple" hidden>Manual</span>
+      </div>
+      <button type="button" class="btn" data-close aria-label="Cerrar"><span class="material-symbols-outlined">close</span></button>
+    </div>
+
+    <div class="space-y-3">
+      <div>
+        <div class="bar mb-1">
+          <label for="afAsset" class="m-0">Bien de inversión</label>
+          <button type="button" id="afRegisterAssetLink" class="link-inline">¿Falta el bien? Registrar nuevo bien</button>
+        </div>
+        <select id="afAsset" required style="margin-top:0"></select>
+        <div id="afAssetInfo" class="mt-2 p-3 rounded-lg bg-light-surface-container-low border border-light-outline-variant text-xs"></div>
+      </div>
+
+      <div class="grid sm:grid-cols-3 gap-3">
+        <label class="m-0">Año fiscal<input id="afYear" type="number" min="2000" max="2099" required></label>
+        <label class="m-0">Trimestre fiscal<select id="afQuarter" required><option value="1">1.º trimestre</option><option value="2">2.º trimestre</option><option value="3">3.º trimestre</option><option value="4">4.º trimestre</option></select></label>
+        <label class="m-0">Fecha del asiento<input id="afDate" type="date" min="2000-01-01" max="2099-12-31" required></label>
+      </div>
+
+      <div>
+        <label for="afAmount" class="m-0">Importe a amortizar (€)</label>
+        <input id="afAmount" type="number" step="0.01" min="0.01" required style="font-weight:600">
+        <div id="afQuickBtns" class="flex flex-wrap items-center gap-2 mt-2"></div>
+      </div>
+
+      <div>
+        <label for="afNote" class="m-0">Motivo / observación <span class="font-normal">(opcional)</span></label>
+        <input id="afNote" list="amortReasons" maxlength="180" placeholder="Ej. Amortización acelerada, regularización cierre, ejercicios anteriores…">
+        <datalist id="amortReasons">
+          <option value="Amortización acelerada (ERD / pyme)"></option>
+          <option value="Libertad de amortización (escaso valor)"></option>
+          <option value="Regularización de cierre de ejercicio"></option>
+          <option value="Amortización acumulada ejercicios anteriores"></option>
+          <option value="Ajuste por criterio de asesoría fiscal"></option>
+          <option value="Ajuste por baja o enajenación del bien"></option>
+        </datalist>
+      </div>
+
+      <div id="afWarnings" class="warn-box space-y-1" hidden aria-live="polite"></div>
+      <div id="afErr" role="alert" class="text-red-700 text-sm flex flex-wrap items-center gap-2"></div>
+    </div>
+
+    <div class="bar mt-5 pt-3 border-t border-light-outline-variant">
+      <div><button type="button" id="afDeleteBtn" class="btn text-status-cancelled-fg" hidden><span class="material-symbols-outlined">delete</span>Eliminar asiento</button></div>
+      <div class="actions">
+        <button type="button" class="btn" data-close>Cancelar</button>
+        <button type="submit" class="btn primary" id="afSubmitBtn">Guardar amortización</button>
+      </div>
+    </div>
+  </form>
 </dialog>
 
 <!-- ================= MODAL: NUEVA / EDITAR PLANTILLA RECURRENTE ================= -->
@@ -6516,7 +6663,7 @@ const exportModel347 = async function exportModel347({ format, report, clinic })
       _seedDesc:'Autoclave de sobremesa Clase B 18L',
       paymentStatus:'Pagada',
       paymentMethod:'Transferencia',
-      asset:{assetDesc:'Autoclave de sobremesa Clase B 18L',amort:12,yearsRE:5,assetType:'Maquinaria',notes:'Quirófano · Garantía 3 años',offDate:''}
+      asset:{id:'ast-autoclave-2026',assetDesc:'Autoclave de sobremesa Clase B 18L',amort:12,yearsRE:5,assetType:'Maquinaria',notes:'Quirófano · Garantía 3 años',offDate:''}
     },
     {
       ...expense('2026-09-14','FV-26-1056',suppliers[1]||'Centauro Veterinaria',catalog.stock,cents(112.5),21,0),
@@ -6531,10 +6678,28 @@ const exportModel347 = async function exportModel347({ format, report, clinic })
       _seedDesc:'Ecógrafo portátil Doppler veterinario',
       paymentStatus:'Pagada',
       paymentMethod:'Transferencia',
-      asset:{assetDesc:'Ecógrafo portátil Doppler veterinario',amort:12,yearsRE:4,assetType:'Maquinaria',notes:'Sala de imagen y consulta 2',offDate:''}
-    }
+      asset:{id:'ast-ecografo-2025',assetDesc:'Ecógrafo portátil Doppler veterinario',amort:12,yearsRE:4,assetType:'Maquinaria',notes:'Sala de imagen y consulta 2',offDate:''}
+    },
+    // Amortizaciones trimestrales 2025 del Ecógrafo (permite revisar/ajustar desde el primer uso sin afectar 2026)
+    ...[
+      ['2025-06-30',2,'AMORT-2025-T2-01',6514,'Prorrateo alta 10/05/2025 (52/91 días)'],
+      ['2025-09-30',3,'AMORT-2025-T3-01',11400,''],
+      ['2025-12-31',4,'AMORT-2025-T4-01',11400,''],
+    ].map(([d,tq,num,amt,note])=>({
+      date:d, receiptDate:'', docType:'Asiento de amortización', operationType:'Nacional',
+      number:num, supplier:'Amortización inmovilizado',
+      activity:'vet', activityName:active.find(a=>a.id==='vet')?.name||'Clínica veterinaria',
+      fy:2025, fq:tq, paymentStatus:'No aplica', paymentMethod:'—', cashMovementId:'',
+      isAmortization:true, amortAssetId:'ast-ecografo-2025',
+      amortAssetKey:`2025-05-10|FV-25-0812|${suppliers[0]||'Distrivet · Covetrus'}`,
+      amortOrigin:'auto', amortOriginalCents:amt, amortNote:note,
+      attachment:null, asset:null, concept:catalog.amort,
+      lines:[{desc:`Amortización T${tq}/2025 · Ecógrafo portátil Doppler veterinario${note?' · '+note:''}`,source:'price',qty:1,price:amt,pvp:amt,base:amt,rate:0,reRate:0,vat:0,re:0,total:amt}],
+      base:amt, vat:0, re:0, ret:0, total:amt
+    }))
   ];
   const data=state.expenses, selected=new Set(), size=7;
+  const legacyAssetKeyOf = x => `${x.date}|${x.number}|${x.supplier}`;
   for(const x of data){
     x.concept=currentConcept(x.concept);
     for(const l of x.lines||[])if(l.concept)l.concept=currentConcept(l.concept);
@@ -6547,6 +6712,14 @@ const exportModel347 = async function exportModel347({ format, report, clinic })
       const supObj=state.suppliers.find(s=>s.name===x.supplier);
       x.paymentMethod=x.isAmortization?'—':(supObj?.paymentMethod==='Contado / Efectivo'?'Efectivo':(supObj?.paymentMethod||'Transferencia'));
     }
+    if(x.asset && !x.asset.id){
+      x.asset.id = 'ast-' + String(x.date||'').replace(/\D/g,'') + '-' + String(x.number||'').replace(/[^a-zA-Z0-9]/g,'').toLowerCase();
+    }
+    if(x.isAmortization){
+      x.amortOrigin ??= 'auto';
+      if (x.amortOrigin === 'auto' && x.amortOriginalCents == null) x.amortOriginalCents = x.base || 0;
+      x.amortNote ??= '';
+    }
     if(x.lines)continue;
     const id=fresh?(x._seedAct||(['sup7','sup8'].some(k=>state.suppliers.some(s=>s.id===k&&s.name===x.supplier))?'common':x.supplier===suppliers[2]?'shop':'vet')):'';
     const a=active.find(a=>a.id===id);
@@ -6557,6 +6730,13 @@ const exportModel347 = async function exportModel347({ format, report, clinic })
     x.re=Math.round(x.base*Math.round(reRate*10)/1000);x.total+=x.re;
     x.lines=[{desc:x._seedDesc||'',qty:1,price:x.base,base:x.base,rate:x.rate,vat:x.vat,reRate,re:x.re,total:x.total+x.ret}];
     delete x._seedAct; delete x._seedDesc;
+  }
+  // Enlace retrocompatible amortAssetId <-> amortAssetKey
+  const keyToAssetId = new Map(data.filter(x => x.asset).map(x => [legacyAssetKeyOf(x), x.asset.id]));
+  for (const r of data) {
+    if (r.isAmortization && !r.amortAssetId && r.amortAssetKey && keyToAssetId.has(r.amortAssetKey)) {
+      r.amortAssetId = keyToAssetId.get(r.amortAssetKey);
+    }
   }
 
   // Plantillas de gastos recurrentes
@@ -6938,9 +7118,25 @@ const exportModel347 = async function exportModel347({ format, report, clinic })
   }
 
   let pending;
+  function openRemoveModal(item) {
+    pending = item;
+    if (item.isAmortization) {
+      const linked = findAssetForAmort(item);
+      el('removeTitle').textContent = '¿Eliminar asiento de amortización?';
+      el('removeInfo').textContent = `${item.number} · T${item.fq}/${item.fy} · ${linked ? linked.asset.assetDesc : item.supplier} · ${money(item.base)}`;
+      el('removeSmall').textContent = 'Se eliminará este asiento y se actualizará el valor amortizado acumulado del bien. Esta acción no se puede deshacer.';
+      el('confirmRemove').textContent = 'Eliminar asiento';
+    } else {
+      el('removeTitle').textContent = '¿Eliminar factura de gasto?';
+      el('removeInfo').textContent = `${item.number} · ${item.supplier} · ${money(item.total)}`;
+      el('removeSmall').textContent = 'Se eliminarán todas sus líneas y, si estaba enlazada a Caja, su movimiento de efectivo. Esta acción no se puede deshacer.';
+      el('confirmRemove').textContent = 'Eliminar factura';
+    }
+    el('remove').showModal();
+  }
   el('rows').onclick=({target})=>{
     const del=target.closest('[data-delete]');
-    if(del){pending=filtered[del.dataset.delete];el('removeInfo').textContent=`${pending.number} · ${pending.supplier} · ${money(pending.total)}`;el('remove').showModal();return}
+    if(del){openRemoveModal(filtered[del.dataset.delete]);return}
     const dup=target.closest('[data-dup]');
     if(dup){openDuplicate(filtered[dup.dataset.dup]);return}
     const togPay=target.closest('[data-toggle-pay]');
@@ -6961,19 +7157,41 @@ const exportModel347 = async function exportModel347({ format, report, clinic })
       render();
       return;
     }
-    if(target.dataset.edit!==undefined)openEntry(filtered[target.dataset.edit]);
+    if(target.dataset.edit!==undefined){
+      const item = filtered[target.dataset.edit];
+      if (item?.isAmortization) openAmortForm(item);
+      else openEntry(item);
+    }
   };
   el('confirmRemove').onclick=()=>{
     const i=data.indexOf(pending);if(i<0)return;
+    const wasAmort = !!pending.isAmortization;
     if(pending.cashMovementId) syncCashMovementForExpense(pending, false);
-    data.splice(i,1);safePersist();el('remove').close();options(year());filter();
+    data.splice(i,1);safePersist();el('remove').close();
+    if(el('amortFormDialog').open) el('amortFormDialog').close();
+    options(year());filter();
     if(activeTab==='assets')renderAssetsTab();
-    window.showGlobalToast('Factura eliminada');
+    if(el('assetAmortDialog').open && activeAssetModal) renderAssetAmortModal(activeAssetModal);
+    if(el('amortDialog').open) renderAmortPreview();
+    window.showGlobalToast(wasAmort ? 'Asiento de amortización eliminado' : 'Factura eliminada');
   };
   el('rows').ondblclick=({target})=>{
-    const row=target.closest('[data-row]');if(row&&!target.closest('button,input'))openEntry(filtered[row.dataset.row]);
+    const row=target.closest('[data-row]');
+    if(row&&!target.closest('button,input')){
+      const item = filtered[row.dataset.row];
+      if (item?.isAmortization) openAmortForm(item);
+      else openEntry(item);
+    }
   };
   document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>b.closest('dialog').close());
+  if (!('closedBy' in HTMLDialogElement.prototype)) {
+    const isOut = (e, d) => { const r = d.getBoundingClientRect(); return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom; };
+    document.querySelectorAll('dialog[closedby="any"]').forEach(d => {
+      let downOut = false;
+      d.addEventListener('pointerdown', e => { downOut = isOut(e, d); });
+      d.addEventListener('pointerup', e => { if (downOut && isOut(e, d)) d.close(); });
+    });
+  }
 
   // ---- Gestión de adjunto y pantalla partida opcional ----
   function renderAttachmentUi() {
@@ -7107,9 +7325,13 @@ const exportModel347 = async function exportModel347({ format, report, clinic })
       paymentMethod:editing?.isAmortization ? '—' : val('paymentMethod'),
       cashMovementId:editing?.cashMovementId || '',
       isAmortization:!!editing?.isAmortization,
+      amortAssetId:editing?.amortAssetId || '',
       amortAssetKey:editing?.amortAssetKey || '',
+      amortOrigin:editing?.amortOrigin || '',
+      amortOriginalCents:editing?.amortOriginalCents ?? null,
+      amortNote:editing?.amortNote || '',
       attachment:attMeta,
-      asset:el('asset').checked?{assetDesc:val('assetDesc').trim(),amort:+val('amort'),yearsRE:+val('yearsRE'),assetType:val('assetType'),notes:val('notes'),offDate:el('off').checked?val('offDate'):''}:null,
+      asset:el('asset').checked?{id:editing?.asset?.id || ('ast-' + Date.now() + '-' + Math.floor(Math.random()*1000)),assetDesc:val('assetDesc').trim(),amort:+val('amort'),yearsRE:+val('yearsRE'),assetType:val('assetType'),notes:val('notes'),offDate:el('off').checked?val('offDate'):''}:null,
       lines:items, concept:val('concept'),
       base:sum(items,'base'), vat:sum(items,'vat'), re:sum(items,'re'), ret,
       total:sum(items,'total')-ret
@@ -7239,7 +7461,20 @@ const exportModel347 = async function exportModel347({ format, report, clinic })
     const syncedCash = syncCashMovementForExpense(x, el('syncCash').checked);
     if(editing){
       const idx = data.indexOf(editing);
+      const oldAssetId = editing.asset?.id;
+      const oldAssetKey = legacyAssetKeyOf(editing);
       data[idx] = x;
+      if (x.asset) {
+        const newKey = legacyAssetKeyOf(x);
+        for (const r of data) {
+          if (r.isAmortization && ((oldAssetId && r.amortAssetId === oldAssetId) || r.amortAssetKey === oldAssetKey)) {
+            r.amortAssetId = x.asset.id;
+            r.amortAssetKey = newKey;
+            r.activity = x.activity;
+            r.activityName = x.activityName;
+          }
+        }
+      }
       if (currentAttach && currentAttach.dataUrl) sessionAttachments.set(x, { ...currentAttach });
     } else {
       data.unshift(x);
@@ -7251,37 +7486,192 @@ const exportModel347 = async function exportModel347({ format, report, clinic })
     }
     safePersist();el('entry').close();options(x.fy);el('clear').click();
     if(activeTab==='assets')renderAssetsTab();
+    if(el('assetAmortDialog').open && activeAssetModal) {
+      const updated = data.find(r => r.asset?.id === activeAssetModal.asset?.id);
+      if (updated) { activeAssetModal = updated; renderAssetAmortModal(updated); }
+      else el('assetAmortDialog').close();
+    }
     if(activeTab==='recurring')renderRecurringTab();
     window.showGlobalToast(syncedCash ? 'Factura guardada y salida anotada en Caja' : 'Factura guardada');
   };
 
-  // ---- Pestaña 2: Bienes de inversión (plurianual + amortizaciones trimestrales) ----
-  const assetKeyOf = x => `${x.date}|${x.number}|${x.supplier}`;
-  function getAssetStats(x) {
+  // ---- Pestaña 2: Bienes de inversión (Inventario + Amortizaciones registradas + Regularizaciones IVA) ----
+  const assetKeyOf = x => legacyAssetKeyOf(x);
+  const assetIdOf = x => x?.asset?.id || assetKeyOf(x);
+  function matchesAssetRecord(amortRow, assetRow) {
+    if (!amortRow?.isAmortization || !assetRow?.asset) return false;
+    if (amortRow.amortAssetId && assetRow.asset.id) return amortRow.amortAssetId === assetRow.asset.id;
+    return amortRow.amortAssetKey === assetKeyOf(assetRow);
+  }
+  function findAssetForAmort(amortRow) {
+    if (!amortRow?.isAmortization) return null;
+    return data.find(x => x.asset && matchesAssetRecord(amortRow, x)) || null;
+  }
+  function getAssetStats(x, excludeAmort = null) {
     const key = assetKeyOf(x);
+    const id = assetIdOf(x);
     const acqYear = +String(x.date || '').slice(0, 4);
     const annualPct = Number(x.asset?.amort) || 0;
     const annualQuota = Math.round((x.base || 0) * annualPct / 100);
     const quarterQuota = Math.round(annualQuota / 4);
-    const recordedAmorts = data.filter(r => r.isAmortization && r.amortAssetKey === key);
+    const recordedAmorts = data.filter(r => r !== excludeAmort && matchesAssetRecord(r, x));
     const accumulated = Math.min(x.base || 0, sum(recordedAmorts, 'base'));
     const netValue = Math.max(0, (x.base || 0) - accumulated);
     const pctDone = x.base > 0 ? Math.min(100, Math.round((accumulated / x.base) * 100)) : 0;
     const yearsRE = Number(x.asset?.yearsRE) || 0;
     const regEndYear = acqYear + yearsRE;
     const inRegWindow = yearsRE > 0 && !x.asset?.offDate && Y <= regEndYear;
-    return { key, acqYear, annualPct, annualQuota, quarterQuota, recordedCount: recordedAmorts.length, accumulated, netValue, pctDone, yearsRE, regEndYear, inRegWindow };
+    return { id, key, acqYear, annualPct, annualQuota, quarterQuota, recordedAmorts, recordedCount: recordedAmorts.length, accumulated, netValue, pctDone, yearsRE, regEndYear, inRegWindow };
+  }
+  function originMeta(r) {
+    const o = r.amortOrigin || 'auto';
+    if (o === 'manual') return { code: 'manual', label: 'Manual', cls: 'pill-purple' };
+    if (o === 'adjusted') return { code: 'adjusted', label: 'Ajustada', cls: 'pill-amber' };
+    return { code: 'auto', label: 'Automática', cls: 'pill-blue' };
+  }
+
+  let activeAssetSub = 'inventory';
+  let activeAssetModal = null;
+  let editingAmort = null;
+  let amortDateManual = false;
+
+  function setAssetSubTab(sub) {
+    activeAssetSub = sub;
+    document.querySelectorAll('[data-asub]').forEach(btn => {
+      btn.setAttribute('aria-selected', btn.dataset.asub === sub ? 'true' : 'false');
+    });
+    el('asub-panel-inventory').hidden = sub !== 'inventory';
+    el('asub-panel-amortizations').hidden = sub !== 'amortizations';
+    el('asub-panel-ivareg').hidden = sub !== 'ivareg';
+    const isIva = sub === 'ivareg';
+    el('newManualAmortBtn').hidden = isIva;
+    el('openAmortBtn').hidden = isIva;
+    el('newManualIvaRegBtn').hidden = !isIva;
+    el('openIvaRegBtn').hidden = !isIva;
+    if (sub === 'amortizations') renderAmortList();
+    if (sub === 'ivareg') renderIvaRegSubtab();
+  }
+  document.querySelectorAll('[data-asub]').forEach(b => b.onclick = () => setAssetSubTab(b.dataset.asub));
+
+  function populateAssetSubFilters(allAssets) {
+    const allAmorts = data.filter(r => r.isAmortization);
+    const prevY = val('amortListYear');
+    const prevA = val('amortListAsset');
+    const yrs = [...new Set([Y, Y - 1, ...allAmorts.map(r => r.fy), ...allAssets.map(a => +a.date.slice(0, 4))])].filter(Boolean).sort((a, b) => b - a);
+    el('amortListYear').innerHTML = opt('', 'Todos los años') + yrs.map(n => opt(n, String(n))).join('');
+    el('amortListYear').value = [...el('amortListYear').options].some(o => o.value === prevY) ? prevY : '';
+    el('amortListAsset').innerHTML = opt('', 'Todos los bienes') + allAssets.map(a => opt(assetIdOf(a), `${a.asset.assetDesc} (${a.number})`)).join('');
+    el('amortListAsset').value = [...el('amortListAsset').options].some(o => o.value === prevA) ? prevA : '';
+
+    const prevRY = val('ivaRegYear');
+    const prevRA = val('ivaRegAsset');
+    el('ivaRegYear').innerHTML = yrs.map(n => opt(n, String(n))).join('');
+    el('ivaRegYear').value = [...el('ivaRegYear').options].some(o => o.value === prevRY) ? prevRY : String(Y);
+    const regAssets = allAssets.filter(a => Number(a.asset?.yearsRE) > 0);
+    el('ivaRegAsset').innerHTML = opt('', 'Todos los bienes') + regAssets.map(a => opt(assetIdOf(a), `${a.asset.assetDesc} (${a.number})`)).join('');
+    el('ivaRegAsset').value = [...el('ivaRegAsset').options].some(o => o.value === prevRA) ? prevRA : '';
+  }
+
+  function renderAmortList() {
+    const allAmorts = data.filter(r => r.isAmortization).sort((a, b) =>
+      (b.fy - a.fy) || (b.fq - a.fq) || String(b.date || '').localeCompare(String(a.date || '')) || String(b.number || '').localeCompare(String(a.number || ''))
+    );
+    const fyF = val('amortListYear'), fqF = val('amortListQuarter'), astF = val('amortListAsset'), orgF = val('amortListOrigin');
+    const vis = allAmorts.filter(r => {
+      if (fyF && r.fy !== Number(fyF)) return false;
+      if (fqF && r.fq !== Number(fqF)) return false;
+      if (astF) {
+        const linked = findAssetForAmort(r);
+        if (!linked || assetIdOf(linked) !== astF) return false;
+      }
+      if (orgF && (r.amortOrigin || 'auto') !== orgF) return false;
+      return true;
+    });
+
+    el('amortListRows').innerHTML = vis.map(r => {
+      const idx = data.indexOf(r);
+      const linked = findAssetForAmort(r);
+      const om = originMeta(r);
+      const origHint = om.code === 'adjusted' && r.amortOriginalCents != null && r.amortOriginalCents !== r.base
+        ? `Cálculo inicial: ${money(r.amortOriginalCents)}`
+        : '';
+      const noteBits = [r.amortNote, origHint].filter(Boolean).join(' · ');
+      return `<tr data-amort-row="${idx}" style="cursor:pointer" title="Doble clic para editar amortización">
+        <td><b>T${r.fq} · ${r.fy}</b><small>${formatIsoDateEs(r.date)}</small></td>
+        <td><button type="button" class="text-light-primary hover:underline font-medium" data-edit-amort="${idx}">${esc(r.number)}</button></td>
+        <td>${linked ? `<b>${esc(linked.asset.assetDesc)}</b><small>${esc(linked.number)} · ${esc(linked.supplier)}</small>` : `<span class="text-light-on-surface-variant">${esc(r.lines?.[0]?.desc || 'Bien no encontrado')}</span>`}</td>
+        <td>${esc(r.activityName || '—')}</td>
+        <td><span class="pill ${om.cls}">${om.label}</span>${noteBits ? `<small>${esc(noteBits)}</small>` : ''}</td>
+        <td class="num font-bold">${money(r.base)}</td>
+        <td><div class="row-acts">
+          ${iconBtn(`data-edit-amort="${idx}"`, 'edit', 'Revisar / ajustar amortización ' + r.number)}
+          ${iconBtn(`data-del-amort="${idx}"`, 'delete', 'Eliminar amortización ' + r.number, 'danger')}
+        </div></td>
+      </tr>`;
+    }).join('') || `<tr><td colspan="7" style="text-align:center;padding:30px">No hay amortizaciones registradas con estos filtros. Puedes usar «Generar amortizaciones trimestrales» o «Nueva amortización manual».</td></tr>`;
+
+    const tot = sum(vis, 'base');
+    const cAuto = vis.filter(r => (r.amortOrigin || 'auto') === 'auto').length;
+    const cAdj = vis.filter(r => r.amortOrigin === 'adjusted').length;
+    const cMan = vis.filter(r => r.amortOrigin === 'manual').length;
+    el('amortListSummary').innerHTML = `<span><b>${vis.length}</b> asiento${vis.length === 1 ? '' : 's'} mostrado${vis.length === 1 ? '' : 's'} <small class="inline ml-2">(${cAuto} auto · ${cAdj} ajustada${cAdj===1?'':'s'} · ${cMan} manual${cMan===1?'':'es'})</small></span><b class="text-light-primary">Total amortizado: ${money(tot)}</b>`;
+  }
+
+  function renderIvaRegSubtab() {
+    const selY = Number(val('ivaRegYear')) || Y;
+    const astF = val('ivaRegAsset');
+    const stF = val('ivaRegState') || 'all';
+    const prorrata = Number(clinicCfg.provisionalProrrata ?? 100);
+    el('ivaRegProrrataInfo').innerHTML = `Prorrata provisional actual: <strong>${prorrata} %</strong>`;
+
+    const allAssets = data.filter(x => x.asset && Number(x.asset.yearsRE) > 0).sort((a, b) => b.date.localeCompare(a.date));
+    const list = allAssets.map(x => {
+      const st = getAssetStats(x);
+      const isActiveInYear = !x.asset.offDate && selY >= st.acqYear && selY <= st.regEndYear;
+      const isEnded = selY > st.regEndYear || (!!x.asset.offDate && +x.asset.offDate.slice(0, 4) < selY);
+      return { x, st, isActiveInYear, isEnded };
+    }).filter(({ x, isActiveInYear, isEnded }) => {
+      if (astF && assetIdOf(x) !== astF) return false;
+      if (stF === 'active' && !isActiveInYear) return false;
+      if (stF === 'ended' && !isEnded) return false;
+      return true;
+    });
+
+    el('ivaRegRows').innerHTML = list.map(({ x, st, isActiveInYear, isEnded }) => {
+      const statusPill = x.asset.offDate
+        ? `<span class="pill pill-slate">Baja ${formatIsoDateEs(x.asset.offDate)}</span>`
+        : (isActiveInYear ? '<span class="pill pill-amber">Pendiente de revisión</span>' : (isEnded ? '<span class="pill pill-slate">Periodo finalizado</span>' : '<span class="pill pill-slate">Posterior al ejercicio</span>'));
+      return `<tr>
+        <td><b>${selY}</b><small>4.º trim. (Mod. 303)</small></td>
+        <td><b>${esc(x.asset.assetDesc)}</b><small>${esc(x.number)} · ${esc(x.activityName)}</small></td>
+        <td>${formatIsoDateEs(x.date)}<small>IVA sop.: ${money(x.vat)}</small></td>
+        <td><span class="pill pill-blue">${st.acqYear}–${st.regEndYear}</span><small>${st.yearsRE} años</small></td>
+        <td class="num">${prorrata} % / ${prorrata} %<small>Dif. 0 ptos.</small></td>
+        <td class="num text-light-on-surface-variant">—</td>
+        <td>${statusPill}</td>
+        <td class="num"><button type="button" class="btn" style="padding:4px 9px;font-size:12px" disabled title="Disponible en una próxima revisión">Revisar</button></td>
+      </tr>`;
+    }).join('') || '<tr><td colspan="8" style="text-align:center;padding:30px">No hay bienes de inversión con periodo de regularización de IVA para estos filtros.</td></tr>';
+
+    const activeInY = list.filter(o => o.isActiveInYear).length;
+    el('ivaRegSummary').innerHTML = `<span><b>${activeInY}</b> bien${activeInY===1?'':'es'} en vigilancia de regularización IVA durante ${selY}</span><small>El cálculo y ajuste de regularizaciones anuales de IVA se activará en la siguiente revisión.</small>`;
   }
 
   function renderAssetsTab() {
     const allAssets = data.filter(x => x.asset).sort((a, b) => b.date.localeCompare(a.date));
     const statsList = allAssets.map(x => ({ x, st: getAssetStats(x) }));
+    const allAmorts = data.filter(r => r.isAmortization);
 
     const totBase = statsList.reduce((s, o) => s + (o.x.base || 0), 0);
     const totAccum = statsList.reduce((s, o) => s + o.st.accumulated, 0);
     const totNet = statsList.reduce((s, o) => s + o.st.netValue, 0);
     const activeCount = statsList.filter(o => !o.x.asset.offDate).length;
     const regCount = statsList.filter(o => o.st.inRegWindow).length;
+
+    el('asub-count-inventory').textContent = String(allAssets.length);
+    el('asub-count-amortizations').textContent = String(allAmorts.length);
+    el('asub-count-ivareg').textContent = String(regCount);
+    el('newManualAmortBtn').disabled = !allAssets.length;
 
     el('assetsOverview').innerHTML = [
       ['Inversión total (base)', money(totBase), `${allAssets.length} bien${allAssets.length === 1 ? '' : 'es'} en inventario`],
@@ -7303,27 +7693,359 @@ const exportModel347 = async function exportModel347({ format, report, clinic })
     });
 
     el('assetsRows').innerHTML = vis.map(({ x, st }) => {
+      const idx = data.indexOf(x);
       const regBadge = st.yearsRE
         ? (x.asset.offDate ? `<span class="pill pill-slate">Baja ${formatIsoDateEs(x.asset.offDate)}</span>` : (st.inRegWindow ? `<span class="pill pill-blue">${st.acqYear}–${st.regEndYear} · Vigente</span>` : `<span class="pill pill-slate">Finalizada (${st.regEndYear})</span>`))
         : '<span class="pill pill-slate">No aplica</span>';
       return `<tr>
         <td><b>${esc(x.asset.assetDesc)}</b><small>${formatIsoDateEs(x.date)} · ${esc(x.number)} · ${esc(x.supplier)}</small></td>
-        <td>${esc(x.activityName)}</td>
+        <td style="white-space:nowrap">${esc(x.activityName)}</td>
         <td>${esc(x.asset.assetType)}</td>
         <td class="num font-semibold">${money(x.base)}</td>
         <td class="num">${st.annualPct} %<small>${money(st.annualQuota)} / año</small></td>
         <td class="num">${money(st.quarterQuota)}</td>
-        <td style="min-width:155px"><div class="bar text-xs"><span>${money(st.accumulated)}</span><span class="font-semibold">${st.pctDone} %</span></div><div class="prog"><span style="width:${st.pctDone}%"></span></div><small>${st.recordedCount} asiento${st.recordedCount===1?'':'s'} registrado${st.recordedCount===1?'':'s'}</small></td>
+        <td style="min-width:155px"><div class="bar text-xs"><span>${money(st.accumulated)}</span><span class="font-semibold">${st.pctDone} %</span></div><div class="prog"><span style="width:${st.pctDone}%"></span></div><button type="button" class="link-inline mt-0.5" data-view-amorts="${idx}">${st.recordedCount} asiento${st.recordedCount===1?'':'s'} registrado${st.recordedCount===1?'':'s'}</button></td>
         <td class="num font-bold">${money(st.netValue)}</td>
         <td>${regBadge}</td>
-        <td class="num"><button type="button" class="btn" style="padding:4px 9px;font-size:12px" data-edit-asset="${data.indexOf(x)}">Editar</button></td>
+        <td><div class="row-acts">
+          ${iconBtn(`data-view-amorts="${idx}"`, 'list_alt', 'Ver y gestionar amortizaciones de ' + x.asset.assetDesc)}
+          ${iconBtn(`data-edit-asset="${idx}"`, 'edit', 'Editar ficha del bien ' + x.asset.assetDesc)}
+        </div></td>
       </tr>`;
     }).join('') || '<tr><td colspan="10" style="text-align:center;padding:30px">No hay bienes de inversión con estos filtros.</td></tr>';
+
+    populateAssetSubFilters(allAssets);
+    if (activeAssetSub === 'amortizations') renderAmortList();
+    if (activeAssetSub === 'ivareg') renderIvaRegSubtab();
   }
   el('assetStateFilter').onchange = el('assetActFilter').onchange = el('assetKindFilter').onchange = renderAssetsTab;
+  el('amortListYear').onchange = el('amortListQuarter').onchange = el('amortListAsset').onchange = el('amortListOrigin').onchange = renderAmortList;
+  el('clearAmortFilters').onclick = () => {
+    ['amortListYear', 'amortListQuarter', 'amortListAsset', 'amortListOrigin'].forEach(id => el(id).value = '');
+    renderAmortList();
+  };
+  el('ivaRegYear').onchange = el('ivaRegAsset').onchange = el('ivaRegState').onchange = renderIvaRegSubtab;
+
   el('assetsRows').onclick = ({ target }) => {
+    const viewA = target.closest('[data-view-amorts]');
+    if (viewA) { openAssetAmortModal(data[Number(viewA.dataset.viewAmorts)]); return; }
     const b = target.closest('[data-edit-asset]');
     if (b) openEntry(data[Number(b.dataset.editAsset)]);
+  };
+  el('amortListRows').onclick = ({ target }) => {
+    const ed = target.closest('[data-edit-amort]');
+    if (ed) { openAmortForm(data[Number(ed.dataset.editAmort)]); return; }
+    const dl = target.closest('[data-del-amort]');
+    if (dl) { openRemoveModal(data[Number(dl.dataset.delAmort)]); return; }
+  };
+  el('amortListRows').ondblclick = ({ target }) => {
+    const row = target.closest('[data-amort-row]');
+    if (row && !target.closest('button')) openAmortForm(data[Number(row.dataset.amortRow)]);
+  };
+
+  // ---- Modal: Cuadro de amortizaciones de un bien ----
+  function renderAssetAmortModal(assetRow) {
+    if (!assetRow?.asset) return;
+    activeAssetModal = assetRow;
+    const st = getAssetStats(assetRow);
+    const list = [...st.recordedAmorts].sort((a, b) => (a.fy - b.fy) || (a.fq - b.fq) || String(a.date || '').localeCompare(String(b.date || '')));
+    el('assetAmortTitle').textContent = assetRow.asset.assetDesc;
+    el('assetAmortMeta').textContent = `Adq. ${formatIsoDateEs(assetRow.date)} · ${assetRow.number} · ${assetRow.supplier} · ${assetRow.activityName}${assetRow.asset.offDate ? ' · Baja ' + formatIsoDateEs(assetRow.asset.offDate) : ''}`;
+    el('assetAmortSummary').innerHTML = `
+      <div class="box p-3"><small>Base de adquisición</small><strong class="text-lg">${money(assetRow.base)}</strong><small>${esc(assetRow.asset.assetType)}</small></div>
+      <div class="box p-3"><small>% anual / Cuota trim.</small><strong class="text-lg">${st.annualPct} %</strong><small>${money(st.annualQuota)}/año · ${money(st.quarterQuota)}/trim.</small></div>
+      <div class="box p-3"><small>Amortización acumulada</small><strong class="text-lg text-light-primary">${money(st.accumulated)}</strong><div class="prog"><span style="width:${st.pctDone}%"></span></div></div>
+      <div class="box p-3"><small>Valor neto pendiente</small><strong class="text-lg">${money(st.netValue)}</strong><small>${st.pctDone} % amortizado</small></div>
+    `;
+    el('assetAmortRows').innerHTML = list.map(r => {
+      const idx = data.indexOf(r);
+      const om = originMeta(r);
+      const origHint = om.code === 'adjusted' && r.amortOriginalCents != null && r.amortOriginalCents !== r.base
+        ? `Inicial: ${money(r.amortOriginalCents)}`
+        : '';
+      const noteBits = [r.amortNote, origHint].filter(Boolean).join(' · ');
+      return `<tr>
+        <td><b>T${r.fq} · ${r.fy}</b></td>
+        <td>${formatIsoDateEs(r.date)}</td>
+        <td><button type="button" class="text-light-primary hover:underline font-medium" data-modal-edit-amort="${idx}">${esc(r.number)}</button></td>
+        <td><span class="pill ${om.cls}">${om.label}</span>${noteBits ? `<small>${esc(noteBits)}</small>` : ''}</td>
+        <td class="num font-bold">${money(r.base)}</td>
+        <td><div class="row-acts">
+          ${iconBtn(`data-modal-edit-amort="${idx}"`, 'edit', 'Editar asiento ' + r.number)}
+          ${iconBtn(`data-modal-del-amort="${idx}"`, 'delete', 'Eliminar asiento ' + r.number, 'danger')}
+        </div></td>
+      </tr>`;
+    }).join('') || `<tr><td colspan="6" style="text-align:center;padding:24px">Este bien todavía no tiene amortizaciones registradas.</td></tr>`;
+
+    el('assetAmortFootInfo').textContent = `${list.length} asiento${list.length===1?'':'s'} registrado${list.length===1?'':'s'} · Total amortizado ${money(st.accumulated)}`;
+    el('assetAmortAddBtn').disabled = st.netValue <= 0;
+    el('assetAmortAddBtn').title = st.netValue <= 0 ? 'Este bien ya está amortizado al 100 %' : 'Añadir una amortización manual a este bien';
+  }
+
+  function openAssetAmortModal(assetRow) {
+    if (!assetRow?.asset) return;
+    renderAssetAmortModal(assetRow);
+    el('assetAmortDialog').showModal();
+  }
+  el('assetAmortRows').onclick = ({ target }) => {
+    const ed = target.closest('[data-modal-edit-amort]');
+    if (ed) { openAmortForm(data[Number(ed.dataset.modalEditAmort)]); return; }
+    const dl = target.closest('[data-modal-del-amort]');
+    if (dl) { openRemoveModal(data[Number(dl.dataset.modalDelAmort)]); return; }
+  };
+  el('assetAmortEditAssetBtn').onclick = () => {
+    if (activeAssetModal) openEntry(activeAssetModal);
+  };
+  el('assetAmortAddBtn').onclick = () => {
+    if (activeAssetModal) openAmortForm(null, { assetRow: activeAssetModal });
+  };
+
+  // ---- Modal dedicado: Nueva amortización manual / Editar amortización ----
+  function getSelectedAmortAsset() {
+    const id = val('afAsset');
+    return data.find(x => x.asset && assetIdOf(x) === id) || null;
+  }
+
+  function refreshAmortFormContext() {
+    const assetRow = getSelectedAmortAsset();
+    el('afErr').innerHTML = '';
+    if (!assetRow) {
+      el('afAssetInfo').innerHTML = 'Selecciona un bien de inversión registrado.';
+      el('afQuickBtns').innerHTML = '';
+      el('afWarnings').hidden = true;
+      return;
+    }
+    const st = getAssetStats(assetRow, editingAmort);
+    el('afAssetInfo').innerHTML = `
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <span><strong>Base adq.:</strong> ${money(assetRow.base)} · <strong>${st.annualPct} % anual</strong> (${money(st.quarterQuota)}/trim.)</span>
+        <span><strong>Acumulado${editingAmort ? ' (otros asientos)' : ''}:</strong> ${money(st.accumulated)} · <strong class="text-light-primary">Disponible: ${money(st.netValue)}</strong></span>
+      </div>
+    `;
+    const chips = [];
+    if (st.quarterQuota > 0 && st.netValue > 0) {
+      const qAmt = Math.min(st.netValue, st.quarterQuota);
+      chips.push(`<button type="button" class="chip-btn" data-quick-cents="${qAmt}">Cuota trimestral (${money(qAmt)})</button>`);
+    }
+    if (st.annualQuota > 0 && st.netValue > 0 && st.annualQuota !== st.quarterQuota) {
+      const aAmt = Math.min(st.netValue, st.annualQuota);
+      chips.push(`<button type="button" class="chip-btn" data-quick-cents="${aAmt}">Cuota anual (${money(aAmt)})</button>`);
+    }
+    if (st.netValue > 0) {
+      chips.push(`<button type="button" class="chip-btn" data-quick-cents="${st.netValue}">Resto pendiente (${money(st.netValue)})</button>`);
+    }
+    if (editingAmort && editingAmort.amortOriginalCents != null && editingAmort.amortOriginalCents > 0 && editingAmort.amortOriginalCents <= st.netValue) {
+      chips.push(`<button type="button" class="chip-btn" data-quick-cents="${editingAmort.amortOriginalCents}" data-restore-auto="1">Restaurar calculada (${money(editingAmort.amortOriginalCents)})</button>`);
+    }
+    el('afQuickBtns').innerHTML = chips.join('');
+    updateAmortFormWarnings();
+  }
+
+  function updateAmortFormWarnings() {
+    const assetRow = getSelectedAmortAsset();
+    if (!assetRow) { el('afWarnings').hidden = true; return; }
+    const st = getAssetStats(assetRow, editingAmort);
+    const ay = +val('afYear'), aq = +val('afQuarter'), d = val('afDate');
+    const amtCents = Math.max(0, cents(val('afAmount') || 0));
+    const warns = [];
+
+    const sameQ = data.filter(r => r !== editingAmort && matchesAssetRecord(r, assetRow) && r.fy === ay && r.fq === aq);
+    if (sameQ.length) {
+      warns.push(`Ya existe ${sameQ.length === 1 ? 'un asiento' : sameQ.length + ' asientos'} para este bien en T${aq}/${ay} (${sameQ.map(r => r.number).join(', ')}). Se guardará como asiento complementario.`);
+    }
+    if (st.quarterQuota > 0 && amtCents > st.quarterQuota && amtCents <= st.netValue) {
+      warns.push(`El importe (${money(amtCents)}) supera la cuota trimestral estándar (${money(st.quarterQuota)}). Revisa si corresponde a amortización acelerada, libertad de amortización o ajuste anual.`);
+    }
+    if (d && assetRow.date && d < assetRow.date) {
+      warns.push(`La fecha del asiento (${formatIsoDateEs(d)}) es anterior a la fecha de adquisición del bien (${formatIsoDateEs(assetRow.date)}).`);
+    }
+    if (d && assetRow.asset.offDate && d > assetRow.asset.offDate) {
+      warns.push(`La fecha del asiento (${formatIsoDateEs(d)}) es posterior a la fecha de baja del bien (${formatIsoDateEs(assetRow.asset.offDate)}).`);
+    }
+    if (warns.length) {
+      el('afWarnings').hidden = false;
+      el('afWarnings').innerHTML = warns.map(w => `<div>• ${esc(w)}</div>`).join('');
+    } else {
+      el('afWarnings').hidden = true;
+      el('afWarnings').innerHTML = '';
+    }
+  }
+
+  function openAmortForm(amortRow = null, opts = {}) {
+    const allAssets = data.filter(x => x.asset).sort((a, b) => b.date.localeCompare(a.date));
+    if (!allAssets.length) {
+      window.showGlobalToast('Registra primero al menos un bien de inversión.');
+      return;
+    }
+    editingAmort = amortRow || null;
+    amortDateManual = !!editingAmort;
+    el('amortForm').reset();
+    el('afErr').innerHTML = '';
+    el('afAsset').innerHTML = allAssets.map(a => opt(assetIdOf(a), `${a.asset.assetDesc} · ${a.number} (${formatIsoDateEs(a.date)})`)).join('');
+
+    if (editingAmort) {
+      const linked = findAssetForAmort(editingAmort);
+      const om = originMeta(editingAmort);
+      el('amortFormTitle').textContent = `Revisar / ajustar ${editingAmort.number}`;
+      el('amortFormOriginBadge').hidden = false;
+      el('amortFormOriginBadge').className = 'pill ' + om.cls;
+      el('amortFormOriginBadge').textContent = om.label;
+      el('afRegisterAssetLink').hidden = true;
+      el('afDeleteBtn').hidden = false;
+      el('afSubmitBtn').textContent = 'Guardar ajuste';
+      if (linked) el('afAsset').value = assetIdOf(linked);
+      el('afYear').value = String(editingAmort.fy);
+      el('afQuarter').value = String(editingAmort.fq);
+      el('afDate').value = editingAmort.date;
+      el('afAmount').value = (editingAmort.base / 100).toFixed(2);
+      el('afNote').value = editingAmort.amortNote || '';
+    } else {
+      const targetAsset = opts.assetRow || allAssets.find(a => getAssetStats(a).netValue > 0) || allAssets[0];
+      const defY = Number(val('amortListYear')) || year();
+      const defQ = Number(val('amortListQuarter')) || Number(val('quarter')) || q(M);
+      const { end } = quarterBounds(defY, defQ);
+      const st = getAssetStats(targetAsset);
+      el('amortFormTitle').textContent = 'Nueva amortización manual';
+      el('amortFormOriginBadge').hidden = false;
+      el('amortFormOriginBadge').className = 'pill pill-purple';
+      el('amortFormOriginBadge').textContent = 'Manual';
+      el('afRegisterAssetLink').hidden = false;
+      el('afDeleteBtn').hidden = true;
+      el('afSubmitBtn').textContent = 'Registrar amortización';
+      el('afAsset').value = assetIdOf(targetAsset);
+      el('afYear').value = String(defY);
+      el('afQuarter').value = String(defQ);
+      el('afDate').value = end;
+      const suggested = Math.min(st.netValue, st.quarterQuota || st.netValue);
+      el('afAmount').value = suggested > 0 ? (suggested / 100).toFixed(2) : '';
+      el('afNote').value = '';
+    }
+    refreshAmortFormContext();
+    el('amortFormDialog').showModal();
+  }
+
+  el('newManualAmortBtn').onclick = () => openAmortForm(null);
+  el('afRegisterAssetLink').onclick = () => {
+    el('amortFormDialog').close();
+    openEntry(null, { forceAsset: true });
+  };
+  el('afAsset').onchange = () => {
+    const assetRow = getSelectedAmortAsset();
+    if (!editingAmort && assetRow) {
+      const st = getAssetStats(assetRow);
+      const sug = Math.min(st.netValue, st.quarterQuota || st.netValue);
+      el('afAmount').value = sug > 0 ? (sug / 100).toFixed(2) : '';
+    }
+    refreshAmortFormContext();
+  };
+  el('afYear').onchange = el('afQuarter').onchange = () => {
+    const ay = +val('afYear'), aq = +val('afQuarter');
+    if (!amortDateManual && ay >= 2000 && ay <= 2099 && aq >= 1 && aq <= 4) {
+      el('afDate').value = quarterBounds(ay, aq).end;
+    }
+    updateAmortFormWarnings();
+  };
+  el('afDate').oninput = () => { amortDateManual = true; updateAmortFormWarnings(); };
+  el('afAmount').oninput = () => { el('afErr').innerHTML = ''; updateAmortFormWarnings(); };
+  el('afQuickBtns').onclick = ({ target }) => {
+    const btn = target.closest('[data-quick-cents]');
+    if (!btn) return;
+    el('afAmount').value = (Number(btn.dataset.quickCents) / 100).toFixed(2);
+    el('afErr').innerHTML = '';
+    updateAmortFormWarnings();
+  };
+  el('afDeleteBtn').onclick = () => {
+    if (editingAmort) openRemoveModal(editingAmort);
+  };
+
+  function nextAmortNumber(ay, aq, prefix = 'AMORT') {
+    const existing = new Set(data.filter(r => r.isAmortization).map(r => r.number));
+    let seq = 1;
+    let candidate = `${prefix}-${ay}-T${aq}-${pad(seq)}`;
+    while (existing.has(candidate)) {
+      seq++;
+      candidate = `${prefix}-${ay}-T${aq}-${pad(seq)}`;
+    }
+    return candidate;
+  }
+
+  el('amortForm').onsubmit = e => {
+    e.preventDefault();
+    const assetRow = getSelectedAmortAsset();
+    if (!assetRow) {
+      el('afErr').textContent = 'Selecciona un bien de inversión.';
+      el('afAsset').focus();
+      return;
+    }
+    const ay = +val('afYear'), aq = +val('afQuarter'), d = val('afDate');
+    const amt = cents(val('afAmount'));
+    const note = val('afNote').trim();
+    if (!ay || ay < 2000 || ay > 2099 || !aq || !d) {
+      el('afErr').textContent = 'Revisa el año fiscal, trimestre y fecha del asiento.';
+      el('afYear').focus();
+      return;
+    }
+    if (!Number.isFinite(amt) || amt <= 0) {
+      el('afErr').textContent = 'Introduce un importe mayor que 0,00 €.';
+      el('afAmount').focus();
+      return;
+    }
+    const st = getAssetStats(assetRow, editingAmort);
+    if (amt > st.netValue) {
+      if (st.netValue <= 0) {
+        el('afErr').textContent = 'Este bien ya está amortizado al 100 % y no admite más importe.';
+      } else {
+        el('afErr').innerHTML = `<span>El importe supera el valor pendiente de amortizar (${money(st.netValue)}).</span><button type="button" class="chip-btn" id="afClampBtn">Ajustar a ${money(st.netValue)}</button>`;
+        el('afClampBtn').onclick = () => {
+          el('afAmount').value = (st.netValue / 100).toFixed(2);
+          el('afErr').innerHTML = '';
+          updateAmortFormWarnings();
+        };
+      }
+      el('afAmount').focus();
+      return;
+    }
+
+    const lineDesc = `Amortización T${aq}/${ay} · ${assetRow.asset.assetDesc}${note ? ' · ' + note : ''}`;
+    if (editingAmort) {
+      const wasAutoBase = editingAmort.amortOrigin === 'auto' || editingAmort.amortOriginalCents != null;
+      const origCents = editingAmort.amortOriginalCents ?? (editingAmort.amortOrigin === 'auto' ? editingAmort.base : null);
+      let newOrigin = editingAmort.amortOrigin || 'manual';
+      if (wasAutoBase) {
+        newOrigin = (origCents != null && amt === origCents && !note && editingAmort.fy === ay && editingAmort.fq === aq && editingAmort.date === d) ? 'auto' : 'adjusted';
+      }
+      Object.assign(editingAmort, {
+        date: d, fy: ay, fq: aq,
+        activity: assetRow.activity, activityName: assetRow.activityName,
+        amortAssetId: assetRow.asset.id, amortAssetKey: assetKeyOf(assetRow),
+        amortOrigin: newOrigin, amortOriginalCents: origCents, amortNote: note,
+        lines: [{ desc: lineDesc, source: 'price', qty: 1, price: amt, pvp: amt, base: amt, rate: 0, reRate: 0, vat: 0, re: 0, total: amt }],
+        base: amt, vat: 0, re: 0, ret: 0, total: amt,
+      });
+    } else {
+      data.unshift({
+        date: d, receiptDate: '', docType: 'Asiento de amortización', operationType: 'Nacional',
+        number: nextAmortNumber(ay, aq, 'AMORT-M'),
+        supplier: 'Amortización inmovilizado',
+        activity: assetRow.activity, activityName: assetRow.activityName,
+        fy: ay, fq: aq, paymentStatus: 'No aplica', paymentMethod: '—', cashMovementId: '',
+        isAmortization: true,
+        amortAssetId: assetRow.asset.id, amortAssetKey: assetKeyOf(assetRow),
+        amortOrigin: 'manual', amortOriginalCents: null, amortNote: note,
+        attachment: null, asset: null, concept: catalog.amort,
+        lines: [{ desc: lineDesc, source: 'price', qty: 1, price: amt, pvp: amt, base: amt, rate: 0, reRate: 0, vat: 0, re: 0, total: amt }],
+        base: amt, vat: 0, re: 0, ret: 0, total: amt,
+      });
+    }
+    const wasEdit = !!editingAmort;
+    safePersist();
+    el('amortFormDialog').close();
+    options(year());
+    filter();
+    renderAssetsTab();
+    if (el('assetAmortDialog').open && activeAssetModal) renderAssetAmortModal(activeAssetModal);
+    if (el('amortDialog').open) renderAmortPreview();
+    window.showGlobalToast(wasEdit ? 'Amortización actualizada' : 'Amortización manual registrada');
   };
 
   // ---- Generador automático revisable de amortizaciones trimestrales ----
@@ -7346,12 +8068,12 @@ const exportModel347 = async function exportModel347({ format, report, clinic })
 
     amortProposals = allAssets.map(x => {
       const st = getAssetStats(x);
-      const already = data.find(r => r.isAmortization && r.amortAssetKey === st.key && r.fy === ay && r.fq === aq);
+      const already = data.find(r => matchesAssetRecord(r, x) && r.fy === ay && r.fq === aq);
       const acqAfter = x.date > end;
       const offBefore = x.asset.offDate && x.asset.offDate < start;
       let status = 'ok', detail = 'Trimestre completo', suggested = 0;
 
-      if (already) { status = 'exists'; detail = `Ya registrada (${already.number})`; }
+      if (already) { status = 'exists'; detail = `Ya registrada (${already.number} · ${money(already.base)})`; }
       else if (acqAfter) { status = 'skip'; detail = `Adquirido después (${formatIsoDateEs(x.date)})`; }
       else if (offBefore) { status = 'skip'; detail = `Dado de baja antes (${formatIsoDateEs(x.asset.offDate)})`; }
       else if (st.annualPct <= 0) { status = 'skip'; detail = '0 % de amortización'; }
@@ -7364,7 +8086,7 @@ const exportModel347 = async function exportModel347({ format, report, clinic })
         suggested = Math.min(st.netValue, Math.max(1, raw));
         if (activeDays !== qDays) detail = `Prorrateo ${activeDays}/${qDays} días`;
       }
-      return { x, st, status, detail, suggested, checked: status === 'ok', amountCents: suggested };
+      return { x, st, already, status, detail, suggested, checked: status === 'ok', amountCents: suggested };
     });
 
     const eligibleCount = amortProposals.filter(p => p.status === 'ok').length;
@@ -7373,14 +8095,17 @@ const exportModel347 = async function exportModel347({ format, report, clinic })
 
     el('amortPreviewRows').innerHTML = amortProposals.map((p, idx) => {
       const disabled = p.status !== 'ok';
-      return `<tr class="${disabled ? 'opacity-60' : ''}">
+      const rightCell = p.status === 'exists' && p.already
+        ? `<button type="button" class="btn text-light-primary" style="padding:4px 9px;font-size:12px" data-amort-review="${data.indexOf(p.already)}">Revisar / Ajustar</button>`
+        : `<input type="number" step="0.01" min="0.01" max="${(p.st.netValue/100).toFixed(2)}" data-amort-amt="${idx}" value="${p.status==='ok'?(p.amountCents/100).toFixed(2):''}" ${disabled?'disabled':''} style="height:30px;margin:0;text-align:right">`;
+      return `<tr class="${p.status === 'skip' ? 'opacity-60' : ''}">
         <td><input type="checkbox" data-amort-check="${idx}" class="text-light-primary" ${p.checked ? 'checked' : ''} ${disabled ? 'disabled' : ''}></td>
         <td><b>${esc(p.x.asset.assetDesc)}</b><small>${esc(p.x.number)} · Adq. ${formatIsoDateEs(p.x.date)}</small></td>
         <td>${esc(p.x.activityName)}</td>
         <td class="num">${money(p.x.base)}<small>${p.st.annualPct} % anual</small></td>
         <td><span class="pill ${p.status==='ok'?'pill-blue':(p.status==='exists'?'pill-green':'pill-slate')}">${esc(p.detail)}</span></td>
         <td class="num">${money(p.st.netValue)}</td>
-        <td class="num"><input type="number" step="0.01" min="0.01" max="${(p.st.netValue/100).toFixed(2)}" data-amort-amt="${idx}" value="${p.status==='ok'?(p.amountCents/100).toFixed(2):''}" ${disabled?'disabled':''} style="height:30px;margin:0;text-align:right"></td>
+        <td class="num">${rightCell}</td>
       </tr>`;
     }).join('') || '<tr><td colspan="7" style="text-align:center;padding:24px">No hay bienes de inversión registrados.</td></tr>';
     syncAmortTotals();
@@ -7406,6 +8131,10 @@ const exportModel347 = async function exportModel347({ format, report, clinic })
       if (p) { p.checked = target.checked; syncAmortTotals(); }
     }
   };
+  el('amortPreviewRows').onclick = ({ target }) => {
+    const rev = target.closest('[data-amort-review]');
+    if (rev) openAmortForm(data[Number(rev.dataset.amortReview)]);
+  };
   el('amortYear').onchange = el('amortQuarter').onchange = renderAmortPreview;
   el('openAmortBtn').onclick = () => {
     const yrs = [...new Set([Y, Y - 1, ...data.map(x => x.fy)])].sort((a, b) => b - a);
@@ -7420,15 +8149,15 @@ const exportModel347 = async function exportModel347({ format, report, clinic })
     const { end } = quarterBounds(ay, aq);
     const chosenProps = amortProposals.filter(p => p.status === 'ok' && p.checked && p.amountCents > 0);
     if (!chosenProps.length) return;
-    let seq = data.filter(r => r.isAmortization && r.fy === ay && r.fq === aq).length + 1;
     for (const p of chosenProps) {
       const amt = Math.min(p.st.netValue, p.amountCents);
+      const isAdjusted = amt !== p.suggested;
       data.unshift({
         date: end,
         receiptDate: '',
         docType: 'Asiento de amortización',
         operationType: 'Nacional',
-        number: `AMORT-${ay}-T${aq}-${pad(seq++)}`,
+        number: nextAmortNumber(ay, aq, 'AMORT'),
         supplier: 'Amortización inmovilizado',
         activity: p.x.activity,
         activityName: p.x.activityName,
@@ -7438,7 +8167,11 @@ const exportModel347 = async function exportModel347({ format, report, clinic })
         paymentMethod: '—',
         cashMovementId: '',
         isAmortization: true,
+        amortAssetId: p.x.asset.id,
         amortAssetKey: p.st.key,
+        amortOrigin: isAdjusted ? 'adjusted' : 'auto',
+        amortOriginalCents: p.suggested,
+        amortNote: p.detail.startsWith('Prorrateo') ? p.detail : '',
         attachment: null,
         asset: null,
         concept: catalog.amort,

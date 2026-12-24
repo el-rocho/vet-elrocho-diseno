@@ -175,15 +175,73 @@ try {
   await p.click('#confirmAmortBtn');
   await p.waitForSelector('#amortDialog', { state: 'hidden' });
 
-  // Volver a abrir generador para 2026 T1 -> debe detectar que ya están registradas
+  // Volver a abrir generador para 2026 T1 -> debe detectar que ya están registradas y ofrecer Revisar / Ajustar
   await p.click('#openAmortBtn');
   await p.waitForSelector('#amortDialog[open]');
   await p.selectOption('#amortYear', '2026');
   await p.selectOption('#amortQuarter', '1');
   assert.match(await p.innerText('#amortPreviewRows'), /Ya registrada/);
   assert.equal(await p.isDisabled('#confirmAmortBtn'), true, 'Evita duplicar amortizaciones del mismo trimestre');
+
+  // 5b. Revisar / Ajustar una amortización automática directamente desde el generador
+  await p.click('#amortPreviewRows [data-amort-review]');
+  await p.waitForSelector('#amortFormDialog[open]');
+  await p.fill('#afAmount', '125');
+  await p.fill('#afNote', 'Ajuste por criterio de asesoría fiscal');
+  await p.click('#afSubmitBtn');
+  await p.waitForSelector('#amortFormDialog', { state: 'hidden' });
   await p.click('#amortDialog [data-close]');
   await p.waitForSelector('#amortDialog', { state: 'hidden' });
+
+  // 5c. Abrir Cuadro de amortizaciones de un bien y crear una amortización manual con validaciones
+  await p.click('#assetsRows button[data-view-amorts]');
+  await p.waitForSelector('#assetAmortDialog[open]');
+  assert.match(await p.innerText('#assetAmortRows'), /AMORT-2026-T1/);
+  await p.click('#assetAmortAddBtn');
+  await p.waitForSelector('#amortFormDialog[open]');
+  await p.selectOption('#afQuarter', '2');
+  await p.fill('#afAmount', '99999');
+  await p.click('#afSubmitBtn');
+  assert.match(await p.innerText('#afErr'), /supera el valor pendiente/);
+  await p.click('#afQuickBtns [data-quick-cents]'); // Cuota trimestral
+  await p.fill('#afNote', 'Amortización acelerada (ERD / pyme)');
+  await p.click('#afSubmitBtn');
+  await p.waitForSelector('#amortFormDialog', { state: 'hidden' });
+  assert.match(await p.innerText('#assetAmortRows'), /Manual/);
+  assert.match(await p.innerText('#assetAmortRows'), /Amortización acelerada/);
+  await p.click('#assetAmortDialog [data-close]');
+  await p.waitForSelector('#assetAmortDialog', { state: 'hidden' });
+
+  // 5d. Subvista Amortizaciones registradas (filtros + edición + eliminación) y Subvista Regularizaciones de IVA
+  await p.click('#asub-amortizations');
+  assert.match(await p.innerText('#amortListRows'), /Ajustada/);
+  assert.match(await p.innerText('#amortListRows'), /Manual/);
+  await p.selectOption('#amortListOrigin', 'manual');
+  assert.match(await p.innerText('#amortListSummary'), /1 asiento mostrado/);
+  // Eliminar la amortización manual desde el listado global
+  await p.click('#amortListRows [data-del-amort]');
+  await p.waitForSelector('#remove[open]');
+  assert.match(await p.innerText('#removeTitle'), /Eliminar asiento de amortización/);
+  await p.click('#confirmRemove');
+  await p.waitForSelector('#remove', { state: 'hidden' });
+  await p.click('#clearAmortFilters');
+
+  // Comprobar tercer conmutador: Regularizaciones de IVA (diseño preparado) y cero desbordamiento
+  await p.click('#asub-ivareg');
+  assert.match(await p.innerText('#asub-panel-ivareg'), /Regularizaciones anuales de IVA/);
+  assert.match(await p.innerText('#ivaRegRows'), /Autoclave de sobremesa Clase B 18L/);
+  const noOverflowIva = await p.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth);
+  assert.equal(noOverflowIva, true, 'Sin desbordamiento en subvista Regularizaciones de IVA');
+  await p.click('#asub-inventory');
+
+  // Comprobar que al editar un asiento de amortización desde Facturas de gasto abre el modal dedicado (#amortFormDialog)
+  await p.click('#tab-invoices');
+  await p.selectOption('#taxFilter', 'amort');
+  await p.click('#rows button[data-edit]');
+  await p.waitForSelector('#amortFormDialog[open]');
+  assert.equal(await p.isVisible('#entry'), false, 'Editar amortización desde Facturas de gasto no abre el modal de factura');
+  await p.click('#amortFormDialog [data-close]');
+  await p.click('#clear');
 
   // 6. Pestaña Gastos recurrentes: generar pendientes del mes
   await p.click('#tab-recurring');
