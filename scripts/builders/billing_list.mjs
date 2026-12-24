@@ -93,7 +93,7 @@ const search = (id,label,placeholder,icon) => `<div class="relative min-w-0">
       </div>
     </div>
     <div id="notice" role="status" hidden class="bg-blue-50 text-blue-900 px-4 py-2 text-sm"></div>
-    <div class="visit-row visit-head bg-light-surface-container-low text-light-outline font-medium"><span></span><span>Fecha</span><span>${isGrooming?'Servicio y conceptos':isCommerce?'Venta y productos':'Consulta y mascota'}</span><span>Cliente</span><span>${isCommerce?'Cobro':'Estado'}</span><span class="text-right">Total</span><span>Facturación</span><span class="text-right">Acciones</span></div>
+    <div class="visit-row visit-head bg-light-surface-container-low text-light-outline font-medium"><span></span><span>Fecha</span><span>${isGrooming?'Ref. Servicio y conceptos':isCommerce?'Ref. Venta y productos':'Consulta y mascota'}</span><span>Cliente</span><span>${isCommerce?'Cobro':'Estado'}</span><span class="text-right">Total</span><span>Facturación</span><span class="text-right">Acciones</span></div>
     <div id="${prefix}s-list"></div>
     <div id="${prefix}s-empty" hidden class="border-t py-8 text-center"><strong>No hay ${plural} con estos filtros</strong><small>Prueba otras fechas o limpia los filtros.</small></div>
     <footer class="px-4 py-2 flex gap-2 flex-wrap justify-between items-center border-t text-label-md text-light-outline"><span id="${prefix}-pagination-count"></span><div class="flex items-center gap-2"><button class="btn" id="${prefix}-previous">Anterior</button><span id="${prefix}-page"></span><button class="btn" id="${prefix}-next">Siguiente</button></div></footer>

@@ -3,7 +3,7 @@
     "id": "16590354596508879268",
     "title": "Gestión Clínica Veterinaria"
   },
-  "syncedAt": "2026-12-24T18:13:16.013Z",
+  "syncedAt": "2026-12-24T18:38:26.150Z",
   "screens": [
     {
       "index": 1,
@@ -28,9 +28,9 @@
       "title": "Facturación — VetElRocho",
       "id": "node_6304396508135639289",
       "file": "screens/facturacion/Facturacion.html",
-      "etag": "\"1f485f1ccb2479f6fa382615c559bec25ff074ba6e0e700f636a9186f6f3fc8b\"",
-      "updateTime": "2026-12-24T18:11:57.174620Z",
-      "sizeBytes": 640388
+      "etag": "\"67dd4c35eec116667d518191218c52ae3bc12e597f3ef06f943b647f5b6a5547\"",
+      "updateTime": "2026-12-24T18:37:58.475452Z",
+      "sizeBytes": 640393
     },
     {
       "index": 4,
@@ -64,9 +64,9 @@
       "title": "Ventas — VetElRocho",
       "id": "node_7500900841984800813",
       "file": "screens/ventas/Ventas.html",
-      "etag": "\"5cff6fd99f02bfafc70d4d8c3f32b77c6d4f2439deb1e0921dfb82113859944c\"",
-      "updateTime": "2026-12-24T18:12:11.674057Z",
-      "sizeBytes": 512601
+      "etag": "\"6af963b6b9263fd4016dd78e242c60b05792c0beea14747875adf6fec47873ba\"",
+      "updateTime": "2026-12-24T18:38:03.799339Z",
+      "sizeBytes": 512606
     },
     {
       "index": 8,
@@ -231,9 +231,9 @@
       "title": "Peluquería",
       "id": "node_18280835290772384090",
       "file": "screens/peluqueria/Peluqueria.html",
-      "etag": "\"6a4649ab53501869108d5a909b10b299c999898b9fc31d12edd2eb8a1ed375cc\"",
-      "updateTime": "2026-12-24T18:13:10.587557Z",
-      "sizeBytes": 514215
+      "etag": "\"ba0deb5b2b2b0cd9fb862f6854bc53f3e3c7a96d1f2fc15a925f5e6ac2a5459e\"",
+      "updateTime": "2026-12-24T18:38:01.127288Z",
+      "sizeBytes": 514220
     }
   ],
   "designSystem": [
