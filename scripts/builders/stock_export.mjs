@@ -417,3 +417,197 @@ export async function exportCountSheetPdf({ rows, clinic, filterLabel, includeTh
 
   saveBlob(doc.output('blob'), `Hoja_Recuento_Stock_${todayIso}.pdf`);
 }
+
+export async function exportReplenishment({ format, groups, clinic, dateIso, filenameSuffix }) {
+  function load(key, path) {
+    if (window[key]) return Promise.resolve();
+    return new Promise((resolve, reject) => {
+      const script = document.createElement('script');
+      script.onload = () => resolve();
+      script.onerror = reject;
+      script.src = 'https://cdn.jsdelivr.net/npm/' + path;
+      document.head.append(script);
+    });
+  }
+
+  const r2 = n => Math.round((Number(n) || 0) * 100) / 100;
+  const eur = n => r2(n).toLocaleString('es-ES', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €';
+  const csvNum = n => r2(n).toFixed(2).replace('.', ',');
+  const csvCell = v => {
+    const s = String(v ?? '');
+    const safe = /^[=+@]/.test(s) ? "'" + s : s;
+    return /[;"\r\n]/.test(safe) ? '"' + safe.replace(/"/g, '""') + '"' : safe;
+  };
+  const saveBlob = (blob, filename) => {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = filename;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 30000);
+  };
+
+  const cfg = clinic || {};
+  const tradeName = cfg.name || cfg.legalName || 'Clínica veterinaria';
+  const cif = cfg.cif || '—';
+  const todayIso = dateIso || new Date().toLocaleDateString('sv-SE');
+  const todayEs = new Date().toLocaleDateString('es-ES');
+  const slug = filenameSuffix
+    ? '_' + String(filenameSuffix).normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-zA-Z0-9]+/g, '_').replace(/^_|_$/g, '').slice(0, 32)
+    : '';
+  const listGroups = (Array.isArray(groups) ? groups : []).filter(g => g.items && g.items.length > 0);
+
+  if (format === 'csv') {
+    const headers = [
+      'Proveedor', 'Teléfono', 'Email pedidos', 'Tipo', 'Referencia / Registro',
+      'Artículo', 'Presentación / Formato', 'Situación', 'Stock actual', 'Stock mínimo',
+      'Cantidad a pedir', 'Coste unit. (€)', 'Coste estimado (€)',
+    ];
+    const lines = [headers.map(csvCell).join(';')];
+    for (const g of listGroups) {
+      for (const it of g.items) {
+        lines.push([
+          g.supplierName, g.phone || '', g.email || '', it.kind, it.code || '',
+          it.name, it.sub || '', it.alertLabel || '', it.stock, it.minStock,
+          it.orderQty, csvNum(it.cost), csvNum(it.estCost),
+        ].map(csvCell).join(';'));
+      }
+    }
+    const blob = new Blob(['\uFEFF' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8;' });
+    saveBlob(blob, `Reposicion${slug}_${todayIso}.csv`);
+    return;
+  }
+
+  await load('jspdf', 'jspdf@3.0.4/dist/jspdf.umd.min.js');
+  const doc = new jspdf.jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+  const title = listGroups.length === 1
+    ? `PROPUESTA DE REPOSICIÓN · ${listGroups[0].supplierName.toUpperCase()}`
+    : 'PROPUESTA DE REPOSICIÓN POR PROVEEDOR';
+  doc.setProperties({ title: `${title} · ${todayEs}`, creator: tradeName });
+
+  const PW = 210, PH = 297, ML = 12, MR = 12, W = PW - ML - MR, MAX_Y = PH - 18;
+  let y = 0;
+
+  const totalItems = listGroups.reduce((s, g) => s + g.items.length, 0);
+  const totalUnits = listGroups.reduce((s, g) => s + g.totalUnits, 0);
+  const totalEst = r2(listGroups.reduce((s, g) => s + g.totalEst, 0));
+
+  function drawHeader() {
+    doc.setFillColor(0, 92, 85);
+    doc.rect(0, 0, PW, 17, 'F');
+    doc.setFont('helvetica', 'bold').setFontSize(10.5).setTextColor(255, 255, 255);
+    doc.text(title.slice(0, 62), ML, 7.8);
+    doc.setFont('helvetica', 'normal').setFontSize(8).setTextColor(218, 240, 238);
+    doc.text(`${listGroups.length} proveedor${listGroups.length === 1 ? '' : 'es'} · ${totalItems} referencia${totalItems === 1 ? '' : 's'} · ${totalUnits} ud. a pedir`, ML, 13.2);
+    doc.setFont('helvetica', 'bold').setFontSize(9).setTextColor(255, 255, 255);
+    doc.text(tradeName, PW - MR, 7.8, { align: 'right' });
+    doc.setFont('helvetica', 'normal').setFontSize(8).setTextColor(218, 240, 238);
+    doc.text(`NIF/CIF ${cif} · ${todayEs}`, PW - MR, 13.2, { align: 'right' });
+    doc.setTextColor(33, 53, 59);
+    y = 22;
+  }
+  function ensureSpace(h) { if (y + h > MAX_Y) { doc.addPage(); drawHeader(); } }
+
+  const cols = [
+    { label: 'Ref. / Reg.', w: 25 },
+    { label: 'Artículo / Formato', w: 72 },
+    { label: 'Situación', w: 23 },
+    { label: 'Stock / Mín.', w: 20, align: 'right' },
+    { label: 'Pedir', w: 14, align: 'right' },
+    { label: 'Coste u.', w: 16, align: 'right' },
+    { label: 'Estimado', w: 16, align: 'right' },
+  ];
+
+  drawHeader();
+
+  for (const g of listGroups) {
+    ensureSpace(26);
+    doc.setFillColor(235, 245, 244);
+    doc.setDrawColor(190, 214, 212);
+    doc.roundedRect(ML, y, W, 12.5, 1.2, 1.2, 'FD');
+    doc.setFont('helvetica', 'bold').setFontSize(9.2).setTextColor(18, 68, 64);
+    doc.text(g.supplierName, ML + 3, y + 5);
+    doc.setFont('helvetica', 'bold').setFontSize(8.5).setTextColor(0, 92, 85);
+    doc.text(`Est.: ${eur(g.totalEst)} (${g.totalUnits} ud.)`, PW - MR - 3, y + 5, { align: 'right' });
+    doc.setFont('helvetica', 'normal').setFontSize(7.6).setTextColor(70, 90, 96);
+    const meta = [
+      g.phone ? 'Tel. ' + g.phone : '',
+      g.email ? g.email : '',
+      g.deliveryDays ? 'Entrega: ' + g.deliveryDays : '',
+      g.minOrder > 0 ? 'Pedido mín.: ' + eur(g.minOrder) : '',
+    ].filter(Boolean).join('   ·   ') || 'Sin datos de contacto registrados';
+    doc.text(meta, ML + 3, y + 10);
+    y += 14.5;
+
+    const drawHead = () => {
+      doc.setFillColor(244, 248, 248);
+      doc.rect(ML, y, W, 6, 'F');
+      doc.setFont('helvetica', 'bold').setFontSize(7.2).setTextColor(33, 53, 59);
+      let x = ML;
+      for (const c of cols) {
+        const align = c.align || 'left';
+        doc.text(c.label, align === 'right' ? x + c.w - 1.2 : x + 1.2, y + 4.1, { align });
+        x += c.w;
+      }
+      doc.setDrawColor(200, 216, 216).setLineWidth(0.2);
+      doc.line(ML, y + 6, ML + W, y + 6);
+      y += 6;
+    };
+    drawHead();
+
+    g.items.forEach((it, idx) => {
+      const art = it.sub ? `${it.name}\n${it.sub}` : it.name;
+      const cells = [
+        it.code || '—',
+        art,
+        it.alertLabel || '—',
+        `${it.stock} / ${it.minStock}`,
+        `${it.orderQty} ud.`,
+        eur(it.cost),
+        eur(it.estCost),
+      ];
+      doc.setFont('helvetica', 'normal').setFontSize(7.2);
+      const wrapped = cols.map((c, ci) => doc.splitTextToSize(String(cells[ci]), Math.max(6, c.w - 2.4)));
+      const rowH = Math.max(1, ...wrapped.map(w => w.length)) * 3.3 + 2.8;
+      if (y + rowH > MAX_Y) {
+        doc.addPage();
+        drawHeader();
+        drawHead();
+        doc.setFont('helvetica', 'normal').setFontSize(7.2);
+      }
+      if (idx % 2 === 1) { doc.setFillColor(249, 252, 252); doc.rect(ML, y, W, rowH, 'F'); }
+      doc.setTextColor(33, 53, 59);
+      let x = ML;
+      cols.forEach((c, ci) => {
+        const align = c.align || 'left';
+        const tx = align === 'right' ? x + c.w - 1.2 : x + 1.2;
+        if (ci === 4) doc.setFont('helvetica', 'bold');
+        else doc.setFont('helvetica', 'normal');
+        wrapped[ci].forEach((part, li) => doc.text(part, tx, y + 1.4 + 3.3 * (li + 0.78), { align }));
+        x += c.w;
+      });
+      doc.setDrawColor(224, 232, 232).setLineWidth(0.16);
+      doc.line(ML, y + rowH, ML + W, y + rowH);
+      y += rowH;
+    });
+    y += 5;
+  }
+
+  ensureSpace(14);
+  doc.setFillColor(227, 242, 240);
+  doc.roundedRect(ML, y, W, 9, 1.2, 1.2, 'F');
+  doc.setFont('helvetica', 'bold').setFontSize(8.8).setTextColor(0, 78, 72);
+  doc.text(`TOTAL PROPUESTA DE REPOSICIÓN · ${totalItems} referencias · ${totalUnits} ud.`, ML + 3, y + 5.8);
+  doc.text(`Coste est. (sin IVA): ${eur(totalEst)}`, PW - MR - 3, y + 5.8, { align: 'right' });
+
+  const totalPages = doc.getNumberOfPages();
+  for (let p = 1; p <= totalPages; p++) {
+    doc.setPage(p);
+    doc.setDrawColor(215, 224, 232).setLineWidth(0.2);
+    doc.line(ML, PH - 11, PW - MR, PH - 11);
+    doc.setFont('helvetica', 'normal').setFontSize(7.4).setTextColor(95, 108, 118);
+    doc.text(`${tradeName} · Propuesta orientativa de reposición · ${todayEs}`, ML, PH - 6.8);
+    doc.text(`Página ${p} / ${totalPages}`, PW - MR, PH - 6.8, { align: 'right' });
+  }
+
+  saveBlob(doc.output('blob'), `Reposicion${slug}_${todayIso}.pdf`);
+}

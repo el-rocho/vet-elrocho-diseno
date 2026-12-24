@@ -35,6 +35,9 @@ try {
   assert.match(subtitle, /€/, 'Muestra euros en valoración');
   assert.match(await page.innerText('#stock-valuation-btn'), /Relación valorada/);
   assert.match(await page.innerText('#stock-count-btn'), /Recuento físico/);
+  assert.match(await page.innerText('#stock-replenish-btn'), /Reposición/);
+  const repBadge = Number((await page.innerText('#stock-replenish-count')).trim());
+  assert.ok(repBadge >= 3, `Debe indicar artículos pendientes de reposición (encontró ${repBadge})`);
 
   for (const width of [1440, 1280]) {
     await page.setViewportSize({ width, height: 900 });
@@ -42,6 +45,37 @@ try {
     assert.equal(overflow, false, `Sin desbordamiento horizontal a ${width}px`);
   }
   await page.setViewportSize({ width: 1440, height: 900 });
+
+  // 1b. Propuesta de reposición por proveedor habitual (agrupación, edición, copia, CSV y PDF)
+  await page.click('#stock-replenish-btn');
+  assert.equal(await page.locator('#stock-replenish-dialog').evaluate(d => d.open), true);
+  const repText = await page.innerText('#rep-groups');
+  assert.match(repText, /Distrivet|Centauro|Royal|Covetrus/i, 'Agrupa por proveedores reales');
+  assert.match(repText, /Cefovecina/, 'Incluye agotados en la propuesta');
+  const firstQtyInput = page.locator('#rep-groups [data-rep-qty]').first();
+  await firstQtyInput.fill('10');
+  await firstQtyInput.dispatchEvent('change');
+  assert.match(await page.innerText('#rep-summary-pill'), /ud\. · Est\.:/);
+  await page.locator('#rep-groups [data-rep-copy]').first().click();
+
+  const [repCsvDl] = await Promise.all([
+    page.waitForEvent('download'),
+    page.locator('#rep-groups [data-rep-csv]').first().click(),
+  ]);
+  assert.match(repCsvDl.suggestedFilename(), /^Reposicion_.*\.csv$/);
+  const repCsv = readFileSync(await repCsvDl.path(), 'utf8');
+  assert.ok(repCsv.startsWith('\uFEFF'), 'CSV reposición lleva BOM UTF-8');
+  assert.match(repCsv, /Cantidad a pedir;Coste unit\. \(€\);Coste estimado \(€\)/);
+
+  const [repPdfDl] = await Promise.all([
+    page.waitForEvent('download'),
+    page.click('#rep-pdf-all-btn'),
+  ]);
+  assert.match(repPdfDl.suggestedFilename(), /^Reposicion_Global_.*\.pdf$/);
+  const repPdfBuf = readFileSync(await repPdfDl.path());
+  assert.equal(repPdfBuf.subarray(0, 5).toString('utf8'), '%PDF-', 'PDF reposición global válido');
+  await page.click('#rep-cancel-btn');
+  assert.equal(await page.locator('#stock-replenish-dialog').evaluate(d => d.open), false);
 
   // 2. Verificar filtro de Próxima caducidad
   const expCount = Number((await page.innerText('#stock-expiry-count')).trim());

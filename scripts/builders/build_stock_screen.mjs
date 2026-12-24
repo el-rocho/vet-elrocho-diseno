@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { renderHead, renderSidebar, renderHeader, renderCoreRuntimeJs } from './common_v2.mjs';
-import { exportStockValuation, exportCountSheetPdf } from './stock_export.mjs';
+import { exportStockValuation, exportCountSheetPdf, exportReplenishment } from './stock_export.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../prototype');
 const html = `${renderHead('Almacén · Stock')}
@@ -25,6 +25,11 @@ ${renderHeader()}
                   <p id="stock-subtitle" class="text-body-sm text-light-outline mt-0.5">Existencias de medicamentos y productos, de un vistazo.</p>
                 </div>
                 <div class="flex flex-wrap items-center gap-gutter-sm shrink-0">
+                  <button type="button" id="stock-replenish-btn" class="h-9 px-gutter-md rounded border border-light-outline-variant bg-light-surface-container-lowest text-label-lg text-light-on-surface hover:border-light-primary hover:text-light-primary inline-flex items-center gap-1.5 transition-colors">
+                    <span class="material-symbols-outlined text-[18px]">shopping_cart_checkout</span>
+                    <span>Reposición</span>
+                    <span id="stock-replenish-count" class="px-1.5 py-0.5 rounded-sm font-mono text-[11px] bg-status-waiting-bg text-status-waiting-fg font-semibold">0</span>
+                  </button>
                   <button type="button" id="stock-count-btn" class="h-9 px-gutter-md rounded border border-light-outline-variant bg-light-surface-container-lowest text-label-lg text-light-on-surface hover:border-light-primary hover:text-light-primary inline-flex items-center gap-1.5 transition-colors">
                     <span class="material-symbols-outlined text-[18px]">fact_check</span>
                     <span>Recuento físico</span>
@@ -221,10 +226,51 @@ ${renderHeader()}
       </div>
     </dialog>
 
+    <!-- Modal: Propuesta de reposición por proveedor habitual -->
+    <dialog id="stock-replenish-dialog" class="stock-dialog w-[min(96vw,960px)]" aria-labelledby="rep-dialog-title">
+      <div class="px-gutter-xl py-gutter-md border-b border-light-outline-variant flex items-center justify-between gap-2 shrink-0">
+        <div>
+          <h2 id="rep-dialog-title" class="font-headline text-headline-md text-light-on-surface">Propuesta de reposición por proveedor</h2>
+          <p class="text-label-md text-light-outline">Artículos agotados o en stock bajo agrupados por su proveedor habitual, listos para copiar o descargar.</p>
+        </div>
+        <button type="button" id="rep-close-btn" aria-label="Cerrar" class="w-8 h-8 rounded border border-light-outline-variant flex items-center justify-center hover:bg-light-surface-container-low">
+          <span class="material-symbols-outlined text-[18px]">close</span>
+        </button>
+      </div>
+      <div class="px-gutter-xl py-gutter-sm border-b border-light-outline-variant bg-light-surface-container-low/50 flex flex-wrap items-center gap-gutter-sm shrink-0">
+        <select id="rep-supplier-filter" aria-label="Filtrar por proveedor" class="h-8 px-gutter-sm rounded border border-light-outline-variant bg-light-surface-container-lowest text-body-sm max-w-60"></select>
+        <select id="rep-target-mode" aria-label="Criterio de cantidad sugerida" class="h-8 px-gutter-sm rounded border border-light-outline-variant bg-light-surface-container-lowest text-body-sm">
+          <option value="double">Sugerir hasta 2× mínimo (con margen)</option>
+          <option value="min">Completar hasta stock mínimo</option>
+        </select>
+        <label class="inline-flex items-center gap-1.5 text-label-sm text-light-on-surface-variant cursor-pointer">
+          <input id="rep-include-soon" type="checkbox" class="rounded" />
+          <span>Incluir próx. caducidad</span>
+        </label>
+        <span id="rep-summary-pill" class="font-mono text-label-sm text-light-primary font-semibold ml-auto">0 artículos · 0,00 €</span>
+      </div>
+      <div id="rep-groups" class="p-gutter-xl space-y-gutter-md overflow-y-auto flex-1"></div>
+      <div class="px-gutter-xl py-gutter-md border-t border-light-outline-variant bg-light-surface-container-low/50 flex flex-wrap items-center justify-between gap-2 shrink-0">
+        <span class="text-label-sm text-light-outline">Cantidades editables; coste orientativo a precio de adquisición sin IVA.</span>
+        <div class="flex items-center gap-gutter-sm">
+          <button type="button" id="rep-cancel-btn" class="h-9 px-gutter-md rounded border border-light-outline-variant bg-light-surface-container-lowest text-label-lg hover:bg-light-surface-container-low">Cerrar</button>
+          <button type="button" id="rep-csv-all-btn" class="h-9 px-gutter-md rounded border border-light-primary text-light-primary bg-light-surface-container-lowest text-label-lg hover:bg-light-secondary-container/40 inline-flex items-center gap-1.5 disabled:opacity-45">
+            <span class="material-symbols-outlined text-[18px]">table_view</span>
+            <span>CSV global</span>
+          </button>
+          <button type="button" id="rep-pdf-all-btn" class="h-9 px-gutter-md rounded bg-light-primary text-light-on-primary text-label-lg hover:bg-light-primary-container inline-flex items-center gap-1.5 disabled:opacity-45">
+            <span class="material-symbols-outlined text-[18px]">picture_as_pdf</span>
+            <span>PDF global</span>
+          </button>
+        </div>
+      </div>
+    </dialog>
+
     <script>
 ${renderCoreRuntimeJs()}
 ${exportStockValuation.toString()}
 ${exportCountSheetPdf.toString()}
+${exportReplenishment.toString()}
       initShell();
       const PAGE_SIZE = 12;
       const ADJUST_REASONS = ['Recuento físico', 'Entrada de compra', 'Merma / Rotura', 'Caducidad', 'Consumo interno', 'Corrección'];
@@ -238,6 +284,8 @@ ${exportCountSheetPdf.toString()}
       let stockSubtype = '';
       let stockExpiryOnly = false;
       let countDrafts = new Map();
+      let repQtyDrafts = new Map();
+      let repExcluded = new Set();
 
       function parseExpiryDate(raw) {
         const s = String(raw || '').trim().toLowerCase();
@@ -448,6 +496,17 @@ ${exportCountSheetPdf.toString()}
             : 'h-9 px-gutter-sm rounded border border-light-outline-variant bg-light-surface-container-lowest text-label-md text-light-on-surface-variant hover:border-light-primary inline-flex items-center gap-1.5 transition-colors';
           expCnt.className = c.expiring > 0
             ? 'px-1.5 py-0.5 rounded-sm font-mono text-[11px] bg-status-waiting-bg text-status-waiting-fg font-semibold'
+            : 'px-1.5 py-0.5 rounded-sm font-mono text-[11px] bg-light-surface-container text-light-on-surface-variant';
+        }
+
+        const repCnt = document.getElementById('stock-replenish-count');
+        if (repCnt) {
+          const needCount = c.agotado + c.bajo;
+          repCnt.textContent = String(needCount);
+          repCnt.className = needCount > 0
+            ? (c.agotado > 0
+              ? 'px-1.5 py-0.5 rounded-sm font-mono text-[11px] bg-status-cancelled-bg text-status-cancelled-fg font-semibold'
+              : 'px-1.5 py-0.5 rounded-sm font-mono text-[11px] bg-status-waiting-bg text-status-waiting-fg font-semibold')
             : 'px-1.5 py-0.5 rounded-sm font-mono text-[11px] bg-light-surface-container text-light-on-surface-variant';
         }
       }
@@ -1017,6 +1076,279 @@ ${exportCountSheetPdf.toString()}
       document.getElementById('mov-search').addEventListener('input', renderMovementsTable);
       document.getElementById('mov-close-btn').addEventListener('click', () => movDialog.close());
       document.getElementById('mov-done-btn').addEventListener('click', () => movDialog.close());
+
+      // ================= PROPUESTA DE REPOSICIÓN POR PROVEEDOR =================
+      const repDialog = document.getElementById('stock-replenish-dialog');
+
+      function suggestedOrderQty(item, mode) {
+        const min = Math.max(1, Number(item.minStock) || 1);
+        const target = mode === 'min' ? min : min * 2;
+        return Math.max(1, target - item.stock);
+      }
+
+      function buildReplenishmentCandidates() {
+        const includeSoon = document.getElementById('rep-include-soon').checked;
+        const mode = document.getElementById('rep-target-mode').value;
+        return inventory()
+          .filter(item => {
+            const st = itemStatus(item);
+            if (st === 'Agotado' || st === 'Stock bajo') return true;
+            if (includeSoon && item.expiryAlert) return true;
+            return false;
+          })
+          .map(item => {
+            const st = itemStatus(item);
+            const alertLabel = st !== 'Disponible' ? st : (item.expiryAlert?.label || 'Próx. caducidad');
+            const orderQty = repQtyDrafts.has(item.id) ? repQtyDrafts.get(item.id) : suggestedOrderQty(item, mode);
+            const included = !repExcluded.has(item.id) && orderQty > 0;
+            return {
+              ...item,
+              alertLabel,
+              orderQty,
+              included,
+              estCost: Math.round(orderQty * item.cost * 100) / 100,
+            };
+          })
+          .sort((a, b) => (statusRank[itemStatus(a)] - statusRank[itemStatus(b)]) || a.name.localeCompare(b.name, 'es'));
+      }
+
+      function groupReplenishment(items, onlyIncluded) {
+        const bySup = new Map();
+        items.forEach(it => {
+          if (onlyIncluded && !it.included) return;
+          const key = it.supplierId || '__none__';
+          if (!bySup.has(key)) {
+            const sup = it.supplierId && typeof getSupplierById === 'function' ? getSupplierById(it.supplierId) : null;
+            bySup.set(key, {
+              supplierId: it.supplierId || '',
+              key,
+              supplierName: sup ? sup.name : (it.supplierName || 'Sin proveedor habitual asignado'),
+              phone: sup?.phone || '',
+              email: sup?.email || sup?.ordersEmail || '',
+              deliveryDays: sup?.deliveryDays || '',
+              minOrder: Number(sup?.minOrder) || 0,
+              items: [],
+            });
+          }
+          bySup.get(key).items.push(it);
+        });
+        return [...bySup.values()]
+          .map(g => {
+            const activeItems = g.items.filter(i => i.included);
+            return {
+              ...g,
+              activeCount: activeItems.length,
+              totalUnits: activeItems.reduce((s, i) => s + i.orderQty, 0),
+              totalEst: Math.round(activeItems.reduce((s, i) => s + i.estCost, 0) * 100) / 100,
+            };
+          })
+          .sort((a, b) => {
+            if (a.key === '__none__') return 1;
+            if (b.key === '__none__') return -1;
+            return a.supplierName.localeCompare(b.supplierName, 'es');
+          });
+      }
+
+      function formatSupplierCopyText(group) {
+        const todayEs = new Date().toLocaleDateString('es-ES');
+        const activeItems = group.items.filter(i => i.included);
+        const lines = [
+          \`Pedido de reposición · \${state.clinic?.name || 'Clínica veterinaria'} (\${todayEs})\`,
+          \`Proveedor: \${group.supplierName}\`,
+          '',
+          ...activeItems.map(it => \`- \${it.orderQty} ud. × \${it.name}\${it.sub ? ' (' + it.sub + ')' : ''}\${it.code ? ' [Ref. ' + it.code + ']' : ''}\`),
+          '',
+          \`Total: \${activeItems.length} referencia\${activeItems.length === 1 ? '' : 's'} · \${group.totalUnits} ud.\`,
+        ];
+        return lines.join('\\n');
+      }
+
+      function renderReplenishmentModal() {
+        const allCandidates = buildReplenishmentCandidates();
+        const allGroups = groupReplenishment(allCandidates, false);
+        const supSelect = document.getElementById('rep-supplier-filter');
+        const prevSup = supSelect.value || 'all';
+        supSelect.innerHTML = '<option value="all">Todos los proveedores (' + allGroups.length + ')</option>'
+          + allGroups.map(g => \`<option value="\${escHtml(g.key)}">\${escHtml(g.supplierName)} (\${g.items.length})</option>\`).join('');
+        supSelect.value = [...supSelect.options].some(o => o.value === prevSup) ? prevSup : 'all';
+
+        const visibleGroups = supSelect.value === 'all' ? allGroups : allGroups.filter(g => g.key === supSelect.value);
+        const totalActiveRefs = visibleGroups.reduce((s, g) => s + g.activeCount, 0);
+        const totalActiveUnits = visibleGroups.reduce((s, g) => s + g.totalUnits, 0);
+        const totalActiveEst = Math.round(visibleGroups.reduce((s, g) => s + g.totalEst, 0) * 100) / 100;
+
+        document.getElementById('rep-summary-pill').textContent = \`\${totalActiveRefs} art. · \${totalActiveUnits} ud. · Est.: \${fmtEuro(totalActiveEst)}\`;
+        document.getElementById('rep-csv-all-btn').disabled = totalActiveRefs === 0;
+        document.getElementById('rep-pdf-all-btn').disabled = totalActiveRefs === 0;
+
+        const container = document.getElementById('rep-groups');
+        if (!visibleGroups.length) {
+          container.innerHTML = '<div class="p-gutter-xl text-center rounded border border-light-outline-variant bg-light-surface-container-low/40 space-y-1"><p class="text-title-md text-light-on-surface">Todo el almacén está por encima del mínimo</p><p class="text-body-sm text-light-outline">No hay artículos agotados ni en stock bajo en este momento.</p></div>';
+          return;
+        }
+
+        container.innerHTML = visibleGroups.map(g => {
+          const contactParts = [
+            g.phone ? \`Tel. \${escHtml(g.phone)}\` : '',
+            g.email ? escHtml(g.email) : '',
+            g.deliveryDays ? \`Entrega: \${escHtml(g.deliveryDays)}\` : '',
+          ].filter(Boolean).join(' · ');
+          const belowMinOrder = g.minOrder > 0 && g.totalEst > 0 && g.totalEst < g.minOrder;
+          const supTitleHtml = g.supplierId
+            ? \`<a href="../proveedores/Proveedores.html?supplierId=\${encodeURIComponent(g.supplierId)}" class="font-headline text-title-md text-light-primary hover:underline">\${escHtml(g.supplierName)}</a>\`
+            : \`<span class="font-headline text-title-md text-light-on-surface">\${escHtml(g.supplierName)}</span>\`;
+
+          return \`
+            <section class="rounded-md border border-light-outline-variant overflow-hidden bg-light-surface-container-lowest">
+              <div class="px-gutter-md py-gutter-sm bg-light-surface-container-low border-b border-light-outline-variant flex flex-wrap items-center justify-between gap-2">
+                <div class="min-w-0">
+                  <div class="flex flex-wrap items-center gap-2">
+                    \${supTitleHtml}
+                    <span class="font-mono text-label-sm text-light-on-surface-variant">\${g.activeCount} art. · \${g.totalUnits} ud. · <strong>\${fmtEuro(g.totalEst)}</strong></span>
+                    \${belowMinOrder ? \`<span class="px-1.5 py-0.5 rounded-sm text-[11px] bg-status-waiting-bg text-status-waiting-fg font-medium">Pedido mín. \${fmtEuro(g.minOrder)}</span>\` : ''}
+                  </div>
+                  \${contactParts ? \`<p class="text-label-sm text-light-outline truncate mt-0.5">\${contactParts}</p>\` : ''}
+                </div>
+                <div class="flex items-center gap-1.5 shrink-0">
+                  <button type="button" data-rep-copy="\${escHtml(g.key)}" \${g.activeCount === 0 ? 'disabled' : ''} class="h-8 px-2.5 rounded border border-light-outline-variant bg-light-surface-container-lowest text-label-sm text-light-on-surface hover:border-light-primary hover:text-light-primary inline-flex items-center gap-1 disabled:opacity-45">
+                    <span class="material-symbols-outlined text-[15px]">content_copy</span><span>Copiar pedido</span>
+                  </button>
+                  <button type="button" data-rep-csv="\${escHtml(g.key)}" \${g.activeCount === 0 ? 'disabled' : ''} class="h-8 px-2 rounded border border-light-outline-variant bg-light-surface-container-lowest text-label-sm text-light-primary hover:border-light-primary inline-flex items-center gap-1 disabled:opacity-45">
+                    <span class="material-symbols-outlined text-[15px]">table_view</span><span>CSV</span>
+                  </button>
+                  <button type="button" data-rep-pdf="\${escHtml(g.key)}" \${g.activeCount === 0 ? 'disabled' : ''} class="h-8 px-2 rounded border border-light-primary bg-light-primary text-light-on-primary text-label-sm hover:bg-light-primary-container inline-flex items-center gap-1 disabled:opacity-45">
+                    <span class="material-symbols-outlined text-[15px]">picture_as_pdf</span><span>PDF</span>
+                  </button>
+                </div>
+              </div>
+              <div class="divide-y divide-light-outline-variant">
+                \${g.items.map(it => {
+                  const st = itemStatus(it);
+                  const badgeCls = st === 'Agotado' ? 'bg-status-cancelled-bg text-status-cancelled-fg' : 'bg-status-waiting-bg text-status-waiting-fg';
+                  return \`
+                    <div class="grid grid-cols-1 sm:grid-cols-[24px_minmax(0,1.6fr)_98px_92px_92px_94px] gap-gutter-sm px-gutter-md py-2 items-center text-body-sm \${it.included ? '' : 'opacity-50'}">
+                      <input type="checkbox" data-rep-check="\${escHtml(it.id)}" \${!repExcluded.has(it.id) ? 'checked' : ''} aria-label="Incluir \${escHtml(it.name)}" class="rounded" />
+                      <div class="min-w-0">
+                        <p class="font-medium text-light-on-surface truncate">\${escHtml(it.name)}</p>
+                        <p class="text-label-sm text-light-outline truncate">\${it.code ? escHtml(it.code) + ' · ' : ''}\${escHtml(it.sub || it.kind)}</p>
+                      </div>
+                      <div><span class="px-2 py-0.5 rounded-sm text-[11px] font-semibold \${badgeCls}">\${escHtml(it.alertLabel)}</span></div>
+                      <span class="font-mono text-label-sm text-right text-light-outline">\${it.stock} / mín. \${it.minStock}</span>
+                      <div class="flex items-center justify-end gap-1">
+                        <input type="number" min="0" step="1" data-rep-qty="\${escHtml(it.id)}" value="\${it.orderQty}" aria-label="Unidades a pedir de \${escHtml(it.name)}" class="w-16 h-8 px-1.5 text-center font-mono text-body-sm rounded border border-light-outline-variant bg-light-surface-container-low focus:border-light-primary" />
+                        <span class="text-label-sm text-light-outline">ud.</span>
+                      </div>
+                      <span class="font-mono text-body-sm text-right font-medium text-light-on-surface">\${fmtEuro(it.included ? it.estCost : 0)}</span>
+                    </div>
+                  \`;
+                }).join('')}
+              </div>
+            </section>
+          \`;
+        }).join('');
+      }
+
+      document.getElementById('stock-replenish-btn').addEventListener('click', () => {
+        repQtyDrafts = new Map();
+        repExcluded = new Set();
+        document.getElementById('rep-supplier-filter').value = 'all';
+        document.getElementById('rep-target-mode').value = 'double';
+        document.getElementById('rep-include-soon').checked = false;
+        renderReplenishmentModal();
+        repDialog.showModal();
+      });
+      document.getElementById('rep-supplier-filter').addEventListener('change', renderReplenishmentModal);
+      document.getElementById('rep-include-soon').addEventListener('change', renderReplenishmentModal);
+      document.getElementById('rep-target-mode').addEventListener('change', () => {
+        repQtyDrafts = new Map();
+        renderReplenishmentModal();
+      });
+      document.getElementById('rep-close-btn').addEventListener('click', () => repDialog.close());
+      document.getElementById('rep-cancel-btn').addEventListener('click', () => repDialog.close());
+
+      document.getElementById('rep-groups').addEventListener('change', event => {
+        const chk = event.target.closest('[data-rep-check]');
+        if (chk) {
+          const id = chk.dataset.repCheck;
+          if (chk.checked) repExcluded.delete(id);
+          else repExcluded.add(id);
+          renderReplenishmentModal();
+          return;
+        }
+        const qtyInp = event.target.closest('[data-rep-qty]');
+        if (qtyInp) {
+          const id = qtyInp.dataset.repQty;
+          const parsed = parseInt(qtyInp.value, 10);
+          repQtyDrafts.set(id, Number.isFinite(parsed) && parsed >= 0 ? parsed : 0);
+          renderReplenishmentModal();
+        }
+      });
+
+      document.getElementById('rep-groups').addEventListener('click', async event => {
+        const copyBtn = event.target.closest('[data-rep-copy]');
+        if (copyBtn) {
+          const key = copyBtn.dataset.repCopy;
+          const g = groupReplenishment(buildReplenishmentCandidates(), false).find(x => x.key === key);
+          if (!g) return;
+          const text = formatSupplierCopyText(g);
+          try {
+            if (navigator.clipboard && navigator.clipboard.writeText) await navigator.clipboard.writeText(text);
+          } catch (_) {}
+          if (window.showGlobalToast) window.showGlobalToast('Pedido para ' + g.supplierName + ' copiado al portapapeles.');
+          return;
+        }
+        const dlBtn = event.target.closest('[data-rep-csv], [data-rep-pdf]');
+        if (!dlBtn) return;
+        const isPdf = dlBtn.hasAttribute('data-rep-pdf');
+        const key = isPdf ? dlBtn.dataset.repPdf : dlBtn.dataset.repCsv;
+        const g = groupReplenishment(buildReplenishmentCandidates(), true).find(x => x.key === key);
+        if (!g || !g.items.length) return;
+        const orig = dlBtn.innerHTML;
+        dlBtn.disabled = true;
+        try {
+          await exportReplenishment({
+            format: isPdf ? 'pdf' : 'csv',
+            groups: [g],
+            clinic: state.clinic,
+            filenameSuffix: g.supplierName,
+          });
+          if (window.showGlobalToast) window.showGlobalToast('Reposición de ' + g.supplierName + ' descargada (' + (isPdf ? 'PDF' : 'CSV') + ').');
+        } catch (err) {
+          console.error(err);
+          alert('No se pudo generar el documento de reposición.');
+        } finally {
+          dlBtn.innerHTML = orig;
+          dlBtn.disabled = false;
+        }
+      });
+
+      async function runGlobalReplenishmentExport(format) {
+        const supFilter = document.getElementById('rep-supplier-filter').value;
+        const allGroups = groupReplenishment(buildReplenishmentCandidates(), true);
+        const groups = supFilter === 'all' ? allGroups : allGroups.filter(g => g.key === supFilter);
+        if (!groups.length) return;
+        const btn = document.getElementById(format === 'pdf' ? 'rep-pdf-all-btn' : 'rep-csv-all-btn');
+        const orig = btn.innerHTML;
+        btn.disabled = true;
+        btn.textContent = 'Preparando…';
+        try {
+          await exportReplenishment({
+            format,
+            groups,
+            clinic: state.clinic,
+            filenameSuffix: groups.length === 1 ? groups[0].supplierName : 'Global',
+          });
+          if (window.showGlobalToast) window.showGlobalToast('Propuesta de reposición descargada (' + format.toUpperCase() + ').');
+        } catch (err) {
+          console.error(err);
+          alert('No se pudo generar la propuesta de reposición.');
+        } finally {
+          btn.innerHTML = orig;
+          btn.disabled = false;
+        }
+      }
+      document.getElementById('rep-csv-all-btn').addEventListener('click', () => runGlobalReplenishmentExport('csv'));
+      document.getElementById('rep-pdf-all-btn').addEventListener('click', () => runGlobalReplenishmentExport('pdf'));
 
       // ================= EVENTOS PRINCIPALES =================
       document.getElementById('stock-search').addEventListener('input', () => { stockPage = 1; renderList(); renderPagination(); renderDetail(); });
