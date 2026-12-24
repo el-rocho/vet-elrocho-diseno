@@ -136,6 +136,39 @@ try {
   assert.ok(issuedBatchInv && !issuedBatchInv.isDraft && /^FV\d{4}-\d{4}$/.test(issuedBatchInv.id), 'Factura de lote emitida en serie Veterinaria: ' + issuedBatchInv?.id);
   assert.equal(st3.batchHistory.find(b => b.id === batch2.id)?.invoiceId, issuedBatchInv.id, 'Historial de lote actualizado con nº factura');
 
+  // 5b. Lotes en curso simultáneos de distintos profesionales en Historial de lotes (guardar, crear otro, retomar y confirmar)
+  await go('operacion-lote/OperacionLote.html');
+  await p.selectOption('#b-vet', 'Dra. Elena Pastor');
+  await p.click('#save-batch-draft-btn');
+  assert.ok(await p.isVisible('#goto-in-progress-btn'), 'Botón rápido de lotes en curso visible');
+  assert.equal(await p.innerText('#tab-count-inprogress'), '1 en curso');
+  // Iniciar un segundo lote en curso de otro profesional/cliente
+  await p.click('#new-empty-batch-btn');
+  await p.fill('#b-client-search', 'Carlos Mendoza');
+  await p.locator('#b-client-results .ac-opt').first().click();
+  await p.selectOption('#b-vet', 'Dr. Alejandro Vidal');
+  await p.click('#picker-select-all-btn');
+  await p.click('#picker-add-checked-btn');
+  await p.click('#save-batch-draft-btn');
+  assert.equal(await p.innerText('#tab-count-inprogress'), '2 en curso', 'Dos lotes en curso guardados simultáneamente');
+  // Ir a Historial de lotes filtrado por En curso y retomar el de Dra. Elena Pastor
+  await p.click('#goto-in-progress-btn');
+  await p.waitForSelector('#panel-historial:not([hidden])');
+  assert.equal(await p.locator('#hist-status-filter').inputValue(), 'in_progress');
+  assert.equal(await p.locator('#hist-list .hist-row').count(), 2, 'Historial muestra ambos lotes en curso');
+  await p.selectOption('#hist-vet-filter', 'Dra. Elena Pastor');
+  assert.equal(await p.locator('#hist-list .hist-row').count(), 1, 'Filtro por profesional en historial');
+  await p.click('#hd-resume-btn');
+  await p.waitForSelector('#panel-nuevo:not([hidden])');
+  assert.equal(await p.locator('#b-vet').inputValue(), 'Dra. Elena Pastor', 'Profesional restaurado al retomar lote en curso');
+  // Descartar el otro lote en curso desde el historial
+  await p.click('#tab-btn-historial');
+  await p.selectOption('#hist-vet-filter', 'Dr. Alejandro Vidal');
+  await p.click('#hd-delete-draft-btn');
+  await p.waitForSelector('#delete-draft-dialog[open]');
+  await p.click('#delete-draft-confirm');
+  assert.equal(await p.innerText('#tab-count-inprogress'), '1 en curso', 'Lote en curso eliminado correctamente');
+
   // 6. Accesos contextuales en Clientes y Consultas
   await go('clientes/Clientes.html?clientId=cli-shelter');
   assert.ok(await p.locator('main a:has-text("Consultas en Lote")').isVisible(), 'Acceso directo en Clientes para protectora');

@@ -30,7 +30,7 @@ Puedes abrir **Consultas en Lote** desde cuatro sitios distintos, según dónde 
 
 Al entrar verás **dos pestañas superiores**:
 - **Nuevo lote:** donde preparas y registras el lote actual.
-- **Historial de lotes:** donde puedes consultar lotes anteriores, volver a descargar sus partes PDF/CSV, repetir un lote o editar uno que siga en borrador.
+- **Historial de lotes:** donde aparecen tanto los **lotes en curso** (guardados a medias por ti o por otros compañeros para terminarlos más tarde) como los **lotes ya confirmados**, desde donde puedes retomarlo, descargar sus partes PDF/CSV, repetirlo o editar uno que siga en borrador.
 
 ![Vista general de Consultas en Lote](imagenes/consultas-en-lote/01-vista-general.png)
 
@@ -92,7 +92,7 @@ En el panel derecho (**Resumen del lote**) tienes todo bajo control antes de con
   - **1 borrador por consulta** *(preseleccionado para clientes con facturación recapitulativa mensual, como protectoras)*: cada consulta genera su propio borrador editable. A final de mes, el asistente de **Facturación → Recapitulativa mensual** los agrupa todos en una sola factura.
   - **1 borrador conjunto para todo el lote** *(preseleccionado para clientes ordinarios)*: crea un único borrador con todas las líneas del lote, que podrás **emitir, cobrar o editar en bloque** desde **Facturación** o desde el propio **Historial de lotes**.
   - **Emitir factura única del lote ahora:** numera y emite directamente la factura en tu serie de Veterinaria. Si el pagador tiene facturación mensual, el programa te pedirá confirmación antes de emitirla para que no quede fuera de la recapitulativa por descuido.
-- **¿Te interrumpe una urgencia?** Pulsa **Guardar lote en curso**. Podrás retomarlo más tarde exactamente donde lo dejaste desde el desplegable superior **Retomar lote en curso**.
+- **¿Te interrumpe una urgencia o quieres empezar varios lotes a la vez?** Pulsa **Guardar lote en curso**. El lote queda guardado sin crear todavía consultas ni descontar stock, y aparece un aviso ámbar **`X en curso`** arriba a la derecha y en la pestaña **Historial de lotes**. Si pulsas **+ Nuevo lote**, puedes empezar otro lote de otro cliente o profesional sin perder el anterior.
 
 ### Al pulsar «Confirmar y registrar lote»
 En cuanto confirmas, aparece el cuadro verde de resumen con todas las acciones listas:
@@ -105,14 +105,20 @@ En cuanto confirmas, aparece el cuadro verde de resumen con todas las acciones l
 
 ---
 
-## 5. Historial de lotes: consultar, repetir, editar y reimprimir partes
+## 5. Historial de lotes: retomar lotes en curso, consultar, repetir y reimprimir partes
 
-Pulsa la pestaña superior **Historial de lotes** siempre que quieras revisar lotes anteriores:
+Pulsa la pestaña superior **Historial de lotes** (o el botón ámbar **`X en curso`** de la esquina superior derecha) siempre que quieras retomar un lote pendiente o revisar lotes anteriores:
 
-![Pestaña Historial de lotes con detalle, descargas y acceso a cada consulta](imagenes/consultas-en-lote/06-historial-lotes.png)
+![Pestaña Historial de lotes mostrando lotes en curso y lotes confirmados](imagenes/consultas-en-lote/06-historial-lotes.png)
 
-Desde aquí puedes:
-- **Buscar cualquier lote** por su número (`L-2026-0002`), cliente, nombre de mascota, microchip o pasaporte.
+Los **lotes en curso** aparecen siempre destacados arriba en color ámbar, y puedes filtrar el listado por **estado** (*Todos*, *En curso* o *Confirmados*), por **cliente**, por **profesional** o buscando por nombre de mascota, microchip o pasaporte.
+
+### Qué puedes hacer con un lote «En curso»
+- **Retomar y terminar lote:** lo carga en la pestaña *Nuevo lote* exactamente donde se dejó (cliente, profesional, actuaciones y mascotas ya anotadas) para seguir añadiendo datos o confirmarlo.
+- **Trabajar en equipo sin bloquearse:** varios profesionales pueden tener lotes distintos en curso a la vez; mientras estén en curso no crean consultas ni descuentan stock hasta que se confirmen.
+- **Eliminar lote en curso:** descarta el borrador con confirmación previa sin afectar a ninguna consulta ni factura.
+
+### Qué puedes hacer con un lote «Confirmado»
 - **Descargar de nuevo el Parte PDF o Parte CSV** en cualquier momento.
 - **Abrir cualquiera de las consultas individuales** generadas en ese lote haciendo clic sobre el nombre de la mascota en el panel derecho.
 - **Ver en Facturación** el borrador o la factura asociada.

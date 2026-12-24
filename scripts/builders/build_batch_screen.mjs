@@ -39,12 +39,13 @@ ${renderHeader()}
               </div>
             </div>
             <div class="flex flex-wrap items-center gap-gutter-sm">
-              <div id="resume-draft-wrap" hidden class="flex items-center gap-1.5">
-                <select id="resume-draft-select" aria-label="Retomar lote guardado en curso" class="h-9 px-gutter-md rounded bg-light-surface-container-lowest border border-light-outline-variant text-body-sm text-light-on-surface"></select>
-              </div>
+              <button type="button" id="goto-in-progress-btn" hidden class="h-9 px-gutter-md rounded border border-amber-400/70 bg-status-waiting-bg text-label-md text-status-waiting-fg hover:brightness-95 inline-flex items-center gap-1.5">
+                <span class="material-symbols-outlined text-[17px]">pending_actions</span>
+                <span id="goto-in-progress-label">0 en curso</span>
+              </button>
               <button type="button" id="new-empty-batch-btn" hidden class="h-9 px-gutter-md rounded border border-light-outline-variant bg-light-surface-container-lowest text-label-md text-light-on-surface hover:bg-light-surface-container-low inline-flex items-center gap-1.5">
                 <span class="material-symbols-outlined text-[17px]">add</span>
-                <span>Nuevo lote limpio</span>
+                <span>Nuevo lote</span>
               </button>
             </div>
           </div>
@@ -59,6 +60,7 @@ ${renderHeader()}
               <button type="button" role="tab" id="tab-btn-historial" data-btab="historial" aria-selected="false" class="btab-btn pb-gutter-sm border-b-2 border-transparent text-light-on-surface-variant hover:text-light-on-surface font-headline text-title-md inline-flex items-center gap-2 whitespace-nowrap transition-colors">
                 <span class="material-symbols-outlined text-[18px]">history</span>
                 <span>Historial de lotes</span>
+                <span id="tab-count-inprogress" hidden class="px-1.5 py-0.5 rounded-sm bg-status-waiting-bg text-status-waiting-fg text-label-sm font-mono font-semibold">0 en curso</span>
                 <span id="tab-count-historial" class="px-1.5 py-0.5 rounded-sm bg-light-surface-container text-light-on-surface-variant text-label-sm font-mono">0</span>
               </button>
             </div>
@@ -412,9 +414,17 @@ ${renderHeader()}
               <section class="min-w-0 bg-light-surface-container-lowest border border-light-outline-variant rounded-md overflow-hidden">
                 <div class="p-gutter-md border-b border-light-outline-variant flex flex-wrap items-center justify-between gap-gutter-sm bg-light-surface-container-low/40">
                   <div class="flex flex-wrap items-center gap-gutter-sm flex-1 min-w-[240px]">
-                    <input id="hist-search" type="search" placeholder="Buscar por nº lote, cliente, mascota, chip o pasaporte..." class="h-9 flex-1 min-w-[220px] max-w-md px-gutter-md rounded bg-light-surface-container-lowest border border-light-outline-variant text-body-sm" />
+                    <input id="hist-search" type="search" placeholder="Buscar por lote, cliente, profesional, mascota, chip o pasaporte..." class="h-9 flex-1 min-w-[200px] max-w-sm px-gutter-md rounded bg-light-surface-container-lowest border border-light-outline-variant text-body-sm" />
+                    <select id="hist-status-filter" aria-label="Filtrar lotes por estado" class="h-9 px-gutter-sm rounded bg-light-surface-container-lowest border border-light-outline-variant text-body-sm">
+                      <option value="all">Todos los estados</option>
+                      <option value="in_progress">En curso</option>
+                      <option value="confirmed">Confirmados</option>
+                    </select>
                     <select id="hist-client-filter" aria-label="Filtrar lotes por cliente" class="h-9 px-gutter-sm rounded bg-light-surface-container-lowest border border-light-outline-variant text-body-sm">
                       <option value="all">Todos los clientes</option>
+                    </select>
+                    <select id="hist-vet-filter" aria-label="Filtrar lotes por profesional" class="h-9 px-gutter-sm rounded bg-light-surface-container-lowest border border-light-outline-variant text-body-sm">
+                      <option value="all">Todos los profesionales</option>
                     </select>
                   </div>
                   <span id="hist-count-pill" class="px-2 py-0.5 rounded-sm bg-light-surface-container text-light-on-surface-variant font-mono text-label-sm">0 lotes</span>
@@ -453,6 +463,16 @@ ${renderHeader()}
           <button type="submit" class="h-9 px-gutter-lg rounded bg-light-primary text-light-on-primary text-label-lg hover:bg-light-primary-container">Guardar protocolo</button>
         </div>
       </form>
+    </dialog>
+
+    <!-- Modal nativo: Confirmar eliminación de lote en curso -->
+    <dialog id="delete-draft-dialog" closedby="any" aria-labelledby="delete-draft-title" class="m-auto w-[min(440px,94vw)] rounded-md border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface p-gutter-xl shadow-xl backdrop:bg-light-on-surface/40">
+      <h1 id="delete-draft-title" class="font-headline text-headline-md text-light-on-surface">Eliminar lote en curso</h1>
+      <p id="delete-draft-text" class="mt-3 text-body-sm text-light-on-surface-variant"></p>
+      <div class="flex justify-end gap-2 pt-4 mt-4 border-t border-light-outline-variant">
+        <button type="button" id="delete-draft-cancel" autofocus class="h-9 px-gutter-md rounded border border-light-outline-variant text-label-lg">Cancelar</button>
+        <button type="button" id="delete-draft-confirm" class="h-9 px-gutter-lg rounded bg-status-cancelled-fg text-white text-label-lg">Eliminar lote</button>
+      </div>
     </dialog>
 
     <!-- Modal nativo: Aviso de facturación recapitulativa mensual al emitir factura directa del lote -->
@@ -1680,55 +1700,34 @@ ${exportBatchReport.toString()}
         document.getElementById('confirm-batch-btn').disabled = (nPets === 0 || totalLines === 0 || chipConflicts.length > 0);
       }
 
-      // Guardar / retomar borrador de trabajo en curso
+      // Guardar / retomar lotes en curso (integrados en Historial de lotes)
       function renderDraftsDropdown() {
-        const wrap = document.getElementById('resume-draft-wrap');
-        const sel = document.getElementById('resume-draft-select');
         const list = state.batchDrafts || [];
-        if (!list.length) { wrap.hidden = true; return; }
-        wrap.hidden = false;
-        sel.innerHTML = '<option value="">Retomar lote en curso (' + list.length + ')...</option>' +
-          list.map(d => \`<option value="\${d.id}">\${escHtml(d.label)} (\${(d.rows || []).length} masc.)</option>\`).join('');
+        const btn = document.getElementById('goto-in-progress-btn');
+        const lbl = document.getElementById('goto-in-progress-label');
+        const tabPill = document.getElementById('tab-count-inprogress');
+        if (list.length) {
+          btn.hidden = false;
+          lbl.textContent = list.length + ' en curso';
+          tabPill.hidden = false;
+          tabPill.textContent = list.length + ' en curso';
+        } else {
+          btn.hidden = true;
+          tabPill.hidden = true;
+        }
       }
 
-      document.getElementById('save-batch-draft-btn').addEventListener('click', () => {
-        const cli = getClientById(batchClientId);
-        const draftObj = {
-          id: activeDraftId || ('bd-' + Date.now()),
-          label: cli.name + ' · ' + batchTasks.length + (batchTasks.length === 1 ? ' acto' : ' actos'),
-          clientId: batchClientId,
-          payerClientId: batchPayerId,
-          date: dateInp.value,
-          vet: vetSel.value,
-          visitTypeId: visitTypeSel.value,
-          reason: reasonInp.value,
-          commonExam: examInp.value,
-          commonAnamnesis: anamnesisInp.value,
-          commonDiagnosis: diagInp.value,
-          commonRx: rxInp.value,
-          billingDest: billingDestSel.value,
-          tasks: clone(batchTasks),
-          rows: clone(batchRows),
-        };
-        activeDraftId = draftObj.id;
-        const idx = state.batchDrafts.findIndex(x => x.id === draftObj.id);
-        if (idx >= 0) state.batchDrafts[idx] = draftObj;
-        else state.batchDrafts.unshift(draftObj);
-        saveState(state);
-        renderDraftsDropdown();
-        const badge = document.getElementById('batch-status-badge');
-        badge.textContent = 'Lote guardado en curso';
-        badge.className = 'px-2 py-0.5 rounded-sm text-label-sm bg-status-waiting-bg text-status-waiting-fg';
-        window.showGlobalToast?.('Lote guardado en curso (' + batchTasks.length + ' actuaciones · ' + batchRows.length + ' mascotas).');
+      document.getElementById('goto-in-progress-btn').addEventListener('click', () => {
+        document.getElementById('hist-status-filter').value = 'in_progress';
+        setActiveTab('historial');
       });
 
-      document.getElementById('resume-draft-select').addEventListener('change', (e) => {
-        const d = (state.batchDrafts || []).find(x => x.id === e.target.value);
+      function resumeInProgressDraft(d) {
         if (!d) return;
         cancelEditingMode(false);
         activeDraftId = d.id;
         batchClientId = d.clientId;
-        batchPayerId = d.payerClientId;
+        batchPayerId = d.payerClientId || d.clientId;
         dateInp.value = d.date || '2026-12-17';
         vetSel.value = d.vet || (getClinicalStaff()[0]?.name || getActiveUserStaff().name);
         if (d.visitTypeId && [...visitTypeSel.options].some(o => o.value === d.visitTypeId)) {
@@ -1745,11 +1744,57 @@ ${exportBatchReport.toString()}
         batchTasks = Array.isArray(d.tasks) ? clone(d.tasks) : [];
         batchRows = clone(d.rows || []);
         batchRows.forEach(ensureRowFieldsForTasks);
+        document.getElementById('batch-result-box').hidden = true;
+        document.getElementById('new-empty-batch-btn').hidden = false;
+        const badge = document.getElementById('batch-status-badge');
+        badge.textContent = 'Retomando lote en curso';
+        badge.className = 'px-2 py-0.5 rounded-sm text-label-sm bg-status-waiting-bg text-status-waiting-fg';
         setActiveTab('nuevo');
         syncClientAndPayerInputs();
+        populateCatalogSelects();
         renderBatchTasks();
         renderPicker();
         renderBatchTable();
+        window.showGlobalToast?.('Lote en curso retomado: ' + getClientById(batchClientId).name);
+      }
+
+      document.getElementById('save-batch-draft-btn').addEventListener('click', () => {
+        const cli = getClientById(batchClientId);
+        const nowTime = new Date().toTimeString().slice(0, 5);
+        const estTotal = Number(computeBatchBillingLines().breakdown.total.toFixed(2));
+        const draftObj = {
+          id: activeDraftId || ('bd-' + Date.now()),
+          label: cli.name + ' · ' + batchTasks.length + (batchTasks.length === 1 ? ' acto' : ' actos'),
+          clientId: batchClientId,
+          payerClientId: batchPayerId,
+          date: dateInp.value || todayIsoStr(),
+          savedAt: nowTime,
+          vet: vetSel.value,
+          visitTypeId: visitTypeSel.value,
+          visitType: visitTypeSel.selectedOptions[0]?.textContent || '',
+          reason: reasonInp.value,
+          commonExam: examInp.value,
+          commonAnamnesis: anamnesisInp.value,
+          commonDiagnosis: diagInp.value,
+          commonRx: rxInp.value,
+          billingDest: billingDestSel.value,
+          tasks: clone(batchTasks),
+          rows: clone(batchRows),
+          total: estTotal,
+        };
+        activeDraftId = draftObj.id;
+        selectedHistId = draftObj.id;
+        const idx = state.batchDrafts.findIndex(x => x.id === draftObj.id);
+        if (idx >= 0) state.batchDrafts[idx] = draftObj;
+        else state.batchDrafts.unshift(draftObj);
+        saveState(state);
+        renderDraftsDropdown();
+        renderHistory();
+        document.getElementById('new-empty-batch-btn').hidden = false;
+        const badge = document.getElementById('batch-status-badge');
+        badge.textContent = 'Lote guardado en curso';
+        badge.className = 'px-2 py-0.5 rounded-sm text-label-sm bg-status-waiting-bg text-status-waiting-fg';
+        window.showGlobalToast?.('Lote guardado en curso. Puedes retomarlo desde Historial de lotes.');
       });
 
       function nextBatchId(dateIso) {
@@ -2216,32 +2261,79 @@ ${exportBatchReport.toString()}
         return { docs, jointDraft, canEdit, label, cls, primaryDoc: docs[0] || null };
       }
 
-      function populateHistoryClientFilter() {
-        const sel = document.getElementById('hist-client-filter');
-        const cur = sel.value;
-        const ids = [...new Set((state.batchHistory || []).map(b => b.clientId).filter(Boolean))];
-        sel.innerHTML = '<option value="all">Todos los clientes</option>' + ids.map(cid => {
+      function estimateDraftTotal(d) {
+        const tasks = Array.isArray(d.tasks) ? d.tasks : [];
+        const rows = Array.isArray(d.rows) ? d.rows : [];
+        const items = [];
+        rows.forEach(r => {
+          const skip = new Set(r.skippedTaskIds || []);
+          tasks.forEach(t => {
+            if (skip.has(t.id)) return;
+            const it = { qty: 1, unitPrice: Number(t.pvp) || 0, iva: Number(t.iva ?? 21) };
+            if (Number(t.discountPct) > 0) it.discountPct = Number(t.discountPct);
+            items.push(it);
+          });
+        });
+        return Number(calcInvoiceBreakdown(items).total.toFixed(2));
+      }
+
+      function getUnifiedHistoryItems() {
+        const inProg = (state.batchDrafts || []).map(d => ({
+          ...d,
+          _inProgress: true,
+          dateIso: d.date || todayIsoStr(),
+          dateLabel: isoToEsShort(d.date || todayIsoStr()),
+          total: d.total != null ? Number(d.total) : estimateDraftTotal(d),
+        }));
+        const confirmed = (state.batchHistory || []).map(b => ({
+          ...b,
+          _inProgress: false,
+          dateLabel: b.date || formatIsoDateEs(b.dateIso),
+        }));
+        return [...inProg, ...confirmed];
+      }
+
+      function populateHistoryFilters(allItems) {
+        const cliSel = document.getElementById('hist-client-filter');
+        const curCli = cliSel.value;
+        const cliIds = [...new Set(allItems.map(b => b.clientId).filter(Boolean))];
+        cliSel.innerHTML = '<option value="all">Todos los clientes</option>' + cliIds.map(cid => {
           const c = getClientById(cid);
           return \`<option value="\${cid}">\${escHtml(c.name)}</option>\`;
         }).join('');
-        if ([...sel.options].some(o => o.value === cur)) sel.value = cur;
+        if ([...cliSel.options].some(o => o.value === curCli)) cliSel.value = curCli;
+
+        const vetFSel = document.getElementById('hist-vet-filter');
+        const curVet = vetFSel.value;
+        const vets = [...new Set(allItems.map(b => b.vet).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'es'));
+        vetFSel.innerHTML = '<option value="all">Todos los profesionales</option>' + vets.map(v => \`<option value="\${escHtml(v)}">\${escHtml(v)}</option>\`).join('');
+        if ([...vetFSel.options].some(o => o.value === curVet)) vetFSel.value = curVet;
       }
 
       function renderHistory() {
-        const all = state.batchHistory || [];
+        const all = getUnifiedHistoryItems();
         document.getElementById('tab-count-historial').textContent = String(all.length);
-        populateHistoryClientFilter();
+        renderDraftsDropdown();
+        populateHistoryFilters(all);
 
         const q = document.getElementById('hist-search').value.trim().toLowerCase();
+        const sf = document.getElementById('hist-status-filter').value;
         const cf = document.getElementById('hist-client-filter').value;
+        const vf = document.getElementById('hist-vet-filter').value;
         const rows = all.filter(b => {
+          if (sf === 'in_progress' && !b._inProgress) return false;
+          if (sf === 'confirmed' && b._inProgress) return false;
           if (cf !== 'all' && b.clientId !== cf) return false;
+          if (vf !== 'all' && b.vet !== vf) return false;
           if (!q) return true;
           const cli = getClientById(b.clientId);
           const hay = [
-            b.id, b.date, b.vet, b.reason, cli?.name,
+            b.id, b._inProgress ? 'en curso' : 'confirmado', b.dateLabel, b.vet, b.reason, cli?.name,
             ...(b.tasks || []).map(t => t.label),
-            ...(b.rows || []).flatMap(r => [r.petName, r.newChip, r.passportNo, r.visitId]),
+            ...(b.rows || []).flatMap(r => {
+              const p = getPetById(r.petId);
+              return [r.petName || p?.name, r.newChip, r.passportNo, r.visitId];
+            }),
           ].join(' ').toLowerCase();
           return hay.includes(q);
         });
@@ -2260,15 +2352,20 @@ ${exportBatchReport.toString()}
 
         listEl.innerHTML = rows.map(b => {
           const cli = getClientById(b.clientId);
-          const bs = getBatchBillingSummary(b);
+          const bs = b._inProgress
+            ? { label: 'En curso', cls: 'bg-status-waiting-bg text-status-waiting-fg font-semibold' }
+            : getBatchBillingSummary(b);
           const sel = b.id === selectedHistId;
           const tasksTxt = (b.tasks || []).map(t => t.label).join(' + ');
-          return \`<button type="button" data-hist-id="\${escHtml(b.id)}" class="hist-row w-full text-left grid grid-cols-1 xl:grid-cols-[106px_88px_minmax(0,1.4fr)_86px_124px_88px] gap-gutter-sm px-gutter-md py-gutter-sm items-center transition-colors \${sel ? 'bg-light-secondary-container/40' : 'hover:bg-light-surface-container-low/60'}">
-            <span class="font-mono text-label-md font-semibold text-light-primary">\${escHtml(b.id)}</span>
-            <span class="font-mono text-label-sm text-light-on-surface-variant">\${escHtml(b.date || formatIsoDateEs(b.dateIso))}</span>
+          const idColHtml = b._inProgress
+            ? \`<div><span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-sm bg-status-waiting-bg text-status-waiting-fg text-[11px] font-semibold">En curso</span>\${b.savedAt ? '<p class="text-[10px] font-mono text-light-outline mt-0.5">' + escHtml(b.savedAt) + '</p>' : ''}</div>\`
+            : \`<span class="font-mono text-label-md font-semibold text-light-primary">\${escHtml(b.id)}</span>\`;
+          return \`<button type="button" data-hist-id="\${escHtml(b.id)}" class="hist-row w-full text-left grid grid-cols-1 xl:grid-cols-[106px_88px_minmax(0,1.4fr)_86px_124px_88px] gap-gutter-sm px-gutter-md py-gutter-sm items-center transition-colors \${sel ? 'bg-light-secondary-container/40' : (b._inProgress ? 'bg-[#FFFBEA]/45 hover:bg-[#FFFBEA]/80' : 'hover:bg-light-surface-container-low/60')}">
+            \${idColHtml}
+            <span class="font-mono text-label-sm text-light-on-surface-variant">\${escHtml(b.dateLabel)}</span>
             <div class="min-w-0">
-              <p class="text-body-sm font-medium text-light-on-surface truncate">\${escHtml(cli.name)}</p>
-              <p class="text-label-sm text-light-outline truncate">\${escHtml(tasksTxt || b.reason || '—')}</p>
+              <p class="text-body-sm font-medium text-light-on-surface truncate">\${escHtml(cli.name)} <span class="text-label-sm font-normal text-light-outline">· \${escHtml(b.vet || '—')}</span></p>
+              <p class="text-label-sm text-light-outline truncate">\${escHtml(tasksTxt || b.reason || 'Sin actuaciones aún')}</p>
             </div>
             <span class="font-mono text-label-md xl:text-center text-light-on-surface">\${(b.rows || []).length} masc.</span>
             <div><span class="inline-flex px-2 py-0.5 rounded-sm text-[11px] font-medium truncate max-w-full \${bs.cls}">\${escHtml(bs.label)}</span></div>
@@ -2289,11 +2386,84 @@ ${exportBatchReport.toString()}
       function renderHistoryDetail(b) {
         const panel = document.getElementById('hist-detail-panel');
         if (!b) {
-          panel.innerHTML = '<p class="text-body-sm text-light-outline">Selecciona un lote para consultar su detalle, consultas generadas y parte descargable.</p>';
+          panel.innerHTML = '<p class="text-body-sm text-light-outline">Selecciona un lote para consultar su detalle, retomarlo si está en curso o descargar su parte.</p>';
           return;
         }
         const cli = getClientById(b.clientId);
         const payer = getClientById(b.payerClientId || b.clientId);
+
+        // Detalle de un lote EN CURSO (pendiente de terminar y confirmar)
+        if (b._inProgress) {
+          panel.innerHTML = \`
+            <div class="space-y-1">
+              <div class="flex flex-wrap items-center justify-between gap-1.5">
+                <span class="px-2 py-0.5 rounded-sm text-[11px] font-semibold bg-status-waiting-bg text-status-waiting-fg inline-flex items-center gap-1"><span class="material-symbols-outlined text-[14px]">pending_actions</span><span>Lote en curso</span></span>
+                \${b.savedAt ? '<span class="font-mono text-label-sm text-light-outline">Guardado ' + escHtml(b.savedAt) + '</span>' : ''}
+              </div>
+              <h2 class="font-headline text-headline-md text-light-on-surface">\${escHtml(cli.name)}</h2>
+              <p class="text-label-sm text-light-outline">\${escHtml(b.dateLabel)} · \${escHtml(b.vet || '—')}\${b.visitType ? ' · ' + escHtml(b.visitType) : ''}</p>
+              \${payer.id !== cli.id ? '<p class="text-label-sm text-status-waiting-fg">Pagador: ' + escHtml(payer.name) + '</p>' : ''}
+            </div>
+
+            <div class="p-gutter-sm rounded bg-[#FFFBEA] border border-amber-300/70 text-label-sm text-amber-950">
+              Pendiente de confirmar: todavía no ha creado consultas ni descontado stock. Retómalo cuando quieras para seguir añadiendo mascotas o finalizarlo.
+            </div>
+
+            <div class="p-gutter-sm rounded bg-light-surface-container-low border border-light-outline-variant space-y-1 text-body-sm">
+              <p class="text-label-sm text-light-outline">Actuaciones preparadas (\${(b.tasks || []).length})</p>
+              \${(b.tasks || []).length ? (b.tasks || []).map(t => \`<div class="flex justify-between gap-2 text-label-md"><span class="truncate">\${escHtml(t.label)}</span><span class="font-mono shrink-0">\${fmtEuro(t.pvp)}</span></div>\`).join('') : '<p class="text-label-sm text-light-outline">Sin actuaciones añadidas todavía.</p>'}
+              <div class="pt-1 mt-1 border-t border-light-outline-variant flex justify-between font-semibold">
+                <span>Total estimado</span><span class="font-mono text-light-primary">\${fmtEuro(b.total || 0)}</span>
+              </div>
+            </div>
+
+            <div class="flex flex-col gap-gutter-xs">
+              <button type="button" id="hd-resume-btn" class="w-full h-10 rounded bg-light-primary text-light-on-primary text-label-lg hover:bg-light-primary-container inline-flex items-center justify-center gap-1.5">
+                <span class="material-symbols-outlined text-[18px]">play_arrow</span><span>Retomar y terminar lote</span>
+              </button>
+              <button type="button" id="hd-delete-draft-btn" class="w-full h-8 rounded border border-light-outline-variant text-label-md text-status-cancelled-fg hover:bg-status-cancelled-bg/50 inline-flex items-center justify-center gap-1">
+                <span class="material-symbols-outlined text-[16px]">delete</span><span>Eliminar lote en curso</span>
+              </button>
+            </div>
+
+            <div class="pt-gutter-sm border-t border-light-outline-variant space-y-1.5">
+              <p class="text-label-md text-light-on-surface font-medium">Mascotas en curso (\${(b.rows || []).length})</p>
+              <div class="max-h-60 overflow-y-auto divide-y divide-light-outline-variant border border-light-outline-variant rounded">
+                \${(b.rows || []).length ? (b.rows || []).map(r => {
+                  const pet = getPetById(r.petId);
+                  return \`<div class="px-2.5 py-2 text-body-sm bg-light-surface-container-lowest">
+                    <div class="flex items-center justify-between gap-2">
+                      <span class="font-medium text-light-on-surface truncate">\${escHtml(pet?.name || 'Mascota')}</span>
+                      <span class="px-1.5 py-0.5 rounded-sm text-[10px] font-semibold \${r.leaveOpen ? 'bg-status-waiting-bg text-status-waiting-fg' : 'bg-light-surface-container text-light-on-surface-variant'}">\${r.leaveOpen ? 'Quedará abierta' : 'Lista'}</span>
+                    </div>
+                    <p class="text-[11px] font-mono text-light-outline truncate">\${escHtml([r.newChip ? 'Chip ' + r.newChip : '', r.passportNo ? 'Pas. ' + r.passportNo : '', r.weight ? r.weight + ' kg' : ''].filter(Boolean).join(' · ') || pet?.species || '—')}</p>
+                  </div>\`;
+                }).join('') : '<p class="p-3 text-label-sm text-light-outline text-center">Sin mascotas añadidas todavía.</p>'}
+              </div>
+            </div>
+          \`;
+
+          document.getElementById('hd-resume-btn')?.addEventListener('click', () => {
+            const rawDraft = (state.batchDrafts || []).find(x => x.id === b.id);
+            if (rawDraft) resumeInProgressDraft(rawDraft);
+          });
+          document.getElementById('hd-delete-draft-btn')?.addEventListener('click', () => {
+            const dlg = document.getElementById('delete-draft-dialog');
+            document.getElementById('delete-draft-text').textContent = '¿Eliminar el lote en curso de ' + cli.name + ' (' + (b.rows || []).length + ' mascotas)? Esta acción no afecta a ninguna consulta ni factura ya registrada.';
+            document.getElementById('delete-draft-cancel').onclick = () => dlg.close();
+            document.getElementById('delete-draft-confirm').onclick = () => {
+              dlg.close();
+              state.batchDrafts = (state.batchDrafts || []).filter(x => x.id !== b.id);
+              if (activeDraftId === b.id) activeDraftId = null;
+              saveState(state);
+              renderHistory();
+              window.showGlobalToast?.('Lote en curso eliminado.');
+            };
+            dlg.showModal();
+          });
+          return;
+        }
+
         const bs = getBatchBillingSummary(b);
         const billingHref = bs.primaryDoc
           ? '../facturacion/Facturacion.html?invoiceId=' + encodeURIComponent(bs.primaryDoc.id)
@@ -2405,7 +2575,9 @@ ${exportBatchReport.toString()}
       }
 
       document.getElementById('hist-search').addEventListener('input', renderHistory);
+      document.getElementById('hist-status-filter').addEventListener('change', renderHistory);
       document.getElementById('hist-client-filter').addEventListener('change', renderHistory);
+      document.getElementById('hist-vet-filter').addEventListener('change', renderHistory);
 
       // Cambio de pestañas accesible (click + flechas teclado)
       const tabBtns = [...document.querySelectorAll('.btab-btn')];
