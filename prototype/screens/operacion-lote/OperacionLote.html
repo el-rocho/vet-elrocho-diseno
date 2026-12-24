@@ -601,23 +601,35 @@
                     <span id="scan-feedback" class="text-label-sm text-light-outline"></span>
                   </div>
 
+                  <!-- Barra de filtros unificada (aplica al selector superior y a las mascotas ya seleccionadas) -->
+                  <div id="batch-pet-filter-bar" class="px-gutter-xl py-gutter-sm border-b border-light-outline-variant bg-light-surface-container-low/35 flex flex-wrap items-center justify-between gap-gutter-xs">
+                    <div class="flex flex-wrap items-center gap-gutter-xs flex-1 min-w-[240px]">
+                      <div class="relative flex-1 min-w-[210px] max-w-sm">
+                        <span class="material-symbols-outlined text-[16px] text-light-outline absolute left-2.5 top-2 pointer-events-none">filter_alt</span>
+                        <input id="picker-search" type="search" placeholder="Filtrar selector y lista por nombre, chip o pasaporte..." class="w-full h-8 pl-8 pr-2.5 rounded bg-light-surface-container-lowest border border-light-outline-variant text-body-sm" />
+                      </div>
+                      <select id="picker-species" aria-label="Filtrar mascotas por especie" class="h-8 px-2 rounded bg-light-surface-container-lowest border border-light-outline-variant text-label-sm">
+                        <option value="all">Todas las especies</option>
+                      </select>
+                      <label class="inline-flex items-center gap-1.5 px-2 h-8 rounded bg-light-surface-container-lowest border border-light-outline-variant text-label-sm text-light-on-surface-variant cursor-pointer">
+                        <input id="picker-no-chip" type="checkbox" class="rounded border-light-outline-variant text-light-primary focus:ring-light-primary" />
+                        <span>Sin chip</span>
+                      </label>
+                      <label class="inline-flex items-center gap-1.5 px-2 h-8 rounded bg-light-surface-container-lowest border border-light-outline-variant text-label-sm text-light-on-surface-variant cursor-pointer">
+                        <input id="picker-no-pass" type="checkbox" class="rounded border-light-outline-variant text-light-primary focus:ring-light-primary" />
+                        <span>Sin pasaporte</span>
+                      </label>
+                    </div>
+                    <button type="button" id="picker-clear-filters-btn" hidden class="h-8 px-2.5 rounded border border-light-outline-variant bg-light-surface-container-lowest text-label-sm text-light-primary hover:bg-light-surface-container-low inline-flex items-center gap-1 shrink-0">
+                      <span class="material-symbols-outlined text-[15px]">filter_alt_off</span>
+                      <span>Limpiar filtro</span>
+                    </button>
+                  </div>
+
                   <!-- Panel desplegable de selección múltiple de mascotas del cliente (paginado) -->
                   <div id="pet-picker-panel" class="px-gutter-xl py-gutter-md border-b border-light-outline-variant bg-light-surface-container-low/50 space-y-gutter-sm">
                     <div class="flex flex-wrap items-center justify-between gap-gutter-sm">
-                      <div class="flex flex-wrap items-center gap-gutter-xs">
-                        <input id="picker-search" type="search" placeholder="Filtrar mascotas por nombre o chip..." class="h-8 w-52 px-2.5 rounded bg-light-surface-container-lowest border border-light-outline-variant text-body-sm" />
-                        <select id="picker-species" class="h-8 px-2 rounded bg-light-surface-container-lowest border border-light-outline-variant text-label-sm">
-                          <option value="all">Todas las especies</option>
-                        </select>
-                        <label class="inline-flex items-center gap-1.5 px-2 h-8 rounded bg-light-surface-container-lowest border border-light-outline-variant text-label-sm text-light-on-surface-variant cursor-pointer">
-                          <input id="picker-no-chip" type="checkbox" class="rounded border-light-outline-variant text-light-primary focus:ring-light-primary" />
-                          <span>Sin chip</span>
-                        </label>
-                        <label class="inline-flex items-center gap-1.5 px-2 h-8 rounded bg-light-surface-container-lowest border border-light-outline-variant text-label-sm text-light-on-surface-variant cursor-pointer">
-                          <input id="picker-no-pass" type="checkbox" class="rounded border-light-outline-variant text-light-primary focus:ring-light-primary" />
-                          <span>Sin pasaporte</span>
-                        </label>
-                      </div>
+                      <span class="text-label-md text-light-on-surface-variant font-medium">Mascotas disponibles del cliente</span>
                       <div class="flex items-center gap-gutter-xs">
                         <button type="button" id="picker-select-all-btn" class="h-8 px-gutter-md rounded border border-light-primary text-label-sm text-light-primary hover:bg-light-secondary-container/40">Seleccionar página</button>
                         <button type="button" id="picker-add-checked-btn" class="h-8 px-gutter-md rounded bg-light-primary text-light-on-primary text-label-sm hover:bg-light-primary-container">Añadir seleccionados</button>
@@ -625,6 +637,12 @@
                     </div>
                     <div id="picker-grid" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-1.5"></div>
                     <div id="picker-pagination" class="flex items-center justify-between text-label-sm text-light-outline pt-1"></div>
+                  </div>
+
+                  <!-- Aviso de filtro activo sobre las mascotas seleccionadas -->
+                  <div id="batch-rows-filter-banner" hidden class="px-gutter-md py-1.5 bg-light-secondary-container/45 border-b border-light-outline-variant flex flex-wrap items-center justify-between gap-2 text-label-sm text-light-on-secondary-container">
+                    <span id="batch-rows-filter-text"></span>
+                    <button type="button" id="batch-rows-clear-filter-btn" class="font-medium underline hover:opacity-80">Mostrar todas</button>
                   </div>
 
                   <!-- Lista editable de mascotas seleccionadas (con scroll vertical fluido para lotes grandes) -->
@@ -6171,19 +6189,58 @@ async function exportBatchReport({ format, batch, clinic, client, payer, staffCo
         return true;
       }
 
-      // Selector múltiple paginado de mascotas del cliente
+      // Filtro unificado (aplica tanto al selector de mascotas del cliente como a la lista seleccionada)
+      function getPetFilterState() {
+        return {
+          q: document.getElementById('picker-search').value.trim().toLowerCase(),
+          sp: document.getElementById('picker-species').value,
+          noChip: document.getElementById('picker-no-chip').checked,
+          noPass: document.getElementById('picker-no-pass').checked,
+        };
+      }
+
+      function hasActivePetFilter(f) {
+        const st = f || getPetFilterState();
+        return Boolean(st.q || st.sp !== 'all' || st.noChip || st.noPass);
+      }
+
+      function clearPetFilters() {
+        document.getElementById('picker-search').value = '';
+        document.getElementById('picker-species').value = 'all';
+        document.getElementById('picker-no-chip').checked = false;
+        document.getElementById('picker-no-pass').checked = false;
+        pickerPage = 1;
+        renderPicker();
+        renderBatchTable();
+      }
+
       function getPickerPets() {
-        const q = document.getElementById('picker-search').value.trim().toLowerCase();
-        const sp = document.getElementById('picker-species').value;
-        const noChip = document.getElementById('picker-no-chip').checked;
-        const noPass = document.getElementById('picker-no-pass').checked;
+        const { q, sp, noChip, noPass } = getPetFilterState();
         return state.pets
           .filter(p => p.clientId === batchClientId && p.status !== 'Baja')
           .filter(p => sp === 'all' || p.species === sp)
           .filter(p => !noChip || !p.chip || p.chip === 'Pendiente')
           .filter(p => !noPass || !p.passport)
-          .filter(p => !q || p.name.toLowerCase().includes(q) || (p.chip || '').toLowerCase().includes(q) || (p.passport || '').toLowerCase().includes(q))
+          .filter(p => !q || p.name.toLowerCase().includes(q) || (p.breed || '').toLowerCase().includes(q) || (p.chip || '').toLowerCase().includes(q) || (p.passport || '').toLowerCase().includes(q))
           .sort((a, b) => a.name.localeCompare(b.name, 'es'));
+      }
+
+      function rowMatchesPetFilter(r, pet, f) {
+        if (!pet) return false;
+        if (f.sp !== 'all' && pet.species !== f.sp) return false;
+        const effChip = String(r.newChip || pet.chip || '').trim();
+        const effPass = String(r.passportNo || pet.passport || '').trim();
+        if (f.noChip && effChip && effChip !== 'Pendiente') return false;
+        if (f.noPass && effPass) return false;
+        if (f.q) {
+          const hay = [pet.name, pet.breed, pet.species, pet.chip, pet.passport, r.newChip, r.passportNo, r.note].join(' ').toLowerCase();
+          if (!hay.includes(f.q)) return false;
+        }
+        return true;
+      }
+
+      function syncFilterClearUi() {
+        document.getElementById('picker-clear-filters-btn').hidden = !hasActivePetFilter();
       }
 
       function renderPicker() {
@@ -6228,10 +6285,18 @@ async function exportBatchReport({ format, batch, clinic, client, payer, staffCo
         document.getElementById('pk-next')?.addEventListener('click', () => { if (pickerPage < totalPages) { pickerPage++; renderPicker(); } });
       }
 
-      document.getElementById('picker-search').addEventListener('input', () => { pickerPage = 1; renderPicker(); });
-      document.getElementById('picker-species').addEventListener('change', () => { pickerPage = 1; renderPicker(); });
-      document.getElementById('picker-no-chip').addEventListener('change', () => { pickerPage = 1; renderPicker(); });
-      document.getElementById('picker-no-pass').addEventListener('change', () => { pickerPage = 1; renderPicker(); });
+      function onPetFilterChanged() {
+        pickerPage = 1;
+        syncFilterClearUi();
+        renderPicker();
+        renderBatchTable();
+      }
+      document.getElementById('picker-search').addEventListener('input', onPetFilterChanged);
+      document.getElementById('picker-species').addEventListener('change', onPetFilterChanged);
+      document.getElementById('picker-no-chip').addEventListener('change', onPetFilterChanged);
+      document.getElementById('picker-no-pass').addEventListener('change', onPetFilterChanged);
+      document.getElementById('picker-clear-filters-btn').addEventListener('click', clearPetFilters);
+      document.getElementById('batch-rows-clear-filter-btn').addEventListener('click', clearPetFilters);
 
       document.getElementById('picker-add-checked-btn').addEventListener('click', () => {
         pickerChecked.forEach(pid => addPetToBatch(getPetById(pid)));
@@ -6379,24 +6444,53 @@ async function exportBatchReport({ format, batch, clinic, client, payer, staffCo
         return prefix + String(nextNum).padStart(digits.length, '0');
       }
 
-      // Render dinámico de filas de mascotas
+      // Render dinámico de filas de mascotas (respetando el filtro unificado sin perder las mascotas ocultas del lote)
       function renderBatchTable() {
-        document.getElementById('selected-count-heading').textContent = String(batchRows.length);
+        syncFilterClearUi();
+        const filter = getPetFilterState();
+        const filterOn = hasActivePetFilter(filter);
         const listEl = document.getElementById('batch-rows-list');
         const emptyEl = document.getElementById('batch-empty');
+        const filterBanner = document.getElementById('batch-rows-filter-banner');
+        const filterText = document.getElementById('batch-rows-filter-text');
 
         if (!batchRows.length) {
+          document.getElementById('selected-count-heading').textContent = '0';
+          filterBanner.hidden = true;
           listEl.innerHTML = '';
+          emptyEl.innerHTML = 'Aún no hay mascotas en este lote. Usa el escáner rápido o marca mascotas en el selector superior.';
           emptyEl.hidden = false;
+          updateSummary();
+          return;
+        }
+
+        const visibleEntries = batchRows
+          .map((r, idx) => ({ r, idx, pet: getPetById(r.petId) }))
+          .filter(entry => entry.pet && (!filterOn || rowMatchesPetFilter(entry.r, entry.pet, filter)));
+
+        document.getElementById('selected-count-heading').textContent = filterOn
+          ? (visibleEntries.length + ' / ' + batchRows.length)
+          : String(batchRows.length);
+
+        if (filterOn) {
+          filterText.textContent = 'Filtro activo: mostrando ' + visibleEntries.length + ' de ' + batchRows.length + ' mascotas en el lote (las demás siguen incluidas).';
+          filterBanner.hidden = false;
+        } else {
+          filterBanner.hidden = true;
+        }
+
+        if (!visibleEntries.length) {
+          listEl.innerHTML = '';
+          emptyEl.innerHTML = 'Ninguna de las ' + batchRows.length + ' mascotas seleccionadas coincide con el filtro actual. <button type="button" id="batch-empty-clear-filter" class="text-light-primary font-medium underline ml-1">Limpiar filtro</button>';
+          emptyEl.hidden = false;
+          document.getElementById('batch-empty-clear-filter')?.addEventListener('click', clearPetFilters);
           updateSummary();
           return;
         }
         emptyEl.hidden = true;
 
-        listEl.innerHTML = batchRows.map((r, idx) => {
+        listEl.innerHTML = visibleEntries.map(({ r, idx, pet }) => {
           ensureRowFieldsForTasks(r);
-          const pet = getPetById(r.petId);
-          if (!pet) return '';
 
           const activeTasks = getActiveTasksForRow(r);
           const skipSet = new Set(r.skippedTaskIds || []);
@@ -6535,18 +6629,20 @@ async function exportBatchReport({ format, batch, clinic, client, payer, staffCo
           });
         });
 
-        // Aplicar lote a las filas siguientes
+        // Aplicar lote a las filas siguientes visibles
+        const visibleIndices = visibleEntries.map(e => e.idx);
         listEl.querySelectorAll('.prop-lot-btn').forEach(btn => {
           btn.addEventListener('click', () => {
             const startIdx = Number(btn.dataset.propLotIdx);
             const tid = btn.dataset.propLotTid;
             const lotVal = batchRows[startIdx].lots[tid] || '';
-            for (let j = startIdx + 1; j < batchRows.length; j++) batchRows[j].lots[tid] = lotVal;
+            const pos = visibleIndices.indexOf(startIdx);
+            for (let k = pos + 1; k < visibleIndices.length; k++) batchRows[visibleIndices[k]].lots[tid] = lotVal;
             renderBatchTable();
           });
         });
 
-        // Pasaporte correlativo en filas siguientes
+        // Pasaporte correlativo en filas siguientes visibles
         listEl.querySelectorAll('.prop-pass-btn').forEach(btn => {
           btn.addEventListener('click', () => {
             const startIdx = Number(btn.dataset.propPassIdx);
@@ -6556,9 +6652,11 @@ async function exportBatchReport({ format, batch, clinic, client, payer, staffCo
               return;
             }
             let step = 1;
-            for (let j = startIdx + 1; j < batchRows.length; j++) {
-              if (getActiveTasksForRow(batchRows[j]).some(t => t.type === 'Generación de pasaporte')) {
-                batchRows[j].passportNo = incrementCode(baseVal, step++);
+            const pos = visibleIndices.indexOf(startIdx);
+            for (let k = pos + 1; k < visibleIndices.length; k++) {
+              const targetRow = batchRows[visibleIndices[k]];
+              if (getActiveTasksForRow(targetRow).some(t => t.type === 'Generación de pasaporte')) {
+                targetRow.passportNo = incrementCode(baseVal, step++);
               }
             }
             renderBatchTable();

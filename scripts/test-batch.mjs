@@ -41,6 +41,22 @@ try {
   const initPvps = await p.locator('.bt-inline-pvp').evaluateAll(els => els.map(e => Number(e.value)));
   assert.deepEqual(initPvps, [25, 16], 'Tarifas convenio protectora aplicadas en Microchip + Pasaporte');
 
+  // 2b. Filtro unificado: aplica tanto al selector superior como a la lista de mascotas ya seleccionadas (incluso con el selector oculto)
+  await p.click('#toggle-picker-btn');
+  assert.equal(await p.isVisible('#pet-picker-panel'), false, 'Selector oculto');
+  assert.equal(await p.isVisible('#batch-pet-filter-bar'), true, 'Barra de filtro sigue visible con selector oculto');
+  await p.fill('#picker-search', 'Bruma');
+  assert.equal(await p.locator('#batch-rows-list > div').count(), 1, 'Lista seleccionada filtrada a 1 mascota (Bruma)');
+  assert.equal(await p.innerText('#selected-count-heading'), '1 / 3', 'Contador refleja visibles / totales en el lote');
+  assert.ok(await p.isVisible('#batch-rows-filter-banner'), 'Aviso de filtro activo visible');
+  assert.equal(await p.innerText('#sum-count'), '3', 'El resumen mantiene las 3 mascotas del lote aunque haya filtro');
+  // Personalizar observación de Bruma filtrada y limpiar filtro
+  await p.locator('#batch-rows-list input[data-field="note"]').first().fill('Observación filtrada para Bruma');
+  await p.click('#picker-clear-filters-btn');
+  assert.equal(await p.locator('#batch-rows-list > div').count(), 3, 'Todas las mascotas vuelven a mostrarse al limpiar filtro');
+  assert.equal(await p.locator('#batch-rows-list input[data-field="note"]').nth(1).inputValue(), 'Observación filtrada para Bruma', 'Dato editado en la fila correcta');
+  await p.click('#toggle-picker-btn');
+
   // 3. Fecha real, pasaporte correlativo, excepción por mascota, dejar 1 consulta abierta y confirmar
   await p.fill('#b-date', '2026-12-20');
   await p.fill('#b-common-exam', 'Exploración física grupal sin incidencias.');

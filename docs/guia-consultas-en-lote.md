@@ -68,8 +68,8 @@ En el bloque **3. Selección de mascotas** puedes añadir pacientes de tres form
 ![Selección de mascotas, pasaportes correlativos, excepciones y consulta abierta](imagenes/consultas-en-lote/03-seleccion-mascotas.png)
 
 1. **Escáner o buscador rápido:** pasa el lector de microchips o escribe el nombre de la mascota y pulsa `Enter` o **Añadir a la lista**.
-2. **Selector múltiple paginado:** filtra por nombre, especie, **Sin chip** o **Sin pasaporte**, marca varias mascotas (o pulsa **Seleccionar página**) y haz clic en **Añadir seleccionados**.
-3. **+ Alta rápida mascota:** si llega un cachorro o animal de protectora que todavía no está en el programa, créalo sobre la marcha sin salir del lote y se añadirá automáticamente a la lista.
+2. **Barra de filtro unificada (selector + mascotas ya seleccionadas):** filtra por **nombre, chip o pasaporte**, por **especie** o marcando **Sin chip** / **Sin pasaporte**. Este filtro actúa **a la vez** sobre el selector de mascotas disponibles y sobre la lista de fichas ya añadidas debajo, y **sigue visible aunque ocultes el selector**. Es muy útil en lotes grandes cuando quieres localizar una mascota concreta para personalizarle el peso, una observación, su chip o su pasaporte *(las demás mascotas no se borran ni salen del lote: arriba verás el aviso de filtro activo y el botón **Mostrar todas / Limpiar filtro**)*.
+3. **Selector múltiple paginado y + Alta rápida mascota:** marca varias mascotas (o pulsa **Seleccionar página**) y haz clic en **Añadir seleccionados**. Si llega un cachorro o animal de protectora que todavía no está en el programa, pulsa **+ Alta rápida mascota** para crearlo sobre la marcha sin salir del lote.
 
 ### Atajos pensados para ir muy rápido en mesa
 - **Salto automático con `Enter`:** en los campos de **Microchip** y **Pasaporte**, al pulsar `Enter` el cursor salta directamente a la siguiente mascota.
