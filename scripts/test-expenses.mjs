@@ -226,16 +226,91 @@ try {
   await p.waitForSelector('#remove', { state: 'hidden' });
   await p.click('#clearAmortFilters');
 
-  // Comprobar tercer conmutador: Regularizaciones de IVA (diseño preparado) y cero desbordamiento
+  // 5e. Tercer conmutador: Regularizaciones de IVA (Art. 107, Art. 110, revisión/ajuste, Modelo 303 Cas. 43 y Libro de Bienes)
   await p.click('#asub-ivareg');
-  assert.match(await p.innerText('#asub-panel-ivareg'), /Regularizaciones anuales de IVA/);
-  assert.match(await p.innerText('#ivaRegRows'), /Autoclave de sobremesa Clase B 18L/);
   const noOverflowIva = await p.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth);
   assert.equal(noOverflowIva, true, 'Sin desbordamiento en subvista Regularizaciones de IVA');
+
+  // Calcular regularización anual 2026 con prorrata definitiva 80 % (Ecógrafo IVA 798 €, 100% -> 80%, N=5 => -31,92 €)
+  await p.click('#openIvaRegBtn');
+  await p.waitForSelector('#ivaRegDialog[open]');
+  await p.selectOption('#irYear', '2026');
+  await p.fill('#irDefProrrata', '100');
+  assert.match(await p.innerText('#irPreviewRows'), /No procede/);
+  await p.fill('#irDefProrrata', '80');
+  assert.match(await p.innerText('#irPreviewRows'), /Art\. 107/);
+  assert.equal(await p.inputValue('#irPreviewRows input[data-ir-amt]:not([disabled])'), '-31.92');
+  await p.click('#confirmIvaRegBtn');
+  await p.waitForSelector('#ivaRegDialog', { state: 'hidden' });
+  assert.match(await p.innerText('#ivaRegRows'), /REGIVA-2026-01/);
+  assert.match(await p.innerText('#ivaRegRows'), /31,92/);
+
+  // Reabrir asistente -> detecta ya registrada y permite Revisar / Ajustar
+  await p.click('#openIvaRegBtn');
+  await p.waitForSelector('#ivaRegDialog[open]');
+  await p.selectOption('#irYear', '2026');
+  assert.match(await p.innerText('#irPreviewRows'), /Ya registrada/);
+  await p.click('#irPreviewRows [data-ir-review]');
+  await p.waitForSelector('#ivaRegFormDialog[open]');
+  await p.fill('#irfAmount', '-35');
+  await p.fill('#irfNote', 'Ajuste por criterio de asesoría fiscal');
+  await p.click('#irfSubmitBtn');
+  await p.waitForSelector('#ivaRegFormDialog', { state: 'hidden' });
+  await p.click('#ivaRegDialog [data-close]');
+  await p.waitForSelector('#ivaRegDialog', { state: 'hidden' });
+  assert.match(await p.innerText('#ivaRegRows'), /Ajustada/);
+  assert.match(await p.innerText('#ivaRegRows'), /35,00/);
+
+  // Alta manual con Art. 110 (baja / entrega exenta 0 % => -638,40 €) y posterior eliminación confirmada
+  await p.click('#newManualIvaRegBtn');
+  await p.waitForSelector('#ivaRegFormDialog[open]');
+  await p.selectOption('#irfAsset', 'ast-ecografo-2025');
+  await p.selectOption('#irfKind', 'disposal');
+  await p.fill('#irfYear', '2026');
+  await p.click('#irfDisposalQuick [data-disp-pct="0"]');
+  assert.equal(await p.inputValue('#irfAmount'), '-638.40');
+  await p.click('#irfSubmitBtn');
+  await p.waitForSelector('#ivaRegFormDialog', { state: 'hidden' });
+  assert.match(await p.innerText('#ivaRegRows'), /Art\. 110/);
+  await p.selectOption('#ivaRegOriginFilter', 'manual');
+  await p.click('#ivaRegRows [data-del-ivareg]');
+  await p.waitForSelector('#remove[open]');
+  assert.match(await p.innerText('#removeTitle'), /Eliminar regularización de IVA/);
+  await p.click('#confirmRemove');
+  await p.waitForSelector('#remove', { state: 'hidden' });
+  await p.click('#clearIvaRegFilters');
+
+  // Abrir pestaña Regularizaciones IVA del modal del bien al pulsar la etiqueta en Inventario
   await p.click('#asub-inventory');
+  await p.click('#assetsRows button[data-view-ivareg] >> nth=1');
+  await p.waitForSelector('#assetAmortDialog[open]');
+  assert.equal(await p.getAttribute('#amTab-ivareg', 'aria-selected'), 'true');
+  assert.match(await p.innerText('#assetIvaRegRows'), /REGIVA-2026-01/);
+  await p.click('#assetAmortDialog [data-close]');
+  await p.waitForSelector('#assetAmortDialog', { state: 'hidden' });
+
+  // Descargar Libro de Bienes de Inversión (CSV y PDF) con la regularización de IVA incluida
+  await p.click('#assetsBookBtn');
+  await p.waitForSelector('#bookExportDialog[open]');
+  const [dlAssetsCsvReg] = await Promise.all([p.waitForEvent('download'), p.click('#bookExportCsvBtn')]);
+  const assetsCsvRegText = readFileSync(await dlAssetsCsvReg.path(), 'utf8');
+  assert.match(assetsCsvRegText, /Ajuste IVA acumulado \(Cas\. 43\)/);
+  assert.match(assetsCsvRegText, /-35,00/);
+  await p.click('#assetsBookBtn');
+  await p.waitForSelector('#bookExportDialog[open]');
+  const [dlAssetsPdfReg] = await Promise.all([p.waitForEvent('download'), p.click('#bookExportPdfBtn')]);
+  assert.equal(readFileSync(await dlAssetsPdfReg.path()).subarray(0, 5).toString('utf8'), '%PDF-');
+
+  // Verificar reflejo en Modelo 303 (T4 · Casilla 43) sin mezclarla en Facturas de gasto
+  await p.click('#tab-invoices');
+  await p.selectOption('#taxModelsPeriod', 'T4');
+  assert.match(await p.innerText('#taxModelsGrid'), /Regularización bienes inversión \(Cas\. 43\)/);
+  assert.match(await p.innerText('#taxModelsGrid'), /35,00/);
+  await p.fill('#search', 'REGIVA-2026-01');
+  assert.match(await p.innerText('#scope'), /Listado filtrado \(0\)/);
+  await p.click('#clear');
 
   // Comprobar que al editar un asiento de amortización desde Facturas de gasto abre el modal dedicado (#amortFormDialog)
-  await p.click('#tab-invoices');
   await p.selectOption('#taxFilter', 'amort');
   await p.click('#rows button[data-edit]');
   await p.waitForSelector('#amortFormDialog[open]');

@@ -1006,7 +1006,7 @@ export async function exportAnnualExpensesBook({ format, year, rows, clinic, sup
 }
 
 // Libro registro de Bienes de Inversión (modelo simple en PDF A4 horizontal o CSV estándar UTF-8 BOM ';')
-export async function exportAssetsBook({ format, scopeLabel, rows, clinic, suppliers }) {
+export async function exportAssetsBook({ format, scopeLabel, rows, ivaRegularizations = [], clinic, suppliers }) {
   function load(key, path) {
     if (window[key]) return Promise.resolve();
     return new Promise((resolve, reject) => {
@@ -1025,6 +1025,12 @@ export async function exportAssetsBook({ format, scopeLabel, rows, clinic, suppl
     return m ? `${m[3]}/${m[2]}/${m[1]}` : String(d);
   };
   const eur = centsVal => ((Number(centsVal) || 0) / 100).toLocaleString('es-ES', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €';
+  const signedEur = centsVal => {
+    const n = Number(centsVal) || 0;
+    if (n > 0) return '+' + eur(n);
+    if (n < 0) return '-' + eur(Math.abs(n));
+    return eur(0);
+  };
   const csvNum = centsVal => ((Math.round(Number(centsVal) || 0)) / 100).toFixed(2).replace('.', ',');
   const csvCell = v => {
     const s = String(v ?? '');
@@ -1054,6 +1060,8 @@ export async function exportAssetsBook({ format, scopeLabel, rows, clinic, suppl
 
   const list = [...(rows || [])].sort((a, b) => String(a.date || '').localeCompare(String(b.date || '')));
   const sum = k => list.reduce((s, r) => s + (Number(r[k]) || 0), 0);
+  const regList = [...(ivaRegularizations || [])].sort((a, b) => (a.year - b.year) || String(a.date || '').localeCompare(String(b.date || '')));
+  const regTotal = regList.reduce((s, r) => s + (Number(r.adjustmentCents) || 0), 0);
 
   if (format === 'csv') {
     const headers = [
@@ -1061,7 +1069,8 @@ export async function exportAssetsBook({ format, scopeLabel, rows, clinic, suppl
       'Actividad / Sector', 'Descripción del bien', 'Tipo de bien',
       'Base adquisición', 'IVA soportado', '% Amortización anual', 'Cuota anual',
       'Amortización acumulada', 'Valor neto pendiente', 'Años regularización IVA',
-      'Periodo regularización', 'Estado', 'Fecha de baja', 'Observaciones',
+      'Periodo regularización', 'Prorrata adq. (%)', 'N.º regularizaciones IVA',
+      'Ajuste IVA acumulado (Cas. 43)', 'Estado', 'Fecha de baja', 'Observaciones',
     ];
     const lines = [headers.map(csvCell).join(';')];
     list.forEach((r, i) => {
@@ -1072,6 +1081,8 @@ export async function exportAssetsBook({ format, scopeLabel, rows, clinic, suppl
         csvNum(r.base), csvNum(r.vat), String(r.annualPct ?? 0).replace('.', ','), csvNum(r.annualQuota),
         csvNum(r.accumulated), csvNum(r.netValue), String(r.yearsRE || 0),
         r.yearsRE ? `${r.acqYear}-${r.regEndYear}` : 'No aplica',
+        String(r.initialProrrata ?? 100), String(r.ivaRegCount || 0),
+        csvNum(r.ivaRegTotal || 0),
         r.offDate ? 'Baja' : (r.netValue <= 0 ? 'Amortizado' : 'Activo'),
         r.offDate ? fmtDate(r.offDate) : '', r.notes || '',
       ].map(csvCell).join(';'));
@@ -1094,7 +1105,7 @@ export async function exportAssetsBook({ format, scopeLabel, rows, clinic, suppl
     doc.setFont('helvetica', 'bold').setFontSize(11.5).setTextColor(255, 255, 255);
     doc.text(title, ML, 7.8);
     doc.setFont('helvetica', 'normal').setFontSize(8.2).setTextColor(218, 240, 238);
-    doc.text(`${scopeLabel || 'Registro plurianual'} · ${list.length} bien${list.length === 1 ? '' : 'es'}`, ML, 13.2);
+    doc.text(`${scopeLabel || 'Registro plurianual'} · ${list.length} bien${list.length === 1 ? '' : 'es'}${regList.length ? ` · ${regList.length} regularización${regList.length === 1 ? '' : 'es'} IVA` : ''}`, ML, 13.2);
     doc.setFont('helvetica', 'bold').setFontSize(9.5).setTextColor(255, 255, 255);
     doc.text(tradeName || legalName, PW - MR, 7.8, { align: 'right' });
     doc.setFont('helvetica', 'normal').setFontSize(8).setTextColor(218, 240, 238);
@@ -1108,40 +1119,63 @@ export async function exportAssetsBook({ format, scopeLabel, rows, clinic, suppl
   // Resumen
   doc.setFillColor(245, 249, 249); doc.setDrawColor(208, 224, 222);
   doc.roundedRect(ML, y, W, 12, 1.5, 1.5, 'FD');
-  doc.setFont('helvetica', 'bold').setFontSize(8.3).setTextColor(24, 70, 68);
-  doc.text(`Titular: ${legalName} (${cif})   ·   Base inversión: ${eur(sum('base'))}   ·   Amortización acumulada: ${eur(sum('accumulated'))}   ·   Valor neto pendiente: ${eur(sum('netValue'))}`, ML + 3, y + 7.2);
+  doc.setFont('helvetica', 'bold').setFontSize(8.1).setTextColor(24, 70, 68);
+  doc.text(`Titular: ${legalName} (${cif})  ·  Base: ${eur(sum('base'))}  ·  Amort. acum.: ${eur(sum('accumulated'))}  ·  Valor neto: ${eur(sum('netValue'))}  ·  Reg. IVA acum.: ${signedEur(sum('ivaRegTotal'))}`, ML + 3, y + 7.2);
   y += 17;
 
   const cols = [
-    { label: 'N.º', w: 9, align: 'right' },
-    { label: 'Fecha adq.', w: 20 },
-    { label: 'Factura / Proveedor', w: 42 },
-    { label: 'Actividad', w: 24 },
-    { label: 'Descripción y tipo de bien', w: 50 },
-    { label: 'Base adq.', w: 22, align: 'right' },
-    { label: 'IVA sop.', w: 19, align: 'right' },
-    { label: '% Am.', w: 13, align: 'right' },
-    { label: 'Amort. acum.', w: 22, align: 'right' },
-    { label: 'Valor neto', w: 22, align: 'right' },
+    { label: 'N.º', w: 8, align: 'right' },
+    { label: 'Fecha adq.', w: 19 },
+    { label: 'Factura / Proveedor', w: 38 },
+    { label: 'Actividad', w: 22 },
+    { label: 'Descripción y tipo de bien', w: 46 },
+    { label: 'Base adq.', w: 21, align: 'right' },
+    { label: 'IVA sop.', w: 18, align: 'right' },
+    { label: '% Am.', w: 12, align: 'right' },
+    { label: 'Amort. acum.', w: 21, align: 'right' },
+    { label: 'Valor neto', w: 21, align: 'right' },
     { label: 'Reg. IVA', w: 16 },
-    { label: 'Estado', w: 14 },
+    { label: 'Ajuste IVA', w: 18, align: 'right' },
+    { label: 'Estado', w: 13 },
   ];
 
-  const drawHead = () => {
-    doc.setFillColor(235, 245, 244);
-    doc.rect(ML, y, W, 6.5, 'F');
-    doc.setFont('helvetica', 'bold').setFontSize(7.4).setTextColor(18, 68, 64);
-    let x = ML;
-    for (const c of cols) {
-      const align = c.align || 'left';
-      doc.text(c.label, align === 'right' ? x + c.w - 1.4 : x + 1.4, y + 4.4, { align });
-      x += c.w;
-    }
-    doc.setDrawColor(190, 214, 212).setLineWidth(0.25);
-    doc.line(ML, y + 6.5, ML + W, y + 6.5);
-    y += 6.5;
+  const drawTableBlock = (tCols, body) => {
+    const drawHead = () => {
+      doc.setFillColor(235, 245, 244);
+      doc.rect(ML, y, W, 6.5, 'F');
+      doc.setFont('helvetica', 'bold').setFontSize(7.2).setTextColor(18, 68, 64);
+      let x = ML;
+      for (const c of tCols) {
+        const align = c.align || 'left';
+        doc.text(c.label, align === 'right' ? x + c.w - 1.4 : x + 1.4, y + 4.4, { align });
+        x += c.w;
+      }
+      doc.setDrawColor(190, 214, 212).setLineWidth(0.25);
+      doc.line(ML, y + 6.5, ML + W, y + 6.5);
+      y += 6.5;
+    };
+    if (y + 14 > MAX_Y) { doc.addPage(); drawHeader(); }
+    drawHead();
+    body.forEach((row, idx) => {
+      doc.setFont('helvetica', row._total ? 'bold' : 'normal').setFontSize(7.1);
+      const wrapped = tCols.map((c, ci) => doc.splitTextToSize(String(row.cells[ci] ?? ''), Math.max(6, c.w - 2.6)));
+      const rowH = Math.max(1, ...wrapped.map(w => w.length)) * 3.4 + 3;
+      if (y + rowH > MAX_Y) { doc.addPage(); drawHeader(); drawHead(); doc.setFont('helvetica', row._total ? 'bold' : 'normal').setFontSize(7.1); }
+      if (row._total) { doc.setFillColor(232, 244, 243); doc.rect(ML, y, W, rowH, 'F'); }
+      else if (idx % 2 === 1) { doc.setFillColor(248, 251, 251); doc.rect(ML, y, W, rowH, 'F'); }
+      doc.setTextColor(row._total ? 18 : 33, row._total ? 68 : 53, row._total ? 64 : 59);
+      let x = ML;
+      tCols.forEach((c, ci) => {
+        const align = c.align || 'left';
+        const tx = align === 'right' ? x + c.w - 1.4 : x + 1.4;
+        wrapped[ci].forEach((part, li) => doc.text(part, tx, y + 1.5 + 3.4 * (li + 0.78), { align }));
+        x += c.w;
+      });
+      doc.setDrawColor(220, 229, 229).setLineWidth(0.18);
+      doc.line(ML, y + rowH, ML + W, y + rowH);
+      y += rowH;
+    });
   };
-  drawHead();
 
   if (!list.length) {
     doc.setFont('helvetica', 'italic').setFontSize(8.5).setTextColor(95, 108, 118);
@@ -1163,36 +1197,59 @@ export async function exportAssetsBook({ format, scopeLabel, rows, clinic, suppl
             `${r.annualPct || 0} %`,
             eur(r.accumulated),
             eur(r.netValue),
-            r.yearsRE ? `${r.acqYear}–${r.regEndYear}` : 'No aplica',
+            r.yearsRE ? `${r.acqYear}-${r.regEndYear}` : 'No aplica',
+            r.ivaRegCount ? signedEur(r.ivaRegTotal || 0) : '—',
             r.offDate ? 'Baja' : (r.netValue <= 0 ? 'Amort.' : 'Activo'),
           ],
         };
       }),
       {
         _total: true,
-        cells: ['TOT', '', `${list.length} bien${list.length === 1 ? '' : 'es'}`, '', '', eur(sum('base')), eur(sum('vat')), '', eur(sum('accumulated')), eur(sum('netValue')), '', ''],
+        cells: ['TOT', '', `${list.length} bien${list.length === 1 ? '' : 'es'}`, '', '', eur(sum('base')), eur(sum('vat')), '', eur(sum('accumulated')), eur(sum('netValue')), '', regList.length ? signedEur(sum('ivaRegTotal')) : '—', ''],
       },
     ];
+    drawTableBlock(cols, body);
+  }
 
-    body.forEach((row, idx) => {
-      doc.setFont('helvetica', row._total ? 'bold' : 'normal').setFontSize(7.2);
-      const wrapped = cols.map((c, ci) => doc.splitTextToSize(String(row.cells[ci] ?? ''), Math.max(6, c.w - 2.8)));
-      const rowH = Math.max(1, ...wrapped.map(w => w.length)) * 3.4 + 3;
-      if (y + rowH > MAX_Y) { doc.addPage(); drawHeader(); drawHead(); doc.setFont('helvetica', row._total ? 'bold' : 'normal').setFontSize(7.2); }
-      if (row._total) { doc.setFillColor(232, 244, 243); doc.rect(ML, y, W, rowH, 'F'); }
-      else if (idx % 2 === 1) { doc.setFillColor(248, 251, 251); doc.rect(ML, y, W, rowH, 'F'); }
-      doc.setTextColor(row._total ? 18 : 33, row._total ? 68 : 53, row._total ? 64 : 59);
-      let x = ML;
-      cols.forEach((c, ci) => {
-        const align = c.align || 'left';
-        const tx = align === 'right' ? x + c.w - 1.4 : x + 1.4;
-        wrapped[ci].forEach((part, li) => doc.text(part, tx, y + 1.5 + 3.4 * (li + 0.78), { align }));
-        x += c.w;
-      });
-      doc.setDrawColor(220, 229, 229).setLineWidth(0.18);
-      doc.line(ML, y + rowH, ML + W, y + rowH);
-      y += rowH;
-    });
+  // Anexo de Regularizaciones de IVA practicadas (si existen)
+  if (regList.length) {
+    y += 7;
+    if (y + 20 > MAX_Y) { doc.addPage(); drawHeader(); }
+    doc.setFont('helvetica', 'bold').setFontSize(9.5).setTextColor(24, 103, 99);
+    doc.text(`Anexo: Regularizaciones de IVA practicadas (Casilla 43 · Mod. 303) — ${regList.length} registro${regList.length === 1 ? '' : 's'}`, ML, y);
+    y += 4;
+    const regCols = [
+      { label: 'Ejercicio', w: 18 },
+      { label: 'Fecha', w: 22 },
+      { label: 'Asiento', w: 30 },
+      { label: 'Bien de inversión', w: 62 },
+      { label: 'Tipo', w: 34 },
+      { label: 'Prorrata adq. -> ejer.', w: 32, align: 'right' },
+      { label: 'Origen y motivo', w: 51 },
+      { label: 'Ajuste IVA', w: 24, align: 'right' },
+    ];
+    const kindLbl = k => k === 'disposal' ? 'Art. 110 (Baja/Transm.)' : (k === 'manual' ? 'Ajuste manual' : 'Art. 107 (Anual)');
+    const orgLbl = o => o === 'manual' ? 'Manual' : (o === 'adjusted' ? 'Ajustada' : 'Automática');
+    const regBody = [
+      ...regList.map(r => ({
+        _total: false,
+        cells: [
+          String(r.year),
+          fmtDate(r.date),
+          r.number || '—',
+          r.assetDesc || '—',
+          kindLbl(r.kind),
+          `${r.initialProrrata ?? 100} % -> ${r.yearProrrata ?? 100} %`,
+          [orgLbl(r.origin), r.note].filter(Boolean).join(' · '),
+          signedEur(r.adjustmentCents),
+        ],
+      })),
+      {
+        _total: true,
+        cells: ['TOT', '', `${regList.length} reg.`, '', '', '', 'Total Casilla 43 acumulado', signedEur(regTotal)],
+      },
+    ];
+    drawTableBlock(regCols, regBody);
   }
 
   const totalPages = doc.getNumberOfPages();

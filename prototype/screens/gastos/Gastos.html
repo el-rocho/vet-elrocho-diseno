@@ -122,9 +122,9 @@
 .exp .warn-box{border:1px solid #f59e0b;background:#fffbeb;color:#92400e;border-radius:8px;padding:9px 12px;font-size:12.5px}
 .exp .link-inline{color:#004F88;font-size:12px;font-weight:600;background:none;border:0;padding:0;text-decoration:none}
 .exp .link-inline:hover{text-decoration:underline}
-#m347Dialog,#amortDialog{width:min(96vw,1060px)}
+#m347Dialog,#amortDialog,#ivaRegDialog{width:min(96vw,1080px)}
 #assetAmortDialog{width:min(96vw,960px)}
-#amortFormDialog{width:min(94vw,660px)}
+#amortFormDialog,#ivaRegFormDialog{width:min(94vw,680px)}
 #recDialog{width:min(94vw,720px)}
 </style>
 <div class="min-h-screen flex">      <aside id="app-sidebar" class="w-56 shrink-0 h-screen sticky top-0 bg-light-surface-container-lowest border-r border-light-outline-variant flex flex-col justify-between transition-colors duration-state-change relative">
@@ -510,8 +510,8 @@
         <button type="button" class="btn text-light-primary" id="assetsBookBtn" title="Descargar Libro registro de Bienes de Inversión en PDF o CSV"><span class="material-symbols-outlined">menu_book</span>Libro de Bienes de Inversión</button>
         <button type="button" class="btn text-light-primary" id="newManualAmortBtn" title="Registrar una amortización manual vinculada a un bien existente"><span class="material-symbols-outlined">edit_calendar</span>Nueva amortización manual</button>
         <button type="button" class="btn primary" id="openAmortBtn"><span class="material-symbols-outlined">auto_mode</span>Generar amortizaciones trimestrales</button>
-        <button type="button" class="btn text-light-primary" id="newManualIvaRegBtn" hidden disabled title="Disponible en una próxima revisión"><span class="material-symbols-outlined">edit_calendar</span>Nueva regularización manual</button>
-        <button type="button" class="btn primary" id="openIvaRegBtn" hidden disabled title="Disponible en una próxima revisión"><span class="material-symbols-outlined">auto_mode</span>Calcular regularización anual</button>
+        <button type="button" class="btn text-light-primary" id="newManualIvaRegBtn" hidden title="Registrar una regularización de IVA manual vinculada a un bien existente"><span class="material-symbols-outlined">edit_calendar</span>Nueva regularización manual</button>
+        <button type="button" class="btn primary" id="openIvaRegBtn" hidden title="Calcular automáticamente las regularizaciones anuales de IVA (Art. 107 y 110 LIVA)"><span class="material-symbols-outlined">auto_mode</span>Calcular regularización anual</button>
       </div>
     </div>
 
@@ -543,23 +543,17 @@
       <div id="amortListSummary" class="bar strip"></div>
     </div>
 
-    <!-- Subvista 3: Regularizaciones de IVA (diseño preparado para próxima revisión) -->
+    <!-- Subvista 3: Regularizaciones anuales de IVA (Art. 107 y 110 LIVA · Casilla 43 Mod. 303) -->
     <div id="asub-panel-ivareg" role="tabpanel" aria-labelledby="asub-ivareg" hidden>
-      <div class="bar px-4 py-2.5 border-b border-light-outline-variant bg-[#fbfdfe]">
-        <div class="flex flex-wrap items-center gap-2">
-          <h3 class="font-headline text-title-sm text-light-on-surface">Regularizaciones anuales de IVA en bienes de inversión</h3>
-          <span class="pill pill-blue">Próxima revisión</span>
-          <small class="w-full">Control anual de diferencias de prorrata (&gt; 10 puntos) y entregas durante el periodo de regularización (4 años general · 9 años edificaciones).</small>
-        </div>
-      </div>
-      <div class="filters" style="grid-template-columns:125px minmax(200px,1.4fr) 180px auto;align-items:end">
+      <div class="filters" style="grid-template-columns:150px minmax(200px,1.4fr) 170px 145px auto;align-items:end">
         <label>Ejercicio<select id="ivaRegYear"></select></label>
         <label>Bien de inversión<select id="ivaRegAsset"></select></label>
-        <label>Estado<select id="ivaRegState"><option value="all">Todos en vigilancia</option><option value="active">Vigente en el ejercicio</option><option value="ended">Periodo finalizado</option></select></label>
-        <div class="text-xs text-light-on-surface-variant pb-2" id="ivaRegProrrataInfo"></div>
+        <label>Tipo<select id="ivaRegKindFilter"><option value="">Todos los tipos</option><option value="annual">Anual (Art. 107)</option><option value="disposal">Baja / Transmisión (Art. 110)</option><option value="manual">Ajuste manual</option></select></label>
+        <label>Origen<select id="ivaRegOriginFilter"><option value="">Todos</option><option value="auto">Automática</option><option value="adjusted">Ajustada</option><option value="manual">Manual</option></select></label>
+        <button type="button" id="clearIvaRegFilters" class="text-light-primary h-9 px-2 whitespace-nowrap">Limpiar filtros</button>
       </div>
       <div class="table-wrap" tabindex="0" role="region" aria-label="Regularizaciones de IVA de bienes de inversión">
-        <table><thead><tr><th>Ejercicio</th><th>Bien de inversión</th><th>Adquisición / IVA sop.</th><th>Periodo legal</th><th class="num">Prorrata ref. / actual</th><th class="num">Ajuste IVA</th><th>Estado</th><th class="num">Acciones</th></tr></thead><tbody id="ivaRegRows"></tbody></table>
+        <table><thead><tr><th>Ejercicio / Fecha</th><th>Asiento</th><th>Bien de inversión</th><th>Tipo</th><th class="num">Prorrata adq. → ejer.</th><th>Origen y motivo</th><th class="num">Ajuste IVA (Cas. 43)</th><th class="num">Acciones</th></tr></thead><tbody id="ivaRegRows"></tbody></table>
       </div>
       <div id="ivaRegSummary" class="bar strip"></div>
     </div>
@@ -656,8 +650,9 @@
       <fieldset id="assetFields" hidden disabled class="bg-light-surface-container-low grid grid-cols-2 md:grid-cols-6 gap-3">
         <label class="col-span-2">Descripción del bien<input id="assetDesc" maxlength="160" required pattern=".*\S.*"></label>
         <label>% Amortización<input id="amort" type="number" min="0" max="100" step="0.01" required></label>
-        <label>Años regularización<input id="yearsRE" type="number" min="0" max="999" required></label>
-        <label class="col-span-2">Tipo de bien<select id="assetType" required></select></label>
+        <label>Años reg. IVA<input id="yearsRE" type="number" min="0" max="999" required></label>
+        <label>% Prorrata adq.<input id="initialProrrata" type="number" min="0" max="100" step="1" placeholder="100"></label>
+        <label>Tipo de bien<select id="assetType" required></select></label>
         <div class="col-span-2 md:col-span-3 flex items-end gap-3"><label class="flex items-center h-9 shrink-0"><input id="off" type="checkbox" class="text-light-primary">Baja</label><label>Fecha de baja<input type="date" id="offDate" disabled required></label></div>
         <label class="col-span-2 md:col-span-3">Observaciones<input id="notes" maxlength="500"></label>
       </fieldset>
@@ -693,27 +688,133 @@
   </div>
 </dialog>
 
-<!-- ================= MODAL: CUADRO DE AMORTIZACIONES DE UN BIEN ================= -->
+<!-- ================= MODAL: CUADRO DEL BIEN (AMORTIZACIONES + REGULARIZACIONES IVA) ================= -->
 <dialog id="assetAmortDialog" closedby="any" aria-labelledby="assetAmortTitle">
   <div class="bar mb-3">
     <div class="min-w-0">
-      <h2 id="assetAmortTitle" class="font-headline text-title-md">Cuadro de amortizaciones</h2>
+      <h2 id="assetAmortTitle" class="font-headline text-title-md">Seguimiento del bien de inversión</h2>
       <small id="assetAmortMeta"></small>
     </div>
     <button type="button" class="btn" data-close aria-label="Cerrar"><span class="material-symbols-outlined">close</span></button>
   </div>
-  <div id="assetAmortSummary" class="grid sm:grid-cols-4 gap-3 mb-4"></div>
-  <div class="table-wrap border border-light-outline-variant rounded-lg mb-4" style="max-height:44dvh">
+  <div id="assetAmortSummary" class="grid sm:grid-cols-4 gap-3 mb-3"></div>
+  <div class="mb-3">
+    <div role="tablist" aria-label="Seguimiento del bien" class="seg-bar">
+      <button type="button" role="tab" id="amTab-amorts" data-amtab="amorts" aria-selected="true" aria-controls="amPanel-amorts" class="seg-btn">
+        <span class="material-symbols-outlined">trending_down</span><span>Amortizaciones</span><span id="amCount-amorts" class="seg-count">0</span>
+      </button>
+      <button type="button" role="tab" id="amTab-ivareg" data-amtab="ivareg" aria-selected="false" aria-controls="amPanel-ivareg" class="seg-btn">
+        <span class="material-symbols-outlined">balance</span><span>Regularizaciones IVA</span><span id="amCount-ivareg" class="seg-count">0</span>
+      </button>
+    </div>
+  </div>
+  <div id="amPanel-amorts" role="tabpanel" aria-labelledby="amTab-amorts" class="table-wrap border border-light-outline-variant rounded-lg mb-4" style="max-height:42dvh">
     <table><thead><tr><th>Periodo</th><th>Fecha</th><th>N.º asiento</th><th>Origen y motivo</th><th class="num">Importe</th><th class="num">Acciones</th></tr></thead><tbody id="assetAmortRows"></tbody></table>
+  </div>
+  <div id="amPanel-ivareg" role="tabpanel" aria-labelledby="amTab-ivareg" hidden class="table-wrap border border-light-outline-variant rounded-lg mb-4" style="max-height:42dvh">
+    <table><thead><tr><th>Ejercicio</th><th>Fecha</th><th>N.º asiento</th><th>Tipo</th><th class="num">Prorrata</th><th>Origen y motivo</th><th class="num">Ajuste IVA</th><th class="num">Acciones</th></tr></thead><tbody id="assetIvaRegRows"></tbody></table>
   </div>
   <div class="bar">
     <small id="assetAmortFootInfo"></small>
     <div class="actions">
       <button type="button" class="btn" id="assetAmortEditAssetBtn"><span class="material-symbols-outlined">edit</span>Editar ficha del bien</button>
       <button type="button" class="btn primary" id="assetAmortAddBtn"><span class="material-symbols-outlined">add</span>Añadir amortización manual</button>
+      <button type="button" class="btn primary" id="assetIvaRegAddBtn" hidden><span class="material-symbols-outlined">add</span>Añadir regularización manual</button>
       <button type="button" class="btn" data-close>Cerrar</button>
     </div>
   </div>
+</dialog>
+
+<!-- ================= MODAL: CALCULAR REGULARIZACIÓN ANUAL DE IVA (ART. 107 / 110 LIVA) ================= -->
+<dialog id="ivaRegDialog" aria-labelledby="ivaRegTitle">
+  <div class="bar mb-3">
+    <div>
+      <h2 id="ivaRegTitle" class="font-headline text-title-md">Calcular regularización anual de IVA (Casilla 43 · Mod. 303)</h2>
+      <small>Aplica la regla de los 10 puntos (Art. 107 LIVA) y la regularización única por baja o transmisión anticipada (Art. 110 LIVA) para revisar antes de registrar.</small>
+    </div>
+    <button type="button" class="btn" data-close aria-label="Cerrar"><span class="material-symbols-outlined">close</span></button>
+  </div>
+  <div class="grid sm:grid-cols-3 gap-3 mb-4 items-end">
+    <label>Ejercicio fiscal (4.º trim.)<select id="irYear"></select></label>
+    <label>Prorrata definitiva del ejercicio (%)<input id="irDefProrrata" type="number" min="0" max="100" step="1" required></label>
+    <div id="irSummaryBadge" class="text-xs text-light-on-surface-variant pb-2"></div>
+  </div>
+  <div class="table-wrap border border-light-outline-variant rounded-lg mb-4" style="max-height:46dvh">
+    <table><thead><tr><th style="width:32px"></th><th>Bien de inversión</th><th>Periodo / IVA sop.</th><th class="num">Prorrata adq. → ejer.</th><th>Situación (Art. 107 / 110)</th><th class="num" style="width:170px">Ajuste IVA / Revisión</th></tr></thead><tbody id="irPreviewRows"></tbody></table>
+  </div>
+  <div class="bar">
+    <small id="irTotalHint"></small>
+    <div class="actions"><button type="button" class="btn" data-close>Cancelar</button><button type="button" class="btn primary" id="confirmIvaRegBtn">Registrar regularizaciones</button></div>
+  </div>
+</dialog>
+
+<!-- ================= MODAL: NUEVA / EDITAR REGULARIZACIÓN DE IVA ================= -->
+<dialog id="ivaRegFormDialog" aria-labelledby="ivaRegFormTitle">
+  <form id="ivaRegForm" novalidate>
+    <div class="bar mb-4">
+      <div class="flex flex-wrap items-center gap-2">
+        <h2 id="ivaRegFormTitle" class="font-headline text-title-md">Nueva regularización manual de IVA</h2>
+        <span id="ivaRegFormOriginBadge" class="pill pill-purple" hidden>Manual</span>
+      </div>
+      <button type="button" class="btn" data-close aria-label="Cerrar"><span class="material-symbols-outlined">close</span></button>
+    </div>
+
+    <div class="space-y-3">
+      <div>
+        <div class="bar mb-1">
+          <label for="irfAsset" class="m-0">Bien de inversión</label>
+          <button type="button" id="irfRegisterAssetLink" class="link-inline">¿Falta el bien? Registrar nuevo bien</button>
+        </div>
+        <select id="irfAsset" required style="margin-top:0"></select>
+        <div id="irfAssetInfo" class="mt-2 p-3 rounded-lg bg-light-surface-container-low border border-light-outline-variant text-xs"></div>
+      </div>
+
+      <div class="grid sm:grid-cols-3 gap-3">
+        <label class="m-0">Tipo de regularización<select id="irfKind" required><option value="annual">Anual por prorrata (Art. 107)</option><option value="disposal">Transmisión / baja anticipada (Art. 110)</option><option value="manual">Ajuste manual / asesoría</option></select></label>
+        <label class="m-0">Ejercicio fiscal<input id="irfYear" type="number" min="2000" max="2099" required></label>
+        <label class="m-0">Fecha del ajuste<input id="irfDate" type="date" min="2000-01-01" max="2099-12-31" required></label>
+      </div>
+
+      <div class="grid sm:grid-cols-2 gap-3">
+        <label class="m-0">% Prorrata adquisición<input id="irfInitProrrata" type="number" min="0" max="100" step="1" required></label>
+        <label class="m-0"><span id="irfYearProrrataLabel">% Prorrata definitiva del ejercicio</span><input id="irfYearProrrata" type="number" min="0" max="100" step="1" required></label>
+      </div>
+      <div id="irfDisposalQuick" hidden class="flex flex-wrap items-center gap-2 text-xs">
+        <span class="text-light-on-surface-variant font-medium">Art. 110 (años restantes: <b id="irfRemYears">0</b>):</span>
+        <button type="button" class="chip-btn" data-disp-pct="0">Entrega exenta / baja sin IVA (0 %)</button>
+        <button type="button" class="chip-btn" data-disp-pct="100">Entrega sujeta y no exenta (100 %)</button>
+      </div>
+
+      <div>
+        <label for="irfAmount" class="m-0">Ajuste IVA Casilla 43 (€) <span class="font-normal">(+ mayor deducción · − menor deducción / a ingresar)</span></label>
+        <input id="irfAmount" type="number" step="0.01" required style="font-weight:600">
+        <div id="irfQuickBtns" class="flex flex-wrap items-center gap-2 mt-2"></div>
+      </div>
+
+      <div>
+        <label for="irfNote" class="m-0">Motivo / observación <span class="font-normal">(opcional)</span></label>
+        <input id="irfNote" list="ivaRegReasons" maxlength="180" placeholder="Ej. Variación prorrata > 10 ptos., entrega exenta Art. 110, ajuste asesoría…">
+        <datalist id="ivaRegReasons">
+          <option value="Variación de prorrata definitiva superior a 10 puntos (Art. 107 LIVA)"></option>
+          <option value="Transmisión exenta / baja durante periodo de regularización (Art. 110 LIVA)"></option>
+          <option value="Transmisión sujeta y no exenta durante periodo de regularización (Art. 110 LIVA)"></option>
+          <option value="Ajuste por paso a sectores diferenciados de IVA"></option>
+          <option value="Ajuste por criterio de asesoría fiscal"></option>
+        </datalist>
+      </div>
+
+      <div id="irfWarnings" class="warn-box space-y-1" hidden aria-live="polite"></div>
+      <div id="irfErr" role="alert" class="text-red-700 text-sm"></div>
+    </div>
+
+    <div class="bar mt-5 pt-3 border-t border-light-outline-variant">
+      <div><button type="button" id="irfDeleteBtn" class="btn text-status-cancelled-fg" hidden><span class="material-symbols-outlined">delete</span>Eliminar regularización</button></div>
+      <div class="actions">
+        <button type="button" class="btn" data-close>Cancelar</button>
+        <button type="submit" class="btn primary" id="irfSubmitBtn">Registrar regularización</button>
+      </div>
+    </div>
+  </form>
 </dialog>
 
 <!-- ================= MODAL: NUEVA / EDITAR AMORTIZACIÓN ================= -->
@@ -5921,7 +6022,7 @@ const exportAnnualExpensesBook = async function exportAnnualExpensesBook({ forma
 
   saveBlob(doc.output('blob'), `Libro_Gastos_Anual_${year}.pdf`);
 };
-const exportAssetsBook = async function exportAssetsBook({ format, scopeLabel, rows, clinic, suppliers }) {
+const exportAssetsBook = async function exportAssetsBook({ format, scopeLabel, rows, ivaRegularizations = [], clinic, suppliers }) {
   function load(key, path) {
     if (window[key]) return Promise.resolve();
     return new Promise((resolve, reject) => {
@@ -5940,6 +6041,12 @@ const exportAssetsBook = async function exportAssetsBook({ format, scopeLabel, r
     return m ? `${m[3]}/${m[2]}/${m[1]}` : String(d);
   };
   const eur = centsVal => ((Number(centsVal) || 0) / 100).toLocaleString('es-ES', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €';
+  const signedEur = centsVal => {
+    const n = Number(centsVal) || 0;
+    if (n > 0) return '+' + eur(n);
+    if (n < 0) return '-' + eur(Math.abs(n));
+    return eur(0);
+  };
   const csvNum = centsVal => ((Math.round(Number(centsVal) || 0)) / 100).toFixed(2).replace('.', ',');
   const csvCell = v => {
     const s = String(v ?? '');
@@ -5969,6 +6076,8 @@ const exportAssetsBook = async function exportAssetsBook({ format, scopeLabel, r
 
   const list = [...(rows || [])].sort((a, b) => String(a.date || '').localeCompare(String(b.date || '')));
   const sum = k => list.reduce((s, r) => s + (Number(r[k]) || 0), 0);
+  const regList = [...(ivaRegularizations || [])].sort((a, b) => (a.year - b.year) || String(a.date || '').localeCompare(String(b.date || '')));
+  const regTotal = regList.reduce((s, r) => s + (Number(r.adjustmentCents) || 0), 0);
 
   if (format === 'csv') {
     const headers = [
@@ -5976,7 +6085,8 @@ const exportAssetsBook = async function exportAssetsBook({ format, scopeLabel, r
       'Actividad / Sector', 'Descripción del bien', 'Tipo de bien',
       'Base adquisición', 'IVA soportado', '% Amortización anual', 'Cuota anual',
       'Amortización acumulada', 'Valor neto pendiente', 'Años regularización IVA',
-      'Periodo regularización', 'Estado', 'Fecha de baja', 'Observaciones',
+      'Periodo regularización', 'Prorrata adq. (%)', 'N.º regularizaciones IVA',
+      'Ajuste IVA acumulado (Cas. 43)', 'Estado', 'Fecha de baja', 'Observaciones',
     ];
     const lines = [headers.map(csvCell).join(';')];
     list.forEach((r, i) => {
@@ -5987,6 +6097,8 @@ const exportAssetsBook = async function exportAssetsBook({ format, scopeLabel, r
         csvNum(r.base), csvNum(r.vat), String(r.annualPct ?? 0).replace('.', ','), csvNum(r.annualQuota),
         csvNum(r.accumulated), csvNum(r.netValue), String(r.yearsRE || 0),
         r.yearsRE ? `${r.acqYear}-${r.regEndYear}` : 'No aplica',
+        String(r.initialProrrata ?? 100), String(r.ivaRegCount || 0),
+        csvNum(r.ivaRegTotal || 0),
         r.offDate ? 'Baja' : (r.netValue <= 0 ? 'Amortizado' : 'Activo'),
         r.offDate ? fmtDate(r.offDate) : '', r.notes || '',
       ].map(csvCell).join(';'));
@@ -6009,7 +6121,7 @@ const exportAssetsBook = async function exportAssetsBook({ format, scopeLabel, r
     doc.setFont('helvetica', 'bold').setFontSize(11.5).setTextColor(255, 255, 255);
     doc.text(title, ML, 7.8);
     doc.setFont('helvetica', 'normal').setFontSize(8.2).setTextColor(218, 240, 238);
-    doc.text(`${scopeLabel || 'Registro plurianual'} · ${list.length} bien${list.length === 1 ? '' : 'es'}`, ML, 13.2);
+    doc.text(`${scopeLabel || 'Registro plurianual'} · ${list.length} bien${list.length === 1 ? '' : 'es'}${regList.length ? ` · ${regList.length} regularización${regList.length === 1 ? '' : 'es'} IVA` : ''}`, ML, 13.2);
     doc.setFont('helvetica', 'bold').setFontSize(9.5).setTextColor(255, 255, 255);
     doc.text(tradeName || legalName, PW - MR, 7.8, { align: 'right' });
     doc.setFont('helvetica', 'normal').setFontSize(8).setTextColor(218, 240, 238);
@@ -6023,40 +6135,63 @@ const exportAssetsBook = async function exportAssetsBook({ format, scopeLabel, r
   // Resumen
   doc.setFillColor(245, 249, 249); doc.setDrawColor(208, 224, 222);
   doc.roundedRect(ML, y, W, 12, 1.5, 1.5, 'FD');
-  doc.setFont('helvetica', 'bold').setFontSize(8.3).setTextColor(24, 70, 68);
-  doc.text(`Titular: ${legalName} (${cif})   ·   Base inversión: ${eur(sum('base'))}   ·   Amortización acumulada: ${eur(sum('accumulated'))}   ·   Valor neto pendiente: ${eur(sum('netValue'))}`, ML + 3, y + 7.2);
+  doc.setFont('helvetica', 'bold').setFontSize(8.1).setTextColor(24, 70, 68);
+  doc.text(`Titular: ${legalName} (${cif})  ·  Base: ${eur(sum('base'))}  ·  Amort. acum.: ${eur(sum('accumulated'))}  ·  Valor neto: ${eur(sum('netValue'))}  ·  Reg. IVA acum.: ${signedEur(sum('ivaRegTotal'))}`, ML + 3, y + 7.2);
   y += 17;
 
   const cols = [
-    { label: 'N.º', w: 9, align: 'right' },
-    { label: 'Fecha adq.', w: 20 },
-    { label: 'Factura / Proveedor', w: 42 },
-    { label: 'Actividad', w: 24 },
-    { label: 'Descripción y tipo de bien', w: 50 },
-    { label: 'Base adq.', w: 22, align: 'right' },
-    { label: 'IVA sop.', w: 19, align: 'right' },
-    { label: '% Am.', w: 13, align: 'right' },
-    { label: 'Amort. acum.', w: 22, align: 'right' },
-    { label: 'Valor neto', w: 22, align: 'right' },
+    { label: 'N.º', w: 8, align: 'right' },
+    { label: 'Fecha adq.', w: 19 },
+    { label: 'Factura / Proveedor', w: 38 },
+    { label: 'Actividad', w: 22 },
+    { label: 'Descripción y tipo de bien', w: 46 },
+    { label: 'Base adq.', w: 21, align: 'right' },
+    { label: 'IVA sop.', w: 18, align: 'right' },
+    { label: '% Am.', w: 12, align: 'right' },
+    { label: 'Amort. acum.', w: 21, align: 'right' },
+    { label: 'Valor neto', w: 21, align: 'right' },
     { label: 'Reg. IVA', w: 16 },
-    { label: 'Estado', w: 14 },
+    { label: 'Ajuste IVA', w: 18, align: 'right' },
+    { label: 'Estado', w: 13 },
   ];
 
-  const drawHead = () => {
-    doc.setFillColor(235, 245, 244);
-    doc.rect(ML, y, W, 6.5, 'F');
-    doc.setFont('helvetica', 'bold').setFontSize(7.4).setTextColor(18, 68, 64);
-    let x = ML;
-    for (const c of cols) {
-      const align = c.align || 'left';
-      doc.text(c.label, align === 'right' ? x + c.w - 1.4 : x + 1.4, y + 4.4, { align });
-      x += c.w;
-    }
-    doc.setDrawColor(190, 214, 212).setLineWidth(0.25);
-    doc.line(ML, y + 6.5, ML + W, y + 6.5);
-    y += 6.5;
+  const drawTableBlock = (tCols, body) => {
+    const drawHead = () => {
+      doc.setFillColor(235, 245, 244);
+      doc.rect(ML, y, W, 6.5, 'F');
+      doc.setFont('helvetica', 'bold').setFontSize(7.2).setTextColor(18, 68, 64);
+      let x = ML;
+      for (const c of tCols) {
+        const align = c.align || 'left';
+        doc.text(c.label, align === 'right' ? x + c.w - 1.4 : x + 1.4, y + 4.4, { align });
+        x += c.w;
+      }
+      doc.setDrawColor(190, 214, 212).setLineWidth(0.25);
+      doc.line(ML, y + 6.5, ML + W, y + 6.5);
+      y += 6.5;
+    };
+    if (y + 14 > MAX_Y) { doc.addPage(); drawHeader(); }
+    drawHead();
+    body.forEach((row, idx) => {
+      doc.setFont('helvetica', row._total ? 'bold' : 'normal').setFontSize(7.1);
+      const wrapped = tCols.map((c, ci) => doc.splitTextToSize(String(row.cells[ci] ?? ''), Math.max(6, c.w - 2.6)));
+      const rowH = Math.max(1, ...wrapped.map(w => w.length)) * 3.4 + 3;
+      if (y + rowH > MAX_Y) { doc.addPage(); drawHeader(); drawHead(); doc.setFont('helvetica', row._total ? 'bold' : 'normal').setFontSize(7.1); }
+      if (row._total) { doc.setFillColor(232, 244, 243); doc.rect(ML, y, W, rowH, 'F'); }
+      else if (idx % 2 === 1) { doc.setFillColor(248, 251, 251); doc.rect(ML, y, W, rowH, 'F'); }
+      doc.setTextColor(row._total ? 18 : 33, row._total ? 68 : 53, row._total ? 64 : 59);
+      let x = ML;
+      tCols.forEach((c, ci) => {
+        const align = c.align || 'left';
+        const tx = align === 'right' ? x + c.w - 1.4 : x + 1.4;
+        wrapped[ci].forEach((part, li) => doc.text(part, tx, y + 1.5 + 3.4 * (li + 0.78), { align }));
+        x += c.w;
+      });
+      doc.setDrawColor(220, 229, 229).setLineWidth(0.18);
+      doc.line(ML, y + rowH, ML + W, y + rowH);
+      y += rowH;
+    });
   };
-  drawHead();
 
   if (!list.length) {
     doc.setFont('helvetica', 'italic').setFontSize(8.5).setTextColor(95, 108, 118);
@@ -6078,36 +6213,59 @@ const exportAssetsBook = async function exportAssetsBook({ format, scopeLabel, r
             `${r.annualPct || 0} %`,
             eur(r.accumulated),
             eur(r.netValue),
-            r.yearsRE ? `${r.acqYear}–${r.regEndYear}` : 'No aplica',
+            r.yearsRE ? `${r.acqYear}-${r.regEndYear}` : 'No aplica',
+            r.ivaRegCount ? signedEur(r.ivaRegTotal || 0) : '—',
             r.offDate ? 'Baja' : (r.netValue <= 0 ? 'Amort.' : 'Activo'),
           ],
         };
       }),
       {
         _total: true,
-        cells: ['TOT', '', `${list.length} bien${list.length === 1 ? '' : 'es'}`, '', '', eur(sum('base')), eur(sum('vat')), '', eur(sum('accumulated')), eur(sum('netValue')), '', ''],
+        cells: ['TOT', '', `${list.length} bien${list.length === 1 ? '' : 'es'}`, '', '', eur(sum('base')), eur(sum('vat')), '', eur(sum('accumulated')), eur(sum('netValue')), '', regList.length ? signedEur(sum('ivaRegTotal')) : '—', ''],
       },
     ];
+    drawTableBlock(cols, body);
+  }
 
-    body.forEach((row, idx) => {
-      doc.setFont('helvetica', row._total ? 'bold' : 'normal').setFontSize(7.2);
-      const wrapped = cols.map((c, ci) => doc.splitTextToSize(String(row.cells[ci] ?? ''), Math.max(6, c.w - 2.8)));
-      const rowH = Math.max(1, ...wrapped.map(w => w.length)) * 3.4 + 3;
-      if (y + rowH > MAX_Y) { doc.addPage(); drawHeader(); drawHead(); doc.setFont('helvetica', row._total ? 'bold' : 'normal').setFontSize(7.2); }
-      if (row._total) { doc.setFillColor(232, 244, 243); doc.rect(ML, y, W, rowH, 'F'); }
-      else if (idx % 2 === 1) { doc.setFillColor(248, 251, 251); doc.rect(ML, y, W, rowH, 'F'); }
-      doc.setTextColor(row._total ? 18 : 33, row._total ? 68 : 53, row._total ? 64 : 59);
-      let x = ML;
-      cols.forEach((c, ci) => {
-        const align = c.align || 'left';
-        const tx = align === 'right' ? x + c.w - 1.4 : x + 1.4;
-        wrapped[ci].forEach((part, li) => doc.text(part, tx, y + 1.5 + 3.4 * (li + 0.78), { align }));
-        x += c.w;
-      });
-      doc.setDrawColor(220, 229, 229).setLineWidth(0.18);
-      doc.line(ML, y + rowH, ML + W, y + rowH);
-      y += rowH;
-    });
+  // Anexo de Regularizaciones de IVA practicadas (si existen)
+  if (regList.length) {
+    y += 7;
+    if (y + 20 > MAX_Y) { doc.addPage(); drawHeader(); }
+    doc.setFont('helvetica', 'bold').setFontSize(9.5).setTextColor(24, 103, 99);
+    doc.text(`Anexo: Regularizaciones de IVA practicadas (Casilla 43 · Mod. 303) — ${regList.length} registro${regList.length === 1 ? '' : 's'}`, ML, y);
+    y += 4;
+    const regCols = [
+      { label: 'Ejercicio', w: 18 },
+      { label: 'Fecha', w: 22 },
+      { label: 'Asiento', w: 30 },
+      { label: 'Bien de inversión', w: 62 },
+      { label: 'Tipo', w: 34 },
+      { label: 'Prorrata adq. -> ejer.', w: 32, align: 'right' },
+      { label: 'Origen y motivo', w: 51 },
+      { label: 'Ajuste IVA', w: 24, align: 'right' },
+    ];
+    const kindLbl = k => k === 'disposal' ? 'Art. 110 (Baja/Transm.)' : (k === 'manual' ? 'Ajuste manual' : 'Art. 107 (Anual)');
+    const orgLbl = o => o === 'manual' ? 'Manual' : (o === 'adjusted' ? 'Ajustada' : 'Automática');
+    const regBody = [
+      ...regList.map(r => ({
+        _total: false,
+        cells: [
+          String(r.year),
+          fmtDate(r.date),
+          r.number || '—',
+          r.assetDesc || '—',
+          kindLbl(r.kind),
+          `${r.initialProrrata ?? 100} % -> ${r.yearProrrata ?? 100} %`,
+          [orgLbl(r.origin), r.note].filter(Boolean).join(' · '),
+          signedEur(r.adjustmentCents),
+        ],
+      })),
+      {
+        _total: true,
+        cells: ['TOT', '', `${regList.length} reg.`, '', '', '', 'Total Casilla 43 acumulado', signedEur(regTotal)],
+      },
+    ];
+    drawTableBlock(regCols, regBody);
   }
 
   const totalPages = doc.getNumberOfPages();
@@ -6739,6 +6897,16 @@ const exportModel347 = async function exportModel347({ format, report, clinic })
     }
   }
 
+  // Colección propia de Regularizaciones de IVA en bienes de inversión (Arts. 107 y 110 LIVA · Casilla 43 Mod. 303)
+  state.ivaRegularizations ??= [];
+  const ivaRegs = state.ivaRegularizations;
+  for (const reg of ivaRegs) {
+    if (!reg.assetId && reg.assetKey && keyToAssetId.has(reg.assetKey)) reg.assetId = keyToAssetId.get(reg.assetKey);
+    reg.origin ??= 'auto';
+    reg.kind ??= 'annual';
+    reg.note ??= '';
+  }
+
   // Plantillas de gastos recurrentes
   state.recurringExpenses ??= [
     { id:'rec-1', name:'Alquiler local clínica', supplier:'Patrimonial El Rocho S.L.', activity:commonGroups[0]?.id||'vet', concept:catalog.rent, freq:'Mensual', day:1, paymentMethod:'Transferencia', base:cents(1100), rate:21, ret:cents(209), active:true, lastGenerated:'' },
@@ -6883,7 +7051,10 @@ const exportModel347 = async function exportModel347({ format, report, clinic })
     const vatRep = sum(incPeriod, 'vat');
     const vatSop = sum(expPeriod, 'vat');
     const vatDed = expPeriod.reduce((s, x) => s + Math.round((x.vat || 0) * getDeductPct(x) / 100), 0);
-    const vatDiff = vatRep - vatDed;
+    const includeIvaReg = isFull || selQ === 4;
+    const ivaRegYearRows = includeIvaReg ? ivaRegs.filter(r => r.year === y) : [];
+    const ivaRegTotal = ivaRegYearRows.reduce((s, r) => s + (Number(r.adjustmentCents) || 0), 0);
+    const vatDiff = vatRep - (vatDed + ivaRegTotal);
     const reTot = sum(expPeriod, 're');
     const intraTot = expPeriod.filter(x => x.operationType === 'Intracomunitaria (ISP)').reduce((s, x) => s + (x.base || 0), 0);
 
@@ -6919,6 +7090,7 @@ const exportModel347 = async function exportModel347({ format, report, clinic })
         <div class="space-y-1 text-xs">
           <div class="bar"><span>IVA repercutido (ventas)</span><b>${money(vatRep)}</b></div>
           <div class="bar"><span>IVA soportado (${clinicCfg.differentiatedSectors ? 'deducible orient.' : 'gastos'})</span><b>${money(vatDed)}${vatDed !== vatSop ? ` <span class="text-light-outline font-normal">(de ${money(vatSop)})</span>` : ''}</b></div>
+          ${ivaRegYearRows.length ? `<div class="bar"><span>Regularización bienes inversión (Cas. 43)</span><b class="${ivaRegTotal >= 0 ? 'text-emerald-700' : 'text-red-700'}">${signedMoney(ivaRegTotal)}</b></div>` : ''}
           <div class="bar pt-1 border-t border-light-outline-variant"><span>Diferencia orientativa</span><b class="${vatDiff >= 0 ? 'text-light-primary' : 'text-emerald-700'}">${money(vatDiff)}</b></div>
           <small class="pt-1">Bases gastos: ${rateSums.length ? rateSums.join(' · ') : '0,00 €'}${reTot ? ` · RE ${money(reTot)}` : ''}${intraTot ? ` · ISP ${money(intraTot)}` : ''}</small>
         </div>
@@ -7117,8 +7289,26 @@ const exportModel347 = async function exportModel347({ format, report, clinic })
     }
   }
 
-  let pending;
-  function openRemoveModal(item) {
+  let pending = null, pendingIvaReg = null;
+  function signedMoney(c) {
+    const n = Number(c) || 0;
+    if (n > 0) return '+' + money(n);
+    if (n < 0) return '−' + money(Math.abs(n));
+    return money(0);
+  }
+  function openRemoveModal(item, opts = {}) {
+    if (opts.isIvaReg) {
+      pending = null;
+      pendingIvaReg = item;
+      const linked = findAssetForIvaReg(item);
+      el('removeTitle').textContent = '¿Eliminar regularización de IVA?';
+      el('removeInfo').textContent = `${item.number} · Ejercicio ${item.year} · ${linked ? linked.asset.assetDesc : 'Bien de inversión'} · ${signedMoney(item.adjustmentCents)}`;
+      el('removeSmall').textContent = 'Se eliminará este ajuste de la Casilla 43 del Modelo 303 y del Libro de Bienes de Inversión. Esta acción no se puede deshacer.';
+      el('confirmRemove').textContent = 'Eliminar regularización';
+      el('remove').showModal();
+      return;
+    }
+    pendingIvaReg = null;
     pending = item;
     if (item.isAmortization) {
       const linked = findAssetForAmort(item);
@@ -7164,6 +7354,19 @@ const exportModel347 = async function exportModel347({ format, report, clinic })
     }
   };
   el('confirmRemove').onclick=()=>{
+    if (pendingIvaReg) {
+      const idx = ivaRegs.indexOf(pendingIvaReg);
+      if (idx >= 0) ivaRegs.splice(idx, 1);
+      pendingIvaReg = null;
+      safePersist(); el('remove').close();
+      if (el('ivaRegFormDialog').open) el('ivaRegFormDialog').close();
+      renderTaxModels();
+      if (activeTab === 'assets') renderAssetsTab();
+      if (el('assetAmortDialog').open && activeAssetModal) renderAssetAmortModal(activeAssetModal);
+      if (el('ivaRegDialog').open) renderIvaRegPreview();
+      window.showGlobalToast('Regularización de IVA eliminada');
+      return;
+    }
     const i=data.indexOf(pending);if(i<0)return;
     const wasAmort = !!pending.isAmortization;
     if(pending.cashMovementId) syncCashMovementForExpense(pending, false);
@@ -7173,6 +7376,7 @@ const exportModel347 = async function exportModel347({ format, report, clinic })
     if(activeTab==='assets')renderAssetsTab();
     if(el('assetAmortDialog').open && activeAssetModal) renderAssetAmortModal(activeAssetModal);
     if(el('amortDialog').open) renderAmortPreview();
+    if(el('ivaRegDialog').open) renderIvaRegPreview();
     window.showGlobalToast(wasAmort ? 'Asiento de amortización eliminado' : 'Factura eliminada');
   };
   el('rows').ondblclick=({target})=>{
@@ -7331,7 +7535,7 @@ const exportModel347 = async function exportModel347({ format, report, clinic })
       amortOriginalCents:editing?.amortOriginalCents ?? null,
       amortNote:editing?.amortNote || '',
       attachment:attMeta,
-      asset:el('asset').checked?{id:editing?.asset?.id || ('ast-' + Date.now() + '-' + Math.floor(Math.random()*1000)),assetDesc:val('assetDesc').trim(),amort:+val('amort'),yearsRE:+val('yearsRE'),assetType:val('assetType'),notes:val('notes'),offDate:el('off').checked?val('offDate'):''}:null,
+      asset:el('asset').checked?{id:editing?.asset?.id || ('ast-' + Date.now() + '-' + Math.floor(Math.random()*1000)),assetDesc:val('assetDesc').trim(),amort:+val('amort'),yearsRE:+val('yearsRE'),initialProrrata:val('initialProrrata')===''?getDeductPct({activity:val('activity'),concept:val('concept')}):Math.min(100,Math.max(0,Math.round(+val('initialProrrata')))),assetType:val('assetType'),notes:val('notes'),offDate:el('off').checked?val('offDate'):''}:null,
       lines:items, concept:val('concept'),
       base:sum(items,'base'), vat:sum(items,'vat'), re:sum(items,'re'), ret,
       total:sum(items,'total')-ret
@@ -7385,7 +7589,12 @@ const exportModel347 = async function exportModel347({ format, report, clinic })
 
     const isAsset = opts.forceAsset ? true : (!opts.isDuplicate && !!x?.asset);
     el('asset').checked=isAsset;el('off').checked=!opts.isDuplicate && !!x?.asset?.offDate;
-    if(isAsset && x?.asset) for(const k of ['assetDesc','amort','yearsRE','assetType','notes','offDate']) el(k).value=x.asset[k];
+    if(isAsset && x?.asset) {
+      for(const k of ['assetDesc','amort','yearsRE','assetType','notes','offDate']) el(k).value=x.asset[k];
+      el('initialProrrata').value = x.asset.initialProrrata ?? getDeductPct(x);
+    } else {
+      el('initialProrrata').value = String(getDeductPct({ activity: val('activity'), concept: val('concept') }));
+    }
     syncAsset();
 
     // Adjunto
@@ -7474,6 +7683,12 @@ const exportModel347 = async function exportModel347({ format, report, clinic })
             r.activityName = x.activityName;
           }
         }
+        for (const reg of ivaRegs) {
+          if ((oldAssetId && reg.assetId === oldAssetId) || reg.assetKey === oldAssetKey) {
+            reg.assetId = x.asset.id;
+            reg.assetKey = newKey;
+          }
+        }
       }
       if (currentAttach && currentAttach.dataUrl) sessionAttachments.set(x, { ...currentAttach });
     } else {
@@ -7498,6 +7713,7 @@ const exportModel347 = async function exportModel347({ format, report, clinic })
   // ---- Pestaña 2: Bienes de inversión (Inventario + Amortizaciones registradas + Regularizaciones IVA) ----
   const assetKeyOf = x => legacyAssetKeyOf(x);
   const assetIdOf = x => x?.asset?.id || assetKeyOf(x);
+  const IVA_REG_MIN_BASE = 300506; // 3.005,06 € umbral Art. 108 LIVA
   function matchesAssetRecord(amortRow, assetRow) {
     if (!amortRow?.isAmortization || !assetRow?.asset) return false;
     if (amortRow.amortAssetId && assetRow.asset.id) return amortRow.amortAssetId === assetRow.asset.id;
@@ -7506,6 +7722,42 @@ const exportModel347 = async function exportModel347({ format, report, clinic })
   function findAssetForAmort(amortRow) {
     if (!amortRow?.isAmortization) return null;
     return data.find(x => x.asset && matchesAssetRecord(amortRow, x)) || null;
+  }
+  function matchesIvaRegAsset(reg, assetRow) {
+    if (!reg || !assetRow?.asset) return false;
+    if (reg.assetId && assetRow.asset.id) return reg.assetId === assetRow.asset.id;
+    return reg.assetKey === assetKeyOf(assetRow);
+  }
+  function findAssetForIvaReg(reg) {
+    if (!reg) return null;
+    return data.find(x => x.asset && matchesIvaRegAsset(reg, x)) || null;
+  }
+  function getAssetInitialProrrata(x) {
+    if (x?.asset?.initialProrrata != null && x.asset.initialProrrata !== '') {
+      return Math.min(100, Math.max(0, Number(x.asset.initialProrrata)));
+    }
+    return getDeductPct(x);
+  }
+  function ivaRegKindMeta(kind) {
+    if (kind === 'disposal') return { code: 'disposal', label: 'Art. 110 · Baja/Transm.', cls: 'pill-amber' };
+    if (kind === 'manual') return { code: 'manual', label: 'Ajuste manual', cls: 'pill-purple' };
+    return { code: 'annual', label: 'Art. 107 · Anual', cls: 'pill-blue' };
+  }
+  function calcIvaRegMetrics({ assetRow, year: ry, kind, initialProrrata, yearProrrata }) {
+    const acqYear = +String(assetRow.date || '').slice(0, 4);
+    const yearsRE = Number(assetRow.asset?.yearsRE) || 0;
+    const totalPeriods = yearsRE > 0 ? yearsRE + 1 : 5;
+    const regEndYear = acqYear + yearsRE;
+    const diffPts = (Number(yearProrrata) || 0) - (Number(initialProrrata) || 0);
+    const remainingYears = yearsRE > 0 ? Math.max(1, Math.min(totalPeriods, regEndYear - ry + 1)) : 1;
+    const vatCents = Number(assetRow.vat) || 0;
+    let suggestedCents = 0;
+    if (kind === 'disposal') {
+      suggestedCents = Math.round(vatCents * diffPts * remainingYears / (100 * totalPeriods));
+    } else {
+      suggestedCents = Math.round(vatCents * diffPts / (100 * totalPeriods));
+    }
+    return { acqYear, yearsRE, totalPeriods, regEndYear, diffPts, remainingYears, vatCents, suggestedCents };
   }
   function getAssetStats(x, excludeAmort = null) {
     const key = assetKeyOf(x);
@@ -7521,10 +7773,18 @@ const exportModel347 = async function exportModel347({ format, report, clinic })
     const yearsRE = Number(x.asset?.yearsRE) || 0;
     const regEndYear = acqYear + yearsRE;
     const inRegWindow = yearsRE > 0 && !x.asset?.offDate && Y <= regEndYear;
-    return { id, key, acqYear, annualPct, annualQuota, quarterQuota, recordedAmorts, recordedCount: recordedAmorts.length, accumulated, netValue, pctDone, yearsRE, regEndYear, inRegWindow };
+    const initialProrrata = getAssetInitialProrrata(x);
+    const assetIvaRegs = ivaRegs.filter(r => matchesIvaRegAsset(r, x));
+    const ivaRegTotal = assetIvaRegs.reduce((s, r) => s + (Number(r.adjustmentCents) || 0), 0);
+    return {
+      id, key, acqYear, annualPct, annualQuota, quarterQuota,
+      recordedAmorts, recordedCount: recordedAmorts.length, accumulated, netValue, pctDone,
+      yearsRE, regEndYear, inRegWindow, initialProrrata,
+      ivaRegs: assetIvaRegs, ivaRegCount: assetIvaRegs.length, ivaRegTotal,
+    };
   }
   function originMeta(r) {
-    const o = r.amortOrigin || 'auto';
+    const o = r.amortOrigin || r.origin || 'auto';
     if (o === 'manual') return { code: 'manual', label: 'Manual', cls: 'pill-purple' };
     if (o === 'adjusted') return { code: 'adjusted', label: 'Ajustada', cls: 'pill-amber' };
     return { code: 'auto', label: 'Automática', cls: 'pill-blue' };
@@ -7532,8 +7792,11 @@ const exportModel347 = async function exportModel347({ format, report, clinic })
 
   let activeAssetSub = 'inventory';
   let activeAssetModal = null;
+  let activeAssetModalTab = 'amorts';
   let editingAmort = null;
   let amortDateManual = false;
+  let editingIvaReg = null;
+  let ivaRegDateManual = false;
 
   function setAssetSubTab(sub) {
     activeAssetSub = sub;
@@ -7557,7 +7820,7 @@ const exportModel347 = async function exportModel347({ format, report, clinic })
     const allAmorts = data.filter(r => r.isAmortization);
     const prevY = val('amortListYear');
     const prevA = val('amortListAsset');
-    const yrs = [...new Set([Y, Y - 1, ...allAmorts.map(r => r.fy), ...allAssets.map(a => +a.date.slice(0, 4))])].filter(Boolean).sort((a, b) => b - a);
+    const yrs = [...new Set([Y, Y - 1, ...allAmorts.map(r => r.fy), ...ivaRegs.map(r => r.year), ...allAssets.map(a => +a.date.slice(0, 4))])].filter(Boolean).sort((a, b) => b - a);
     el('amortListYear').innerHTML = opt('', 'Todos los años') + yrs.map(n => opt(n, String(n))).join('');
     el('amortListYear').value = [...el('amortListYear').options].some(o => o.value === prevY) ? prevY : '';
     el('amortListAsset').innerHTML = opt('', 'Todos los bienes') + allAssets.map(a => opt(assetIdOf(a), `${a.asset.assetDesc} (${a.number})`)).join('');
@@ -7565,10 +7828,9 @@ const exportModel347 = async function exportModel347({ format, report, clinic })
 
     const prevRY = val('ivaRegYear');
     const prevRA = val('ivaRegAsset');
-    el('ivaRegYear').innerHTML = yrs.map(n => opt(n, String(n))).join('');
-    el('ivaRegYear').value = [...el('ivaRegYear').options].some(o => o.value === prevRY) ? prevRY : String(Y);
-    const regAssets = allAssets.filter(a => Number(a.asset?.yearsRE) > 0);
-    el('ivaRegAsset').innerHTML = opt('', 'Todos los bienes') + regAssets.map(a => opt(assetIdOf(a), `${a.asset.assetDesc} (${a.number})`)).join('');
+    el('ivaRegYear').innerHTML = opt('', 'Todos los años') + yrs.map(n => opt(n, String(n))).join('');
+    el('ivaRegYear').value = [...el('ivaRegYear').options].some(o => o.value === prevRY) ? prevRY : '';
+    el('ivaRegAsset').innerHTML = opt('', 'Todos los bienes') + allAssets.map(a => opt(assetIdOf(a), `${a.asset.assetDesc} (${a.number})`)).join('');
     el('ivaRegAsset').value = [...el('ivaRegAsset').options].some(o => o.value === prevRA) ? prevRA : '';
   }
 
@@ -7618,43 +7880,62 @@ const exportModel347 = async function exportModel347({ format, report, clinic })
   }
 
   function renderIvaRegSubtab() {
-    const selY = Number(val('ivaRegYear')) || Y;
-    const astF = val('ivaRegAsset');
-    const stF = val('ivaRegState') || 'all';
-    const prorrata = Number(clinicCfg.provisionalProrrata ?? 100);
-    el('ivaRegProrrataInfo').innerHTML = `Prorrata provisional actual: <strong>${prorrata} %</strong>`;
-
-    const allAssets = data.filter(x => x.asset && Number(x.asset.yearsRE) > 0).sort((a, b) => b.date.localeCompare(a.date));
-    const list = allAssets.map(x => {
-      const st = getAssetStats(x);
-      const isActiveInYear = !x.asset.offDate && selY >= st.acqYear && selY <= st.regEndYear;
-      const isEnded = selY > st.regEndYear || (!!x.asset.offDate && +x.asset.offDate.slice(0, 4) < selY);
-      return { x, st, isActiveInYear, isEnded };
-    }).filter(({ x, isActiveInYear, isEnded }) => {
-      if (astF && assetIdOf(x) !== astF) return false;
-      if (stF === 'active' && !isActiveInYear) return false;
-      if (stF === 'ended' && !isEnded) return false;
+    const sorted = [...ivaRegs].sort((a, b) =>
+      (b.year - a.year) || String(b.date || '').localeCompare(String(a.date || '')) || String(b.number || '').localeCompare(String(a.number || ''))
+    );
+    const yF = val('ivaRegYear'), astF = val('ivaRegAsset'), kindF = val('ivaRegKindFilter'), orgF = val('ivaRegOriginFilter');
+    const vis = sorted.filter(r => {
+      if (yF && r.year !== Number(yF)) return false;
+      if (astF) {
+        const linked = findAssetForIvaReg(r);
+        if (!linked || assetIdOf(linked) !== astF) return false;
+      }
+      if (kindF && (r.kind || 'annual') !== kindF) return false;
+      if (orgF && (r.origin || 'auto') !== orgF) return false;
       return true;
     });
 
-    el('ivaRegRows').innerHTML = list.map(({ x, st, isActiveInYear, isEnded }) => {
-      const statusPill = x.asset.offDate
-        ? `<span class="pill pill-slate">Baja ${formatIsoDateEs(x.asset.offDate)}</span>`
-        : (isActiveInYear ? '<span class="pill pill-amber">Pendiente de revisión</span>' : (isEnded ? '<span class="pill pill-slate">Periodo finalizado</span>' : '<span class="pill pill-slate">Posterior al ejercicio</span>'));
-      return `<tr>
-        <td><b>${selY}</b><small>4.º trim. (Mod. 303)</small></td>
-        <td><b>${esc(x.asset.assetDesc)}</b><small>${esc(x.number)} · ${esc(x.activityName)}</small></td>
-        <td>${formatIsoDateEs(x.date)}<small>IVA sop.: ${money(x.vat)}</small></td>
-        <td><span class="pill pill-blue">${st.acqYear}–${st.regEndYear}</span><small>${st.yearsRE} años</small></td>
-        <td class="num">${prorrata} % / ${prorrata} %<small>Dif. 0 ptos.</small></td>
-        <td class="num text-light-on-surface-variant">—</td>
-        <td>${statusPill}</td>
-        <td class="num"><button type="button" class="btn" style="padding:4px 9px;font-size:12px" disabled title="Disponible en una próxima revisión">Revisar</button></td>
-      </tr>`;
-    }).join('') || '<tr><td colspan="8" style="text-align:center;padding:30px">No hay bienes de inversión con periodo de regularización de IVA para estos filtros.</td></tr>';
+    const inWindowCount = data.filter(x => x.asset && getAssetStats(x).inRegWindow).length;
+    const prorrata = Number(clinicCfg.provisionalProrrata ?? 100);
 
-    const activeInY = list.filter(o => o.isActiveInYear).length;
-    el('ivaRegSummary').innerHTML = `<span><b>${activeInY}</b> bien${activeInY===1?'':'es'} en vigilancia de regularización IVA durante ${selY}</span><small>El cálculo y ajuste de regularizaciones anuales de IVA se activará en la siguiente revisión.</small>`;
+    el('ivaRegRows').innerHTML = vis.map(r => {
+      const idx = ivaRegs.indexOf(r);
+      const linked = findAssetForIvaReg(r);
+      const km = ivaRegKindMeta(r.kind);
+      const om = originMeta(r);
+      const diff = (Number(r.yearProrrata) || 0) - (Number(r.initialProrrata) || 0);
+      const origHint = om.code === 'adjusted' && r.originalCents != null && r.originalCents !== r.adjustmentCents
+        ? `Inicial: ${signedMoney(r.originalCents)}`
+        : '';
+      const noteBits = [r.note, origHint].filter(Boolean).join(' · ');
+      const adjCls = r.adjustmentCents > 0 ? 'text-emerald-700' : (r.adjustmentCents < 0 ? 'text-red-700' : '');
+      const adjSub = r.adjustmentCents > 0 ? 'A deducir' : (r.adjustmentCents < 0 ? 'A ingresar' : '');
+      return `<tr data-ivareg-row="${idx}" style="cursor:pointer" title="Doble clic para revisar / ajustar regularización">
+        <td><b>${r.year}</b><small>${formatIsoDateEs(r.date)} · 4.º trim.</small></td>
+        <td><button type="button" class="text-light-primary hover:underline font-medium" data-edit-ivareg="${idx}">${esc(r.number)}</button></td>
+        <td>${linked ? `<b>${esc(linked.asset.assetDesc)}</b><small>${esc(linked.number)} · IVA sop. ${money(linked.vat)}</small>` : '<span class="text-light-on-surface-variant">Bien no encontrado</span>'}</td>
+        <td><span class="pill ${km.cls}">${km.label}</span>${r.kind === 'disposal' && r.remainingYears ? `<small>${r.remainingYears} de ${r.totalPeriods || 5} años</small>` : ''}</td>
+        <td class="num">${r.initialProrrata ?? 100} % → ${r.yearProrrata ?? 100} %<small>Dif. ${diff > 0 ? '+' : ''}${diff} ptos.</small></td>
+        <td><span class="pill ${om.cls}">${om.label}</span>${noteBits ? `<small>${esc(noteBits)}</small>` : ''}</td>
+        <td class="num font-bold ${adjCls}">${signedMoney(r.adjustmentCents)}${adjSub ? `<small class="font-normal">${adjSub}</small>` : ''}</td>
+        <td><div class="row-acts">
+          ${iconBtn(`data-edit-ivareg="${idx}"`, 'edit', 'Revisar / ajustar ' + r.number)}
+          ${iconBtn(`data-del-ivareg="${idx}"`, 'delete', 'Eliminar ' + r.number, 'danger')}
+        </div></td>
+      </tr>`;
+    }).join('') || `<tr><td colspan="8" style="text-align:center;padding:30px">
+      <div class="space-y-2">
+        <div>No hay regularizaciones de IVA registradas${(yF || astF || kindF || orgF) ? ' con estos filtros' : ''}.</div>
+        <small>Actualmente hay <b>${inWindowCount}</b> bien${inWindowCount===1?'':'es'} en periodo de vigilancia (prorrata provisional: ${prorrata} %). Usa «Calcular regularización anual» o «Nueva regularización manual» para revisar el ejercicio.</small>
+      </div>
+    </td></tr>`;
+
+    const tot = vis.reduce((s, r) => s + (Number(r.adjustmentCents) || 0), 0);
+    const cAuto = vis.filter(r => (r.origin || 'auto') === 'auto').length;
+    const cAdj = vis.filter(r => r.origin === 'adjusted').length;
+    const cMan = vis.filter(r => r.origin === 'manual').length;
+    const totTag = tot > 0 ? ' (mayor deducción)' : (tot < 0 ? ' (menor deducción / a ingresar)' : '');
+    el('ivaRegSummary').innerHTML = `<span><b>${vis.length}</b> regularización${vis.length===1?'':'es'} mostrada${vis.length===1?'':'s'} <small class="inline ml-2">(${cAuto} auto · ${cAdj} ajustada${cAdj===1?'':'s'} · ${cMan} manual${cMan===1?'':'es'})</small></span><b class="${tot > 0 ? 'text-emerald-700' : (tot < 0 ? 'text-red-700' : 'text-light-primary')}">Total Casilla 43: ${signedMoney(tot)}${totTag}</b>`;
   }
 
   function renderAssetsTab() {
@@ -7667,17 +7948,20 @@ const exportModel347 = async function exportModel347({ format, report, clinic })
     const totNet = statsList.reduce((s, o) => s + o.st.netValue, 0);
     const activeCount = statsList.filter(o => !o.x.asset.offDate).length;
     const regCount = statsList.filter(o => o.st.inRegWindow).length;
+    const regYearTot = ivaRegs.filter(r => r.year === year()).reduce((s, r) => s + (Number(r.adjustmentCents) || 0), 0);
 
     el('asub-count-inventory').textContent = String(allAssets.length);
     el('asub-count-amortizations').textContent = String(allAmorts.length);
-    el('asub-count-ivareg').textContent = String(regCount);
+    el('asub-count-ivareg').textContent = String(ivaRegs.length);
     el('newManualAmortBtn').disabled = !allAssets.length;
+    el('newManualIvaRegBtn').disabled = !allAssets.length;
+    el('openIvaRegBtn').disabled = !allAssets.length;
 
     el('assetsOverview').innerHTML = [
       ['Inversión total (base)', money(totBase), `${allAssets.length} bien${allAssets.length === 1 ? '' : 'es'} en inventario`],
       ['Amortización acumulada', money(totAccum), `${totBase ? Math.round(totAccum / totBase * 100) : 0} % del valor de adquisición`],
       ['Valor neto pendiente', money(totNet), `${activeCount} activo${activeCount === 1 ? '' : 's'} · ${allAssets.length - activeCount} baja`],
-      ['Regularización IVA vigente', String(regCount), `Con vigilancia de prorrata en ${Y}`],
+      ['Regularización IVA vigente', String(regCount), ivaRegs.length ? `${ivaRegs.length} ajuste${ivaRegs.length===1?'':'s'} · Cas. 43 (${year()}): ${signedMoney(regYearTot)}` : `Con vigilancia de prorrata en ${Y}`],
     ].map(([t, v, sub]) => `<article class="box"><small class="font-semibold text-light-primary">${t}</small><strong class="block mt-1">${v}</strong><p>${sub}</p></article>`).join('');
 
     const stF = val('assetStateFilter'), actF = val('assetActFilter'), kindF = val('assetKindFilter');
@@ -7694,9 +7978,12 @@ const exportModel347 = async function exportModel347({ format, report, clinic })
 
     el('assetsRows').innerHTML = vis.map(({ x, st }) => {
       const idx = data.indexOf(x);
-      const regBadge = st.yearsRE
+      const regPill = st.yearsRE
         ? (x.asset.offDate ? `<span class="pill pill-slate">Baja ${formatIsoDateEs(x.asset.offDate)}</span>` : (st.inRegWindow ? `<span class="pill pill-blue">${st.acqYear}–${st.regEndYear} · Vigente</span>` : `<span class="pill pill-slate">Finalizada (${st.regEndYear})</span>`))
         : '<span class="pill pill-slate">No aplica</span>';
+      const regExtra = st.ivaRegCount
+        ? `<small class="${st.ivaRegTotal >= 0 ? 'text-emerald-700' : 'text-red-700'} font-semibold">${st.ivaRegCount} reg. · ${signedMoney(st.ivaRegTotal)}</small>`
+        : (st.yearsRE ? `<small>Prorrata adq. ${st.initialProrrata} %</small>` : '');
       return `<tr>
         <td><b>${esc(x.asset.assetDesc)}</b><small>${formatIsoDateEs(x.date)} · ${esc(x.number)} · ${esc(x.supplier)}</small></td>
         <td style="white-space:nowrap">${esc(x.activityName)}</td>
@@ -7706,9 +7993,9 @@ const exportModel347 = async function exportModel347({ format, report, clinic })
         <td class="num">${money(st.quarterQuota)}</td>
         <td style="min-width:155px"><div class="bar text-xs"><span>${money(st.accumulated)}</span><span class="font-semibold">${st.pctDone} %</span></div><div class="prog"><span style="width:${st.pctDone}%"></span></div><button type="button" class="link-inline mt-0.5" data-view-amorts="${idx}">${st.recordedCount} asiento${st.recordedCount===1?'':'s'} registrado${st.recordedCount===1?'':'s'}</button></td>
         <td class="num font-bold">${money(st.netValue)}</td>
-        <td>${regBadge}</td>
+        <td><button type="button" class="text-left" style="background:none;border:0;padding:0" data-view-ivareg="${idx}" title="Abrir regularizaciones de IVA de ${esc(x.asset.assetDesc)}">${regPill}${regExtra}</button></td>
         <td><div class="row-acts">
-          ${iconBtn(`data-view-amorts="${idx}"`, 'list_alt', 'Ver y gestionar amortizaciones de ' + x.asset.assetDesc)}
+          ${iconBtn(`data-view-amorts="${idx}"`, 'list_alt', 'Ver amortizaciones y regularizaciones de ' + x.asset.assetDesc)}
           ${iconBtn(`data-edit-asset="${idx}"`, 'edit', 'Editar ficha del bien ' + x.asset.assetDesc)}
         </div></td>
       </tr>`;
@@ -7724,11 +8011,17 @@ const exportModel347 = async function exportModel347({ format, report, clinic })
     ['amortListYear', 'amortListQuarter', 'amortListAsset', 'amortListOrigin'].forEach(id => el(id).value = '');
     renderAmortList();
   };
-  el('ivaRegYear').onchange = el('ivaRegAsset').onchange = el('ivaRegState').onchange = renderIvaRegSubtab;
+  el('ivaRegYear').onchange = el('ivaRegAsset').onchange = el('ivaRegKindFilter').onchange = el('ivaRegOriginFilter').onchange = renderIvaRegSubtab;
+  el('clearIvaRegFilters').onclick = () => {
+    ['ivaRegYear', 'ivaRegAsset', 'ivaRegKindFilter', 'ivaRegOriginFilter'].forEach(id => el(id).value = '');
+    renderIvaRegSubtab();
+  };
 
   el('assetsRows').onclick = ({ target }) => {
+    const viewIva = target.closest('[data-view-ivareg]');
+    if (viewIva) { openAssetAmortModal(data[Number(viewIva.dataset.viewIvareg)], 'ivareg'); return; }
     const viewA = target.closest('[data-view-amorts]');
-    if (viewA) { openAssetAmortModal(data[Number(viewA.dataset.viewAmorts)]); return; }
+    if (viewA) { openAssetAmortModal(data[Number(viewA.dataset.viewAmorts)], 'amorts'); return; }
     const b = target.closest('[data-edit-asset]');
     if (b) openEntry(data[Number(b.dataset.editAsset)]);
   };
@@ -7742,20 +8035,52 @@ const exportModel347 = async function exportModel347({ format, report, clinic })
     const row = target.closest('[data-amort-row]');
     if (row && !target.closest('button')) openAmortForm(data[Number(row.dataset.amortRow)]);
   };
+  el('ivaRegRows').onclick = ({ target }) => {
+    const ed = target.closest('[data-edit-ivareg]');
+    if (ed) { openIvaRegForm(ivaRegs[Number(ed.dataset.editIvareg)]); return; }
+    const dl = target.closest('[data-del-ivareg]');
+    if (dl) { openRemoveModal(ivaRegs[Number(dl.dataset.delIvareg)], { isIvaReg: true }); return; }
+  };
+  el('ivaRegRows').ondblclick = ({ target }) => {
+    const row = target.closest('[data-ivareg-row]');
+    if (row && !target.closest('button')) openIvaRegForm(ivaRegs[Number(row.dataset.ivaregRow)]);
+  };
 
-  // ---- Modal: Cuadro de amortizaciones de un bien ----
+  // ---- Modal unificado del bien: Amortizaciones | Regularizaciones IVA ----
+  function setAssetModalTab(tab) {
+    activeAssetModalTab = tab;
+    document.querySelectorAll('[data-amtab]').forEach(btn => {
+      btn.setAttribute('aria-selected', btn.dataset.amtab === tab ? 'true' : 'false');
+    });
+    el('amPanel-amorts').hidden = tab !== 'amorts';
+    el('amPanel-ivareg').hidden = tab !== 'ivareg';
+    el('assetAmortAddBtn').hidden = tab !== 'amorts';
+    el('assetIvaRegAddBtn').hidden = tab !== 'ivareg';
+    if (activeAssetModal) {
+      const st = getAssetStats(activeAssetModal);
+      el('assetAmortFootInfo').textContent = tab === 'amorts'
+        ? `${st.recordedCount} asiento${st.recordedCount===1?'':'s'} · Total amortizado ${money(st.accumulated)}`
+        : `${st.ivaRegCount} regularización${st.ivaRegCount===1?'':'es'} IVA · Acumulado Casilla 43: ${signedMoney(st.ivaRegTotal)}`;
+    }
+  }
+  document.querySelectorAll('[data-amtab]').forEach(b => b.onclick = () => setAssetModalTab(b.dataset.amtab));
+
   function renderAssetAmortModal(assetRow) {
     if (!assetRow?.asset) return;
     activeAssetModal = assetRow;
     const st = getAssetStats(assetRow);
     const list = [...st.recordedAmorts].sort((a, b) => (a.fy - b.fy) || (a.fq - b.fq) || String(a.date || '').localeCompare(String(b.date || '')));
+    const regList = [...st.ivaRegs].sort((a, b) => (a.year - b.year) || String(a.date || '').localeCompare(String(b.date || '')));
+
     el('assetAmortTitle').textContent = assetRow.asset.assetDesc;
     el('assetAmortMeta').textContent = `Adq. ${formatIsoDateEs(assetRow.date)} · ${assetRow.number} · ${assetRow.supplier} · ${assetRow.activityName}${assetRow.asset.offDate ? ' · Baja ' + formatIsoDateEs(assetRow.asset.offDate) : ''}`;
+    el('amCount-amorts').textContent = String(list.length);
+    el('amCount-ivareg').textContent = String(regList.length);
     el('assetAmortSummary').innerHTML = `
-      <div class="box p-3"><small>Base de adquisición</small><strong class="text-lg">${money(assetRow.base)}</strong><small>${esc(assetRow.asset.assetType)}</small></div>
+      <div class="box p-3"><small>Base adq. / IVA soportado</small><strong class="text-lg">${money(assetRow.base)}</strong><small>IVA ${money(assetRow.vat)} · Prorrata adq. ${st.initialProrrata} %</small></div>
       <div class="box p-3"><small>% anual / Cuota trim.</small><strong class="text-lg">${st.annualPct} %</strong><small>${money(st.annualQuota)}/año · ${money(st.quarterQuota)}/trim.</small></div>
       <div class="box p-3"><small>Amortización acumulada</small><strong class="text-lg text-light-primary">${money(st.accumulated)}</strong><div class="prog"><span style="width:${st.pctDone}%"></span></div></div>
-      <div class="box p-3"><small>Valor neto pendiente</small><strong class="text-lg">${money(st.netValue)}</strong><small>${st.pctDone} % amortizado</small></div>
+      <div class="box p-3"><small>Valor neto / Reg. IVA</small><strong class="text-lg">${money(st.netValue)}</strong><small>${st.yearsRE ? `Reg. ${st.acqYear}–${st.regEndYear} · ${signedMoney(st.ivaRegTotal)}` : 'Sin reg. IVA'}</small></div>
     `;
     el('assetAmortRows').innerHTML = list.map(r => {
       const idx = data.indexOf(r);
@@ -7777,13 +8102,39 @@ const exportModel347 = async function exportModel347({ format, report, clinic })
       </tr>`;
     }).join('') || `<tr><td colspan="6" style="text-align:center;padding:24px">Este bien todavía no tiene amortizaciones registradas.</td></tr>`;
 
-    el('assetAmortFootInfo').textContent = `${list.length} asiento${list.length===1?'':'s'} registrado${list.length===1?'':'s'} · Total amortizado ${money(st.accumulated)}`;
+    el('assetIvaRegRows').innerHTML = regList.map(r => {
+      const idx = ivaRegs.indexOf(r);
+      const km = ivaRegKindMeta(r.kind);
+      const om = originMeta(r);
+      const diff = (Number(r.yearProrrata) || 0) - (Number(r.initialProrrata) || 0);
+      const origHint = om.code === 'adjusted' && r.originalCents != null && r.originalCents !== r.adjustmentCents
+        ? `Inicial: ${signedMoney(r.originalCents)}`
+        : '';
+      const noteBits = [r.note, origHint].filter(Boolean).join(' · ');
+      const adjCls = r.adjustmentCents > 0 ? 'text-emerald-700' : (r.adjustmentCents < 0 ? 'text-red-700' : '');
+      return `<tr>
+        <td><b>${r.year}</b></td>
+        <td>${formatIsoDateEs(r.date)}</td>
+        <td><button type="button" class="text-light-primary hover:underline font-medium" data-modal-edit-ivareg="${idx}">${esc(r.number)}</button></td>
+        <td><span class="pill ${km.cls}">${km.label}</span></td>
+        <td class="num">${r.initialProrrata ?? 100}% → ${r.yearProrrata ?? 100}%<small>${diff > 0 ? '+' : ''}${diff} ptos.</small></td>
+        <td><span class="pill ${om.cls}">${om.label}</span>${noteBits ? `<small>${esc(noteBits)}</small>` : ''}</td>
+        <td class="num font-bold ${adjCls}">${signedMoney(r.adjustmentCents)}</td>
+        <td><div class="row-acts">
+          ${iconBtn(`data-modal-edit-ivareg="${idx}"`, 'edit', 'Editar regularización ' + r.number)}
+          ${iconBtn(`data-modal-del-ivareg="${idx}"`, 'delete', 'Eliminar regularización ' + r.number, 'danger')}
+        </div></td>
+      </tr>`;
+    }).join('') || `<tr><td colspan="8" style="text-align:center;padding:24px">Este bien todavía no tiene regularizaciones de IVA registradas.</td></tr>`;
+
     el('assetAmortAddBtn').disabled = st.netValue <= 0;
     el('assetAmortAddBtn').title = st.netValue <= 0 ? 'Este bien ya está amortizado al 100 %' : 'Añadir una amortización manual a este bien';
+    setAssetModalTab(activeAssetModalTab);
   }
 
-  function openAssetAmortModal(assetRow) {
+  function openAssetAmortModal(assetRow, tab = 'amorts') {
     if (!assetRow?.asset) return;
+    activeAssetModalTab = tab;
     renderAssetAmortModal(assetRow);
     el('assetAmortDialog').showModal();
   }
@@ -7793,11 +8144,454 @@ const exportModel347 = async function exportModel347({ format, report, clinic })
     const dl = target.closest('[data-modal-del-amort]');
     if (dl) { openRemoveModal(data[Number(dl.dataset.modalDelAmort)]); return; }
   };
+  el('assetIvaRegRows').onclick = ({ target }) => {
+    const ed = target.closest('[data-modal-edit-ivareg]');
+    if (ed) { openIvaRegForm(ivaRegs[Number(ed.dataset.modalEditIvareg)]); return; }
+    const dl = target.closest('[data-modal-del-ivareg]');
+    if (dl) { openRemoveModal(ivaRegs[Number(dl.dataset.modalDelIvareg)], { isIvaReg: true }); return; }
+  };
   el('assetAmortEditAssetBtn').onclick = () => {
     if (activeAssetModal) openEntry(activeAssetModal);
   };
   el('assetAmortAddBtn').onclick = () => {
     if (activeAssetModal) openAmortForm(null, { assetRow: activeAssetModal });
+  };
+  el('assetIvaRegAddBtn').onclick = () => {
+    if (activeAssetModal) openIvaRegForm(null, { assetRow: activeAssetModal });
+  };
+
+  // ---- Asistente: Calcular regularización anual de IVA (Art. 107 y 110 LIVA) ----
+  let ivaRegProposals = [];
+  function nextIvaRegNumber(ry, prefix = 'REGIVA') {
+    const existing = new Set(ivaRegs.map(r => r.number));
+    let seq = 1;
+    let candidate = `${prefix}-${ry}-${pad(seq)}`;
+    while (existing.has(candidate)) {
+      seq++;
+      candidate = `${prefix}-${ry}-${pad(seq)}`;
+    }
+    return candidate;
+  }
+
+  function renderIvaRegPreview() {
+    const ry = +val('irYear');
+    const defP = Math.min(100, Math.max(0, Math.round(Number(val('irDefProrrata')) || 0)));
+    const regAssets = data.filter(x => x.asset && Number(x.asset.yearsRE) > 0);
+
+    ivaRegProposals = regAssets.map(x => {
+      const st = getAssetStats(x);
+      const already = ivaRegs.find(r => matchesIvaRegAsset(r, x) && r.year === ry);
+      const offYear = x.asset.offDate ? +x.asset.offDate.slice(0, 4) : 0;
+      const disposedThisYear = offYear === ry && ry >= st.acqYear && ry <= st.regEndYear;
+      const disposedBefore = offYear > 0 && offYear < ry;
+      const beforeAcq = ry < st.acqYear;
+      const sameAcqYear = ry === st.acqYear && !disposedThisYear;
+      const afterEnd = ry > st.regEndYear;
+      const belowMinBase = (x.base || 0) <= IVA_REG_MIN_BASE;
+
+      let kind = disposedThisYear ? 'disposal' : 'annual';
+      let yearProrrata = disposedThisYear ? 0 : defP; // Baja anticipada sugiere exenta (0 %) modificable a sujeta (100 %)
+      const m = calcIvaRegMetrics({ assetRow: x, year: ry, kind, initialProrrata: st.initialProrrata, yearProrrata });
+
+      let status = 'ok', detail = '';
+      if (already) {
+        status = 'exists';
+        detail = `Ya registrada (${already.number} · ${signedMoney(already.adjustmentCents)})`;
+      } else if (beforeAcq) {
+        status = 'skip'; detail = `Adquirido después (${st.acqYear})`;
+      } else if (disposedBefore) {
+        status = 'skip'; detail = `Dado de baja en ${offYear}`;
+      } else if (afterEnd) {
+        status = 'skip'; detail = `Periodo finalizado (${st.regEndYear})`;
+      } else if (sameAcqYear) {
+        status = 'skip'; detail = `Año de adquisición (empieza en ${st.acqYear + 1})`;
+      } else if (disposedThisYear) {
+        status = m.suggestedCents !== 0 ? 'ok' : 'skip';
+        detail = `Baja ${formatIsoDateEs(x.asset.offDate)} · Art. 110 (${m.remainingYears}/${m.totalPeriods} años)`;
+      } else if (Math.abs(m.diffPts) <= 10) {
+        status = 'skip';
+        detail = `No procede (dif. ${Math.abs(m.diffPts)} ptos. ≤ 10)`;
+      } else {
+        status = m.suggestedCents !== 0 ? 'ok' : 'skip';
+        detail = `Art. 107 · Dif. ${m.diffPts > 0 ? '+' : ''}${m.diffPts} ptos. (÷${m.totalPeriods})`;
+      }
+
+      return {
+        x, st, already, kind, initialProrrata: st.initialProrrata, yearProrrata,
+        remainingYears: m.remainingYears, totalPeriods: m.totalPeriods,
+        status, detail, belowMinBase,
+        suggestedCents: status === 'ok' ? m.suggestedCents : 0,
+        checked: status === 'ok',
+        amountCents: status === 'ok' ? m.suggestedCents : 0,
+      };
+    });
+
+    const eligibleCount = ivaRegProposals.filter(p => p.status === 'ok').length;
+    const existsCount = ivaRegProposals.filter(p => p.status === 'exists').length;
+    const skipCount = ivaRegProposals.filter(p => p.status === 'skip').length;
+    el('irSummaryBadge').innerHTML = `<strong>${eligibleCount}</strong> a regularizar · ${existsCount} ya registrada${existsCount===1?'':'s'} · ${skipCount} sin ajuste`;
+
+    el('irPreviewRows').innerHTML = ivaRegProposals.map((p, idx) => {
+      const disabled = p.status !== 'ok';
+      const dispToggle = p.kind === 'disposal' && p.status !== 'exists'
+        ? `<div class="mt-1 flex gap-1"><button type="button" class="chip-btn" style="padding:1px 6px;font-size:11px" data-ir-disp="${idx}:0">Exenta 0%</button><button type="button" class="chip-btn" style="padding:1px 6px;font-size:11px" data-ir-disp="${idx}:100">Sujeta 100%</button></div>`
+        : '';
+      const rightCell = p.status === 'exists' && p.already
+        ? `<button type="button" class="btn text-light-primary" style="padding:4px 9px;font-size:12px" data-ir-review="${ivaRegs.indexOf(p.already)}">Revisar / Ajustar</button>`
+        : `<input type="number" step="0.01" data-ir-amt="${idx}" value="${p.status==='ok'?(p.amountCents/100).toFixed(2):''}" ${disabled?'disabled':''} style="height:30px;margin:0;text-align:right">`;
+      return `<tr class="${p.status === 'skip' ? 'opacity-60' : ''}">
+        <td><input type="checkbox" data-ir-check="${idx}" class="text-light-primary" ${p.checked ? 'checked' : ''} ${disabled ? 'disabled' : ''}></td>
+        <td><b>${esc(p.x.asset.assetDesc)}</b><small>${esc(p.x.number)} · Base ${money(p.x.base)}${p.belowMinBase ? ' · <span class="text-amber-700 font-semibold">≤ 3.005,06 € (Art. 108)</span>' : ''}</small></td>
+        <td><span class="pill pill-slate">${p.st.acqYear}–${p.st.regEndYear}</span><small>IVA sop. ${money(p.x.vat)} (N=${p.totalPeriods})</small></td>
+        <td class="num">${p.initialProrrata} % → ${p.yearProrrata} %<small>Dif. ${p.yearProrrata - p.initialProrrata > 0 ? '+' : ''}${p.yearProrrata - p.initialProrrata} ptos.</small></td>
+        <td><span class="pill ${p.status==='ok'?(p.kind==='disposal'?'pill-amber':'pill-blue'):(p.status==='exists'?'pill-green':'pill-slate')}">${esc(p.detail)}</span>${dispToggle}</td>
+        <td class="num">${rightCell}</td>
+      </tr>`;
+    }).join('') || '<tr><td colspan="6" style="text-align:center;padding:24px">No hay bienes de inversión con años de regularización configurados.</td></tr>';
+    syncIvaRegTotals();
+  }
+
+  function syncIvaRegTotals() {
+    const sel = ivaRegProposals.filter(p => p.status === 'ok' && p.checked && p.amountCents !== 0);
+    const totalCents = sel.reduce((s, p) => s + p.amountCents, 0);
+    el('confirmIvaRegBtn').disabled = !sel.length;
+    el('confirmIvaRegBtn').textContent = sel.length ? `Registrar regularizaciones (${sel.length})` : 'Nada pendiente por registrar';
+    el('irTotalHint').textContent = sel.length
+      ? `Total Casilla 43 (${val('irYear')}): ${signedMoney(totalCents)} ${totalCents > 0 ? '(mayor deducción a favor)' : '(menor deducción / a ingresar)'}.`
+      : 'No hay bienes con diferencia > 10 puntos o baja anticipada seleccionados para este ejercicio.';
+  }
+
+  el('irPreviewRows').oninput = ({ target }) => {
+    if (target.dataset.irAmt !== undefined) {
+      const p = ivaRegProposals[Number(target.dataset.irAmt)];
+      if (p) { p.amountCents = cents(target.value || 0); syncIvaRegTotals(); }
+    }
+  };
+  el('irPreviewRows').onchange = ({ target }) => {
+    if (target.dataset.irCheck !== undefined) {
+      const p = ivaRegProposals[Number(target.dataset.irCheck)];
+      if (p) { p.checked = target.checked; syncIvaRegTotals(); }
+    }
+  };
+  el('irPreviewRows').onclick = ({ target }) => {
+    const rev = target.closest('[data-ir-review]');
+    if (rev) { openIvaRegForm(ivaRegs[Number(rev.dataset.irReview)]); return; }
+    const disp = target.closest('[data-ir-disp]');
+    if (disp) {
+      const [idxStr, pctStr] = disp.dataset.irDisp.split(':');
+      const p = ivaRegProposals[Number(idxStr)];
+      if (!p) return;
+      p.yearProrrata = Number(pctStr);
+      const m = calcIvaRegMetrics({ assetRow: p.x, year: +val('irYear'), kind: 'disposal', initialProrrata: p.initialProrrata, yearProrrata: p.yearProrrata });
+      p.suggestedCents = m.suggestedCents;
+      p.amountCents = m.suggestedCents;
+      p.status = m.suggestedCents !== 0 ? 'ok' : 'skip';
+      p.checked = p.status === 'ok';
+      const amtInput = el('irPreviewRows').querySelector(`[data-ir-amt="${idxStr}"]`);
+      const chkInput = el('irPreviewRows').querySelector(`[data-ir-check="${idxStr}"]`);
+      if (amtInput) { amtInput.disabled = p.status !== 'ok'; amtInput.value = p.status === 'ok' ? (p.amountCents / 100).toFixed(2) : ''; }
+      if (chkInput) { chkInput.disabled = p.status !== 'ok'; chkInput.checked = p.checked; }
+      const row = disp.closest('tr');
+      if (row) {
+        const prCell = row.children[3];
+        if (prCell) prCell.innerHTML = `${p.initialProrrata} % → ${p.yearProrrata} %<small>Dif. ${p.yearProrrata - p.initialProrrata > 0 ? '+' : ''}${p.yearProrrata - p.initialProrrata} ptos.</small>`;
+      }
+      syncIvaRegTotals();
+    }
+  };
+  el('irYear').onchange = el('irDefProrrata').oninput = renderIvaRegPreview;
+  el('openIvaRegBtn').onclick = () => {
+    const yrs = [...new Set([Y, Y - 1, ...data.filter(x => x.asset).map(x => +x.date.slice(0, 4)), ...ivaRegs.map(r => r.year)])].sort((a, b) => b - a);
+    el('irYear').innerHTML = yrs.map(n => opt(n, String(n))).join('');
+    el('irYear').value = String(year());
+    el('irDefProrrata').value = String(Number(clinicCfg.provisionalProrrata ?? 100));
+    renderIvaRegPreview();
+    el('ivaRegDialog').showModal();
+  };
+  el('confirmIvaRegBtn').onclick = () => {
+    const ry = +val('irYear');
+    const chosenProps = ivaRegProposals.filter(p => p.status === 'ok' && p.checked && p.amountCents !== 0);
+    if (!chosenProps.length) return;
+    for (const p of chosenProps) {
+      const isAdjusted = p.amountCents !== p.suggestedCents;
+      ivaRegs.unshift({
+        id: 'ivareg-' + Date.now() + '-' + Math.floor(Math.random() * 1000),
+        number: nextIvaRegNumber(ry, 'REGIVA'),
+        assetId: p.x.asset.id,
+        assetKey: p.st.key,
+        year: ry,
+        date: p.kind === 'disposal' && p.x.asset.offDate ? p.x.asset.offDate : `${ry}-12-31`,
+        kind: p.kind,
+        initialProrrata: p.initialProrrata,
+        yearProrrata: p.yearProrrata,
+        remainingYears: p.kind === 'disposal' ? p.remainingYears : 0,
+        totalPeriods: p.totalPeriods,
+        adjustmentCents: p.amountCents,
+        originalCents: p.suggestedCents,
+        origin: isAdjusted ? 'adjusted' : 'auto',
+        note: p.kind === 'disposal' ? `Baja / transmisión Art. 110 (${p.yearProrrata === 100 ? 'sujeta' : 'exenta'})` : `Prorrata definitiva ${p.yearProrrata} % (Art. 107)`,
+      });
+    }
+    safePersist();
+    el('ivaRegDialog').close();
+    renderTaxModels();
+    renderAssetsTab();
+    if (el('assetAmortDialog').open && activeAssetModal) renderAssetAmortModal(activeAssetModal);
+    window.showGlobalToast(`${chosenProps.length} regularización${chosenProps.length===1?'':'es'} de IVA registrada${chosenProps.length===1?'':'s'} (Casilla 43)`);
+  };
+
+  // ---- Modal dedicado: Nueva regularización manual de IVA / Revisar y ajustar ----
+  function getSelectedIvaRegAsset() {
+    const id = val('irfAsset');
+    return data.find(x => x.asset && assetIdOf(x) === id) || null;
+  }
+
+  function refreshIvaRegFormContext() {
+    const assetRow = getSelectedIvaRegAsset();
+    el('irfErr').textContent = '';
+    if (!assetRow) {
+      el('irfAssetInfo').innerHTML = 'Selecciona un bien de inversión registrado.';
+      el('irfQuickBtns').innerHTML = '';
+      el('irfWarnings').hidden = true;
+      return;
+    }
+    const st = getAssetStats(assetRow);
+    const ry = +val('irfYear') || Y;
+    const kind = val('irfKind') || 'annual';
+    const initP = Math.min(100, Math.max(0, Number(val('irfInitProrrata')) || 0));
+    const yrP = Math.min(100, Math.max(0, Number(val('irfYearProrrata')) || 0));
+    const m = calcIvaRegMetrics({ assetRow, year: ry, kind, initialProrrata: initP, yearProrrata: yrP });
+
+    el('irfDisposalQuick').hidden = kind !== 'disposal';
+    el('irfRemYears').textContent = `${m.remainingYears} de ${m.totalPeriods}`;
+    el('irfYearProrrataLabel').textContent = kind === 'disposal' ? '% Prorrata entrega (0 % exenta · 100 % sujeta)' : '% Prorrata definitiva del ejercicio';
+
+    el('irfAssetInfo').innerHTML = `
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <span><strong>Base adq.:</strong> ${money(assetRow.base)} · <strong>IVA soportado:</strong> ${money(assetRow.vat)}</span>
+        <span><strong>Periodo legal:</strong> ${st.yearsRE ? `${st.acqYear}–${st.regEndYear} (N=${m.totalPeriods})` : 'Sin regularización configurada'} · <strong>Prorrata adq.:</strong> ${st.initialProrrata} %</span>
+      </div>
+    `;
+
+    const chips = [];
+    if (kind !== 'manual' && m.suggestedCents !== 0) {
+      const lbl = kind === 'disposal' ? `Aplicar cálculo Art. 110 (${signedMoney(m.suggestedCents)})` : `Aplicar cálculo Art. 107 (${signedMoney(m.suggestedCents)})`;
+      chips.push(`<button type="button" class="chip-btn" data-irf-quick="${m.suggestedCents}">${lbl}</button>`);
+    }
+    if (editingIvaReg && editingIvaReg.originalCents != null && editingIvaReg.originalCents !== 0) {
+      chips.push(`<button type="button" class="chip-btn" data-irf-quick="${editingIvaReg.originalCents}">Restaurar calculada (${signedMoney(editingIvaReg.originalCents)})</button>`);
+    }
+    el('irfQuickBtns').innerHTML = chips.join('');
+    updateIvaRegFormWarnings();
+  }
+
+  function updateIvaRegFormWarnings() {
+    const assetRow = getSelectedIvaRegAsset();
+    if (!assetRow) { el('irfWarnings').hidden = true; return; }
+    const st = getAssetStats(assetRow);
+    const ry = +val('irfYear') || Y;
+    const kind = val('irfKind') || 'annual';
+    const initP = Math.min(100, Math.max(0, Number(val('irfInitProrrata')) || 0));
+    const yrP = Math.min(100, Math.max(0, Number(val('irfYearProrrata')) || 0));
+    const diffPts = yrP - initP;
+    const warns = [];
+
+    if ((assetRow.base || 0) <= IVA_REG_MIN_BASE) {
+      warns.push(`La base de adquisición (${money(assetRow.base)}) no supera los 3.005,06 € del Art. 108 LIVA.`);
+    }
+    if (st.yearsRE <= 0) {
+      warns.push('Este bien tiene 0 años de regularización configurados en su ficha.');
+    } else if (ry === st.acqYear && kind === 'annual') {
+      warns.push(`El ejercicio ${ry} coincide con el año de adquisición; la regularización anual del Art. 107 comienza en ${st.acqYear + 1}.`);
+    } else if (ry < st.acqYear || ry > st.regEndYear) {
+      warns.push(`El ejercicio ${ry} queda fuera del periodo legal de regularización del bien (${st.acqYear}–${st.regEndYear}).`);
+    }
+    if (kind === 'annual' && Math.abs(diffPts) <= 10) {
+      warns.push(`La diferencia de prorrata (${Math.abs(diffPts)} puntos) no supera el umbral de 10 puntos del Art. 107 LIVA.`);
+    }
+    if (kind === 'disposal' && yrP === 100) {
+      warns.push('En entregas sujetas (Art. 110), la deducción complementaria tiene como límite el IVA repercutido en la transmisión del bien.');
+    }
+    const sameY = ivaRegs.filter(r => r !== editingIvaReg && matchesIvaRegAsset(r, assetRow) && r.year === ry);
+    if (sameY.length) {
+      warns.push(`Ya existe una regularización registrada para este bien en ${ry} (${sameY.map(r => r.number).join(', ')}). Se guardará como ajuste complementario.`);
+    }
+
+    if (warns.length) {
+      el('irfWarnings').hidden = false;
+      el('irfWarnings').innerHTML = warns.map(w => `<div>• ${esc(w)}</div>`).join('');
+    } else {
+      el('irfWarnings').hidden = true;
+      el('irfWarnings').innerHTML = '';
+    }
+  }
+
+  function openIvaRegForm(regRow = null, opts = {}) {
+    const allAssets = data.filter(x => x.asset).sort((a, b) => b.date.localeCompare(a.date));
+    if (!allAssets.length) {
+      window.showGlobalToast('Registra primero al menos un bien de inversión.');
+      return;
+    }
+    editingIvaReg = regRow || null;
+    ivaRegDateManual = !!editingIvaReg;
+    el('ivaRegForm').reset();
+    el('irfErr').textContent = '';
+    el('irfAsset').innerHTML = allAssets.map(a => opt(assetIdOf(a), `${a.asset.assetDesc} · ${a.number} (${formatIsoDateEs(a.date)})`)).join('');
+
+    if (editingIvaReg) {
+      const linked = findAssetForIvaReg(editingIvaReg);
+      const om = originMeta(editingIvaReg);
+      el('ivaRegFormTitle').textContent = `Revisar / ajustar ${editingIvaReg.number}`;
+      el('ivaRegFormOriginBadge').hidden = false;
+      el('ivaRegFormOriginBadge').className = 'pill ' + om.cls;
+      el('ivaRegFormOriginBadge').textContent = om.label;
+      el('irfRegisterAssetLink').hidden = true;
+      el('irfDeleteBtn').hidden = false;
+      el('irfSubmitBtn').textContent = 'Guardar ajuste';
+      if (linked) el('irfAsset').value = assetIdOf(linked);
+      el('irfKind').value = editingIvaReg.kind || 'annual';
+      el('irfYear').value = String(editingIvaReg.year);
+      el('irfDate').value = editingIvaReg.date;
+      el('irfInitProrrata').value = String(editingIvaReg.initialProrrata ?? 100);
+      el('irfYearProrrata').value = String(editingIvaReg.yearProrrata ?? 100);
+      el('irfAmount').value = (editingIvaReg.adjustmentCents / 100).toFixed(2);
+      el('irfNote').value = editingIvaReg.note || '';
+    } else {
+      const targetAsset = opts.assetRow || allAssets.find(a => getAssetStats(a).inRegWindow) || allAssets[0];
+      const st = getAssetStats(targetAsset);
+      const defY = Number(val('ivaRegYear')) || year();
+      const defP = Number(clinicCfg.provisionalProrrata ?? 100);
+      el('ivaRegFormTitle').textContent = 'Nueva regularización manual de IVA';
+      el('ivaRegFormOriginBadge').hidden = false;
+      el('ivaRegFormOriginBadge').className = 'pill pill-purple';
+      el('ivaRegFormOriginBadge').textContent = 'Manual';
+      el('irfRegisterAssetLink').hidden = false;
+      el('irfDeleteBtn').hidden = true;
+      el('irfSubmitBtn').textContent = 'Registrar regularización';
+      el('irfAsset').value = assetIdOf(targetAsset);
+      el('irfKind').value = targetAsset.asset.offDate && +targetAsset.asset.offDate.slice(0, 4) === defY ? 'disposal' : 'annual';
+      el('irfYear').value = String(defY);
+      el('irfDate').value = `${defY}-12-31`;
+      el('irfInitProrrata').value = String(st.initialProrrata);
+      el('irfYearProrrata').value = String(defP);
+      const m = calcIvaRegMetrics({ assetRow: targetAsset, year: defY, kind: el('irfKind').value, initialProrrata: st.initialProrrata, yearProrrata: defP });
+      el('irfAmount').value = m.suggestedCents ? (m.suggestedCents / 100).toFixed(2) : '';
+      el('irfNote').value = '';
+    }
+    refreshIvaRegFormContext();
+    el('ivaRegFormDialog').showModal();
+  }
+
+  el('newManualIvaRegBtn').onclick = () => openIvaRegForm(null);
+  el('irfRegisterAssetLink').onclick = () => {
+    el('ivaRegFormDialog').close();
+    openEntry(null, { forceAsset: true });
+  };
+  el('irfAsset').onchange = () => {
+    const assetRow = getSelectedIvaRegAsset();
+    if (!editingIvaReg && assetRow) {
+      el('irfInitProrrata').value = String(getAssetInitialProrrata(assetRow));
+    }
+    refreshIvaRegFormContext();
+  };
+  el('irfYear').onchange = () => {
+    const ry = +val('irfYear');
+    if (!ivaRegDateManual && ry >= 2000 && ry <= 2099) el('irfDate').value = `${ry}-12-31`;
+    refreshIvaRegFormContext();
+  };
+  el('irfDate').oninput = () => { ivaRegDateManual = true; updateIvaRegFormWarnings(); };
+  el('irfKind').onchange = el('irfInitProrrata').oninput = el('irfYearProrrata').oninput = refreshIvaRegFormContext;
+  el('irfAmount').oninput = () => { el('irfErr').textContent = ''; };
+  el('irfDisposalQuick').onclick = ({ target }) => {
+    const btn = target.closest('[data-disp-pct]');
+    if (!btn) return;
+    el('irfYearProrrata').value = btn.dataset.dispPct;
+    refreshIvaRegFormContext();
+    const assetRow = getSelectedIvaRegAsset();
+    if (assetRow) {
+      const m = calcIvaRegMetrics({ assetRow, year: +val('irfYear') || Y, kind: 'disposal', initialProrrata: +val('irfInitProrrata'), yearProrrata: +val('irfYearProrrata') });
+      el('irfAmount').value = (m.suggestedCents / 100).toFixed(2);
+    }
+  };
+  el('irfQuickBtns').onclick = ({ target }) => {
+    const btn = target.closest('[data-irf-quick]');
+    if (!btn) return;
+    el('irfAmount').value = (Number(btn.dataset.irfQuick) / 100).toFixed(2);
+    el('irfErr').textContent = '';
+  };
+  el('irfDeleteBtn').onclick = () => {
+    if (editingIvaReg) openRemoveModal(editingIvaReg, { isIvaReg: true });
+  };
+
+  el('ivaRegForm').onsubmit = e => {
+    e.preventDefault();
+    const assetRow = getSelectedIvaRegAsset();
+    if (!assetRow) {
+      el('irfErr').textContent = 'Selecciona un bien de inversión.';
+      el('irfAsset').focus();
+      return;
+    }
+    const ry = +val('irfYear'), d = val('irfDate');
+    const kind = val('irfKind') || 'annual';
+    const initP = Math.min(100, Math.max(0, Math.round(Number(val('irfInitProrrata')) || 0)));
+    const yrP = Math.min(100, Math.max(0, Math.round(Number(val('irfYearProrrata')) || 0)));
+    const amt = cents(val('irfAmount'));
+    const note = val('irfNote').trim();
+
+    if (!ry || ry < 2000 || ry > 2099 || !d) {
+      el('irfErr').textContent = 'Revisa el ejercicio fiscal y la fecha del ajuste.';
+      el('irfYear').focus();
+      return;
+    }
+    if (!Number.isFinite(amt) || amt === 0) {
+      el('irfErr').textContent = 'Introduce un importe de regularización distinto de 0,00 € (+ a deducir o − a ingresar).';
+      el('irfAmount').focus();
+      return;
+    }
+    if (assetRow.vat > 0 && Math.abs(amt) > assetRow.vat) {
+      el('irfErr').textContent = `El ajuste absoluto no puede superar el IVA soportado del bien (${money(assetRow.vat)}).`;
+      el('irfAmount').focus();
+      return;
+    }
+
+    const m = calcIvaRegMetrics({ assetRow, year: ry, kind, initialProrrata: initP, yearProrrata: yrP });
+    if (editingIvaReg) {
+      const wasAutoBase = editingIvaReg.origin === 'auto' || editingIvaReg.originalCents != null;
+      const origCents = editingIvaReg.originalCents ?? (editingIvaReg.origin === 'auto' ? editingIvaReg.adjustmentCents : null);
+      let newOrigin = editingIvaReg.origin || 'manual';
+      if (wasAutoBase) {
+        newOrigin = (origCents != null && amt === origCents && editingIvaReg.year === ry && editingIvaReg.kind === kind && editingIvaReg.yearProrrata === yrP) ? 'auto' : 'adjusted';
+      }
+      Object.assign(editingIvaReg, {
+        assetId: assetRow.asset.id, assetKey: assetKeyOf(assetRow),
+        year: ry, date: d, kind,
+        initialProrrata: initP, yearProrrata: yrP,
+        remainingYears: kind === 'disposal' ? m.remainingYears : 0,
+        totalPeriods: m.totalPeriods,
+        adjustmentCents: amt, originalCents: origCents,
+        origin: newOrigin, note,
+      });
+    } else {
+      ivaRegs.unshift({
+        id: 'ivareg-' + Date.now() + '-' + Math.floor(Math.random() * 1000),
+        number: nextIvaRegNumber(ry, 'REGIVA-M'),
+        assetId: assetRow.asset.id, assetKey: assetKeyOf(assetRow),
+        year: ry, date: d, kind,
+        initialProrrata: initP, yearProrrata: yrP,
+        remainingYears: kind === 'disposal' ? m.remainingYears : 0,
+        totalPeriods: m.totalPeriods,
+        adjustmentCents: amt, originalCents: null,
+        origin: 'manual', note,
+      });
+    }
+    const wasEdit = !!editingIvaReg;
+    safePersist();
+    el('ivaRegFormDialog').close();
+    renderTaxModels();
+    renderAssetsTab();
+    if (el('assetAmortDialog').open && activeAssetModal) renderAssetAmortModal(activeAssetModal);
+    if (el('ivaRegDialog').open) renderIvaRegPreview();
+    window.showGlobalToast(wasEdit ? 'Regularización de IVA actualizada' : 'Regularización de IVA registrada (Casilla 43)');
   };
 
   // ---- Modal dedicado: Nueva amortización manual / Editar amortización ----
@@ -8444,11 +9238,13 @@ const exportModel347 = async function exportModel347({ format, report, clinic })
     const allAssets = data.filter(x => x.asset).map(x => {
       const st = getAssetStats(x);
       return {
+        id: st.id,
         date: x.date, number: x.number, supplier: x.supplier, activityName: x.activityName,
         assetDesc: x.asset.assetDesc, assetType: x.asset.assetType, notes: x.asset.notes, offDate: x.asset.offDate,
         base: x.base, vat: x.vat, annualPct: st.annualPct, annualQuota: st.annualQuota,
         accumulated: st.accumulated, netValue: st.netValue, yearsRE: st.yearsRE,
         acqYear: st.acqYear, regEndYear: st.regEndYear,
+        initialProrrata: st.initialProrrata, ivaRegCount: st.ivaRegCount, ivaRegTotal: st.ivaRegTotal,
       };
     });
     if (scope === 'active') return allAssets.filter(a => !a.offDate);
@@ -8515,8 +9311,17 @@ const exportModel347 = async function exportModel347({ format, report, clinic })
       } else {
         const rowsA = getAssetBookRows(sel);
         if (!rowsA.length) return;
+        const includedIds = new Set(rowsA.map(r => r.id));
+        const bookIvaRegs = ivaRegs
+          .map(r => {
+            const linked = findAssetForIvaReg(r);
+            return linked && includedIds.has(assetIdOf(linked))
+              ? { ...r, assetDesc: linked.asset.assetDesc }
+              : null;
+          })
+          .filter(Boolean);
         const lbl = el('bookExportSelect').selectedOptions[0]?.textContent || 'Registro plurianual';
-        await exportAssetsBook({ format, scopeLabel: lbl, rows: rowsA, clinic: clinicCfg, suppliers: state.suppliers || [] });
+        await exportAssetsBook({ format, scopeLabel: lbl, rows: rowsA, ivaRegularizations: bookIvaRegs, clinic: clinicCfg, suppliers: state.suppliers || [] });
         window.showGlobalToast(`Libro de Bienes de Inversión descargado (${format.toUpperCase()})`);
       }
       el('bookExportDialog').close();
