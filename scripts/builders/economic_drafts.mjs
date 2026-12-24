@@ -266,6 +266,39 @@ export function economicDrafts(st) {
       }
       st._invoiceActivitiesV1=true;changed=true;
     }
+    if(!st._splitLegacyDraft1V1){
+      const legacy=st.invoices.find(d=>d.id==='draft-1' && d.isDraft && !paid(d) && !d.batchId);
+      if(legacy){
+        const linkedVisits=st.visits.filter(v=>v.invoiceId==='draft-1' || (legacy.items||[]).some(it=>it.visitId===v.id));
+        const migratedIds=new Set();
+        for(const v of linkedVisits){
+          const ownItems=(legacy.items||[]).filter(it=>it.visitId===v.id);
+          if(!(v.concepts||[]).length && ownItems.length){
+            v.concepts=ownItems.map((it,i)=>({id:v.id+'-'+i,kind:'Servicio',name:it.desc||it.name,qty:it.qty,unitPrice:it.unitPrice??it.pvp,iva:it.iva}));
+          }
+          if(v.invoiceId==='draft-1') v.invoiceId=null;
+          if((v.concepts||[]).length && v.billingStatus==='Borrador'){
+            sync(v,false);
+            migratedIds.add(v.id);
+          }
+        }
+        legacy.items=(legacy.items||[]).filter(it=>!it.visitId || !migratedIds.has(it.visitId));
+        if(!legacy.items.length){
+          st.invoices=st.invoices.filter(d=>d!==legacy);
+        }
+        for(const b of (st.batchHistory||[])){
+          if(b.invoiceId==='draft-1' || (Array.isArray(b.invoiceIds) && b.invoiceIds.includes('draft-1'))){
+            const newIds=(b.visitIds||[]).map(vid=>st.visits.find(v=>v.id===vid)?.invoiceId).filter(Boolean);
+            const unique=[...new Set(newIds)];
+            if(unique.length){
+              b.invoiceId=unique[0];
+              b.invoiceIds=unique;
+            }
+          }
+        }
+      }
+      st._splitLegacyDraft1V1=true;changed=true;
+    }
     return changed;
   }
   function canIssue(doc){

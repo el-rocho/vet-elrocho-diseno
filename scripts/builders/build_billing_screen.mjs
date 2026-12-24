@@ -708,7 +708,12 @@ ${exportIncomeBook.toString()}
         // --- Indexación de documentos de Facturación ---
         function resolveOriginLink(inv, sources, shared) {
           if (inv.batchId) return { href: '../operacion-lote/OperacionLote.html?batchId=' + encodeURIComponent(inv.batchId) + '&from=facturacion', label: 'Abrir lote ' + inv.batchId, shortLabel: 'Lote · ' + inv.batchId };
-          if (shared) return { href: '../consultas/Consultas.html', label: 'Ver en Consultas', shortLabel: 'Lote compartido' };
+          if (shared) {
+            const hist = (state.batchHistory || []).find(b => b.invoiceId === inv.id || (Array.isArray(b.invoiceIds) && b.invoiceIds.includes(inv.id)));
+            if (hist) return { href: '../operacion-lote/OperacionLote.html?batchId=' + encodeURIComponent(hist.id) + '&from=facturacion', label: 'Abrir lote ' + hist.id, shortLabel: 'Lote · ' + hist.id };
+            const visitCount = sources.filter(s => state.visits.includes(s)).length;
+            return { href: '../consultas/Consultas.html?draftId=' + encodeURIComponent(inv.id), label: visitCount ? ('Ver ' + visitCount + ' consultas en Consultas') : 'Ver en Consultas', shortLabel: visitCount ? ('Lote compartido (' + visitCount + ')') : 'Lote compartido' };
+          }
           const src = sources[0];
           if (src) {
             if (state.sales.includes(src)) return { href: '../ventas/Ventas.html?saleId=' + encodeURIComponent(src.id), label: 'Abrir venta ' + src.id, shortLabel: 'Venta · ' + src.id };
@@ -1103,7 +1108,14 @@ ${exportIncomeBook.toString()}
               const amtHtml = p.hasDiscount
                 ? '<div class="text-right leading-tight"><span class="font-mono font-semibold text-status-confirmed-fg block">' + fmtEuro(p.netTotal) + '</span><span class="font-mono text-[11px] text-light-outline line-through block">' + fmtEuro(p.grossTotal) + '</span></div>'
                 : '<span class="font-mono font-semibold">' + fmtEuro(p.netTotal) + '</span>';
-              return '<div class="px-3 py-2 flex items-center justify-between gap-2 text-body-sm bg-white"><div class="min-w-0"><p class="text-light-on-surface">' + esc(it.desc || it.name) + '</p><p class="text-label-sm font-mono text-light-outline">' + p.qty + ' × ' + fmtEuro(p.unitPvp) + ' · IVA ' + p.iva + '%</p>' + discLine + '</div><div class="flex items-center gap-1.5 shrink-0">' + amtHtml + (independent && drawerEditLines ? renderDiscountBtnHtml('data-dr-disc="' + idx + '"', p, false) + '<button type="button" data-dr-del="' + idx + '" class="w-7 h-7 rounded text-light-outline hover:text-status-cancelled-fg flex items-center justify-center" aria-label="Eliminar línea">' + icon('delete') + '</button>' : '') + '</div></div>';
+              const lineSrcHtml = it.visitId && state.visits.some(v => v.id === it.visitId) && (inv.visitId !== it.visitId || inv.batchId || inv.documentType === 'Recapitulativa')
+                ? ' · <a href="../consulta-visita/ConsultaVisita.html?tab=billing&visitId=' + encodeURIComponent(it.visitId) + '&from=facturacion" class="text-light-primary hover:underline font-sans">Consulta ' + esc(it.visitId) + '</a>'
+                : it.saleId && state.sales.some(s => s.id === it.saleId) && inv.saleId !== it.saleId
+                  ? ' · <a href="../ventas/Ventas.html?saleId=' + encodeURIComponent(it.saleId) + '" class="text-light-primary hover:underline font-sans">Venta ' + esc(it.saleId) + '</a>'
+                  : it.groomingId && (state.groomings || []).some(g => g.id === it.groomingId) && inv.groomingId !== it.groomingId
+                    ? ' · <a href="../peluqueria/Peluqueria.html?groomingId=' + encodeURIComponent(it.groomingId) + '" class="text-light-primary hover:underline font-sans">Peluquería ' + esc(it.groomingId) + '</a>'
+                    : '';
+              return '<div class="px-3 py-2 flex items-center justify-between gap-2 text-body-sm bg-white"><div class="min-w-0"><p class="text-light-on-surface">' + esc(it.desc || it.name) + '</p><p class="text-label-sm font-mono text-light-outline">' + p.qty + ' × ' + fmtEuro(p.unitPvp) + ' · IVA ' + p.iva + '%' + lineSrcHtml + '</p>' + discLine + '</div><div class="flex items-center gap-1.5 shrink-0">' + amtHtml + (independent && drawerEditLines ? renderDiscountBtnHtml('data-dr-disc="' + idx + '"', p, false) + '<button type="button" data-dr-del="' + idx + '" class="w-7 h-7 rounded text-light-outline hover:text-status-cancelled-fg flex items-center justify-center" aria-label="Eliminar línea">' + icon('delete') + '</button>' : '') + '</div></div>';
             }).join('')
             + '</div>'
             + (independent ? '<form id="dr-add-line-form" class="grid grid-cols-[minmax(0,1fr)_82px_68px_auto] gap-1.5 pt-1"><input id="dr-desc" type="text" required placeholder="Añadir concepto..." class="h-8 px-2 rounded bg-light-surface-container-low border border-light-outline-variant text-body-sm"><input id="dr-price" type="number" step="0.01" required placeholder="PVP €" class="h-8 px-2 rounded bg-light-surface-container-low border border-light-outline-variant font-mono text-body-sm text-right"><select id="dr-iva" class="h-8 px-1 rounded bg-light-surface-container-low border border-light-outline-variant text-label-sm"><option value="21">21%</option><option value="10">10%</option><option value="0">0%</option></select><button type="submit" class="btn primary" style="min-height:32px;padding:0 10px">+</button></form>' : '')

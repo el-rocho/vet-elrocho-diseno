@@ -529,3 +529,8 @@ Los accesos del menú lateral `Peluquería` (`grooming`) y `Ventas` (`shop`) se 
 ## 2026-12-24 — Claridad en cabeceras de referencia interna (`Facturación`, `Peluquería`, `Ventas`)
 
 Para distinguir visualmente los códigos internos de los registros operativos (`V-2026-...`, `PEL-2026-...`) de la numeración fiscal de las facturas emitidas, se renombran las cabeceras de columna a **`Ref. Actividad y origen`** en `Facturación`, **`Ref. Servicio y conceptos`** en `Peluquería` y **`Ref. Venta y productos`** en `Ventas`.
+
+## 2026-12-24 — Separación del borrador heredado `draft-1` y trazabilidad de origen en `Facturación`
+
+- **Semilla y migración (`common_v2.mjs`, `economic_drafts.mjs`):** se elimina el borrador compartido heredado `draft-1` y se separan sus tres consultas de `Protectora Huellas del Sur` (`V-2026-0409`, `V-2026-0410`, `V-2026-0411`) en tres borradores individuales (`draft-visit-V-2026-...`), alineando `L-2026-0001` en `batchHistory` y desvinculando la venta de material `V-2026-087`. Se añade la migración idempotente `_splitLegacyDraft1V1` para dividir automáticamente `draft-1` en estados ya guardados en `localStorage`.
+- **Trazabilidad en `Facturación` y `Consultas`:** el panel lateral de `Facturación` añade enlaces directos por línea de concepto a la `Consulta / Visita`, `Venta` o `Peluquería` de origen en documentos agrupados (lotes y recapitulativas). Como respaldo, si existiera algún borrador compartido sin `batchId`, su enlace busca primero un registro en `batchHistory` (`Consultas en Lote`) o abre `Consultas` filtrado por `?draftId=<id>`.

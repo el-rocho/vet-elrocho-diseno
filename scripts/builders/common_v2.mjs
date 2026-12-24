@@ -2027,7 +2027,7 @@ export const CANONICAL_SEED = {
       petId: null,
       staff: "Sergio Martín",
       status: "Borrador",
-      invoiceId: "draft-1",
+      invoiceId: null,
       items: [
         { prodId: "prod9", name: "Gasas estériles 10×10 cm (Caja 100)", qty: 2, pvp: 14.5, iva: 21 },
         { prodId: "prod11", name: "Vendas cohesivas 7,5 cm (Pack 12)", qty: 1, pvp: 21.6, iva: 21 },
@@ -2271,8 +2271,8 @@ export const CANONICAL_SEED = {
       commonExam: "Exploración general previa sin incidencias. Lectura de transpondedor verificada.",
       commonDiagnosis: "Pacientes aptos para identificación oficial.",
       billingMode: "per-visit-draft",
-      invoiceId: "draft-1",
-      invoiceIds: ["draft-1"],
+      invoiceId: "draft-visit-V-2026-0410",
+      invoiceIds: ["draft-visit-V-2026-0410", "draft-visit-V-2026-0411"],
       visitIds: ["V-2026-0410", "V-2026-0411"],
       tasks: [
         { id: "bt-h1", type: "Implantación de microchip", srvId: "srv7", label: "Implantación de microchip + alta RIAC", pvp: 25.0, iva: 21 },
@@ -2350,22 +2350,60 @@ export const CANONICAL_SEED = {
   ],
   invoices: [
     {
-      id: "draft-1",
+      id: "draft-visit-V-2026-0409",
       isDraft: true,
+      activityId: "vet",
+      documentType: "Borrador",
+      visitId: "V-2026-0409",
       date: "17 dic 2026",
-      origin: "Consulta / Visita · Lote",
+      origin: "Consulta / Visita · V-2026-0409",
       ownerClientId: "cli-shelter",
       payerClientId: "cli-shelter",
-      petId: "pet5",
-      petLabel: "Lote diciembre (Canela, Bruma, Duke)",
+      petId: "pet6",
+      petLabel: "Bruma (Gato)",
       status: "Borrador",
       method: "—",
       paidAmount: 0,
       items: [
         { desc: "Esterilización felina (Bruma)", qty: 1, unitPrice: 95.0, iva: 21 },
+      ],
+    },
+    {
+      id: "draft-visit-V-2026-0410",
+      isDraft: true,
+      activityId: "vet",
+      documentType: "Borrador",
+      visitId: "V-2026-0410",
+      date: "17 dic 2026",
+      origin: "Consulta / Visita · V-2026-0410",
+      ownerClientId: "cli-shelter",
+      payerClientId: "cli-shelter",
+      petId: "pet5",
+      petLabel: "Canela (Perro)",
+      status: "Borrador",
+      method: "—",
+      paidAmount: 0,
+      items: [
         { desc: "Microchip + alta RIAC (Canela)", qty: 1, unitPrice: 38.0, iva: 21 },
+      ],
+    },
+    {
+      id: "draft-visit-V-2026-0411",
+      isDraft: true,
+      activityId: "vet",
+      documentType: "Borrador",
+      visitId: "V-2026-0411",
+      date: "17 dic 2026",
+      origin: "Consulta / Visita · V-2026-0411",
+      ownerClientId: "cli-shelter",
+      payerClientId: "cli-shelter",
+      petId: "pet7",
+      petLabel: "Duke (Perro)",
+      status: "Borrador",
+      method: "—",
+      paidAmount: 0,
+      items: [
         { desc: "Analítica preoperatoria (Duke)", qty: 1, unitPrice: 55.0, iva: 21 },
-        { desc: "Gasas estériles + vendas cohesivas (botiquín)", qty: 1, unitPrice: 50.6, iva: 21 },
       ],
     },
     {
@@ -3016,18 +3054,16 @@ export const CANONICAL_SEED = {
   ],
 };
 
-// Solo en la semilla inicial: los dos borradores de ejemplo tienen visitas trazables.
-// La línea de material del botiquín no corresponde a ninguna de estas visitas.
+// Solo en la semilla inicial: los borradores de ejemplo tienen visitas individuales trazables.
 for (const [id, petId, draftId, positions, type, time] of [
-  ['V-2026-0409','pet6','draft-1',[0],'Cirugía programada','09:00'],
-  ['V-2026-0410','pet5','draft-1',[1],'Identificación','09:15'],
-  ['V-2026-0411','pet7','draft-1',[2],'Analítica','09:30'],
+  ['V-2026-0409','pet6','draft-visit-V-2026-0409',[0],'Cirugía programada','09:00'],
+  ['V-2026-0410','pet5','draft-visit-V-2026-0410',[0],'Identificación','09:15'],
+  ['V-2026-0411','pet7','draft-visit-V-2026-0411',[0],'Analítica','09:30'],
   ['V-2026-0412','pet8','draft-2',[0,1],'Diagnóstico por imagen','09:45'],
 ]) {
   const draft = CANONICAL_SEED.invoices.find(doc => doc.id === draftId);
   const concepts = positions.map(pos => {
     const item = draft.items[pos];
-    if (draftId === 'draft-1') item.visitId = id;
     return { id: id + '-' + pos, kind: 'Servicio', name: item.desc, qty: item.qty, unitPrice: item.unitPrice, iva: item.iva };
   });
   CANONICAL_SEED.visits.push({ id, petId, clientId: draft.ownerClientId, payerClientId: draft.payerClientId,

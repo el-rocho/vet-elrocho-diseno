@@ -14,6 +14,7 @@ export function consultationsView(modeArg=false) {
   const icon=text=>`<span aria-hidden="true" class="material-symbols-outlined">${text}</span>`;
   const selected=new Set(), size=12;
   let page=1, card='all', range='', rows=[], results=[], lookup;
+  let draftFilterId=!isCommerce?(new URLSearchParams(location.search).get('draftId')||''):'';
   function updateIndex(){
     rows=billing.index(state);
     lookup=new Map(rows.map(r=>[r.v.id,r]));
@@ -66,7 +67,7 @@ export function consultationsView(modeArg=false) {
   if(association)association.onchange=changeFilters;
   for(const field of [from,to,query,mode,status])field.oninput=()=>{if(field===from||field===to)range='';changeFilters();};
   field('reset').onclick=()=>{
-    from.value=to.value=query.value=mode.value=status.value=range=''; card='all';
+    from.value=to.value=query.value=mode.value=status.value=range=''; card='all'; draftFilterId='';
     if(association)association.value='';
     petFinder.clear();clientFinder.clear();changeFilters();
   };
@@ -115,7 +116,9 @@ export function consultationsView(modeArg=false) {
     const filtered=rows.filter(r=> (!from.value || r.date>=from.value) && (!to.value || r.date && r.date<=to.value)
       && (!mode.value || r.monthly===(mode.value==='monthly')) && (!status.value || status.value===(isCommerce?r.payment:r.v.status))
       && (!association?.value || !!r.v.petId===(association.value==='with'))
+      && (!draftFilterId || r.v.invoiceId===draftFilterId || r.doc?.id===draftFilterId)
       && petOk(r.v.petId) && (clientOk(r.v.clientId)||clientOk(r.payer?.id)) && matches(r.search,words));
+    if(draftFilterId) notice(`Mostrando las consultas vinculadas al borrador compartido (${filtered.length}). Pulsa «Limpiar filtros» para ver todas.`);
     summary(filtered);
     results=card==='all'?filtered:filtered.filter(r=>r.kind===card);
     for(const b of ranges)b.setAttribute('aria-pressed',String(range===b.dataset.range));
