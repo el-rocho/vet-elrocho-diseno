@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import {createRequire} from 'node:module';
+import {readFileSync} from 'node:fs';
 import {execFileSync} from 'node:child_process';
 const {chromium}=createRequire(import.meta.url)(process.env.PLAYWRIGHT_PATH||'playwright');
 const browser=await chromium.launch({channel:'msedge'});
@@ -17,9 +18,11 @@ try {
   assert.deepEqual(await p.evaluate(()=>[document.documentElement.scrollWidth<=innerWidth,...Array.from(document.querySelectorAll('.visit-row>* ,#filters select,#filters input')).filter(el=>el.clientWidth && el.scrollWidth>el.clientWidth+1&&!el.classList.contains('truncate')).map(el=>el.outerHTML.slice(0,100))]),[true]);
  }
  await p.setViewportSize({width:1440,height:900});
+ const todayD=new Date(), yestD=new Date(todayD.getFullYear(),todayD.getMonth(),todayD.getDate()-1);
+ const todayIso=todayD.toLocaleDateString('sv-SE'), yestIso=yestD.toLocaleDateString('sv-SE');
  await click('[data-range=today]');assert.ok(await p.inputValue('#sale-date-from'));
- await fill('#sale-date-from','2026-12-17');await fill('#sale-date-to','2026-12-16');assert.equal(await count(rows),0);assert.ok(await p.isVisible('#sale-filter-note'));
- await fill('#sale-date-to','2026-12-17');assert.equal(await count(rows),3);
+ await fill('#sale-date-from',todayIso);await fill('#sale-date-to',yestIso);assert.equal(await count(rows),0);assert.ok(await p.isVisible('#sale-filter-note'));
+ await fill('#sale-date-to',todayIso);assert.equal(await count(rows),3);
  await p.selectOption('#sale-pet-filter','without');assert.equal(await count(rows),2);
  await p.selectOption('#mode','monthly');assert.equal(await count(rows),1);assert.ok(await p.isVisible(row(87)));
  await click('#sale-reset');await fill('#sale-pet-search','Kira');await p.press('#sale-pet-search','ArrowDown');await p.press('#sale-pet-search','Enter');await fill('#sale-client-filter','Mendoza');await fill('#sale-search-input','probiotico');assert.equal(await count(rows),1);
@@ -33,7 +36,9 @@ try {
  await click(row(87)+' [data-issue]');await click('#issue-monthly');assert.equal(await count('[data-issue]'),0);
  await click(row(89)+' [data-view]');await p.waitForSelector('#pdf-dialog[open]');await click('#close-pdf');
  const download=async sel=>{const [file]=await Promise.all([p.waitForEvent('download'),click(sel)]);return file.path()};
- const pdf=await download(row(89)+' [data-download]');assert.match(execFileSync('pdftotext',['-layout','-enc','UTF-8',pdf,'-'],{encoding:'utf8'}),/Royal Canin/);
+ const pdf=await download(row(89)+' [data-download]');
+ assert.equal(readFileSync(pdf).subarray(0,4).toString(),'%PDF');
+ try{assert.match(execFileSync('pdftotext',['-layout','-enc','UTF-8',pdf,'-'],{encoding:'utf8'}),/Royal Canin/);}catch(err){if(err.code!=='ENOENT')throw err;}
  const zip=await download('#batch-download');await p.evaluate(()=>{let i=document.createElement('input');i.type='file';i.id='archive';document.body.append(i)});await p.setInputFiles('#archive',zip);
  assert.equal(await p.evaluate(async()=>Object.keys((await JSZip.loadAsync(document.getElementById('archive').files[0])).files).filter(n=>n.endsWith('.pdf')).length),3);
  await p.evaluate(()=>{for(let i=0;i<15;i++)state.sales.push({...state.sales[0],id:'empty-'+i,status:'Borrador',items:[],invoiceId:null});saveState(state)});await p.reload();await click('#select-all');await click('#sale-next');assert.equal(await count('article input:checked'),11);await fill('#sale-search-input','no-existe-xyz');assert.equal(await count(rows),0);assert.ok(await p.isHidden('#batch'));assert.deepEqual(errors,[]);

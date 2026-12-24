@@ -92,7 +92,9 @@ try {
   assert.equal(await p.locator('[data-block-issue="shop"]').isEnabled(), true, 'Tienda se puede emitir individualmente por bloque');
   await checkNoOverflow('ConsultaVisita 3 bloques');
 
-  // 2d. Verificar insignias "Desde Consulta" en Ventas y Peluquería
+  // 2d. Verificar insignias "Desde Consulta" y profesional vacío en Ventas y Peluquería
+  assert.equal(linkedSale.staff, '', 'Venta vinculada desde Consulta mantiene profesional vacío');
+  assert.equal(linkedGr.staff, '', 'Peluquería vinculada desde Consulta mantiene profesional vacío');
   await go('ventas/Ventas.html');
   await checkNoOverflow('Ventas listado');
   assert.ok(await p.locator(`[data-sale-id="${linkedSale.id}"] a:has-text("Desde Consulta ${vid1}")`).count() > 0, 'Insignia Desde Consulta en listado Ventas');
@@ -140,7 +142,8 @@ try {
   assert.equal(issuedShop.status, 'Pagada', 'Conserva cobro previo tras emitir');
   assert.equal(await p.locator('[data-block-pdf-view="shop"]').count(), 1, 'Botón Ver PDF visible en bloque Tienda emitido');
 
-  // 2g. Finalizar consulta y emitir las 2 facturas restantes (Veterinaria + Peluquería) en un solo clic
+  // 2g. Seleccionar profesional, finalizar consulta y emitir las 2 facturas restantes (Veterinaria + Peluquería) en un solo clic
+  await p.selectOption('#visit-vet-select', 'Dra. Marta Gómez');
   await p.click('#finish-visit-btn');
   assert.equal(await p.locator('#create-invoice-btn').isEnabled(), true);
   assert.match(await p.locator('#create-invoice-btn').innerText(), /Generar facturas \(2\)/);
@@ -187,6 +190,7 @@ try {
   assert.equal(visit2.concepts.length, 3, 'Todos los conceptos se agrupan en 1 única consulta');
   assert.equal(await p.locator('[data-activity-block]').count(), 0, 'Sin bloques separados en serie única');
 
+  await p.selectOption('#visit-vet-select', 'Dra. Marta Gómez');
   await p.click('#finish-visit-btn');
   await p.click('#create-invoice-btn');
   st = await getState();

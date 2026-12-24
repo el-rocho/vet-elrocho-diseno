@@ -450,10 +450,7 @@ ${renderCoreRuntimeJs()}
         if (countedCashInputVal === '') countedCashInputVal = t.expectedDrawer.toFixed(2);
         if (leaveFloatInputVal === '') leaveFloatInputVal = (sess.nextDayFloat ?? 150).toFixed(2);
         const staffList = getActiveStaff();
-        if (!closeStaffNameVal) {
-          closeStaffNameVal = getActiveUserStaff().name;
-        }
-        const staffOptsHtml = buildStaffOptionsHtml(staffList, closeStaffNameVal, { valueField: 'name', showRole: true });
+        const staffOptsHtml = buildStaffOptionsHtml(staffList, closeStaffNameVal, { valueField: 'name', showRole: true, includeEmpty: true, emptyLabel: '— Seleccionar empleado —' });
 
         const counted = Math.max(0, parseFloat(countedCashInputVal) || 0);
         const diff = Number((counted - t.expectedDrawer).toFixed(2));
@@ -604,7 +601,7 @@ ${renderCoreRuntimeJs()}
         function buildDraftClosingObj() {
           const cVal = Math.max(0, parseFloat(document.getElementById('close-counted-cash').value) || 0);
           const lVal = Math.max(0, parseFloat(document.getElementById('close-leave-float').value) || 0);
-          const selectedStaff = document.getElementById('close-staff-select')?.value || closeStaffNameVal || getActiveUserStaff().name;
+          const selectedStaff = document.getElementById('close-staff-select')?.value || closeStaffNameVal || '';
           const nowT = new Date().toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' });
           return {
             id: 'CIERRE-' + Date.now(),
@@ -633,6 +630,11 @@ ${renderCoreRuntimeJs()}
         });
         document.getElementById('close-cash-submit-btn').addEventListener('click', () => {
           const closing = buildDraftClosingObj();
+          if (!closing.closedBy) {
+            window.showGlobalToast?.('Selecciona el empleado que realiza el cierre de caja.');
+            document.getElementById('close-staff-select')?.focus();
+            return;
+          }
           state.cashClosings = state.cashClosings || [];
           state.cashClosings.unshift(closing);
           state.cashSession.isOpen = false;
@@ -734,7 +736,7 @@ ${renderCoreRuntimeJs()}
         const byUser = getActiveUserStaff().name;
         state.cashSession = {
           id: 'CAJA-' + Date.now(),
-          date: '18 dic 2026',
+          date: getTodayEsShort(),
           openedAt: nowT,
           openedBy: byUser,
           openingFloat: Number(initFloat.toFixed(2)),

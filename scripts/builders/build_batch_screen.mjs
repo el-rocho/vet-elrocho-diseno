@@ -99,7 +99,7 @@ ${renderHeader()}
                     </div>
                     <div>
                       <label for="b-date" class="block text-label-md text-light-on-surface mb-1">Fecha *</label>
-                      <input id="b-date" type="date" value="2026-12-17" class="w-full h-9 px-gutter-sm rounded bg-light-surface-container-low border border-light-outline-variant font-mono text-body-sm" />
+                      <input id="b-date" type="date" value="" class="w-full h-9 px-gutter-sm rounded bg-light-surface-container-low border border-light-outline-variant font-mono text-body-sm" />
                     </div>
                     <div>
                       <label for="b-vet" class="block text-label-md text-light-on-surface mb-1">Profesional</label>
@@ -151,8 +151,9 @@ ${renderHeader()}
                       <h2 class="font-headline text-headline-md text-light-on-surface">2. Actuaciones veterinarias del lote</h2>
                       <span id="batch-tasks-count-pill" class="px-2 py-0.5 rounded-sm bg-light-secondary-container text-light-on-secondary-container font-mono text-label-sm">0 tareas</span>
                     </div>
-                    <div class="flex items-center gap-2">
+                    <div class="flex flex-wrap items-center gap-2">
                       <button type="button" id="toggle-shelter-tariff-btn" hidden class="h-7 px-2.5 rounded border border-light-outline-variant bg-light-surface-container-lowest text-label-sm text-light-primary hover:bg-light-surface-container-low"></button>
+                      <span id="batch-global-disc-slot"></span>
                       <button type="button" id="open-save-tpl-btn" class="h-8 px-gutter-md rounded border border-light-outline-variant bg-light-surface-container-lowest text-label-sm text-light-primary hover:bg-light-surface-container-low inline-flex items-center gap-1 disabled:opacity-40">
                         <span class="material-symbols-outlined text-[15px]">bookmark_add</span>
                         <span>Guardar protocolo</span>
@@ -216,7 +217,7 @@ ${renderHeader()}
                       </div>
                       <div>
                         <label for="bt-next-date" class="block text-label-sm text-light-outline mb-1">Próxima dosis recomendada</label>
-                        <input id="bt-next-date" type="text" value="17 dic 2027" placeholder="Ej. 17 dic 2027" class="w-full h-9 px-2 rounded bg-light-surface-container-lowest border border-light-outline-variant font-mono text-body-sm" />
+                        <input id="bt-next-date" type="text" value="" placeholder="Ej. próxima revisión" class="w-full h-9 px-2 rounded bg-light-surface-container-lowest border border-light-outline-variant font-mono text-body-sm" />
                       </div>
                     </div>
 
@@ -514,16 +515,15 @@ ${exportBatchReport.toString()}
       const PICKER_PAGE_SIZE = 6;
       const MONTHS_ES_SHORT = ['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
       function isoToEsShort(iso) {
-        if (!/^\\d{4}-\\d{2}-\\d{2}$/.test(String(iso || ''))) return String(iso || '17 dic 2026');
+        if (!/^\\d{4}-\\d{2}-\\d{2}$/.test(String(iso || ''))) return String(iso || getTodayEsShort());
         const [y, m, d] = iso.split('-').map(Number);
         return String(d).padStart(2, '0') + ' ' + MONTHS_ES_SHORT[m - 1] + ' ' + y;
       }
       function todayIsoStr() {
-        const d = new Date();
-        return [d.getFullYear(), String(d.getMonth() + 1).padStart(2, '0'), String(d.getDate()).padStart(2, '0')].join('-');
+        return getTodayIso();
       }
       function addMonthsEs(iso, monthsToAdd) {
-        const base = /^\\d{4}-\\d{2}-\\d{2}$/.test(String(iso || '')) ? new Date(iso + 'T12:00:00') : new Date('2026-12-17T12:00:00');
+        const base = /^\\d{4}-\\d{2}-\\d{2}$/.test(String(iso || '')) ? new Date(iso + 'T12:00:00') : new Date();
         base.setMonth(base.getMonth() + monthsToAdd);
         const y = base.getFullYear(), m = base.getMonth(), d = base.getDate();
         return String(d).padStart(2, '0') + ' ' + MONTHS_ES_SHORT[m] + ' ' + y;
@@ -589,8 +589,9 @@ ${exportBatchReport.toString()}
       const medSel = document.getElementById('bt-med-select');
       const srvSel = document.getElementById('bt-srv-select');
 
-      dateInp.value = linkedApt?.date || '2026-12-17';
-      vetSel.innerHTML = buildStaffOptionsHtml(getClinicalStaff(), linkedApt?.vet || getActiveUserStaff().name, { valueField: 'name', showRole: true });
+      dateInp.value = linkedApt?.date || todayIsoStr();
+      vetSel.innerHTML = buildStaffOptionsHtml(getClinicalStaff(), linkedApt?.vet || '', { valueField: 'name', showRole: true, includeEmpty: true, emptyLabel: '— Seleccionar profesional —' });
+      vetSel.value = linkedApt?.vet || '';
       catalog.options(visitTypeSel, linkedApt);
 
       function getVetServices() {
@@ -915,6 +916,28 @@ ${exportBatchReport.toString()}
         const emptyEl = document.getElementById('batch-tasks-empty');
         document.getElementById('batch-tasks-count-pill').textContent = batchTasks.length + (batchTasks.length === 1 ? ' actuación' : ' actuaciones');
         document.getElementById('open-save-tpl-btn').disabled = !batchTasks.length;
+        const gSlot = document.getElementById('batch-global-disc-slot');
+        if (gSlot) {
+          const gItems = batchTasks.map(t => ({ qty: 1, unitPrice: t.pvp, iva: t.iva, discountPct: t.discountPct, discountReason: t.discountReason }));
+          gSlot.innerHTML = batchTasks.length ? renderGlobalDiscountBtnHtml('id="batch-global-disc-btn"', gItems, false, 'Descuento global') : '';
+          document.getElementById('batch-global-disc-btn')?.addEventListener('click', () => {
+            if (!batchTasks.length) return;
+            openGlobalDiscountModal({
+              title: 'Descuento global del lote',
+              subtitle: batchTasks.length + (batchTasks.length === 1 ? ' actuación' : ' actuaciones') + ' por mascota · Tarifa ' + fmtEuro(calcInvoiceBreakdown(gItems).grossTotal),
+              items: gItems,
+              onApply(res) {
+                batchTasks.forEach(t => {
+                  t.discountPct = res.discountPct;
+                  t.discountMode = res.discountMode;
+                  t.discountReason = res.discountReason;
+                });
+                renderBatchTasks();
+                updateSummary();
+              },
+            });
+          });
+        }
         if (!batchTasks.length) {
           listEl.innerHTML = '';
           listEl.hidden = true;
@@ -1739,8 +1762,8 @@ ${exportBatchReport.toString()}
         activeDraftId = d.id;
         batchClientId = d.clientId;
         batchPayerId = d.payerClientId || d.clientId;
-        dateInp.value = d.date || '2026-12-17';
-        vetSel.value = d.vet || (getClinicalStaff()[0]?.name || getActiveUserStaff().name);
+        dateInp.value = d.date || todayIsoStr();
+        vetSel.value = d.vet || '';
         if (d.visitTypeId && [...visitTypeSel.options].some(o => o.value === d.visitTypeId)) {
           visitTypeSel.value = d.visitTypeId;
           visitTypeUserTouched = true;
@@ -1815,7 +1838,7 @@ ${exportBatchReport.toString()}
       });
 
       function nextBatchId(dateIso) {
-        const year = String(dateIso || '2026-12-17').slice(0, 4) || '2026';
+        const year = String(dateIso || todayIsoStr()).slice(0, 4) || todayIsoStr().slice(0, 4);
         let seq = Number(state.nextBatchSeq) || 2;
         let id;
         do {
@@ -1828,6 +1851,11 @@ ${exportBatchReport.toString()}
       // Confirmar lote (con control de aviso mensual si elige Emitir factura ahora)
       function requestConfirmBatch() {
         if (!batchRows.length || !batchTasks.length) return;
+        if (!vetSel.value) {
+          window.showGlobalToast?.('Selecciona el profesional responsable antes de registrar el lote.');
+          vetSel.focus();
+          return;
+        }
         if (!drafts.fresh()) return;
         const dest = billingDestSel.value;
         const payer = getClientById(batchPayerId);
@@ -2242,6 +2270,8 @@ ${exportBatchReport.toString()}
         batchTasks = [];
         batchRows = [];
         pickerChecked.clear();
+        dateInp.value = todayIsoStr();
+        vetSel.value = '';
         reasonInp.value = '';
         examInp.value = '';
         anamnesisInp.value = '';
@@ -2570,8 +2600,8 @@ ${exportBatchReport.toString()}
         activeDraftId = null;
         batchClientId = b.clientId;
         batchPayerId = b.payerClientId || b.clientId;
-        dateInp.value = isEdit ? (b.dateIso || '2026-12-17') : todayIsoStr();
-        vetSel.value = b.vet || (getClinicalStaff()[0]?.name || getActiveUserStaff().name);
+        dateInp.value = isEdit ? (b.dateIso || todayIsoStr()) : todayIsoStr();
+        vetSel.value = isEdit ? (b.vet || '') : '';
         if (b.visitTypeId && [...visitTypeSel.options].some(o => o.value === b.visitTypeId)) {
           visitTypeSel.value = b.visitTypeId;
           visitTypeUserTouched = true;

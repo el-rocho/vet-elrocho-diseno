@@ -6,13 +6,12 @@
 export function renderFollowupRuntimeJs() {
   return `
       // --- Seguimiento clínico: helpers globales de navegador ---
-      const FOLLOW_DEMO_NOW = '2026-12-17T10:35:00';
       const FOLLOW_STATUS_ACTIVE = 'En seguimiento';
       const FOLLOW_STATUS_DISCHARGED = 'Alta médica';
       const FOLLOW_STATUS_CLOSED = 'Cerrado sin alta';
 
-      function followNowIso() { return FOLLOW_DEMO_NOW; }
-      function followToday() { return followNowIso().slice(0, 10); }
+      function followNowIso() { return getTodayIso() + 'T' + getNowTimeHHMM() + ':00'; }
+      function followToday() { return getTodayIso(); }
       function followById(id) { return (state.followups || []).find(f => f && f.id === id) || null; }
       function followPet(f) { return f ? ((state.pets || []).find(p => p && p.id === f.petId) || null) : null; }
 
@@ -464,20 +463,21 @@ export function renderFollowupRuntimeJs() {
           const pet = followPet(f);
           const petName = pet ? pet.name : 'mascota';
           const owner = pet && pet.clientId ? getClientById(pet.clientId) : null;
-          const staff = (state.staff || []).find(s => s && s.name === f.vet) || getActiveUserStaff();
+          const staff = (state.staff || []).find(s => s && s.name === f.vet) || null;
+          const year = followToday().slice(0, 4);
           let seq = 1;
           tasks.forEach(t => {
-            const m = t && /^T-2026-(\d+)$/.exec(String(t.id || ''));
+            const m = t && /^T-\d{4}-(\d+)$/.exec(String(t.id || ''));
             if (m) seq = Math.max(seq, Number(m[1]) + 1);
           });
-          let newId = 'T-2026-' + String(seq).padStart(3, '0');
-          while (tasks.some(t => t && t.id === newId)) { seq += 1; newId = 'T-2026-' + String(seq).padStart(3, '0'); }
+          let newId = 'T-' + year + '-' + String(seq).padStart(3, '0');
+          while (tasks.some(t => t && t.id === newId)) { seq += 1; newId = 'T-' + year + '-' + String(seq).padStart(3, '0'); }
           const title = 'Llamar al propietario de ' + petName + ' · ' + (f.title || 'seguimiento clínico');
           const details = 'Tarea vinculada al seguimiento ' + f.id + '.' + (f.notes ? ' ' + f.notes : '');
           task = {
             id: newId,
-            staffId: staff.id,
-            staffName: staff.name,
+            staffId: staff ? staff.id : '',
+            staffName: staff ? staff.name : '',
             title: title,
             details: details,
             priority: 'Normal',

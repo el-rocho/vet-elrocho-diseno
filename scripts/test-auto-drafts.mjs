@@ -38,7 +38,7 @@ try{
  await click('[data-del-con="1"]');const updated=await invoice(await visit());assert.equal(updated.items.length,1);assert.equal(updated.id,first.id);assert.equal(updated.payerClientId,'cli2');
  await bill(first.id);await p.waitForSelector('#doc-drawer[open]');assert.ok(await disabled('#dr-emit-btn'));await click('#doc-drawer a:has-text("Abrir consulta")');await p.waitForURL('**/ConsultaVisita.html?*');assert.ok(await p.isVisible('#panel-billing'));
  await pay('#side-checkout-btn',38);await p.reload();assert.equal((await visit()).status,'En consulta');assert.equal((await invoice(await visit())).paidAmount,38);assert.equal((await visit()).billingStatus,'Borrador');assert.ok(await disabled('#side-checkout-btn'));
- await click('#finish-visit-btn');await go('consultas/Consultas.html');await p.fill('#consultation-search',vid);await click('[data-issue]');
+ await p.selectOption('#visit-vet-select','Dra. Marta Gómez');await click('#finish-visit-btn');await go('consultas/Consultas.html');await p.fill('#consultation-search',vid);await click('[data-issue]');
  const final=await invoice(await visit());assert.equal(final.paidAmount,38);assert.equal(final.status,'Pagada');assert.equal((await visit()).billingStatus,'Facturada');assert.ok(!final.isDraft);
  assert.equal((await state()).invoices.filter(i=>i.visitId===vid).length,1);assert.deepEqual(errors,[]);
  console.log('OK: alta inmediata, edición de origen, stock, eliminación segura, cobros parciales y completos, emisión y persistencia.');

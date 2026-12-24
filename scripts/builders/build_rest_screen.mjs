@@ -214,10 +214,10 @@ ${renderCoreRuntimeJs()}
         reason.innerHTML = '<option value="">Seleccionar motivo</option>' + reasons.map(value => '<option value="' + escHtml(value) + '">' + escHtml(value) + '</option>').join('') + (legacyReason ? '<option value="' + escHtml(legacyReason) + '">' + escHtml(legacyReason) + ' (valor anterior)</option>' : '');
         reason.value = restType === 'absence' ? (record?.title || '') : '';
         document.getElementById('rest-start-label').textContent = holiday ? 'Fecha *' : 'Desde *';
-        document.getElementById('rest-start').value = record?.startDate || '';
+        document.getElementById('rest-start').value = record?.startDate || getTodayIso();
         document.getElementById('rest-end-field').hidden = holiday;
         document.getElementById('rest-end').required = !holiday;
-        document.getElementById('rest-end').value = holiday ? '' : (record?.endDate || '');
+        document.getElementById('rest-end').value = holiday ? '' : (record?.endDate || getTodayIso());
         document.getElementById('rest-notes').value = record?.notes || '';
         document.getElementById('rest-error').textContent = '';
         restModal.hidden = false;

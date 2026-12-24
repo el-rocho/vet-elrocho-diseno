@@ -139,7 +139,7 @@ export function economicDrafts(st) {
     let id;
     do { id=`V-${year}-${String(st.nextSaleSeq++).padStart(3,'0')}`; } while(st.sales.some(x=>x.id===id));
     s={id,date:visit.date,time:visit.time||new Date().toTimeString().slice(0,5),clientId:visit.clientId,
-      payerClientId:visit.payerClientId||visit.clientId,petId:visit.petId||null,fromVisitId:visit.id,
+      payerClientId:visit.payerClientId||visit.clientId,petId:visit.petId||null,staff:'',fromVisitId:visit.id,
       status:'Borrador',invoiceId:null,items:[],note:'Desde Consulta / Visita · '+visit.id};
     st.sales.unshift(s);visit.linkedSaleId=id;
     return s;
@@ -153,7 +153,7 @@ export function economicDrafts(st) {
     let id;
     do { id=`PEL-${year}-${String(st.nextGroomingSeq++).padStart(3,'0')}`; } while(st.groomings.some(x=>x.id===id));
     g={id,date:visit.date,time:visit.time||new Date().toTimeString().slice(0,5),clientId:visit.clientId,
-      payerClientId:visit.payerClientId||visit.clientId,petId:visit.petId||null,fromVisitId:visit.id,
+      payerClientId:visit.payerClientId||visit.clientId,petId:visit.petId||null,staff:'',fromVisitId:visit.id,
       status:'Borrador',invoiceId:null,items:[],note:'Desde Consulta / Visita · '+visit.id};
     st.groomings.unshift(g);visit.linkedGroomingId=id;
     return g;

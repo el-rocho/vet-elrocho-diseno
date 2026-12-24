@@ -7,7 +7,7 @@ export function reviewVisitStart({ pet, apt, followupId, createVisitFor, backBtn
   review.className = 'flex-1 p-page-margin bg-[#FCF7DF]';
   editor.before(review);
   const owner = pet && state.clients.find(c => c.id === pet.clientId);
-  const today = '2026-12-17'; // Reloj de la agenda del prototipo
+  const today = typeof getTodayIso === 'function' ? getTodayIso() : new Date().toLocaleDateString('sv-SE');
   const pending = ['Programada', 'Confirmada', 'En espera', 'En consulta'];
   const invalid = !owner || (apt && (!pending.includes(apt.status) || apt.petId !== pet.id || apt.clientId !== owner.id));
   const open = state.visits.filter(v => v.petId === pet?.id && v.status === 'En consulta');
@@ -17,7 +17,7 @@ export function reviewVisitStart({ pet, apt, followupId, createVisitFor, backBtn
   const row = (text, href, label) => `<div class="flex items-center justify-between gap-3 py-3 border-b border-light-outline-variant"><span class="text-body-sm">${escHtml(text)}</span><a class="text-light-primary text-label-lg shrink-0 hover:underline" href="${escHtml(href)}">${label}</a></div>`;
   const follow = state.followups.find(f => f.id === followupId);
   const relevant = open.length || appointments.some(a => a.date === today);
-  const source = apt ? 'Cita ' + formatIsoDateEs(apt.date) + ' · ' + apt.time + ' · ' + apt.vet + ' · ' + apt.reason : 'Sin cita · ' + getActiveUserStaff().name;
+  const source = apt ? 'Cita ' + formatIsoDateEs(apt.date) + ' · ' + apt.time + (apt.vet ? ' · ' + apt.vet : '') + ' · ' + apt.reason : 'Sin cita · Profesional por asignar';
   review.innerHTML = `<div class="mx-auto rounded-md border border-light-outline-variant bg-light-surface-container-lowest overflow-hidden" style="max-width:760px">
     <h1 class="p-gutter-lg font-headline text-headline-md bg-[#F4E07F]">Nueva consulta${pet ? ' · ' + escHtml(pet.name) : ''}</h1>
     <div class="p-gutter-lg space-y-gutter-md">

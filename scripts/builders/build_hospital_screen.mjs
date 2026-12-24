@@ -1083,7 +1083,8 @@ ${renderCoreRuntimeJs()}
           : '<option value="">Sin jaulas disponibles (ajusta jaulas)</option>';
 
         const vetSel = document.getElementById('adm-vet');
-        vetSel.innerHTML = buildStaffOptionsHtml(getVeterinarianStaff(), getActiveUserStaff().name, { valueField: 'name', showRole: true });
+        vetSel.innerHTML = buildStaffOptionsHtml(getVeterinarianStaff(), '', { valueField: 'name', showRole: true, includeEmpty: true, emptyLabel: '— Seleccionar veterinario —' });
+        vetSel.value = '';
 
         admPetId.value = '';
         admPetSearch.value = '';
@@ -1110,14 +1111,16 @@ ${renderCoreRuntimeJs()}
         const pet = getPetById(admPetId.value);
         const cageId = document.getElementById('adm-cage').value;
         const cage = (state.hospitalCages || []).find(c => c.id === cageId && c.status === 'Disponible');
+        const vetVal = document.getElementById('adm-vet').value;
         if (!pet) { err.textContent = 'Selecciona un paciente de la lista desplegable.'; err.hidden = false; return; }
         if (!cage) { err.textContent = 'No hay ninguna jaula disponible seleccionada.'; err.hidden = false; return; }
+        if (!vetVal) { err.textContent = 'Selecciona el veterinario responsable del ingreso.'; err.hidden = false; document.getElementById('adm-vet').focus(); return; }
         err.hidden = true;
         try {
           const created = createHospitalAdmission({
             petId: pet.id,
             cageId: cage.id,
-            vet: document.getElementById('adm-vet').value,
+            vet: vetVal,
             status: document.getElementById('adm-status').value,
             reason: document.getElementById('adm-reason').value,
             fluidRate: document.getElementById('adm-fluid').value,

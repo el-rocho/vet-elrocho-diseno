@@ -386,14 +386,20 @@ ${renderCoreRuntimeJs()}
       const MONTHS = ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
       const MONTHS_SHORT = ['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
       const DAYS_FULL = ['Domingo','Lunes','Martes','Miércoles','Jueves','Viernes','Sábado'];
-      const TODAY_ISO = '2026-12-17';
+      const TODAY_ISO = getTodayIso();
 
       let activeTab = urlParams.get('tab') === 'tareas' ? 'tareas' : (urlParams.get('tab') === 'seguimientos' ? 'seguimientos' : 'citas');
       let selectedDate = TODAY_ISO;
-      let viewYear = 2026;
-      let viewMonth = 11; // 0-indexed Dec
+      let viewYear = Number(TODAY_ISO.slice(0, 4));
+      let viewMonth = Number(TODAY_ISO.slice(5, 7)) - 1;
       let dragId = null;
       let openRescheduleTaskId = null;
+
+      const calYearSel = document.getElementById('calendar-year-select');
+      if (calYearSel) {
+        const years = [viewYear - 1, viewYear, viewYear + 1, viewYear + 2];
+        calYearSel.innerHTML = years.map(y => \`<option value="\${y}" \${y === viewYear ? 'selected' : ''}>\${y}</option>\`).join('');
+      }
 
       // Populate staff filters from configured Equipo -> Personal
       const profSel = document.getElementById('filter-professional');
@@ -557,8 +563,8 @@ ${renderCoreRuntimeJs()}
           \${showResch ? \`<div class="px-gutter-md py-gutter-sm bg-light-surface-container-low/90 border-t border-light-outline-variant flex flex-wrap items-center justify-between gap-gutter-sm">
             <div class="flex flex-wrap items-center gap-1.5">
               <span class="text-label-sm text-light-outline mr-1">Reprogramar a:</span>
-              <button type="button" data-resch-id="\${t.id}" data-resch-date="\${TODAY_ISO}" class="resch-apply-btn h-7 px-2.5 rounded border border-light-primary bg-light-surface-container-lowest text-label-sm text-light-primary hover:bg-light-secondary-container/50">Hoy (17 dic)</button>
-              <button type="button" data-resch-id="\${t.id}" data-resch-date="\${tomorrowIso}" class="resch-apply-btn h-7 px-2.5 rounded border border-light-outline-variant bg-light-surface-container-lowest text-label-sm text-light-on-surface hover:border-light-primary">Mañana (18 dic)</button>
+              <button type="button" data-resch-id="\${t.id}" data-resch-date="\${TODAY_ISO}" class="resch-apply-btn h-7 px-2.5 rounded border border-light-primary bg-light-surface-container-lowest text-label-sm text-light-primary hover:bg-light-secondary-container/50">Hoy (\${Number(TODAY_ISO.slice(8, 10))} \${MONTHS_SHORT[Number(TODAY_ISO.slice(5, 7)) - 1]})</button>
+              <button type="button" data-resch-id="\${t.id}" data-resch-date="\${tomorrowIso}" class="resch-apply-btn h-7 px-2.5 rounded border border-light-outline-variant bg-light-surface-container-lowest text-label-sm text-light-on-surface hover:border-light-primary">Mañana (\${Number(tomorrowIso.slice(8, 10))} \${MONTHS_SHORT[Number(tomorrowIso.slice(5, 7)) - 1]})</button>
               <button type="button" data-resch-id="\${t.id}" data-resch-date="\${nextWeekIso}" class="resch-apply-btn h-7 px-2.5 rounded border border-light-outline-variant bg-light-surface-container-lowest text-label-sm text-light-on-surface hover:border-light-primary">+7 días (24 dic)</button>
               <label class="inline-flex items-center gap-1.5 ml-1 text-label-sm text-light-outline">
                 <span>Otra fecha:</span>
@@ -1255,7 +1261,7 @@ ${renderCoreRuntimeJs()}
         renderCalendar();
       });
       document.getElementById('today-btn').addEventListener('click', () => {
-        selectedDate = TODAY_ISO; viewYear = 2026; viewMonth = 11;
+        selectedDate = TODAY_ISO; viewYear = Number(TODAY_ISO.slice(0, 4)); viewMonth = Number(TODAY_ISO.slice(5, 7)) - 1;
         renderAll();
       });
 
@@ -1491,7 +1497,7 @@ ${typeRuntime(true)}
 
       function populateStaticSelects() {
         clientSel.innerHTML = '<option value="">Seleccionar cliente...</option>' + state.clients.map(c => \`<option value="\${c.id}">\${escHtml(c.name)} · \${escHtml(c.phone)}</option>\`).join('');
-        vetSel.innerHTML = buildStaffOptionsHtml(getClinicalStaff(), currentApt ? currentApt.vet : getActiveUserStaff().name, { valueField: 'name', showRole: true });
+        vetSel.innerHTML = buildStaffOptionsHtml(getClinicalStaff(), currentApt ? currentApt.vet : '', { valueField: 'name', showRole: true, includeEmpty: true, emptyLabel: '— Seleccionar profesional —' });
         document.getElementById('c-room').innerHTML = buildRoomOptionsHtml(getBookableRooms(), currentApt ? currentApt.room : '');
       catalog.options(typeSel,currentApt);
       typeShortcut(typeSel,currentApt);
@@ -1641,7 +1647,7 @@ ${typeRuntime(true)}
         const dateVal = document.getElementById('c-date').value;
         const timeVal = document.getElementById('c-time').value || '—';
         const durVal = document.getElementById('c-duration').value || '30';
-        document.getElementById('cita-subtitle').textContent = formatLongDate(dateVal) + ' · ' + timeVal + ' (' + durVal + ' min) · ' + (vetSel.value || '');
+        document.getElementById('cita-subtitle').textContent = formatLongDate(dateVal) + ' · ' + timeVal + ' (' + durVal + ' min) · ' + (vetSel.value || 'Sin profesional asignado');
         syncCitaAvailability();
       }
 
@@ -1654,10 +1660,20 @@ ${typeRuntime(true)}
         const selectedVet = vetSel.value;
         Array.from(vetSel.options).forEach(opt => {
           const baseName = opt.value;
+          if (!baseName) return;
           const a = checkStaffAvailability(baseName, dateVal);
           opt.textContent = a.ok ? baseName : baseName + ' — ' + (a.code === 'rest' ? a.rest.label : 'Día libre');
         });
         if (!box) return;
+        if (!selectedVet) {
+          box.hidden = true;
+          if (saveBtn) {
+            saveBtn.disabled = false;
+            saveBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+            saveBtn.title = '';
+          }
+          return;
+        }
         const avail = checkStaffAvailability(selectedVet, dateVal, timeVal, durVal);
         if (!avail.ok) {
           box.className = 'p-gutter-md rounded border border-status-cancelled-fg/35 bg-status-cancelled-bg text-status-cancelled-fg text-body-sm flex flex-wrap items-center justify-between gap-gutter-sm';
@@ -1721,11 +1737,11 @@ ${typeRuntime(true)}
         const initClientId = paramClientId || (initPet ? initPet.clientId : '');
         clientSel.value = initClientId;
         populatePetsForClient(initClientId, initPet ? initPet.id : '');
-        document.getElementById('c-date').value = urlParams.get('date') || '2026-12-17';
+        document.getElementById('c-date').value = urlParams.get('date') || getTodayIso();
         document.getElementById('c-time').value = '12:00';
         document.getElementById('c-duration').value = '30';
         const paramVet = urlParams.get('vet');
-        if (paramVet && Array.from(vetSel.options).some(o => o.value === paramVet)) vetSel.value = paramVet;
+        vetSel.value = (paramVet && Array.from(vetSel.options).some(o => o.value === paramVet)) ? paramVet : '';
         document.getElementById('c-room').value = (getBookableRooms()[0]?.name) || 'Consulta 1';
         document.getElementById('c-reason').value = paramFollowup ? 'Revisión de seguimiento: ' + (paramFollowup.title || '') : '';
         document.getElementById('c-notes').value = '';
@@ -1786,8 +1802,11 @@ ${typeRuntime(true)}
       });
 
       document.getElementById('save-cita-btn').addEventListener('click', () => {
-        if (!clientSel.value || !petSel.value || !document.getElementById('c-reason').value.trim()) {
-          showFeedback('Completa cliente, mascota y motivo de la cita antes de guardar.');
+        if (!clientSel.value || !petSel.value || !vetSel.value || !document.getElementById('c-reason').value.trim()) {
+          showFeedback(!vetSel.value
+            ? 'Selecciona el profesional asignado antes de guardar la cita.'
+            : 'Completa cliente, mascota y motivo de la cita antes de guardar.');
+          if (!vetSel.value) vetSel.focus();
           return;
         }
         const availCheck = checkStaffAvailability(vetSel.value, document.getElementById('c-date').value, document.getElementById('c-time').value, Number(document.getElementById('c-duration').value) || 30);
@@ -2333,10 +2352,10 @@ ${consultationPdf.toString()}
           petId: chosenPet.id,
           clientId: apt ? apt.clientId : chosenPet.clientId,
           payerClientId: apt ? apt.clientId : chosenPet.clientId,
-          date: apt ? new Date(apt.date + 'T12:00:00').toLocaleDateString('es-ES', {day:'2-digit', month:'short', year:'numeric'}).replace('.', '') : '17 dic 2026',
+          date: apt ? formatIsoToEsShort(apt.date) : getTodayEsShort(),
           time: apt ? apt.time : new Date().toTimeString().slice(0,5),
           ...catalog.fields(apt && catalog.byId(apt.typeId)?.active ? catalog.byId(apt.typeId) : undefined),
-          vet: apt ? apt.vet : getActiveUserStaff().name,
+          vet: apt ? (apt.vet || '') : '',
           status: 'En consulta',
           weight: '', temp: '', hr: '', rr: '', trc: '', mucosa: '',
           previousAppointmentStatus: apt?.status || null,
@@ -2437,8 +2456,8 @@ ${consultationPdf.toString()}
       }
       // El inicio ya actualizó la cita. Abrir o recargar no modifica su estado.
       const vetSel = document.getElementById('visit-vet-select');
-      vetSel.innerHTML = buildStaffOptionsHtml(getClinicalStaff(), visit.vet, { valueField: 'name' });
-      vetSel.value = visit.vet;
+      vetSel.innerHTML = buildStaffOptionsHtml(getClinicalStaff(), visit.vet, { valueField: 'name', includeEmpty: true, emptyLabel: '— Seleccionar profesional —' });
+      vetSel.value = visit.vet || '';
 
       const vTypeSel = document.getElementById('v-type');
       typeShortcut(vTypeSel,visit);
@@ -2544,7 +2563,9 @@ ${consultationPdf.toString()}
         const ownerLink = document.getElementById('side-owner-link');
         ownerLink.textContent = owner.name;
         ownerLink.href = '../clientes/Clientes.html?clientId=' + owner.id;
-        document.getElementById('side-vet').textContent = visit.vet;
+        const sideVetEl = document.getElementById('side-vet');
+        sideVetEl.textContent = visit.vet || 'Sin asignar';
+        sideVetEl.className = visit.vet ? 'text-light-on-surface text-right' : 'text-status-waiting-fg font-medium text-right';
         document.getElementById('side-vitals').textContent = (visit.weight || '—') + ' kg · ' + (visit.temp || '—') + ' °C';
         const alertBox = document.getElementById('side-alert-box');
         if (pet && pet.alerts) {
@@ -2643,8 +2664,8 @@ ${consultationPdf.toString()}
               state.nextPrescriptionSeq = (state.nextPrescriptionSeq || 149) + 1;
               state.prescriptions.unshift({
                 id: rxId,
-                dateIso: '2026-12-17',
-                date: visit.date || '17 dic 2026',
+                dateIso: getTodayIso(),
+                date: visit.date || getTodayEsShort(),
                 medId: matchedMed ? matchedMed.id : null,
                 medName: rx.med,
                 active: matchedMed ? matchedMed.active : '—',
@@ -2815,9 +2836,17 @@ ${consultationPdf.toString()}
           const rowsHtml = (vetBlock.items || []).length
             ? vetBlock.items.map((c, idx) => renderConceptRowHtml(vetBlock, c, idx)).join('')
             : '<div class="p-gutter-lg text-center text-body-sm text-light-outline">Sin conceptos añadidos todavía.</div>';
-          tbl.innerHTML = '<div class="border border-light-outline-variant rounded-md overflow-hidden">' + headHtml + '<div class="divide-y divide-light-outline-variant">' + rowsHtml + '</div></div>';
+          const globalBar = (vetBlock.items || []).length
+            ? '<div class="px-gutter-md py-1.5 bg-light-surface-container-low/50 border-b border-light-outline-variant flex items-center justify-between gap-2"><span class="text-label-sm text-light-outline">' + vetBlock.items.length + (vetBlock.items.length === 1 ? ' concepto' : ' conceptos') + '</span>' + renderGlobalDiscountBtnHtml('data-global-disc="vet"', vetBlock.items, vetBlock.locked, 'Descuento global') + '</div>'
+            : '';
+          tbl.innerHTML = '<div class="border border-light-outline-variant rounded-md overflow-hidden">' + globalBar + headHtml + '<div class="divide-y divide-light-outline-variant">' + rowsHtml + '</div></div>';
         } else {
-          tbl.innerHTML = blocks.map(b => {
+          const editableBlocks = blocks.filter(b => !b.locked && (b.items || []).length > 0);
+          const allEditableItems = editableBlocks.flatMap(b => b.items || []);
+          const allGlobalBar = editableBlocks.length > 1
+            ? '<div class="flex flex-wrap items-center justify-between gap-2 px-gutter-md py-1.5 rounded-md bg-light-surface-container-low/60 border border-light-outline-variant"><span class="text-label-sm text-light-on-surface-variant">Descuento conjunto sobre los ' + editableBlocks.length + ' bloques editables (' + allEditableItems.length + ' conceptos)</span>' + renderGlobalDiscountBtnHtml('data-global-disc="all"', allEditableItems, false, 'Descuento global') + '</div>'
+            : '';
+          tbl.innerHTML = allGlobalBar + blocks.map(b => {
             const meta = getActivityBadgeMeta(b.activityId);
             const doc = b.doc;
             const isIssued = Boolean(doc && !doc.isDraft);
@@ -2830,6 +2859,9 @@ ${consultationPdf.toString()}
             const linkLabel = b.kind === 'sale' ? ('Venta ' + b.record.id) : (b.kind === 'grooming' ? ('Peluquería ' + b.record.id) : '');
             const paidInfo = b.paid > 0 ? ('Cobrado: ' + fmtEuro(b.paid)) : '';
             const blockBr = calcInvoiceBreakdown(b.items || []);
+            const blockDiscBtn = (!b.locked && (b.items || []).length > 0)
+              ? renderGlobalDiscountBtnHtml('data-global-disc="' + b.activityId + '"', b.items, b.locked, 'Dto. bloque')
+              : '';
             const blockActions = isIssued
               ? \`<button type="button" data-block-pdf-view="\${b.activityId}" title="Ver PDF \${escHtml(doc.id)}" class="h-7 px-2 rounded border border-light-outline-variant bg-light-surface-container-lowest text-label-sm text-light-primary hover:bg-light-surface-container-low inline-flex items-center gap-1"><span class="material-symbols-outlined text-[15px]">visibility</span><span>PDF</span></button>
                  <button type="button" data-block-pdf-dl="\${b.activityId}" title="Descargar PDF \${escHtml(doc.id)}" class="h-7 w-7 rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-primary hover:bg-light-surface-container-low inline-flex items-center justify-center"><span class="material-symbols-outlined text-[15px]">download</span></button>\`
@@ -2849,6 +2881,7 @@ ${consultationPdf.toString()}
                 </div>
                 <div class="flex items-center gap-1.5 shrink-0">
                   \${blocks.length > 1 ? \`<span class="font-mono text-label-md text-light-on-surface font-semibold mr-1">\${fmtEuro(blockBr.total)}</span>\` : ''}
+                  \${blockDiscBtn}
                   \${blockActions}
                 </div>
               </div>
@@ -2857,6 +2890,61 @@ ${consultationPdf.toString()}
             </div>\`;
           }).join('');
         }
+
+        tbl.querySelectorAll('[data-global-disc]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            if (!drafts.fresh()) return;
+            const scope = btn.dataset.globalDisc;
+            const curBlocks = drafts.visitBlocks(visit);
+            if (scope === 'all') {
+              const targetBlocks = curBlocks.filter(b => !b.locked && (b.items || []).length > 0);
+              if (!targetBlocks.length) return;
+              const allItems = targetBlocks.flatMap(b => b.items || []);
+              const totalPaid = targetBlocks.reduce((s, b) => s + (b.paid || 0), 0);
+              openGlobalDiscountModal({
+                title: 'Descuento global',
+                subtitle: targetBlocks.length + ' bloques editables · ' + allItems.length + ' conceptos · Tarifa ' + fmtEuro(calcInvoiceBreakdown(allItems).grossTotal),
+                items: allItems,
+                paidAmount: totalPaid,
+                onApply(res) {
+                  if (!drafts.fresh()) return;
+                  for (const b of targetBlocks) {
+                    const simTotal = calcInvoiceBreakdown((b.items || []).map(it => ({ ...it, discountPct: res.discountPct }))).total;
+                    if (b.paid > 0.005 && simTotal + 0.005 < b.paid) {
+                      window.showGlobalToast?.('El bloque de ' + getActivityBadgeMeta(b.activityId).label + ' ya tiene ' + fmtEuro(b.paid) + ' cobrados y no puede quedar por debajo.');
+                      return;
+                    }
+                  }
+                  targetBlocks.forEach(b => {
+                    (b.items || []).forEach(it => applyDiscountToLine(it, res));
+                    if (b.kind === 'visit') drafts.sync(visit);
+                    else drafts.sync(b.record, b.kind === 'grooming' ? 'grooming' : true);
+                  });
+                  saveState(state);
+                  renderConcepts();
+                },
+              });
+              return;
+            }
+            const b = curBlocks.find(x => x.activityId === scope);
+            if (!b || b.locked || !(b.items || []).length) return;
+            const meta = getActivityBadgeMeta(b.activityId);
+            openGlobalDiscountModal({
+              title: separate ? ('Descuento · ' + meta.label) : 'Descuento global',
+              subtitle: b.items.length + (b.items.length === 1 ? ' concepto' : ' conceptos') + ' · Tarifa ' + fmtEuro(calcInvoiceBreakdown(b.items).grossTotal),
+              items: b.items,
+              paidAmount: b.paid || 0,
+              onApply(res) {
+                if (!drafts.fresh() || b.locked) return;
+                (b.items || []).forEach(it => applyDiscountToLine(it, res));
+                if (b.kind === 'visit') drafts.sync(visit);
+                else drafts.sync(b.record, b.kind === 'grooming' ? 'grooming' : true);
+                saveState(state);
+                renderConcepts();
+              },
+            });
+          });
+        });
 
         tbl.querySelectorAll('[data-disc-con]').forEach(btn => {
           btn.addEventListener('click', () => {
@@ -2989,6 +3077,11 @@ ${consultationPdf.toString()}
           btn.addEventListener('click', () => {
             const b = drafts.visitBlocks(visit).find(x => x.activityId === btn.dataset.blockIssue);
             if (!b?.doc) return;
+            if (b.kind === 'visit' && !visit.vet) {
+              window.showGlobalToast?.('Selecciona el profesional que atiende antes de emitir la factura.');
+              vetSel.focus();
+              return;
+            }
             drafts.issue(b.doc, () => { syncVisitHeaderAndSide(); renderConcepts(); });
           });
         });
@@ -3054,6 +3147,11 @@ ${consultationPdf.toString()}
       });
 
       function markVisitCompleted() {
+        if (!visit.vet) {
+          window.showGlobalToast?.('Selecciona el profesional que atiende antes de finalizar la consulta.');
+          vetSel.focus();
+          return;
+        }
         const wasFinalized = visit.status === 'Finalizada';
         visit.status = 'Finalizada';
         syncLinkedAppointmentStatus('Finalizada');
@@ -3263,6 +3361,12 @@ ${consultationPdf.toString()}
 
       document.getElementById('create-invoice-btn').onclick = () => {
         const blocks = drafts.visitBlocks(visit);
+        const vetNeedsStaff = blocks.some(b => b.kind === 'visit' && b.canIssue && b.doc);
+        if (vetNeedsStaff && !visit.vet) {
+          window.showGlobalToast?.('Selecciona el profesional que atiende antes de emitir la factura.');
+          vetSel.focus();
+          return;
+        }
         const issuable = blocks.filter(b => b.canIssue && b.doc).map(b => b.doc);
         if (!issuable.length) return;
         drafts.issueMany(issuable, () => { syncVisitHeaderAndSide(); renderConcepts(); renderHospitalTab(); });
@@ -3321,7 +3425,7 @@ ${consultationPdf.toString()}
           id: 't-' + Date.now(),
           name: sample.name,
           kind: sample.kind,
-          date: '17 dic 2026 · 10:25',
+          date: getTodayEsShort() + ' · ' + getNowTimeHHMM(),
           status: 'Disponible',
           summary: sample.summary,
         });
@@ -3343,7 +3447,7 @@ ${consultationPdf.toString()}
       let followupFinishId = null;
 
       function visitTodayIso() {
-        return (typeof followToday === 'function') ? followToday() : '2026-12-17';
+        return (typeof followToday === 'function') ? followToday() : getTodayIso();
       }
 
       function visitActiveFollowups(petId) {
@@ -3387,8 +3491,9 @@ ${consultationPdf.toString()}
       }
 
       function fillFollowupVetOptions(selected) {
-        followupVetSelect.innerHTML = buildStaffOptionsHtml(getClinicalStaff(), selected || visit.vet, { valueField: 'name' });
-        followupVetSelect.value = selected || visit.vet;
+        const val = selected || visit.vet || '';
+        followupVetSelect.innerHTML = buildStaffOptionsHtml(getClinicalStaff(), val, { valueField: 'name', includeEmpty: true, emptyLabel: '— Seleccionar profesional —' });
+        followupVetSelect.value = val;
       }
 
       function closeFollowStartForm() {
@@ -4622,7 +4727,7 @@ ${typeRuntime(false)}
         e.preventDefault();
         let latestV = state.visits.find(v => v.petId === pet.id);
         if (!latestV) {
-          latestV = { id: nextClinicalId('visits','V-2026-',413), petId: pet.id, clientId: pet.clientId, date: '17 dic 2026', time: '12:00', ...catalog.fields(), vet: getActiveUserStaff().name, reason: 'Prescripción directa', prescriptions: [], tests: [], concepts: [], billingStatus: 'Cobrada', total: 0 };
+          latestV = { id: nextClinicalId('visits','V-' + getTodayIso().slice(0, 4) + '-',413), petId: pet.id, clientId: pet.clientId, date: getTodayEsShort(), time: getNowTimeHHMM(), ...catalog.fields(), vet: '', reason: 'Prescripción directa', prescriptions: [], tests: [], concepts: [], billingStatus: 'Cobrada', total: 0 };
           state.visits.unshift(latestV);
         }
         if (!latestV.prescriptions) latestV.prescriptions = [];

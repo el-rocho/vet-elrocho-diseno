@@ -810,7 +810,7 @@ ${renderCoreRuntimeJs()}
           if (existing) Object.assign(existing, payload);
           selectedClientId = id;
         } else {
-          const created = { id: 'cli-' + Date.now(), plan: 'Sin plan', status: 'Activo', lastVisit: '17 dic 2026', nextVisit: '—', ...payload };
+          const created = { id: 'cli-' + Date.now(), plan: 'Sin plan', status: 'Activo', lastVisit: '—', nextVisit: '—', ...payload };
           state.clients.unshift(created);
           selectedClientId = created.id;
           currentPage = 1;
@@ -1153,10 +1153,10 @@ ${billingList(true)}
             <div class="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_340px] gap-gutter-xl items-start">
               <!-- Columna izquierda: Datos cliente/pagador + Multi-línea de conceptos -->
               <div class="min-w-0 space-y-gutter-lg">
-                <!-- Bloque 1: Cliente, Mascota y Cliente pagador -->
+                <!-- Bloque 1: Cliente, Mascota, Pagador y Profesional -->
                 <section class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-xl space-y-gutter-md">
-                  <h2 class="font-headline text-headline-md text-light-on-surface">1. Cliente, mascota y pagador</h2>
-                  <div class="grid grid-cols-1 md:grid-cols-3 gap-gutter-md">
+                  <h2 class="font-headline text-headline-md text-light-on-surface">1. Cliente, mascota, pagador y profesional</h2>
+                  <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-gutter-md">
                     <div class="relative">
                       <label for="se-client-search" class="block text-label-sm text-light-outline mb-1">Cliente (nombre, apellidos o DNI/CIF)</label>
                       <div class="flex items-center gap-1.5 h-9 px-gutter-sm rounded bg-light-surface-container-low border border-light-outline-variant focus-within:bg-light-surface-container-lowest focus-within:border-light-primary focus-within:ring-2 focus-within:ring-light-primary/20">
@@ -1180,6 +1180,11 @@ ${billingList(true)}
                       <div id="se-payer-results" hidden class="absolute left-0 right-0 mt-1 max-h-48 overflow-y-auto bg-light-surface-container-lowest border border-light-outline-variant rounded-md z-40 divide-y divide-light-outline-variant"></div>
                       <p id="se-payer-diff-note" hidden class="text-label-sm text-status-waiting-fg mt-1">Pagador diferente al cliente titular</p>
                     </div>
+
+                    <div>
+                      <label for="se-staff-select" class="block text-label-sm text-light-outline mb-1">Profesional que atiende</label>
+                      <select id="se-staff-select" class="w-full h-9 px-gutter-sm rounded bg-light-surface-container-low border border-light-outline-variant text-body-sm text-light-on-surface"></select>
+                    </div>
                   </div>
                 </section>
 
@@ -1187,7 +1192,10 @@ ${billingList(true)}
                 <section class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-xl space-y-gutter-lg">
                   <div class="flex flex-wrap items-center justify-between gap-2">
                     <h2 class="font-headline text-headline-md text-light-on-surface">2. Conceptos y líneas de venta (<span id="se-lines-count">0</span>)</h2>
-                    <span class="text-label-sm text-light-outline">Añade tantos productos distintos como necesites</span>
+                    <div class="flex flex-wrap items-center gap-2">
+                      <span id="se-global-disc-slot"></span>
+                      <span class="text-label-sm text-light-outline">Añade tantos productos distintos como necesites</span>
+                    </div>
                   </div>
 
                   <!-- Formulario de adición de líneas (mismo estilo que Consulta / Visita · Conceptos y cobro) -->
@@ -1246,6 +1254,7 @@ ${billingList(true)}
                     <div class="flex justify-between gap-2"><span class="text-light-outline">Cliente</span><span id="se-sum-client" class="font-medium text-right truncate">—</span></div>
                     <div class="flex justify-between gap-2"><span class="text-light-outline">Pagador</span><span id="se-sum-payer" class="text-right truncate">—</span></div>
                     <div class="flex justify-between gap-2"><span class="text-light-outline">Mascota</span><span id="se-sum-pet" class="text-right truncate">—</span></div>
+                    <div class="flex justify-between gap-2"><span class="text-light-outline">Profesional</span><span id="se-sum-staff" class="text-right truncate">—</span></div>
                     <div class="flex justify-between gap-2"><span class="text-light-outline">Líneas / Unidades</span><span id="se-sum-units" class="font-mono text-right">0 / 0</span></div>
                   </div>
 
@@ -1323,6 +1332,7 @@ ${saleRow.toString()}
             clientId: 'walkin',
             payerClientId: 'walkin',
             petId: null,
+            staff: '',
             status: 'Borrador',
             invoiceId: null,
             items: [],
@@ -1423,6 +1433,11 @@ ${saleRow.toString()}
           }
         );
         populateEditorPets();
+        const staffSel = document.getElementById('se-staff-select');
+        if (staffSel) {
+          staffSel.innerHTML = buildStaffOptionsHtml(getActiveStaff(), editingSale.staff || '', { valueField: 'name', showRole: true, includeEmpty: true, emptyLabel: '— Seleccionar profesional —' });
+          staffSel.value = editingSale.staff || '';
+        }
         document.getElementById('se-note').value = editingSale.note || '';
       }
 
@@ -1457,6 +1472,25 @@ ${saleRow.toString()}
         remove.title=remove.disabled?'No se puede eliminar una venta facturada, compartida o con cobros.':'';
 
         document.getElementById('se-lines-count').textContent = String(editingSale.items.length);
+        const sSlot = document.getElementById('se-global-disc-slot');
+        if (sSlot) {
+          sSlot.innerHTML = editingSale.items.length
+            ? renderGlobalDiscountBtnHtml('id="se-global-disc-btn"', editingSale.items, locked, 'Descuento global')
+            : '';
+          document.getElementById('se-global-disc-btn')?.addEventListener('click', () => {
+            if (locked || !editingSale.items.length) return;
+            openGlobalDiscountModal({
+              title: 'Descuento global de venta',
+              subtitle: editingSale.items.length + (editingSale.items.length === 1 ? ' producto' : ' productos') + ' · Tarifa ' + fmtEuro(calcInvoiceBreakdown(editingSale.items).grossTotal),
+              items: editingSale.items,
+              paidAmount: drafts.paid(doc),
+              onApply(res) {
+                editingSale.items.forEach(it => applyDiscountToLine(it, res));
+                persistEditingSale();
+              },
+            });
+          });
+        }
         const tbl = document.getElementById('se-lines-table');
         const empty = document.getElementById('se-lines-empty');
         if (!editingSale.items.length) {
@@ -1552,6 +1586,11 @@ ${saleRow.toString()}
         document.getElementById('se-sum-client').textContent = cli.name;
         document.getElementById('se-sum-payer').textContent = payer.name;
         document.getElementById('se-sum-pet').textContent = pet ? pet.name : '—';
+        const staffSumEl = document.getElementById('se-sum-staff');
+        if (staffSumEl) {
+          staffSumEl.textContent = editingSale.staff || 'Sin asignar';
+          staffSumEl.className = editingSale.staff ? 'text-right truncate' : 'text-right truncate text-status-waiting-fg font-medium';
+        }
         document.getElementById('se-sum-units').textContent = editingSale.items.length + ' / ' + totalUnits;
         document.getElementById('se-tax-breakdown').innerHTML = \`
           \${br.discountBase > 0.005 ? \`<div class="flex justify-between text-status-confirmed-fg"><span>Descuentos (bruto)</span><span class="font-mono">−\${fmtEuro(br.discountBase)}</span></div>\` : ''}
@@ -1563,7 +1602,7 @@ ${saleRow.toString()}
           </div>
         \`;
 
-        document.querySelectorAll('#se-add-line-form input,#se-add-line-form select,#se-add-line-form button,#se-lines-table button,#se-note').forEach(el=>el.disabled=locked);
+        document.querySelectorAll('#se-add-line-form input,#se-add-line-form select,#se-add-line-form button,#se-lines-table button,#se-note,#se-staff-select').forEach(el=>el.disabled=locked);
         document.querySelectorAll('#se-client-search,#se-payer-search,#se-pet-select').forEach(el=>el.disabled=remove.disabled);
         document.getElementById('se-gen-invoice-btn').disabled=!drafts.canIssue(doc);
         document.getElementById('se-checkout-btn').disabled=!doc||!getInvoicePending(doc)||drafts.shared(doc);
@@ -1594,6 +1633,10 @@ ${saleRow.toString()}
         editingSale.petId = e.target.value || null;
         persistEditingSale();
       });
+      document.getElementById('se-staff-select').addEventListener('change', (e) => {
+        editingSale.staff = e.target.value || '';
+        persistEditingSale();
+      });
       document.getElementById('se-add-line-form').addEventListener('submit', (e) => {
         e.preventDefault();
         const prod = state.products.find(p => p.id === document.getElementById('se-prod-select').value);
@@ -1613,7 +1656,15 @@ ${saleRow.toString()}
         const s=currentSale();if(drafts.locked(s)||!drafts.fresh())return;
         s.note=editingSale.note=document.getElementById('se-note').value;drafts.sync(s,true);saveState(state);
       };
-      document.getElementById('se-gen-invoice-btn').onclick=()=>drafts.issue(drafts.docFor(currentSale()),()=>showEditorView(currentSale()));
+      document.getElementById('se-gen-invoice-btn').onclick=()=>{
+        const s=currentSale();
+        if(!s?.staff){
+          window.showGlobalToast?.('Selecciona el profesional que realiza la venta antes de emitir la factura.');
+          document.getElementById('se-staff-select')?.focus();
+          return;
+        }
+        drafts.issue(drafts.docFor(s),()=>showEditorView(currentSale()));
+      };
       document.getElementById('se-checkout-btn').onclick=()=>drafts.checkout(drafts.docFor(currentSale()),renderEditor);
       document.getElementById('se-delete-draft-btn').onclick=()=>deleteSale(currentSale());
       document.getElementById('back-to-sales-btn').addEventListener('click', showListView);

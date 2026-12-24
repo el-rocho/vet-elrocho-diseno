@@ -1994,6 +1994,7 @@ export const CANONICAL_SEED = {
       clientId: "cli1",
       payerClientId: "cli1",
       petId: "pet1",
+      staff: "Carmen Ruiz",
       status: "Borrador",
       invoiceId: null,
       items: [
@@ -2009,6 +2010,7 @@ export const CANONICAL_SEED = {
       clientId: "walkin",
       payerClientId: "walkin",
       petId: null,
+      staff: "Carmen Ruiz",
       status: "Facturada",
       invoiceId: "F-2026-1041",
       items: [
@@ -2023,6 +2025,7 @@ export const CANONICAL_SEED = {
       clientId: "cli-shelter",
       payerClientId: "cli-shelter",
       petId: null,
+      staff: "Sergio Martín",
       status: "Borrador",
       invoiceId: "draft-1",
       items: [
@@ -2038,6 +2041,7 @@ export const CANONICAL_SEED = {
       clientId: "cli3",
       payerClientId: "cli3",
       petId: "pet4",
+      staff: "Carmen Ruiz",
       status: "Facturada",
       invoiceId: "F-2026-1040",
       items: [
@@ -2052,6 +2056,7 @@ export const CANONICAL_SEED = {
       clientId: "cli9",
       payerClientId: "cli9",
       petId: "pet2",
+      staff: "Carmen Ruiz",
       status: "Borrador",
       items: [
         { prodId: "prod8", name: "Body Postquirúrgico Talla S", qty: 1, pvp: 24.9, iva: 21 },
@@ -2066,6 +2071,7 @@ export const CANONICAL_SEED = {
       clientId: "cli2",
       payerClientId: "cli2",
       petId: "pet3",
+      staff: "Carmen Ruiz",
       status: "Facturada",
       invoiceId: "F-2026-1039",
       items: [
@@ -2080,6 +2086,7 @@ export const CANONICAL_SEED = {
       clientId: "cli6",
       payerClientId: "cli6",
       petId: "pet13",
+      staff: "Sergio Martín",
       status: "Facturada",
       invoiceId: "F-2026-1036",
       items: [
@@ -2094,6 +2101,7 @@ export const CANONICAL_SEED = {
       clientId: "cli5",
       payerClientId: "cli5",
       petId: "pet8",
+      staff: "Carmen Ruiz",
       status: "Facturada",
       invoiceId: "F-2026-1036",
       items: [
@@ -2114,6 +2122,7 @@ export const CANONICAL_SEED = {
       clientId: "cli1",
       payerClientId: "cli1",
       petId: "pet1",
+      staff: "Paula Serrano",
       status: "Borrador",
       invoiceId: null,
       items: [
@@ -2129,6 +2138,7 @@ export const CANONICAL_SEED = {
       clientId: "cli4",
       payerClientId: "cli4",
       petId: "pet9",
+      staff: "Paula Serrano",
       status: "Borrador",
       invoiceId: null,
       items: [
@@ -2143,6 +2153,7 @@ export const CANONICAL_SEED = {
       clientId: "cli-shelter",
       payerClientId: "cli-shelter",
       petId: "pet5",
+      staff: "Paula Serrano",
       status: "Borrador",
       invoiceId: null,
       items: [
@@ -2158,6 +2169,7 @@ export const CANONICAL_SEED = {
       clientId: "cli2",
       payerClientId: "cli2",
       petId: "pet3",
+      staff: "Paula Serrano",
       status: "Facturada",
       invoiceId: "FP-2026-018",
       items: [
@@ -2172,6 +2184,7 @@ export const CANONICAL_SEED = {
       clientId: "cli3",
       payerClientId: "cli3",
       petId: "pet4",
+      staff: "Paula Serrano",
       status: "Facturada",
       invoiceId: "FP-2026-017",
       items: [
@@ -2186,6 +2199,7 @@ export const CANONICAL_SEED = {
       clientId: "cli6",
       payerClientId: "cli6",
       petId: "pet10",
+      staff: "Paula Serrano",
       status: "Borrador",
       invoiceId: null,
       items: [
@@ -3275,11 +3289,11 @@ export function renderHeader() {
                     </div>
                     <div>
                       <label for="nt-due-date" class="block text-label-md text-light-on-surface-variant mb-1">Para cuándo *</label>
-                      <input id="nt-due-date" type="date" required value="2026-12-17" class="w-full h-9 px-gutter-md rounded bg-light-surface-container-low border border-light-outline-variant text-body-sm text-light-on-surface" />
+                      <input id="nt-due-date" type="date" required value="" class="w-full h-9 px-gutter-md rounded bg-light-surface-container-low border border-light-outline-variant text-body-sm text-light-on-surface" />
                       <div class="flex flex-wrap gap-1 mt-1.5">
-                        <button type="button" data-quick-date="2026-12-17" class="nt-qdate-btn px-2 py-0.5 rounded-sm border border-light-outline-variant bg-light-surface-container-lowest text-label-sm text-light-on-surface-variant hover:border-light-primary hover:text-light-primary">Hoy</button>
-                        <button type="button" data-quick-date="2026-12-18" class="nt-qdate-btn px-2 py-0.5 rounded-sm border border-light-outline-variant bg-light-surface-container-lowest text-label-sm text-light-on-surface-variant hover:border-light-primary hover:text-light-primary">Mañana</button>
-                        <button type="button" data-quick-date="2026-12-24" class="nt-qdate-btn px-2 py-0.5 rounded-sm border border-light-outline-variant bg-light-surface-container-lowest text-label-sm text-light-on-surface-variant hover:border-light-primary hover:text-light-primary">+7 días</button>
+                        <button type="button" data-quick-offset="0" class="nt-qdate-btn px-2 py-0.5 rounded-sm border border-light-outline-variant bg-light-surface-container-lowest text-label-sm text-light-on-surface-variant hover:border-light-primary hover:text-light-primary">Hoy</button>
+                        <button type="button" data-quick-offset="1" class="nt-qdate-btn px-2 py-0.5 rounded-sm border border-light-outline-variant bg-light-surface-container-lowest text-label-sm text-light-on-surface-variant hover:border-light-primary hover:text-light-primary">Mañana</button>
+                        <button type="button" data-quick-offset="7" class="nt-qdate-btn px-2 py-0.5 rounded-sm border border-light-outline-variant bg-light-surface-container-lowest text-label-sm text-light-on-surface-variant hover:border-light-primary hover:text-light-primary">+7 días</button>
                       </div>
                     </div>
                   </div>
@@ -3762,6 +3776,137 @@ export function renderCoreRuntimeJs() {
       const SEED_DATA = ${seedJson};
 
       function clone(obj) { return JSON.parse(JSON.stringify(obj)); }
+
+      const SEED_REF_ISO = '2026-12-17';
+      const ES_MONTHS_SHORT = ['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
+
+      function getTodayIso() {
+        const d = new Date();
+        return [d.getFullYear(), String(d.getMonth() + 1).padStart(2, '0'), String(d.getDate()).padStart(2, '0')].join('-');
+      }
+
+      function addDaysToIso(iso, days) {
+        const m = /^(\\d{4})-(\\d{2})-(\\d{2})$/.exec(String(iso || ''));
+        const base = m ? new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]) + Number(days || 0)) : new Date();
+        return [base.getFullYear(), String(base.getMonth() + 1).padStart(2, '0'), String(base.getDate()).padStart(2, '0')].join('-');
+      }
+
+      function formatIsoToEsShort(iso) {
+        const m = /^(\\d{4})-(\\d{2})-(\\d{2})$/.exec(String(iso || ''));
+        if (!m) return String(iso || '');
+        return String(Number(m[3])).padStart(2, '0') + ' ' + ES_MONTHS_SHORT[Number(m[2]) - 1] + ' ' + m[1];
+      }
+
+      function getTodayEsShort() {
+        return formatIsoToEsShort(getTodayIso());
+      }
+
+      function getNowTimeHHMM() {
+        const d = new Date();
+        return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+      }
+
+      function shiftDemoDateStr(val, deltaDays) {
+        if (!val || !deltaDays || typeof val !== 'string') return val;
+        const s = val.trim();
+        let m = /^(\\d{4})-(\\d{2})-(\\d{2})$/.exec(s);
+        if (m) {
+          if (s >= '2026-10-01' && s <= '2027-02-28') return addDaysToIso(s, deltaDays);
+          return val;
+        }
+        m = /^(\\d{4}-\\d{2}-\\d{2})(T\\d{2}:\\d{2}(?::\\d{2})?.*)$/.exec(s);
+        if (m) {
+          if (m[1] >= '2026-10-01' && m[1] <= '2027-02-28') return addDaysToIso(m[1], deltaDays) + m[2];
+          return val;
+        }
+        m = /^(\\d{1,2})\\s+([a-záéíóú]{3,})\\s+(\\d{4})(.*)$/i.exec(s);
+        if (m) {
+          const mo = ES_MONTHS_SHORT.indexOf(m[2].toLowerCase().slice(0, 3));
+          if (mo >= 0) {
+            const iso = m[3] + '-' + String(mo + 1).padStart(2, '0') + '-' + String(Number(m[1])).padStart(2, '0');
+            if (iso >= '2026-10-01' && iso <= '2027-02-28') {
+              return formatIsoToEsShort(addDaysToIso(iso, deltaDays)) + m[4];
+            }
+          }
+        }
+        return val;
+      }
+
+      function rebaseSeedDates(st) {
+        if (!st || st._emptyDatabase) return false;
+        const todayIso = getTodayIso();
+        const [ry, rm, rd] = SEED_REF_ISO.split('-').map(Number);
+        const [ty, tm, td] = todayIso.split('-').map(Number);
+        const deltaDays = Math.round((Date.UTC(ty, tm - 1, td) - Date.UTC(ry, rm - 1, rd)) / 86400000);
+        if (!deltaDays) { st._seedRebasedTo = todayIso; return false; }
+        const shift = v => shiftDemoDateStr(v, deltaDays);
+        (st.appointments || []).forEach(a => { if (a) a.date = shift(a.date); });
+        (st.tasks || []).forEach(t => { if (t) t.dueDate = shift(t.dueDate); });
+        (st.followups || []).forEach(f => {
+          if (!f) return;
+          f.start = shift(f.start);
+          if (f.due) f.due = shift(f.due);
+          (f.events || []).forEach(ev => { if (ev && ev.at) ev.at = shift(ev.at); });
+        });
+        (st.visits || []).forEach(v => {
+          if (!v || v.exampleSet) return;
+          v.date = shift(v.date);
+          (v.tests || []).forEach(t => { if (t && t.date) t.date = shift(t.date); });
+        });
+        (st.prescriptions || []).forEach(rx => {
+          if (!rx) return;
+          rx.dateIso = shift(rx.dateIso);
+          rx.date = shift(rx.date);
+        });
+        (st.sales || []).forEach(s => { if (s) s.date = shift(s.date); });
+        (st.groomings || []).forEach(g => { if (g) g.date = shift(g.date); });
+        (st.invoices || []).forEach(inv => {
+          if (!inv || inv.exampleSet) return;
+          inv.date = shift(inv.date);
+          if (inv.operationDate) inv.operationDate = shift(inv.operationDate);
+        });
+        (st.quotes || []).forEach(q => {
+          if (!q) return;
+          q.date = shift(q.date);
+          if (q.validUntil) q.validUntil = shift(q.validUntil);
+        });
+        (st.hospitalStays || []).forEach(h => {
+          if (!h) return;
+          h.admittedAt = shift(h.admittedAt);
+          h.expectedDischarge = shift(h.expectedDischarge);
+          h.dischargedAt = shift(h.dischargedAt);
+        });
+        if (st.cashSession) st.cashSession.date = shift(st.cashSession.date);
+        (st.cashClosings || []).forEach(c => { if (c) c.date = shift(c.date); });
+        (st.batchHistory || []).forEach(b => {
+          if (!b) return;
+          b.dateIso = shift(b.dateIso);
+          b.dateLabel = shift(b.dateLabel);
+        });
+        (st.clients || []).forEach(c => {
+          if (!c) return;
+          if (c.lastVisit) c.lastVisit = shift(c.lastVisit);
+          if (c.nextVisit) c.nextVisit = shift(c.nextVisit);
+        });
+        (st.pets || []).forEach(p => {
+          if (!p) return;
+          if (p.lastVisit) p.lastVisit = shift(p.lastVisit);
+        });
+        (st.restEvents || []).forEach(r => {
+          if (!r) return;
+          if (r.kind === 'holiday') {
+            if (r.id === 'rest-hol-2026-12-25') {
+              r.startDate = String(ty) + '-12-25';
+              r.endDate = String(ty) + '-12-25';
+            }
+            return;
+          }
+          r.startDate = shift(r.startDate);
+          r.endDate = shift(r.endDate);
+        });
+        st._seedRebasedTo = todayIso;
+        return true;
+      }
 
       function ensureShelterPets(st) {
         if (st && st._emptyDatabase) return false;
@@ -4308,6 +4453,28 @@ export function renderCoreRuntimeJs() {
                 parsed._defaultRestEventsV1Migrated = true;
                 dirty = true;
               }
+              if (!parsed._commerceStaffV1Migrated) {
+                const seedSaleStaff = new Map((SEED_DATA.sales || []).map(s => [s.id, s.staff]));
+                const seedGroomStaff = new Map((SEED_DATA.groomings || []).map(g => [g.id, g.staff]));
+                (parsed.sales || []).forEach(s => {
+                  if (s && s.staff === undefined && seedSaleStaff.has(s.id)) s.staff = seedSaleStaff.get(s.id);
+                });
+                (parsed.groomings || []).forEach(g => {
+                  if (g && g.staff === undefined && seedGroomStaff.has(g.id)) g.staff = seedGroomStaff.get(g.id);
+                });
+                parsed._commerceStaffV1Migrated = true;
+                dirty = true;
+              }
+              if (!parsed._seedRebasedTo && !parsed._emptyDatabase) {
+                const hasLegacyRef = (parsed.appointments || []).some(a => a && a.id === 'C-2026-1142' && a.date === SEED_REF_ISO);
+                if (hasLegacyRef) {
+                  rebaseSeedDates(parsed);
+                  dirty = true;
+                } else {
+                  parsed._seedRebasedTo = getTodayIso();
+                  dirty = true;
+                }
+              }
               if (dirty) saveState(parsed);
               return parsed;
             }
@@ -4316,6 +4483,7 @@ export function renderCoreRuntimeJs() {
         const fresh = clone(SEED_DATA);
         ensureShelterPets(fresh);
         ensureSupplierLinks(fresh);
+        rebaseSeedDates(fresh);
         saveState(fresh);
         return fresh;
       }
@@ -4448,7 +4616,7 @@ export function renderCoreRuntimeJs() {
 
       function estimateHospitalStayDays(stay) {
         const start = parseSpanishShortDate(stay?.admittedAt);
-        const end = parseSpanishShortDate(stay?.dischargedAt) || parseSpanishShortDate('17 dic 2026');
+        const end = parseSpanishShortDate(stay?.dischargedAt) || parseSpanishShortDate(getTodayEsShort());
         if (!start || !end) return 1;
         const diff = Math.round((end.getTime() - start.getTime()) / 86400000);
         return Math.max(1, diff || 1);
@@ -4499,7 +4667,10 @@ export function renderCoreRuntimeJs() {
         if (getActiveHospitalStayForPet(pet.id)) throw new Error('Este paciente ya tiene un ingreso activo.');
         if (!cage) throw new Error('La jaula seleccionada no está disponible.');
         const nowT = new Date().toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' });
-        const stayId = 'H-2026-' + String(state.nextHospitalSeq++).padStart(4, '0');
+        const todayIso = getTodayIso();
+        const todayShort = formatIsoToEsShort(todayIso);
+        const tomorrowShort = formatIsoToEsShort(addDaysToIso(todayIso, 1));
+        const stayId = 'H-' + todayIso.slice(0, 4) + '-' + String(state.nextHospitalSeq++).padStart(4, '0');
         const rate = Number.isFinite(Number(estimatedDailyRate)) && Number(estimatedDailyRate) >= 0
           ? Number(estimatedDailyRate)
           : getDefaultHospitalDailyRate(pet.clientId);
@@ -4508,9 +4679,9 @@ export function renderCoreRuntimeJs() {
           cageId: cage.id,
           petId: pet.id,
           clientId: pet.clientId,
-          vet: vet || getActiveUserStaff().name,
-          admittedAt: '17 dic 2026 · ' + nowT,
-          expectedDischarge: '18 dic 2026',
+          vet: String(vet || '').trim(),
+          admittedAt: todayShort + ' · ' + nowT,
+          expectedDischarge: tomorrowShort,
           dischargedAt: '',
           status: status || 'Ingresado',
           reason: String(reason || '').trim() || 'Ingreso hospitalario',
@@ -4561,7 +4732,8 @@ export function renderCoreRuntimeJs() {
         }
 
         stay.status = dischargeType;
-        stay.dischargedAt = '17 dic 2026 · ' + nowT;
+        const todayShort = getTodayEsShort();
+        stay.dischargedAt = todayShort + ' · ' + nowT;
         stay.dischargeNote = note;
         stay.billedDays = days;
         if (cage) cage.status = isVoid ? 'Disponible' : 'Limpieza / Desinfección';
@@ -4593,7 +4765,7 @@ export function renderCoreRuntimeJs() {
             petId: stay.petId,
             clientId: stay.clientId,
             payerClientId: stay.clientId,
-            date: '17 dic 2026',
+            date: todayShort,
             time: nowT,
             vet: stay.vet,
             type: 'Hospitalización',
@@ -4739,6 +4911,13 @@ export function renderCoreRuntimeJs() {
         const act = getActiveStaff();
         const vets = act.filter(s => s.category === 'Veterinario');
         return vets.length ? vets : getClinicalStaff();
+      }
+
+      function getGroomingStaff() {
+        const act = getActiveStaff();
+        const groomers = act.filter(s => /peluquer/i.test(String(s.category || '') + ' ' + String(s.role || '')));
+        const others = act.filter(s => !groomers.includes(s));
+        return [...groomers, ...others];
       }
 
       function getActiveUserStaff() {
@@ -4890,17 +5069,23 @@ export function renderCoreRuntimeJs() {
         const valField = cfg.valueField || 'name';
         const showRole = Boolean(cfg.showRole);
         const preserveMissing = cfg.preserveMissing !== false;
+        const includeEmpty = Boolean(cfg.includeEmpty);
+        const emptyLabel = cfg.emptyLabel !== undefined ? cfg.emptyLabel : '— Seleccionar profesional —';
         const rows = Array.isArray(list) ? list : [];
-        const html = rows.map(s => {
+        const html = [];
+        if (includeEmpty) {
+          html.push(\`<option value=""\${!selectedValue ? ' selected' : ''}>\${escHtml(emptyLabel)}</option>\`);
+        }
+        rows.forEach(s => {
           const v = String(s[valField] ?? '');
           const label = showRole && s.role ? (s.name + ' · ' + s.role) : s.name;
           const sel = selectedValue && v === String(selectedValue) ? ' selected' : '';
-          return \`<option value="\${escHtml(v)}"\${sel}>\${escHtml(label)}</option>\`;
+          html.push(\`<option value="\${escHtml(v)}"\${sel}>\${escHtml(label)}</option>\`);
         });
         if (preserveMissing && selectedValue && !rows.some(s => String(s[valField] ?? '') === String(selectedValue))) {
           const hist = (state.staff || []).find(s => String(s[valField] ?? '') === String(selectedValue));
           const label = hist ? (hist.name + (hist.active === false ? ' (baja)' : '')) : String(selectedValue);
-          html.unshift(\`<option value="\${escHtml(String(selectedValue))}" selected>\${escHtml(label)}</option>\`);
+          html.splice(includeEmpty ? 1 : 0, 0, \`<option value="\${escHtml(String(selectedValue))}" selected>\${escHtml(label)}</option>\`);
         }
         return html.join('');
       }
@@ -5058,7 +5243,7 @@ export function renderCoreRuntimeJs() {
             + '  </div>'
             + '  <button type="button" id="ldm-close-btn" aria-label="Cerrar ventana de descuento" class="w-8 h-8 rounded border border-light-outline-variant bg-white text-light-on-surface-variant hover:bg-light-surface-container-low flex items-center justify-center shrink-0"><span class="material-symbols-outlined text-[18px]">close</span></button>'
             + '</div>'
-            + '<form id="ldm-form" class="p-5 space-y-4 overflow-y-auto">'
+            + '<form id="ldm-form" novalidate class="p-5 space-y-4 overflow-y-auto">'
             + '  <div class="p-1 rounded-lg bg-light-surface-container border border-light-outline-variant grid grid-cols-2 gap-1" role="group" aria-label="Modo de cálculo del descuento">'
             + '    <button type="button" id="ldm-mode-direct" class="ldm-seg-btn h-8 px-2 rounded-md text-label-md text-light-on-surface-variant transition-colors" aria-pressed="true">% Directo (sobre bruto)</button>'
             + '    <button type="button" id="ldm-mode-inverse" class="ldm-seg-btn h-8 px-2 rounded-md text-label-md text-light-on-surface-variant transition-colors" aria-pressed="false">€ Inverso (importe final)</button>'
@@ -5234,11 +5419,11 @@ export function renderCoreRuntimeJs() {
           directPanel.hidden = mode !== 'direct';
           inversePanel.hidden = mode !== 'inverse';
           const p = calcLinePricing({ ...item, discountPct: currentPct });
+          pctInput.value = formatPctForInput(currentPct);
+          targetInput.value = p.netTotal.toFixed(2);
           if (mode === 'direct') {
-            pctInput.value = formatPctForInput(currentPct);
             if (focusInput) { pctInput.focus(); pctInput.select(); }
           } else {
-            targetInput.value = p.netTotal.toFixed(2);
             if (focusInput) { targetInput.focus(); targetInput.select(); }
           }
           renderSummary('');
@@ -5307,6 +5492,322 @@ export function renderCoreRuntimeJs() {
         };
 
         document.getElementById('ldm-form').onsubmit = (e) => {
+          e.preventDefault();
+          if (applyBtn.disabled) return;
+          const reason = reasonSel.value === '__other__' ? reasonCustom.value.trim() : reasonSel.value;
+          dlg.close();
+          if (typeof onApply === 'function') {
+            onApply({ discountPct: currentPct, discountMode: mode, discountReason: currentPct > 0 ? reason : '' });
+          }
+        };
+
+        setMode(mode, false);
+        dlg.showModal();
+        requestAnimationFrame(() => {
+          const targetFocus = mode === 'inverse' ? targetInput : pctInput;
+          targetFocus.focus();
+          targetFocus.select();
+        });
+      }
+
+      function renderGlobalDiscountBtnHtml(dataAttr, items, disabled, label) {
+        const list = Array.isArray(items) ? items : [];
+        const isDisabled = Boolean(disabled) || !list.length;
+        const pricings = list.map(it => calcLinePricing(it));
+        const discLines = pricings.filter(p => p.hasDiscount);
+        const allSame = discLines.length === list.length && list.length > 0
+          && discLines.every(p => Math.abs(p.discountPct - discLines[0].discountPct) < 0.0005);
+        const hasAny = discLines.length > 0;
+        const baseLbl = label || 'Descuento global';
+        const text = allSame
+          ? (baseLbl + ' (' + (discLines[0].discountPct >= 100 ? 'Gratis' : ('−' + fmtDiscountPct(discLines[0].discountPct))) + ')')
+          : baseLbl;
+        const tip = hasAny
+          ? ('Editar o quitar descuento en todos los conceptos (' + discLines.length + '/' + list.length + ' con descuento)')
+          : 'Aplicar un descuento directamente a todos los conceptos';
+        const cls = hasAny
+          ? 'h-7 px-2.5 rounded border border-status-confirmed-fg/35 bg-status-confirmed-bg/65 text-status-confirmed-fg hover:bg-status-confirmed-bg disabled:opacity-40 inline-flex items-center gap-1 text-label-sm font-medium shrink-0'
+          : 'h-7 px-2.5 rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-primary hover:bg-light-surface-container-low disabled:opacity-40 inline-flex items-center gap-1 text-label-sm font-medium shrink-0';
+        return '<button type="button" ' + dataAttr + (isDisabled ? ' disabled' : '') + ' title="' + escHtml(tip) + '" aria-label="' + escHtml(tip) + '" class="' + cls + '">' + discountIconSvg('w-[15px] h-[15px] shrink-0') + '<span>' + escHtml(text) + '</span></button>';
+      }
+
+      function openGlobalDiscountModal({ title = 'Descuento global', subtitle = '', items = [], paidAmount = 0, onApply }) {
+        const list = Array.isArray(items) ? items : [];
+        if (!list.length) return;
+        let dlg = document.getElementById('global-discount-dialog');
+        if (!dlg) {
+          dlg = document.createElement('dialog');
+          dlg.id = 'global-discount-dialog';
+          dlg.className = 'vet-discount-dialog';
+          dlg.setAttribute('closedby', 'any');
+          dlg.setAttribute('aria-labelledby', 'gdm-title');
+          dlg.innerHTML = ''
+            + '<div class="px-5 py-3.5 border-b border-light-outline-variant bg-light-surface-container-low/60 flex items-start justify-between gap-3 shrink-0">'
+            + '  <div class="min-w-0">'
+            + '    <h1 id="gdm-title" class="font-headline text-title-lg text-light-on-surface flex items-center gap-2">' + discountIconSvg('w-5 h-5 text-light-primary shrink-0') + '<span id="gdm-heading-text">Descuento global</span></h1>'
+            + '    <p id="gdm-subtitle" class="text-label-sm text-light-outline mt-0.5 truncate"></p>'
+            + '  </div>'
+            + '  <button type="button" id="gdm-close-btn" aria-label="Cerrar descuento global" class="w-8 h-8 rounded border border-light-outline-variant bg-white text-light-on-surface-variant hover:bg-light-surface-container-low flex items-center justify-center shrink-0"><span class="material-symbols-outlined text-[18px]">close</span></button>'
+            + '</div>'
+            + '<form id="gdm-form" novalidate class="p-5 space-y-4 overflow-y-auto">'
+            + '  <div class="p-1 rounded-lg bg-light-surface-container border border-light-outline-variant grid grid-cols-2 gap-1" role="group" aria-label="Modo de cálculo del descuento global">'
+            + '    <button type="button" id="gdm-mode-direct" class="ldm-seg-btn h-8 px-2 rounded-md text-label-md text-light-on-surface-variant transition-colors" aria-pressed="true">% Directo (sobre bruto)</button>'
+            + '    <button type="button" id="gdm-mode-inverse" class="ldm-seg-btn h-8 px-2 rounded-md text-label-md text-light-on-surface-variant transition-colors" aria-pressed="false">€ Inverso (importe final)</button>'
+            + '  </div>'
+            + '  <div id="gdm-direct-panel" class="space-y-2">'
+            + '    <label for="gdm-pct-input" class="block text-label-md text-light-on-surface font-medium">Descuento a aplicar a todos los conceptos (sobre bruto)</label>'
+            + '    <div class="flex flex-wrap items-center gap-1.5">'
+            + '      <button type="button" data-gdm-preset="100" class="ldm-chip h-9 px-3 rounded-lg border border-light-outline-variant bg-white text-label-md text-light-on-surface transition-colors" aria-pressed="false">Gratis</button>'
+            + '      <button type="button" data-gdm-preset="50" class="ldm-chip h-9 px-2.5 rounded-lg border border-light-outline-variant bg-white text-label-md text-light-on-surface transition-colors" aria-pressed="false">−50%</button>'
+            + '      <button type="button" data-gdm-preset="25" class="ldm-chip h-9 px-2.5 rounded-lg border border-light-outline-variant bg-white text-label-md text-light-on-surface transition-colors" aria-pressed="false">−25%</button>'
+            + '      <button type="button" data-gdm-preset="15" class="ldm-chip h-9 px-2.5 rounded-lg border border-light-outline-variant bg-white text-label-md text-light-on-surface transition-colors" aria-pressed="false">−15%</button>'
+            + '      <button type="button" data-gdm-preset="10" class="ldm-chip h-9 px-2.5 rounded-lg border border-light-outline-variant bg-white text-label-md text-light-on-surface transition-colors" aria-pressed="false">−10%</button>'
+            + '      <div class="relative flex-1 min-w-[104px]">'
+            + '        <input id="gdm-pct-input" type="number" min="0" max="100" step="any" inputmode="decimal" autofocus class="w-full h-9 pl-3 pr-7 rounded-lg bg-light-surface-container-low border border-light-outline-variant font-mono text-body-md text-right text-light-on-surface focus:bg-white focus:border-light-primary focus:ring-2 focus:ring-light-primary/20" />'
+            + '        <span class="absolute right-2.5 top-1/2 -translate-y-1/2 text-label-md font-mono text-light-outline pointer-events-none">%</span>'
+            + '      </div>'
+            + '    </div>'
+            + '  </div>'
+            + '  <div id="gdm-inverse-panel" hidden class="space-y-2">'
+            + '    <div class="flex items-center justify-between gap-2">'
+            + '      <label for="gdm-target-input" class="block text-label-md text-light-on-surface font-medium">Importe final deseado del conjunto (€ IVA incl.)</label>'
+            + '      <div class="flex items-center gap-1">'
+            + '        <button type="button" id="gdm-inv-free" class="px-2 py-0.5 rounded border border-light-outline-variant bg-white hover:bg-light-surface-container-low text-[11px] font-medium text-light-primary">Gratis (0 €)</button>'
+            + '        <button type="button" id="gdm-inv-full" class="px-2 py-0.5 rounded border border-light-outline-variant bg-white hover:bg-light-surface-container-low text-[11px] font-medium text-light-on-surface-variant">Tarifa</button>'
+            + '      </div>'
+            + '    </div>'
+            + '    <div class="relative">'
+            + '      <input id="gdm-target-input" type="number" min="0" step="0.01" inputmode="decimal" class="w-full h-10 pl-3 pr-8 rounded-lg bg-light-surface-container-low border border-light-outline-variant font-mono text-title-md text-right text-light-on-surface focus:bg-white focus:border-light-primary focus:ring-2 focus:ring-light-primary/20" />'
+            + '      <span class="absolute right-3 top-1/2 -translate-y-1/2 text-body-md font-mono text-light-outline pointer-events-none">€</span>'
+            + '    </div>'
+            + '    <p id="gdm-inverse-hint" class="text-label-sm text-light-primary font-medium"></p>'
+            + '  </div>'
+            + '  <p id="gdm-overwrite-note" hidden class="text-label-sm text-light-outline">Al aplicar, este porcentaje sustituirá los descuentos individuales existentes en los conceptos afectados.</p>'
+            + '  <div class="rounded-lg bg-light-surface-container-low border border-light-outline-variant overflow-hidden">'
+            + '    <div class="p-3.5 grid grid-cols-3 gap-2">'
+            + '      <div>'
+            + '        <span class="block text-label-sm text-light-outline">Tarifa conjunto</span>'
+            + '        <strong id="gdm-sum-tariff" class="block font-mono text-title-md text-light-on-surface mt-0.5">0,00 €</strong>'
+            + '        <span id="gdm-sum-tariff-sub" class="block text-[11px] text-light-outline font-mono"></span>'
+            + '      </div>'
+            + '      <div>'
+            + '        <span class="block text-label-sm text-light-outline">Se descuenta</span>'
+            + '        <strong id="gdm-sum-discount" class="block font-mono text-title-md text-status-urgent-fg mt-0.5">0,00 €</strong>'
+            + '        <span id="gdm-sum-discount-sub" class="block text-[11px] text-status-urgent-fg/80 font-mono"></span>'
+            + '      </div>'
+            + '      <div class="text-right">'
+            + '        <span class="block text-label-sm text-light-outline">Total final</span>'
+            + '        <strong id="gdm-sum-final" class="block font-mono text-title-md text-status-confirmed-fg mt-0.5">0,00 €</strong>'
+            + '        <span id="gdm-sum-final-sub" class="block text-[11px] text-light-outline font-mono"></span>'
+            + '      </div>'
+            + '    </div>'
+            + '    <div id="gdm-fiscal-strip" class="px-3.5 py-2 border-t border-light-outline-variant bg-white/65 text-[11px] font-mono text-light-on-surface-variant flex flex-wrap items-center justify-between gap-x-3 gap-y-0.5"></div>'
+            + '  </div>'
+            + '  <div class="space-y-1.5">'
+            + '    <label for="gdm-reason-select" class="block text-label-md text-light-on-surface font-medium">Motivo <span class="font-normal text-light-outline">(opcional · uso interno)</span></label>'
+            + '    <select id="gdm-reason-select" class="w-full h-9 px-3 rounded-lg bg-light-surface-container-low border border-light-outline-variant text-body-sm text-light-on-surface focus:bg-white focus:border-light-primary">'
+            + '      <option value="">Sin especificar…</option>'
+            + DISCOUNT_REASONS.map(r => '<option value="' + escHtml(r) + '">' + escHtml(r) + '</option>').join('')
+            + '      <option value="__other__">Otro motivo…</option>'
+            + '    </select>'
+            + '    <input id="gdm-reason-custom" hidden type="text" maxlength="90" placeholder="Escribe el motivo interno…" class="w-full h-9 px-3 rounded-lg bg-light-surface-container-low border border-light-outline-variant text-body-sm text-light-on-surface focus:bg-white focus:border-light-primary" />'
+            + '  </div>'
+            + '  <p id="gdm-error" hidden role="alert" class="p-2.5 rounded bg-status-urgent-bg text-status-urgent-fg text-label-md"></p>'
+            + '  <div class="pt-3 border-t border-light-outline-variant flex items-center justify-between gap-2">'
+            + '    <button type="button" id="gdm-remove-btn" hidden class="h-9 px-3 rounded border border-status-cancelled-fg/35 bg-white text-label-md text-status-cancelled-fg hover:bg-status-cancelled-bg/40">Quitar descuentos</button>'
+            + '    <div class="flex items-center gap-2 ml-auto">'
+            + '      <button type="button" id="gdm-cancel-btn" class="h-9 px-4 rounded border border-light-outline-variant bg-white text-label-lg text-light-on-surface-variant hover:bg-light-surface-container-low">Cancelar</button>'
+            + '      <button type="submit" id="gdm-apply-btn" class="h-9 px-4 rounded bg-light-primary text-light-on-primary text-label-lg hover:bg-light-primary-container disabled:opacity-45">Aplicar a todos</button>'
+            + '    </div>'
+            + '  </div>'
+            + '</form>';
+          document.body.appendChild(dlg);
+          if (!('closedBy' in HTMLDialogElement.prototype)) {
+            const isOut = (e) => {
+              const r = dlg.getBoundingClientRect();
+              return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
+            };
+            let downOut = false;
+            dlg.addEventListener('pointerdown', (e) => { downOut = isOut(e); });
+            dlg.addEventListener('pointerup', (e) => { if (downOut && isOut(e)) dlg.close(); });
+          }
+        }
+
+        const basePricings = list.map(it => calcLinePricing(it));
+        const grossTotal = basePricings.reduce((s, p) => s + p.grossTotal, 0);
+        const minNet = Math.max(0, Number(paidAmount) || 0);
+        const anyHasDiscount = basePricings.some(p => p.hasDiscount);
+        const allSamePct = basePricings.length > 0 && basePricings.every(p => Math.abs(p.discountPct - basePricings[0].discountPct) < 0.0005);
+        const sharedReason = basePricings.length > 0 && basePricings.every(p => p.discountReason === basePricings[0].discountReason) ? basePricings[0].discountReason : '';
+        let mode = 'direct';
+        let currentPct = allSamePct ? basePricings[0].discountPct : 0;
+
+        const elHeading = document.getElementById('gdm-heading-text');
+        const elSubtitle = document.getElementById('gdm-subtitle');
+        const btnDirect = document.getElementById('gdm-mode-direct');
+        const btnInverse = document.getElementById('gdm-mode-inverse');
+        const directPanel = document.getElementById('gdm-direct-panel');
+        const inversePanel = document.getElementById('gdm-inverse-panel');
+        const pctInput = document.getElementById('gdm-pct-input');
+        const targetInput = document.getElementById('gdm-target-input');
+        const invHint = document.getElementById('gdm-inverse-hint');
+        const overwriteNote = document.getElementById('gdm-overwrite-note');
+        const reasonSel = document.getElementById('gdm-reason-select');
+        const reasonCustom = document.getElementById('gdm-reason-custom');
+        const errEl = document.getElementById('gdm-error');
+        const removeBtn = document.getElementById('gdm-remove-btn');
+        const applyBtn = document.getElementById('gdm-apply-btn');
+
+        elHeading.textContent = title || 'Descuento global';
+        elSubtitle.textContent = subtitle || (list.length + (list.length === 1 ? ' concepto' : ' conceptos') + ' · Tarifa total ' + fmtEuro(grossTotal));
+        removeBtn.hidden = !anyHasDiscount;
+        overwriteNote.hidden = !anyHasDiscount;
+        targetInput.max = grossTotal > 0 ? grossTotal.toFixed(2) : '0';
+
+        if (!sharedReason) {
+          reasonSel.value = '';
+          reasonCustom.hidden = true;
+          reasonCustom.value = '';
+        } else if (DISCOUNT_REASONS.includes(sharedReason)) {
+          reasonSel.value = sharedReason;
+          reasonCustom.hidden = true;
+          reasonCustom.value = '';
+        } else {
+          reasonSel.value = '__other__';
+          reasonCustom.hidden = false;
+          reasonCustom.value = sharedReason;
+        }
+
+        function fmtPctInput(pct) {
+          const n = clampDiscountPct(pct);
+          if (Math.abs(n - Math.round(n)) < 1e-6) return String(Math.round(n));
+          const r2 = Math.round(n * 100) / 100;
+          if (Math.abs(n - r2) < 1e-4) return String(r2);
+          return String(Number(n.toFixed(4)));
+        }
+
+        function simulateBreakdown(pct) {
+          return calcInvoiceBreakdown(list.map(it => ({ ...it, discountPct: pct })));
+        }
+
+        function renderSummary(validationErr) {
+          const br = simulateBreakdown(currentPct);
+          const hasDisc = currentPct > 0.00005;
+          document.getElementById('gdm-sum-tariff').textContent = fmtEuro(br.grossTotal);
+          document.getElementById('gdm-sum-tariff-sub').textContent = list.length + (list.length === 1 ? ' concepto' : ' conceptos');
+          document.getElementById('gdm-sum-discount').textContent = hasDisc ? ('−' + fmtEuro(br.discountTotal)) : '0,00 €';
+          document.getElementById('gdm-sum-discount-sub').textContent = hasDisc ? ('−' + fmtDiscountPct(currentPct) + ' sobre bruto') : 'Sin descuento';
+          document.getElementById('gdm-sum-final').textContent = fmtEuro(br.total);
+          document.getElementById('gdm-sum-final-sub').textContent = hasDisc ? ('Ahorro ' + fmtEuro(br.discountTotal)) : 'Tarifa completa';
+          document.getElementById('gdm-fiscal-strip').innerHTML = ''
+            + '<span>Bruto: <strong>' + fmtEuro(br.grossBase) + '</strong></span>'
+            + '<span>Dto. bruto: <strong class="text-status-urgent-fg">' + (hasDisc ? '−' + fmtEuro(br.discountBase) : '0,00 €') + '</strong></span>'
+            + '<span>Base: <strong>' + fmtEuro(br.base) + '</strong></span>'
+            + '<span>IVA: <strong>' + fmtEuro(br.iva) + '</strong></span>';
+
+          dlg.querySelectorAll('[data-gdm-preset]').forEach(ch => {
+            const val = Number(ch.dataset.gdmPreset);
+            ch.setAttribute('aria-pressed', String(Math.abs(currentPct - val) < 0.0005));
+          });
+
+          if (mode === 'inverse') {
+            invHint.textContent = hasDisc
+              ? ('Descuento calculado sobre bruto para todos los conceptos: −' + fmtDiscountPct(currentPct))
+              : 'Sin descuento aplicado (0 % sobre bruto).';
+          }
+
+          let err = validationErr || '';
+          if (!err && grossTotal <= 0 && currentPct > 0) {
+            err = 'Los conceptos suman 0,00 € y no admiten descuento.';
+          } else if (!err && minNet > 0.005 && br.total + 0.005 < minNet) {
+            const maxPct = grossTotal > 0 ? clampDiscountPct(((grossTotal - minNet) / grossTotal) * 100) : 0;
+            err = 'Ya hay ' + fmtEuro(minNet) + ' cobrados. El total no puede quedar por debajo de lo cobrado (máx. ' + fmtDiscountPct(maxPct) + ').';
+          }
+          errEl.textContent = err;
+          errEl.hidden = !err;
+          applyBtn.disabled = Boolean(err);
+        }
+
+        function setMode(nextMode, focusInput) {
+          mode = nextMode === 'inverse' ? 'inverse' : 'direct';
+          btnDirect.setAttribute('aria-pressed', String(mode === 'direct'));
+          btnInverse.setAttribute('aria-pressed', String(mode === 'inverse'));
+          directPanel.hidden = mode !== 'direct';
+          inversePanel.hidden = mode !== 'inverse';
+          const br = simulateBreakdown(currentPct);
+          pctInput.value = fmtPctInput(currentPct);
+          targetInput.value = br.total.toFixed(2);
+          if (mode === 'direct') {
+            if (focusInput) { pctInput.focus(); pctInput.select(); }
+          } else {
+            if (focusInput) { targetInput.focus(); targetInput.select(); }
+          }
+          renderSummary('');
+        }
+
+        btnDirect.onclick = () => setMode('direct', true);
+        btnInverse.onclick = () => setMode('inverse', true);
+
+        dlg.querySelectorAll('[data-gdm-preset]').forEach(ch => {
+          ch.onclick = () => {
+            currentPct = Number(ch.dataset.gdmPreset);
+            pctInput.value = fmtPctInput(currentPct);
+            renderSummary('');
+          };
+        });
+
+        pctInput.oninput = () => {
+          const raw = pctInput.value.trim();
+          if (raw === '') { currentPct = 0; renderSummary(''); return; }
+          const n = Number(raw);
+          if (!Number.isFinite(n) || n < 0 || n > 100) {
+            renderSummary('Introduce un porcentaje entre 0 % y 100 %.');
+            return;
+          }
+          currentPct = clampDiscountPct(n);
+          renderSummary('');
+        };
+
+        targetInput.oninput = () => {
+          const raw = targetInput.value.trim();
+          if (raw === '') { currentPct = 0; renderSummary(''); return; }
+          const target = Number(raw);
+          if (!Number.isFinite(target) || target < 0) {
+            renderSummary('El importe final no puede ser negativo.');
+            return;
+          }
+          if (target > grossTotal + 0.005) {
+            renderSummary('El importe final no puede superar la tarifa total (' + fmtEuro(grossTotal) + ').');
+            return;
+          }
+          currentPct = grossTotal > 0 ? clampDiscountPct(((grossTotal - target) / grossTotal) * 100) : 0;
+          renderSummary('');
+        };
+
+        document.getElementById('gdm-inv-free').onclick = () => {
+          currentPct = 100;
+          targetInput.value = '0.00';
+          renderSummary('');
+        };
+        document.getElementById('gdm-inv-full').onclick = () => {
+          currentPct = 0;
+          targetInput.value = grossTotal.toFixed(2);
+          renderSummary('');
+        };
+
+        reasonSel.onchange = () => {
+          reasonCustom.hidden = reasonSel.value !== '__other__';
+          if (!reasonCustom.hidden) reasonCustom.focus();
+        };
+
+        document.getElementById('gdm-close-btn').onclick = () => dlg.close();
+        document.getElementById('gdm-cancel-btn').onclick = () => dlg.close();
+        removeBtn.onclick = () => {
+          dlg.close();
+          if (typeof onApply === 'function') onApply({ discountPct: 0, discountMode: 'direct', discountReason: '' });
+        };
+
+        document.getElementById('gdm-form').onsubmit = (e) => {
           e.preventDefault();
           if (applyBtn.disabled) return;
           const reason = reasonSel.value === '__other__' ? reasonCustom.value.trim() : reasonSel.value;
@@ -5763,7 +6264,10 @@ export function renderCoreRuntimeJs() {
 
         document.querySelectorAll('.nt-qdate-btn').forEach(btn => {
           btn.addEventListener('click', () => {
-            if (ntDueDate) ntDueDate.value = btn.dataset.quickDate;
+            if (ntDueDate) {
+              const offset = Number(btn.dataset.quickOffset || 0);
+              ntDueDate.value = addDaysToIso(getTodayIso(), offset);
+            }
           });
         });
 
@@ -5842,14 +6346,14 @@ export function renderCoreRuntimeJs() {
           if (ntDeleteBtn) ntDeleteBtn.hidden = !t;
           if (ntReopenBtn) ntReopenBtn.hidden = !(t && t.status === 'Completada');
           if (ntStaffSel) {
-            const defStaffId = t && t.staffId ? t.staffId : getActiveUserStaff().id;
-            ntStaffSel.innerHTML = buildStaffOptionsHtml(getActiveStaff(), defStaffId, { valueField: 'id', showRole: true });
-            if (defStaffId) ntStaffSel.value = defStaffId;
+            const defStaffId = t && t.staffId ? t.staffId : '';
+            ntStaffSel.innerHTML = buildStaffOptionsHtml(getActiveStaff(), defStaffId, { valueField: 'id', showRole: true, includeEmpty: true, emptyLabel: '— Seleccionar empleado —' });
+            ntStaffSel.value = defStaffId || '';
           }
           if (ntTitle) ntTitle.value = t ? (t.title || '') : '';
           if (ntDetails) ntDetails.value = t ? (t.details || '') : '';
           setTaskPriority(t ? (t.priority || 'Normal') : 'Normal');
-          if (ntDueDate) ntDueDate.value = t ? (t.dueDate || '2026-12-17') : '2026-12-17';
+          if (ntDueDate) ntDueDate.value = t ? (t.dueDate || getTodayIso()) : getTodayIso();
           ntSelectedClientId = t ? (t.clientId || null) : (selectedSearchContext && selectedSearchContext.clientId ? selectedSearchContext.clientId : null);
           if (ntClientSearch) {
             if (ntSelectedClientId) {
@@ -5893,12 +6397,17 @@ export function renderCoreRuntimeJs() {
 
         newTaskForm?.addEventListener('submit', (e) => {
           e.preventDefault();
-          const staffObj = (state.staff || []).find(s => s.id === ntStaffSel.value) || state.staff[0];
+          const staffObj = (state.staff || []).find(s => s.id === ntStaffSel.value);
+          if (!staffObj) {
+            ntStaffSel.focus();
+            showGlobalToast('Selecciona un empleado asignado antes de guardar la tarea.');
+            return;
+          }
           const title = (ntTitle.value || '').trim();
           if (!title) return;
           const details = (ntDetails.value || '').trim();
           const priority = ntPriority.value || 'Normal';
-          const dueDate = ntDueDate.value || '2026-12-17';
+          const dueDate = ntDueDate.value || getTodayIso();
           const cli = ntSelectedClientId ? getClientById(ntSelectedClientId) : null;
           const [yy, mm, dd] = dueDate.split('-');
           const dueFmt = dd && mm && yy ? (dd + '/' + mm + '/' + yy) : dueDate;
@@ -5924,7 +6433,7 @@ export function renderCoreRuntimeJs() {
             return;
           }
           const task = {
-            id: 'T-2026-' + String(Date.now()).slice(-4),
+            id: 'T-' + dueDate.slice(0, 4) + '-' + String(Date.now()).slice(-4),
             staffId: staffObj.id,
             staffName: staffObj.name,
             title,
@@ -6465,7 +6974,7 @@ export function renderCoreRuntimeJs() {
               </div>
               <div class="grid grid-cols-2 gap-gutter-md border border-light-outline-variant rounded p-gutter-md">
                 <div><p class="text-label-sm text-light-outline">Cliente pagador</p><p class="text-title-md text-light-on-surface">\${escHtml(payer.name)}</p><p class="text-label-md text-light-outline">\${escHtml(payer.dni)}</p></div>
-                <div><p class="text-label-sm text-light-outline">Fecha y forma de pago</p><p class="text-body-md text-light-on-surface">17 dic 2026 · \${escHtml(checkoutCtx.method)}</p></div>
+                <div><p class="text-label-sm text-light-outline">Fecha y forma de pago</p><p class="text-body-md text-light-on-surface">\${escHtml(getTodayEsShort())} · \${escHtml(checkoutCtx.method)}</p></div>
               </div>
               <div class="border border-light-outline-variant rounded overflow-hidden">
                 <div class="px-gutter-md py-gutter-sm bg-light-surface-container-low text-label-sm uppercase text-light-outline grid grid-cols-[120px_1fr_96px]">
@@ -6832,7 +7341,7 @@ export function renderCoreRuntimeJs() {
                 id: 'V-TR-' + String(Date.now()).slice(-5),
                 petId: pet.id,
                 clientId: selectedClientId,
-                date: '17 dic 2026',
+                date: getTodayEsShort(),
                 time: nowTime,
                 vet: getActiveUserStaff().name,
                 type: 'Gestión administrativa',
@@ -6859,7 +7368,7 @@ export function renderCoreRuntimeJs() {
               weight: 0,
               status: 'Activo',
               ...payload,
-              lastVisit: '17 dic 2026',
+              lastVisit: '—',
               vaccineStatus: 'Sin registro',
             };
             state.pets.unshift(savedPet);

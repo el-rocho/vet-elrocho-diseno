@@ -41,9 +41,10 @@ try {
   }
   await p.setViewportSize({ width: 1440, height: 900 });
 
-  // 2. Filtros básicos
-  await fill('#grooming-date-from', '2026-12-17');
-  await fill('#grooming-date-to', '2026-12-17');
+  // 2. Filtros básicos (fecha real de hoy)
+  const todayIso = new Date().toLocaleDateString('sv-SE');
+  await fill('#grooming-date-from', todayIso);
+  await fill('#grooming-date-to', todayIso);
   assert.equal(await count('article[data-grooming-id]'), 3);
   await p.selectOption('#mode', 'monthly');
   assert.equal(await count('article[data-grooming-id]'), 1);
@@ -51,9 +52,10 @@ try {
   await click('#grooming-reset');
   assert.equal(await count('article[data-grooming-id]'), 6);
 
-  // 3. Crear nuevo servicio de peluquería, añadir servicios del catálogo, cobrar parcialmente, facturar y descargar PDF
+  // 3. Crear nuevo servicio de peluquería, comprobar profesional vacío + descuento global, cobrar parcialmente, facturar y descargar PDF
   await click('#new-grooming-btn');
   await p.waitForSelector('#grooming-editor-view:not([hidden])');
+  assert.equal(await p.locator('#ge-staff-select').inputValue(), '', 'Profesional vacío por defecto en nueva peluquería');
   assert.equal(await p.locator('#ge-type-filter').inputValue(), 'Peluquería y bienestar');
   const pelOptions = await p.locator('#ge-srv-select option').count();
   assert.ok(pelOptions >= 10, `Catálogo de peluquería ampliado (${pelOptions})`);
@@ -61,6 +63,18 @@ try {
   await click('#ge-add-line-form [type=submit]');
   assert.equal(await p.locator('#ge-lines-count').innerText(), '1');
   await fill('#ge-note', 'Corte de verano a tijera');
+
+  // Probar descuento global y quitar descuento en Peluquería
+  await click('#ge-global-disc-btn');
+  await p.waitForSelector('#global-discount-dialog[open]');
+  await click('[data-gdm-preset="10"]');
+  await click('#gdm-apply-btn');
+  await p.waitForSelector('#global-discount-dialog', { state: 'hidden' });
+  assert.match(await p.locator('#ge-global-disc-btn').innerText(), /−10%/);
+  await click('#ge-global-disc-btn');
+  await p.waitForSelector('#global-discount-dialog[open]');
+  await click('#gdm-remove-btn');
+  await p.waitForSelector('#global-discount-dialog', { state: 'hidden' });
 
   // Cobro parcial de 20 €
   await click('#ge-checkout-btn');
@@ -71,7 +85,10 @@ try {
   await click('#close-preview-modal-btn');
   assert.ok(await p.isDisabled('#ge-delete-draft-btn'), 'No permite eliminar con cobros');
 
-  // Facturar desde editor
+  // Exige profesional antes de facturar desde editor
+  await click('#ge-gen-invoice-btn');
+  assert.match(await p.locator('#ge-status-badge').innerText(), /Borrador/, 'No emite sin profesional');
+  await p.selectOption('#ge-staff-select', 'Paula Serrano');
   await click('#ge-gen-invoice-btn');
   const newId = new URL(p.url()).searchParams.get('groomingId');
   assert.match(await p.locator('#ge-status-badge').innerText(), /Facturada/);

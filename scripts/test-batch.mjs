@@ -95,6 +95,12 @@ try {
   await p.locator('.chip-row-input').nth(2).fill('941000099900003');
   assert.equal(await p.isDisabled('#confirm-batch-btn'), false);
 
+  // Verificar que el profesional empieza vacío y bloquea confirmación hasta elegirlo
+  assert.equal(await p.locator('#b-vet').inputValue(), '', 'Profesional vacío por defecto en nuevo lote');
+  await p.click('#confirm-batch-btn');
+  assert.equal(await p.locator('#batch-result-box').isHidden(), true, 'No registra lote sin profesional');
+  await p.selectOption('#b-vet', 'Dra. Marta Gómez');
+
   await p.click('#confirm-batch-btn');
   await p.waitForSelector('#batch-result-box:not([hidden])');
   const st1 = await state();
@@ -133,6 +139,12 @@ try {
   // Añadir mascota de Carlos (Kira)
   await p.click('#picker-select-all-btn');
   await p.click('#picker-add-checked-btn');
+  // Verificar que el profesional empieza vacío y bloquea confirmación hasta elegirlo
+  assert.equal(await p.locator('#b-vet').inputValue(), '', 'Profesional vacío por defecto en nuevo lote');
+  await p.click('#confirm-batch-btn');
+  assert.equal(await p.locator('#batch-result-box').isHidden(), true, 'No registra lote sin profesional');
+  await p.selectOption('#b-vet', 'Dra. Marta Gómez');
+
   await p.click('#confirm-batch-btn');
   await p.waitForSelector('#batch-result-box:not([hidden])');
   const st2 = await state();

@@ -15,7 +15,7 @@ export function salesBilling(){
       const kind=valid&&!doc.isDraft?'issued':valid&&date&&api.canIssue(doc)?'pending':empty?'empty':'other';
       const payment=!valid?'':doc.status==='Anulada'?'Anulada':api.settlement(doc);
       return {v,pet,owner,payer,items,total,date,kind,doc:valid?doc:null,payment,monthly:!!payer?.monthlyRecapBilling,
-        unsafe:!valid&&!empty,search:[v.id,v.date,owner?.name,payer?.name,pet?.name,v.note,v.invoiceId,...items.map(i=>i.name)].join(' ')};
+        unsafe:!valid&&!empty,search:[v.id,v.date,v.staff,owner?.name,payer?.name,pet?.name,v.note,v.invoiceId,...items.map(i=>i.name)].join(' ')};
     }).sort((a,b)=>b.date.localeCompare(a.date)||String(b.v.time||'').localeCompare(a.v.time||''));
   }
   function emit(st,rows){
@@ -40,10 +40,11 @@ export function saleRow(r,selected,action){
   const buttons=kind==='pending'?action('issue','Facturar · '+v.id,'receipt_long'):kind==='issued'?action('view','Ver factura '+doc.id,'visibility')+action('download','Descargar PDF '+doc.id,'download'):'';
   const client=owner&&owner.id!=='walkin'?`<a class="block truncate" href="../clientes/Clientes.html?clientId=${encodeURIComponent(owner.id)}" title="${esc(owner.name)}">${esc(owner.name)}</a>`:esc(owner?.name||'Sin cliente');
   const fromVisitBadge=v.fromVisitId?`<a href="../consulta-visita/ConsultaVisita.html?visitId=${encodeURIComponent(v.fromVisitId)}&tab=billing" class="monthly" title="Creada desde Consulta / Visita ${esc(v.fromVisitId)}"><span class="material-symbols-outlined">stethoscope</span> Desde Consulta ${esc(v.fromVisitId)}</a>`:'';
+  const subMeta=[pet?.name||'Mostrador',v.staff||''].filter(Boolean).join(' · ');
   return `<article data-sale-id="${esc(v.id)}" class="visit-row hover:bg-light-surface-container-low">
     <input type="checkbox" aria-label="Seleccionar ${esc(v.id)}" ${selected?'checked':''}>
     <div class="date">${esc(formatIsoDateEs(date)||v.date||'Sin fecha')}<small>${esc(v.time||'')}</small></div>
-    <div><button class="text-left text-light-primary font-medium hover:underline block w-full" data-sid="${esc(v.id)}"><span>${esc(v.id)}</span><small class="truncate" title="${esc(products)}">${esc(products)}</small><small class="truncate">${esc(pet?.name||'Mostrador')}</small></button>${fromVisitBadge}</div>
+    <div><button class="text-left text-light-primary font-medium hover:underline block w-full" data-sid="${esc(v.id)}"><span>${esc(v.id)}</span><small class="truncate" title="${esc(products)}">${esc(products)}</small><small class="truncate">${esc(subMeta)}</small></button>${fromVisitBadge}</div>
     <div>${client}${payer&&payer.id!==v.clientId?`<small class="truncate" title="${esc(payer.name)}">Paga: ${esc(payer.name)}</small>`:''}${monthly?'<span class="monthly"><span class="material-symbols-outlined">calendar_month</span> Mensual</span>':''}</div>
     <div class="clinical">${payment?`<span class="text-label-sm rounded px-1.5 py-0.5 ${badgeClassFor(payment)}">${payment}</span>`:'—'}</div>
     <span class="price">${fmtEuro(r.total)}</span>

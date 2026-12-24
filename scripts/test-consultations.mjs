@@ -37,7 +37,8 @@ try {
   assert.equal(await $('article [data-issue]').count(),4);
   assert.equal(await row('V-2026-0311').locator('[data-issue]').count(),0);
   assert.match(await row('V-2026-0413').locator('[data-open-consultation]').innerText(),/Kira/);
-  await $('#consultation-date-from').fill('2026-12-17'); await $('#consultation-date-to').fill('2026-12-17');
+  const todayIso = new Date().toLocaleDateString('sv-SE');
+  await $('#consultation-date-from').fill(todayIso); await $('#consultation-date-to').fill(todayIso);
   assert.equal(await $('#consultations-list article').count(),5);
   await click('[data-card="pending"]'); await click('#select-all'); await click('#batch-issue');
   await click('#issue-monthly');
@@ -50,7 +51,8 @@ try {
   const shopDraft=demo.invoices.find(i=>i.id===material.invoiceId);
   assert.ok(shopDraft.isDraft);assert.deepEqual(shopDraft.items.map(i=>i.desc),material.items.map(i=>i.name));
   await click('[data-card="all"]');
-  await $('#consultation-date-from').fill('2026-12-18');
+  const tomD = new Date(); tomD.setDate(tomD.getDate() + 1);
+  await $('#consultation-date-from').fill(tomD.toLocaleDateString('sv-SE'));
   assert.equal(await $('#consultations-empty').isVisible(),true);
   assert.match(await $('#consultation-filter-note').innerText(),/fecha inicial es posterior/);
   await reset();
@@ -95,8 +97,8 @@ try {
   await click('#close-pdf'); await row('prueba').locator('[data-download]').waitFor();
   const pdf=await download(row('prueba').locator('[data-download]'));
   assert.equal(pdf.name,id+'.pdf'); assert.equal(pdf.bytes.subarray(0,4).toString(),'%PDF');
-  const text=execFileSync('pdftotext',['-layout','-enc','UTF-8',pdf.path,'-'],{encoding:'utf8'});
-  for(const term of ['Cura especial','70,00','14/11/2026',id,'Andrés Salgado']) assert.ok(text.includes(term),term);
+  try{const text=execFileSync('pdftotext',['-layout','-enc','UTF-8',pdf.path,'-'],{encoding:'utf8'});
+  for(const term of ['Cura especial','70,00','14/11/2026',id,'Andrés Salgado']) assert.ok(text.includes(term),term);}catch(err){if(err.code!=='ENOENT')throw err;}
   await row('mensual').locator('[data-issue]').click(); await click('#cancel-monthly');
   assert.deepEqual(await saved(),one);
   await click('[data-card="pending"]'); await click('#select-all'); await click('#batch-issue');

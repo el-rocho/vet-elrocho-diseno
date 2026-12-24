@@ -1087,11 +1087,13 @@ ${exportIncomeBook.toString()}
             + (monthly ? '<p class="text-label-sm text-light-primary flex items-center gap-1">' + icon('calendar_month') + '<span>Cliente configurado con facturación recapitulativa mensual</span></p>' : '')
             + '</div>'
             + '<div class="space-y-2">'
-            + '<div class="flex items-center justify-between gap-2"><h2 class="text-title-md text-light-on-surface">Conceptos (' + (inv.items || []).length + ')</h2>'
+            + '<div class="flex flex-wrap items-center justify-between gap-2"><h2 class="text-title-md text-light-on-surface">Conceptos (' + (inv.items || []).length + ')</h2>'
+            + '<div class="flex items-center gap-2">'
+            + (independent && drawerEditLines && (inv.items || []).length ? renderGlobalDiscountBtnHtml('id="dr-global-disc-btn"', inv.items, false, 'Descuento global') : '')
             + (independent ? '<button type="button" id="dr-toggle-edit" class="text-label-sm text-light-primary font-medium hover:underline">' + (drawerEditLines ? 'Terminar edición' : 'Editar líneas') + '</button>'
               : inv.isDraft && originLink ? '<a href="' + originLink.href + '" class="text-label-sm text-light-primary font-medium hover:underline">Editar en origen</a>'
               : '<span class="text-label-sm text-light-outline">Documento numerado</span>')
-            + '</div>'
+            + '</div></div>'
             + '<div class="divide-y divide-light-outline-variant border border-light-outline-variant rounded overflow-hidden">'
             + (inv.items || []).map((it, idx) => {
               const p = calcLinePricing(it);
@@ -1136,6 +1138,19 @@ ${exportIncomeBook.toString()}
             inv.payerClientId = e.target.value; saveState(state); rebuildInvoiceIndex(); renderBilling(); renderDocDrawer();
           });
           $('dr-toggle-edit')?.addEventListener('click', () => { drawerEditLines = !drawerEditLines; renderDocDrawer(); });
+          $('dr-global-disc-btn')?.addEventListener('click', () => {
+            if (!independent || !(inv.items || []).length) return;
+            openGlobalDiscountModal({
+              title: 'Descuento global del borrador',
+              subtitle: inv.items.length + (inv.items.length === 1 ? ' concepto' : ' conceptos') + ' · Tarifa ' + fmtEuro(calcInvoiceBreakdown(inv.items).grossTotal),
+              items: inv.items,
+              paidAmount: paid,
+              onApply(res) {
+                inv.items.forEach(it => applyDiscountToLine(it, res));
+                saveState(state); rebuildInvoiceIndex(); renderBilling(); renderDocDrawer();
+              },
+            });
+          });
           $('doc-drawer-body').querySelectorAll('[data-dr-disc]').forEach(btn => {
             btn.onclick = () => {
               const idx = Number(btn.dataset.drDisc);
@@ -1374,7 +1389,8 @@ ${exportIncomeBook.toString()}
           $('recap-year').innerHTML = sortedYears.map(y => '<option value="' + y + '">' + y + '</option>').join('');
           $('recap-month').innerHTML = MONTHS_ES.map((name, idx) => '<option value="' + String(idx + 1).padStart(2, '0') + '">' + name + '</option>').join('');
 
-          const sample = indexedInvoices.find(r => r.inv.isDraft && r.payer?.id === sel.value && (r.canIssue || r.shared) && r.date);
+          const clientDrafts = indexedInvoices.filter(r => r.inv.isDraft && r.payer?.id === sel.value && (r.canIssue || r.shared) && r.date);
+          const sample = clientDrafts.find(r => r.actId === 'vet') || clientDrafts[0];
           const defaultYm = sample ? sample.date.slice(0, 7) : todayIso.slice(0, 7);
           $('recap-year').value = defaultYm.slice(0, 4);
           $('recap-month').value = defaultYm.slice(5, 7);
@@ -1998,7 +2014,9 @@ ${exportIncomeBook.toString()}
             + (isShelter ? '<p class="text-label-sm text-light-primary">Tarifa convenio protectora aplicada automáticamente al seleccionar servicios.</p>' : '')
             + '</div>'
             + '<div class="space-y-2">'
-            + '<h2 class="text-title-md text-light-on-surface">Conceptos presupuestados (' + (qt.items || []).length + ')</h2>'
+            + '<div class="flex flex-wrap items-center justify-between gap-2"><h2 class="text-title-md text-light-on-surface">Conceptos presupuestados (' + (qt.items || []).length + ')</h2>'
+            + (editable && (qt.items || []).length ? renderGlobalDiscountBtnHtml('id="qd-global-disc-btn"', qt.items, false, 'Descuento global') : '')
+            + '</div>'
             + '<div class="divide-y divide-light-outline-variant border border-light-outline-variant rounded overflow-hidden">'
             + (qt.items || []).map((it, idx) => {
               const p = calcLinePricing(it);
@@ -2056,6 +2074,18 @@ ${exportIncomeBook.toString()}
             qt.petLabel = p ? p.name + ' (' + p.species + ')' : '—';
             saveState(state); renderQuotes();
           };
+          $('qd-global-disc-btn')?.addEventListener('click', () => {
+            if (!editable || !(qt.items || []).length) return;
+            openGlobalDiscountModal({
+              title: 'Descuento global del presupuesto',
+              subtitle: qt.items.length + (qt.items.length === 1 ? ' concepto' : ' conceptos') + ' · Tarifa ' + fmtEuro(calcInvoiceBreakdown(qt.items).grossTotal),
+              items: qt.items,
+              onApply(res) {
+                qt.items.forEach(it => applyDiscountToLine(it, res));
+                saveState(state); renderQuotes(); renderQuoteDrawer();
+              },
+            });
+          });
           $('quote-drawer-body').querySelectorAll('[data-qdisc]').forEach(b => {
             b.onclick = () => {
               const idx = Number(b.dataset.qdisc);

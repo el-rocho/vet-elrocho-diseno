@@ -58,10 +58,10 @@ ${billingList("grooming")}
             <div class="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_340px] gap-gutter-xl items-start">
               <!-- Columna izquierda: Cliente/mascota/pagador + Multi-línea de servicios -->
               <div class="min-w-0 space-y-gutter-lg">
-                <!-- Bloque 1: Cliente, Mascota y Cliente pagador -->
+                <!-- Bloque 1: Cliente, Mascota, Pagador y Profesional -->
                 <section class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-xl space-y-gutter-md">
-                  <h2 class="font-headline text-headline-md text-light-on-surface">1. Cliente, mascota y pagador</h2>
-                  <div class="grid grid-cols-1 md:grid-cols-3 gap-gutter-md">
+                  <h2 class="font-headline text-headline-md text-light-on-surface">1. Cliente, mascota, pagador y profesional</h2>
+                  <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-gutter-md">
                     <div class="relative">
                       <label for="ge-client-search" class="block text-label-sm text-light-outline mb-1">Cliente (nombre, apellidos o DNI/CIF)</label>
                       <div class="flex items-center gap-1.5 h-9 px-gutter-sm rounded bg-light-surface-container-low border border-light-outline-variant focus-within:bg-light-surface-container-lowest focus-within:border-light-primary focus-within:ring-2 focus-within:ring-light-primary/20">
@@ -85,6 +85,11 @@ ${billingList("grooming")}
                       <div id="ge-payer-results" hidden class="absolute left-0 right-0 mt-1 max-h-48 overflow-y-auto bg-light-surface-container-lowest border border-light-outline-variant rounded-md z-40 divide-y divide-light-outline-variant"></div>
                       <p id="ge-payer-diff-note" hidden class="text-label-sm text-status-waiting-fg mt-1">Pagador diferente al cliente titular</p>
                     </div>
+
+                    <div>
+                      <label for="ge-staff-select" class="block text-label-sm text-light-outline mb-1">Profesional que atiende</label>
+                      <select id="ge-staff-select" class="w-full h-9 px-gutter-sm rounded bg-light-surface-container-low border border-light-outline-variant text-body-sm text-light-on-surface"></select>
+                    </div>
                   </div>
                 </section>
 
@@ -92,9 +97,12 @@ ${billingList("grooming")}
                 <section class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-xl space-y-gutter-lg">
                   <div class="flex flex-wrap items-center justify-between gap-2">
                     <h2 class="font-headline text-headline-md text-light-on-surface">2. Servicios de peluquería y conceptos (<span id="ge-lines-count">0</span>)</h2>
-                    <a href="../servicios/Servicios.html" class="text-label-sm text-light-primary hover:underline inline-flex items-center gap-1">
-                      <span class="material-symbols-outlined text-[15px]">medical_services</span><span>Gestionar catálogo en Servicios</span>
-                    </a>
+                    <div class="flex flex-wrap items-center gap-2">
+                      <span id="ge-global-disc-slot"></span>
+                      <a href="../servicios/Servicios.html" class="text-label-sm text-light-primary hover:underline inline-flex items-center gap-1">
+                        <span class="material-symbols-outlined text-[15px]">medical_services</span><span>Gestionar catálogo en Servicios</span>
+                      </a>
+                    </div>
                   </div>
 
                   <form id="ge-add-line-form" class="grid grid-cols-1 md:grid-cols-[152px_minmax(0,1fr)_68px_92px_66px_auto] gap-gutter-sm items-end">
@@ -153,6 +161,7 @@ ${billingList("grooming")}
                     <div class="flex justify-between gap-2"><span class="text-light-outline">Cliente</span><span id="ge-sum-client" class="font-medium text-right truncate">—</span></div>
                     <div class="flex justify-between gap-2"><span class="text-light-outline">Pagador</span><span id="ge-sum-payer" class="text-right truncate">—</span></div>
                     <div class="flex justify-between gap-2"><span class="text-light-outline">Mascota</span><span id="ge-sum-pet" class="text-right truncate">—</span></div>
+                    <div class="flex justify-between gap-2"><span class="text-light-outline">Profesional</span><span id="ge-sum-staff" class="text-right truncate">—</span></div>
                     <div class="flex justify-between gap-2"><span class="text-light-outline">Servicios / Duración</span><span id="ge-sum-units" class="font-mono text-right">0 / 0 min</span></div>
                   </div>
 
@@ -229,6 +238,7 @@ ${groomingRow.toString()}
             clientId: 'walkin',
             payerClientId: 'walkin',
             petId: null,
+            staff: '',
             status: 'Borrador',
             invoiceId: null,
             items: [],
@@ -350,6 +360,11 @@ ${groomingRow.toString()}
           }
         );
         populateEditorPets();
+        const staffSel = document.getElementById('ge-staff-select');
+        if (staffSel) {
+          staffSel.innerHTML = buildStaffOptionsHtml(getGroomingStaff(), editingGrooming.staff || '', { valueField: 'name', showRole: true, includeEmpty: true, emptyLabel: '— Seleccionar profesional —' });
+          staffSel.value = editingGrooming.staff || '';
+        }
         document.getElementById('ge-note').value = editingGrooming.note || '';
       }
 
@@ -386,6 +401,25 @@ ${groomingRow.toString()}
         remove.title = remove.disabled ? 'No se puede eliminar un servicio facturado, compartido o con cobros.' : '';
 
         document.getElementById('ge-lines-count').textContent = String(editingGrooming.items.length);
+        const gSlot = document.getElementById('ge-global-disc-slot');
+        if (gSlot) {
+          gSlot.innerHTML = editingGrooming.items.length
+            ? renderGlobalDiscountBtnHtml('id="ge-global-disc-btn"', editingGrooming.items, locked, 'Descuento global')
+            : '';
+          document.getElementById('ge-global-disc-btn')?.addEventListener('click', () => {
+            if (locked || !editingGrooming.items.length) return;
+            openGlobalDiscountModal({
+              title: 'Descuento global de peluquería',
+              subtitle: editingGrooming.items.length + (editingGrooming.items.length === 1 ? ' servicio' : ' servicios') + ' · Tarifa ' + fmtEuro(calcInvoiceBreakdown(editingGrooming.items).grossTotal),
+              items: editingGrooming.items,
+              paidAmount: drafts.paid(doc),
+              onApply(res) {
+                editingGrooming.items.forEach(it => applyDiscountToLine(it, res));
+                persistEditingGrooming();
+              },
+            });
+          });
+        }
         const tbl = document.getElementById('ge-lines-table');
         const empty = document.getElementById('ge-lines-empty');
         let totalMinutes = 0;
@@ -472,6 +506,11 @@ ${groomingRow.toString()}
         document.getElementById('ge-sum-client').textContent = cli.name;
         document.getElementById('ge-sum-payer').textContent = payer.name;
         document.getElementById('ge-sum-pet').textContent = pet ? pet.name : '—';
+        const staffSumEl = document.getElementById('ge-sum-staff');
+        if (staffSumEl) {
+          staffSumEl.textContent = editingGrooming.staff || 'Sin asignar';
+          staffSumEl.className = editingGrooming.staff ? 'text-right truncate' : 'text-right truncate text-status-waiting-fg font-medium';
+        }
         document.getElementById('ge-sum-units').textContent = totalUnits + ' / ' + totalMinutes + ' min';
         document.getElementById('ge-tax-breakdown').innerHTML = \`
           \${br.discountBase > 0.005 ? \`<div class="flex justify-between text-status-confirmed-fg"><span>Descuentos (bruto)</span><span class="font-mono">−\${fmtEuro(br.discountBase)}</span></div>\` : ''}
@@ -484,7 +523,7 @@ ${groomingRow.toString()}
           </div>
         \`;
 
-        document.querySelectorAll('#ge-add-line-form input,#ge-add-line-form select,#ge-add-line-form button,#ge-lines-table button,#ge-note').forEach(el => el.disabled = locked);
+        document.querySelectorAll('#ge-add-line-form input,#ge-add-line-form select,#ge-add-line-form button,#ge-lines-table button,#ge-note,#ge-staff-select').forEach(el => el.disabled = locked);
         document.querySelectorAll('#ge-client-search,#ge-payer-search,#ge-pet-select').forEach(el => el.disabled = remove.disabled);
         document.getElementById('ge-gen-invoice-btn').disabled = !drafts.canIssue(doc);
         document.getElementById('ge-checkout-btn').disabled = !doc || !getInvoicePending(doc) || drafts.shared(doc);
@@ -518,6 +557,10 @@ ${groomingRow.toString()}
         editingGrooming.petId = e.target.value || null;
         persistEditingGrooming();
       });
+      document.getElementById('ge-staff-select').addEventListener('change', (e) => {
+        editingGrooming.staff = e.target.value || '';
+        persistEditingGrooming();
+      });
       document.getElementById('ge-add-line-form').addEventListener('submit', (e) => {
         e.preventDefault();
         const srv = (state.services || []).find(s => s.id === document.getElementById('ge-srv-select').value);
@@ -542,7 +585,15 @@ ${groomingRow.toString()}
         drafts.sync(g, 'grooming');
         saveState(state);
       };
-      document.getElementById('ge-gen-invoice-btn').onclick = () => drafts.issue(drafts.docFor(currentGrooming()), () => showEditorView(currentGrooming()));
+      document.getElementById('ge-gen-invoice-btn').onclick = () => {
+        const g = currentGrooming();
+        if (!g?.staff) {
+          window.showGlobalToast?.('Selecciona el profesional que realiza el servicio antes de emitir la factura.');
+          document.getElementById('ge-staff-select')?.focus();
+          return;
+        }
+        drafts.issue(drafts.docFor(g), () => showEditorView(currentGrooming()));
+      };
       document.getElementById('ge-checkout-btn').onclick = () => drafts.checkout(drafts.docFor(currentGrooming()), renderEditor);
       document.getElementById('ge-delete-draft-btn').onclick = () => deleteGrooming(currentGrooming());
       document.getElementById('back-to-grooming-btn').addEventListener('click', showListView);

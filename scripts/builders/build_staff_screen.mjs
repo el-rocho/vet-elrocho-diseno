@@ -191,7 +191,7 @@ ${renderCoreRuntimeJs()}
       }
 
       function getStaffActivityCounts(st) {
-        const aptsToday = (state.appointments || []).filter(a => a.vet === st.name && a.date === '2026-12-17' && a.status !== 'Cancelada').length;
+        const aptsToday = (state.appointments || []).filter(a => a.vet === st.name && a.date === getTodayIso() && a.status !== 'Cancelada').length;
         const pendingTasks = (state.tasks || []).filter(t => (t.staffId === st.id || t.staffName === st.name) && t.status !== 'Completada').length;
         const activeStays = (state.hospitalStays || []).filter(s => s.vet === st.name && !isHospitalStayClosed(s.status)).length;
         const totalHistory = (state.appointments || []).filter(a => a.vet === st.name).length
@@ -437,7 +437,7 @@ ${renderCoreRuntimeJs()}
         document.getElementById('sm-dni').value = st ? (st.dni || '') : '';
         document.getElementById('sm-phone').value = st ? (st.phone || '') : '';
         document.getElementById('sm-email').value = st ? (st.email || '') : '';
-        document.getElementById('sm-hire-date').value = st ? (st.hireDate || '') : '2026-12-17';
+        document.getElementById('sm-hire-date').value = st ? (st.hireDate || '') : getTodayIso();
         smAgenda.checked = st ? (st.agendaEnabled !== false) : true;
         document.getElementById('sm-active').checked = st ? (st.active !== false) : true;
         document.getElementById('sm-notes').value = st ? (st.notes || '') : '';

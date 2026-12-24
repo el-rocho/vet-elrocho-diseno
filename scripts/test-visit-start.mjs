@@ -15,7 +15,7 @@ try {
   // Ejecutar primero la migración del catálogo de tipos de cita y visita.
   await page.goto(new URL('cita/Cita.html?appointmentId=C-2026-1142',base).href);
   await page.goto(agenda);
-  await page.evaluate(() => { state.appointments.find(a=>a.id==='C-2026-1152').date='2026-12-17'; saveState(state); });
+  await page.evaluate(() => { state.appointments.find(a=>a.id==='C-2026-1152').date=getTodayIso(); saveState(state); });
   const before = await snapshot();
   const search = async () => {
     await page.keyboard.press('Control+k');

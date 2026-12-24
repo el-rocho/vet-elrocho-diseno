@@ -112,7 +112,37 @@ try {
   assert.equal(await p.isDisabled('#ldm-apply-btn'), true, 'Botón aplicar bloqueado si baja de lo cobrado');
   await p.click('#ldm-cancel-btn');
 
-  // Finalizar consulta y emitir factura para comprobar PDF y Rectificativa
+  // Comprobar que el profesional empieza vacío y bloquea la finalización hasta seleccionarlo
+  assert.equal(await p.locator('#visit-vet-select').inputValue(), '', 'Profesional vacío por defecto en consulta nueva');
+  await p.click('#finish-visit-btn');
+  assert.equal((await state()).visits.find(x => x.id === visitId).status, 'En consulta', 'No finaliza consulta sin profesional');
+
+  // Probar descuento global en Consulta / Visita (% directo e inverso) antes de emitir
+  await p.locator('[data-global-disc]').first().click();
+  await p.waitForSelector('#global-discount-dialog[open]');
+  await p.click('[data-gdm-preset="10"]');
+  await p.click('#gdm-apply-btn');
+  await p.waitForSelector('#global-discount-dialog', { state: 'hidden' });
+  const stGlob = await state();
+  const vGlob = stGlob.visits.find(x => x.id === visitId);
+  assert.equal(vGlob.concepts[0].discountPct, 10, 'Descuento global sobrescribe línea 0 al 10%');
+  assert.equal(vGlob.concepts[1].discountPct, 10, 'Descuento global sobrescribe línea 1 al 10%');
+  // Restaurar descuentos individuales previos para las aserciones de PDF/rectificativa
+  await p.locator('[data-disc-con="0"]').click();
+  await p.waitForSelector('#line-discount-dialog[open]');
+  await p.click('[data-ldm-preset="25"]');
+  await p.selectOption('#ldm-reason-select', 'Cortesía comercial / fidelización');
+  await p.click('#ldm-apply-btn');
+  await p.locator('[data-disc-con="1"]').click();
+  await p.waitForSelector('#line-discount-dialog[open]');
+  await p.click('#ldm-mode-inverse');
+  await p.fill('#ldm-target-input', '40');
+  await p.selectOption('#ldm-reason-select', '__other__');
+  await p.fill('#ldm-reason-custom', 'MOTIVO_SECRETO_INTERNO_999');
+  await p.click('#ldm-apply-btn');
+
+  // Seleccionar profesional, finalizar consulta y emitir factura para comprobar PDF y Rectificativa
+  await p.selectOption('#visit-vet-select', 'Dra. Marta Gómez');
   await p.click('#finish-visit-btn');
   await p.click('#create-invoice-btn');
   if (await p.locator('dialog[open] button:has-text("Facturar individualmente")').count()) {

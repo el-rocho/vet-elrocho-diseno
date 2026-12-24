@@ -15,7 +15,7 @@ export function groomingBilling(){
       const kind=valid&&!doc.isDraft?'issued':valid&&date&&api.canIssue(doc)?'pending':empty?'empty':'other';
       const payment=!valid?'':doc.status==='Anulada'?'Anulada':api.settlement(doc);
       return {v,pet,owner,payer,items,total,date,kind,doc:valid?doc:null,payment,monthly:!!payer?.monthlyRecapBilling,
-        unsafe:!valid&&!empty,search:[v.id,v.date,owner?.name,payer?.name,pet?.name,v.note,v.invoiceId,...items.map(i=>i.name)].join(' ')};
+        unsafe:!valid&&!empty,search:[v.id,v.date,v.staff,owner?.name,payer?.name,pet?.name,v.note,v.invoiceId,...items.map(i=>i.name)].join(' ')};
     }).sort((a,b)=>b.date.localeCompare(a.date)||String(b.v.time||'').localeCompare(a.v.time||''));
   }
   function emit(st,rows){
@@ -39,7 +39,7 @@ export function groomingRow(r,selected,action){
   const pay=doc&&getInvoicePending(doc)?action('pay','Cobrar · '+v.id,'payments'):'';
   const buttons=kind==='pending'?action('issue','Facturar · '+v.id,'receipt_long'):kind==='issued'?action('view','Ver factura '+doc.id,'visibility')+action('download','Descargar PDF '+doc.id,'download'):'';
   const client=owner&&owner.id!=='walkin'?`<a class="block truncate" href="../clientes/Clientes.html?clientId=${encodeURIComponent(owner.id)}" title="${esc(owner.name)}">${esc(owner.name)}</a>`:esc(owner?.name||'Sin cliente');
-  const petLabel=pet?[pet.name,pet.species].filter(Boolean).join(' · '):'Sin mascota asociada';
+  const petLabel=[pet?[pet.name,pet.species].filter(Boolean).join(' · '):'Sin mascota asociada',v.staff||''].filter(Boolean).join(' · ');
   const fromVisitBadge=v.fromVisitId?`<a href="../consulta-visita/ConsultaVisita.html?visitId=${encodeURIComponent(v.fromVisitId)}&tab=billing" class="monthly" title="Creada desde Consulta / Visita ${esc(v.fromVisitId)}"><span class="material-symbols-outlined">stethoscope</span> Desde Consulta ${esc(v.fromVisitId)}</a>`:'';
   return `<article data-grooming-id="${esc(v.id)}" class="visit-row hover:bg-light-surface-container-low">
     <input type="checkbox" aria-label="Seleccionar ${esc(v.id)}" ${selected?'checked':''}>
