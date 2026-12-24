@@ -1304,6 +1304,7 @@ function applicationView() {
         prescriptions: [],
         medications: [],
         products: [],
+        stockMovements: [],
         suppliers: [],
         sales: [],
         groomings: [],

@@ -1986,6 +1986,14 @@ export const CANONICAL_SEED = {
     { id: "prod10", sku: "MC-SUT-30", ean: "4039234189201", name: "Sutura Monosyn 3/0 HR26", format: "Absorbible sintética · Caja 36 sobres", category: "Material clínico", brand: "B. Braun VetCare", cost: 58.0, pvp: 89.0, iva: 21, stock: 4, minStock: 3, location: "Quirófano · Cajón suturas", note: "Material quirúrgico interno (no venta al público)." },
     { id: "prod11", sku: "MC-VND-75", ean: "5705940081123", name: "Vendas cohesivas 7,5 cm", format: "Autoadherente · Pack 12 rollos", category: "Material clínico", brand: "Buster Kruuse", cost: 12.1, pvp: 21.6, iva: 21, stock: 9, minStock: 4, location: "Consulta 1 · Cajón curas", note: "Uso en curas y dispensación en botiquín." },
   ],
+  stockMovements: [
+    { id: "mov-seed-1", dateIso: "2026-12-22", time: "10:15", itemId: "med7", kind: "Medicamento", itemName: "Cefovecina 80 mg/ml (Convenia)", prevStock: 1, newStock: 0, delta: -1, reason: "Consumo interno", note: "Último vial aplicado en hospitalización", user: "Dra. Marta Gómez" },
+    { id: "mov-seed-2", dateIso: "2026-12-21", time: "17:40", itemId: "prod6", kind: "Producto", itemName: "Otoclean Limpiador Ótico", prevStock: 2, newStock: 0, delta: -2, reason: "Recuento físico", note: "Cuadre de lineal de higiene", user: "Sergio Martín" },
+    { id: "mov-seed-3", dateIso: "2026-12-19", time: "11:05", itemId: "med4", kind: "Medicamento", itemName: "Amoxicilina + Ác. Clavulánico 250 mg", prevStock: 6, newStock: 14, delta: 8, reason: "Entrada de compra", note: "Albarán Centauro #A-2026-884", user: "Sergio Martín" },
+    { id: "mov-seed-4", dateIso: "2026-12-18", time: "13:20", itemId: "prod1", kind: "Producto", itemName: "Royal Canin Renal Canine", prevStock: 2, newStock: 6, delta: 4, reason: "Entrada de compra", note: "Reposición dietas clínicas", user: "Carmen Ruiz" },
+    { id: "mov-seed-5", dateIso: "2026-12-16", time: "18:10", itemId: "med2", kind: "Medicamento", itemName: "Propofol 10 mg/ml", prevStock: 7, newStock: 6, delta: -1, reason: "Merma / Rotura", note: "Ampolla fracturada en preparación de quirófano", user: "Laura Navarro (ATV)" },
+    { id: "mov-seed-6", dateIso: "2026-12-15", time: "09:30", itemId: "prod9", kind: "Producto", itemName: "Gasas estériles 10×10 cm", prevStock: 10, newStock: 18, delta: 8, reason: "Entrada de compra", note: "Pedido mensual de fungibles B. Braun", user: "Sergio Martín" },
+  ],
   sales: [
     {
       id: "V-2026-089",
@@ -4499,6 +4507,13 @@ export function renderCoreRuntimeJs() {
                   if (g && g.staff === undefined && seedGroomStaff.has(g.id)) g.staff = seedGroomStaff.get(g.id);
                 });
                 parsed._commerceStaffV1Migrated = true;
+                dirty = true;
+              }
+              if (!parsed._stockMovementsV1Migrated) {
+                if (!Array.isArray(parsed.stockMovements)) {
+                  parsed.stockMovements = parsed._emptyDatabase ? [] : clone(SEED_DATA.stockMovements || []);
+                }
+                parsed._stockMovementsV1Migrated = true;
                 dirty = true;
               }
               if (!parsed._seedRebasedTo && !parsed._emptyDatabase) {

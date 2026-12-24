@@ -1885,7 +1885,13 @@ ${renderCoreRuntimeJs()}
       let currentPage = 1;
       let rxPage = 1;
       let typeTab = 'all';
-      let selectedMedId = state.medications[0]?.id;
+      const reqMedId = urlParams.get('medId');
+      const reqMedIdx = reqMedId ? state.medications.findIndex(m => m.id === reqMedId) : -1;
+      let selectedMedId = reqMedIdx >= 0 ? state.medications[reqMedIdx].id : state.medications[0]?.id;
+      if (reqMedIdx >= 0) {
+        activeMedSection = 'medicamentos';
+        currentPage = Math.floor(reqMedIdx / PAGE_SIZE) + 1;
+      }
       let selectedRxId = (state.prescriptions || [])[0]?.id || null;
 
       function updateSectionTabs() {
@@ -2498,7 +2504,10 @@ ${renderCoreRuntimeJs()}
       const PAGE_SIZE = 6;
       let currentPage = 1;
       let catTab = 'all';
-      let selectedProdId = state.products[0]?.id;
+      const reqProdId = urlParams.get('prodId');
+      const reqProdIdx = reqProdId ? state.products.findIndex(p => p.id === reqProdId) : -1;
+      let selectedProdId = reqProdIdx >= 0 ? state.products[reqProdIdx].id : state.products[0]?.id;
+      if (reqProdIdx >= 0) currentPage = Math.floor(reqProdIdx / PAGE_SIZE) + 1;
 
       function renderCatTabs() {
         const container = document.getElementById('prod-tabs');
