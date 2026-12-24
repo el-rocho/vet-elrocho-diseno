@@ -83,8 +83,10 @@ function applicationView() {
   const params = new URLSearchParams(location.search);
   const showLogs = params.get('tab') === 'logs';
   const paramSection = params.get('section');
+  const demoReloaded = params.get('demoReloaded') === '1';
+  const dbEmptied = params.get('dbEmptied') === '1';
   const validInitial = ['copies', 'updates', 'logs', 'help', 'cert', 'pres', 'setup', 'import', 'declaracion', 'aviso'];
-  let selected = showLogs ? 'logs' : (validInitial.includes(paramSection) ? paramSection : 'copies');
+  let selected = showLogs ? 'logs' : (paramSection === 'demo' ? 'import' : (validInitial.includes(paramSection) ? paramSection : 'copies'));
 
   // Light-dismiss progresivo cuando el navegador aún no soporta dialog[closedby="any"].
   if (!('closedBy' in HTMLDialogElement.prototype)) {
@@ -441,6 +443,69 @@ function applicationView() {
     `;
   }
 
+  function renderImportPanel() {
+    const shelterPets = (state.pets || []).filter(p => p.clientId === 'cli-shelter').length;
+    const totalClients = (state.clients || []).length;
+    const totalPets = (state.pets || []).length;
+    const totalVisits = (state.visits || []).length;
+    const totalInvoices = (state.invoices || []).length;
+    const isEmptyDb = totalClients === 0 && totalPets === 0 && totalVisits === 0 && totalInvoices === 0;
+    return `
+      <div class="rounded border border-sky-200 bg-sky-50/70 p-3 space-y-1 text-light-on-surface">
+        <p class="font-semibold">¿Cada importación elimina los datos existentes?</p>
+        <p class="text-light-on-surface-variant leading-snug"><strong>No.</strong> Ninguna importación (ni desde Wakyma ni desde CSV) elimina los datos previos de la aplicación. Las fichas nuevas se <strong>añaden</strong> a las existentes y los registros que ya figuran en VetElRocho <strong>no se sobrescriben ni se borran</strong>; los posibles duplicados se omiten para revisión manual.</p>
+        <p class="text-label-sm text-light-on-surface-variant leading-snug">Si quieres importar sobre una base de datos limpia, utiliza primero la opción <strong>Eliminar todos los datos</strong> al final de este panel.</p>
+      </div>
+
+      <section class="space-y-3">
+        <h3 class="font-semibold text-body-md">Desde Wakyma</h3>
+        <p>Selecciona la carpeta completa de la copia de seguridad de Wakyma. Contiene <strong>59 archivos JSON</strong>. No tienes que abrirlos uno a uno ni convertirlos a CSV.</p>
+        ${btn('wakyma', 'Seleccionar carpeta de Wakyma', true)}
+      </section>
+
+      <hr>
+
+      <section class="space-y-3">
+        <h3 class="font-semibold text-body-md">Desde otro programa</h3>
+        <p>Usa un archivo CSV con clientes y mascotas.</p>
+        ${btn('inspect', 'Revisar CSV de ejemplo')}
+      </section>
+
+      <hr>
+
+      <section class="space-y-3">
+        <div class="flex items-center justify-between gap-2 flex-wrap">
+          <h3 class="font-semibold text-body-md">Estado actual de los datos</h3>
+          <span class="rounded-full px-2.5 py-0.5 text-label-sm ${isEmptyDb ? 'bg-slate-100 text-slate-700' : 'bg-emerald-50 text-emerald-800'}">${isEmptyDb ? 'Base de datos vacía' : 'Con datos cargados'}</span>
+        </div>
+        <dl class="rounded bg-light-surface-container-low/70 border border-light-outline-variant p-3 grid grid-cols-2 gap-2.5 text-label-sm">
+          <div><dt class="text-light-outline">Clientes</dt><dd class="font-semibold text-body-sm">${totalClients}</dd></div>
+          <div><dt class="text-light-outline">Mascotas</dt><dd class="font-semibold text-body-sm">${totalPets}${shelterPets ? ` (${shelterPets} en protectora)` : ''}</dd></div>
+          <div><dt class="text-light-outline">Consultas / Visitas</dt><dd class="font-semibold text-body-sm">${totalVisits}</dd></div>
+          <div><dt class="text-light-outline">Facturación</dt><dd class="font-semibold text-body-sm">${totalInvoices}</dd></div>
+        </dl>
+      </section>
+
+      <hr>
+
+      <section class="space-y-3">
+        <h3 class="font-semibold text-body-md">Datos de demostración</h3>
+        <p class="text-light-on-surface-variant leading-snug">Recarga el conjunto completo de datos de prueba que se incluye al instalar para comprobar el funcionamiento de todos los módulos: 10 clientes (incluida la <strong>Protectora Huellas del Sur</strong> con <strong>105 mascotas</strong>), 116 mascotas, agenda, consultas, recetas, hospitalización, ventas, peluquería, lotes, facturación, caja, almacén y gastos.</p>
+        <p class="text-label-sm text-light-outline">Esta acción sustituye los datos actuales por el conjunto inicial de demostración.</p>
+        ${btn('confirmReloadDemo', 'Recargar datos de demostración')}
+      </section>
+
+      <hr>
+
+      <section class="space-y-3 rounded-md border border-red-200 bg-red-50/40 p-3.5">
+        <h3 class="font-semibold text-body-md text-red-900">Eliminar todos los datos</h3>
+        <p class="text-red-950/90 leading-snug">Vacía todos los datos operativos y de almacén para garantizar que realizas una importación con la base de datos completamente vacía.</p>
+        <p class="text-label-sm text-red-900/80 leading-snug">Se conservan la configuración de la clínica, usuarios y equipo (con horarios), salas, jaulas (libres), especies/razas y catálogo de servicios.</p>
+        ${btn('confirmEmptyDatabase', 'Eliminar todos los datos', false, 'border-red-300 text-red-800 hover:bg-red-100/70')}
+      </section>
+    `;
+  }
+
   function entries() {
     const vf = getVerifactuSummary();
     const pr = getPresvetSummary();
@@ -455,7 +520,7 @@ function applicationView() {
         ['pres', 'vaccines', 'PRESVET (MAPA)', pr.subtitle, pr.badge, pr.tone]]],
       ['Puesta en marcha', [
         ['setup', 'checklist', 'Asistente de instalación', 'Revisar la configuración inicial sin empezar de cero.', '', ''],
-        ['import', 'drive_folder_upload', 'Importar datos', 'Traer clientes y mascotas de otro programa.', '', '']]],
+        ['import', 'drive_folder_upload', 'Importar datos', 'Importar desde Wakyma o CSV, vaciar datos o recargar datos demo.', '', '']]],
       ['Información legal y cumplimiento', [
         ['declaracion', 'verified', 'Declaración responsable (VERI*FACTU)', `Sistema Informático de Facturación · Versión ${escHtml(app.version)}`, 'AEAT', 'sky'],
         ['aviso', 'gavel', 'Aviso de exención y limitación de responsabilidad', 'Licencia GNU GPL v3 y condiciones de uso profesional.', '', '']]]
@@ -474,7 +539,7 @@ function applicationView() {
       cert: renderVerifactuPanel(),
       pres: renderPresvetPanel(),
       setup: `<p>Revisa los datos de la clínica, el acceso del equipo y las copias de seguridad. Puedes salir en cualquier momento sin borrar lo que ya tienes.</p>${btn('step1', 'Abrir asistente', true)}`,
-      import: `<section class="space-y-3"><h3 class="font-semibold text-body-md">Desde Wakyma</h3><p>Selecciona la carpeta completa de la copia de seguridad de Wakyma. Contiene <strong>59 archivos JSON</strong>. No tienes que abrirlos uno a uno ni convertirlos a CSV.</p>${btn('wakyma', 'Seleccionar carpeta de Wakyma', true)}</section><hr><section class="space-y-3"><h3 class="font-semibold text-body-md">Desde otro programa</h3><p>Usa un archivo CSV con clientes y mascotas.</p>${btn('inspect', 'Revisar CSV de ejemplo')}</section><p class="rounded bg-light-surface-container-low p-3">Podrás revisar las fichas antes de importar. Las que ya existen no se sobrescribirán.</p>`,
+      import: renderImportPanel(),
       declaracion: `<p>Declaración responsable del Sistema Informático de Facturación exigida por el artículo 13 del Real Decreto 1007/2023 y el artículo 15 de la Orden HAC/1177/2024.</p><dl class="rounded bg-light-surface-container-low p-4 space-y-2.5">${[['Sistema informático', 'VetElRocho (Código: VR)'], ['Versión declarada', escHtml(app.version)], ['Modalidad', 'Exclusivamente VERI*FACTU'], ['Multiempresa', 'No (un único obligado tributario)'], ['Licencia', 'GNU GPL v3']].map(([a, b]) => `<div><dt class="text-light-outline text-label-sm">${a}</dt><dd class="font-semibold text-body-sm">${b}</dd></div>`).join('')}</dl><div class="flex flex-wrap gap-2">${btn('openDeclaracion', 'Consultar declaración completa', true)}${btn('downloadDeclaracionPdf', 'Descargar PDF')}</div><hr><p class="text-light-on-surface-variant">Cubre únicamente la versión oficial <b>${escHtml(app.version)}</b> sin modificaciones en el módulo de facturación. También puedes consultar el <button type="button" data-action="goAviso" class="text-light-primary underline font-medium">aviso de exención y limitación de responsabilidad</button>.</p>`,
       aviso: `<p>Condiciones generales de uso profesional, licencia de software libre y alcance de responsabilidad de VetElRocho.</p><ul class="rounded bg-light-surface-container-low p-4 space-y-2 list-disc pl-8 text-light-on-surface-variant"><li>Distribuido como software libre bajo licencia <b>GNU GPL v3</b>, sin garantías expresas ni implícitas.</li><li>Herramienta de apoyo que no sustituye el criterio veterinario ni el asesoramiento fiscal, contable o jurídico.</li><li>El centro es responsable de sus copias de seguridad, actualizaciones y permisos de acceso.</li><li>No limita ni sustituye las obligaciones legales de la declaración responsable VERI*FACTU.</li></ul><div class="flex flex-wrap gap-2">${btn('openAviso', 'Leer aviso completo', true)}${btn('downloadAvisoPdf', 'Descargar PDF')}</div><hr><p class="text-light-on-surface-variant">Para consultar el cumplimiento fiscal del sistema, accede a la <button type="button" data-action="goDeclaracion" class="text-light-primary underline font-medium">declaración responsable (VERI*FACTU)</button>.</p>`
     };
@@ -1120,10 +1185,167 @@ function applicationView() {
     step1: () => modal('1 de 3 · Clínica', '<p>Comprueba el nombre, la dirección y los datos fiscales del centro.</p><a class="text-light-primary underline" href="../configuracion-clinica/ConfiguracionClinica.html">Abrir datos de la clínica</a>', 'step2', 'Siguiente'),
     step2: () => modal('2 de 3 · Equipo', '<p>Revisa quién puede entrar en la aplicación.</p><a class="text-light-primary underline" href="../configuracion-usuarios/ConfiguracionUsuarios.html">Revisar usuarios</a>', 'step3', 'Siguiente'),
     step3: () => modal('3 de 3 · Copias y documentación legal', '<p>Copias cada día a las ' + escHtml(app.hour) + ' en el disco externo. Puedes cambiar el horario en Copias de seguridad.</p><p class="text-light-on-surface-variant">Recuerda revisar la Declaración responsable (VERI*FACTU) y el Aviso de responsabilidad en el apartado <b>Información legal y cumplimiento</b>.</p>', 'close', 'Finalizar'),
-    wakyma: () => modal('Copia de seguridad de Wakyma', `<div class="flex items-center gap-3 rounded border border-light-outline-variant p-3">${icon('folder')}<div><strong>Wakyma · Copia de ejemplo</strong><p>59 archivos JSON</p></div></div><p>Revisa el contenido antes de importar. Este paso no modifica las fichas de la clínica.</p>`, 'reviewWakyma', 'Revisar carpeta'),
-    reviewWakyma: () => modal('Revisar importación de Wakyma', '<p class="rounded bg-emerald-50 text-emerald-800 p-3">59 de 59 archivos JSON encontrados</p><p>Se añadirán 18 clientes y 24 mascotas vinculadas a sus propietarios.</p><p>Se omiten 2 posibles duplicados y 1 mascota sin propietario identificado.</p>', 'bring', 'Importar 42 fichas'),
-    inspect: () => modal('Revisar importación', '<p>Clientes y mascotas · CSV de ejemplo</p><p>Se añadirán 18 clientes y 24 mascotas.</p><p>Se omiten 2 posibles duplicados y 1 mascota sin propietario identificado. Corrige esas fichas en el archivo de origen.</p>', 'bring', 'Importar 42 fichas'),
-    bring: () => modal('Importación terminada', '42 fichas incorporadas. Quedan 3 para revisar. No se han sustituido fichas existentes.'),
+    wakyma: () => modal('Copia de seguridad de Wakyma', `<div class="flex items-center gap-3 rounded border border-light-outline-variant p-3">${icon('folder')}<div><strong>Wakyma · Copia de ejemplo</strong><p>59 archivos JSON</p></div></div><p>Revisa el contenido antes de importar. Este paso no modifica ni elimina las fichas de la clínica.</p>`, 'reviewWakyma', 'Revisar carpeta'),
+    reviewWakyma: () => modal('Revisar importación de Wakyma', '<p class="rounded bg-emerald-50 text-emerald-800 p-3">59 de 59 archivos JSON encontrados</p><p>Se añadirán 18 clientes y 24 mascotas vinculadas a sus propietarios.</p><p>Se omiten 2 posibles duplicados y 1 mascota sin propietario identificado.</p><p class="rounded bg-light-surface-container-low p-3 text-light-on-surface-variant"><strong>Importación acumulativa:</strong> no se eliminarán ni sobrescribirán los datos que ya existen en la aplicación.</p>', 'bring', 'Importar 42 fichas'),
+    inspect: () => modal('Revisar importación', '<p>Clientes y mascotas · CSV de ejemplo</p><p>Se añadirán 18 clientes y 24 mascotas.</p><p>Se omiten 2 posibles duplicados y 1 mascota sin propietario identificado. Corrige esas fichas en el archivo de origen.</p><p class="rounded bg-light-surface-container-low p-3 text-light-on-surface-variant"><strong>Importación acumulativa:</strong> no se eliminarán ni sobrescribirán los datos que ya existen en la aplicación.</p>', 'bring', 'Importar 42 fichas'),
+    bring: () => modal('Importación terminada', '42 fichas incorporadas. Quedan 3 para revisar. No se han eliminado ni sustituido fichas existentes.'),
+    confirmReloadDemo: () => modal('Recargar datos de demostración', '<p class="bg-red-50 text-red-800 border border-red-200 p-3 rounded"><strong>Se eliminarán todos los datos actuales</strong> de la aplicación (clientes, mascotas, citas, consultas, facturas, gastos, caja y configuración) y se cargará de nuevo el conjunto completo de datos de demostración.</p><p>Incluye 10 clientes (entre ellos la <strong>Protectora Huellas del Sur</strong> con <strong>105 mascotas</strong>), 116 mascotas, agenda, consultas, recetas, hospitalización, ventas, peluquería, facturación, caja, almacén y gastos.</p><p class="text-light-on-surface-variant">Si trabajas con datos reales de la clínica, haz una copia de seguridad antes de continuar.</p>', 'reloadDemoData', 'Sí, recargar datos demo', true),
+    reloadDemoData() {
+      try {
+        localStorage.removeItem(STORAGE_KEY);
+        for (let i = sessionStorage.length - 1; i >= 0; i--) {
+          const k = sessionStorage.key(i);
+          if (k && k.startsWith('vetelrocho:')) sessionStorage.removeItem(k);
+        }
+      } catch {}
+      location.href = location.pathname + '?section=import&demoReloaded=1';
+    },
+    confirmEmptyDatabase() {
+      const bodyHtml = `
+        <div class="rounded border border-red-200 bg-red-50 p-3.5 text-red-900 space-y-1.5">
+          <p class="font-semibold">Acción destructiva: vaciado de la base de datos</p>
+          <p class="leading-snug">Esta operación dejará la base de datos operativa completamente vacía para que puedas iniciar una importación desde cero.</p>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-label-md">
+          <div class="rounded border border-light-outline-variant bg-light-surface-container-low/60 p-3 space-y-1">
+            <p class="font-semibold text-red-800">Se eliminarán:</p>
+            <ul class="list-disc pl-4 space-y-0.5 text-light-on-surface-variant">
+              <li>Clientes y mascotas</li>
+              <li>Agenda (citas, seguimientos, tareas)</li>
+              <li>Consultas, historial, vacunas y recetas</li>
+              <li>Hospitalización (estancias), lotes y descansos</li>
+              <li>Ventas, peluquería, presupuestos y facturas</li>
+              <li>Caja diaria, cierres, proveedores, stock y gastos</li>
+            </ul>
+          </div>
+          <div class="rounded border border-light-outline-variant bg-light-surface-container-low/60 p-3 space-y-1">
+            <p class="font-semibold text-emerald-800">Se conservarán:</p>
+            <ul class="list-disc pl-4 space-y-0.5 text-light-on-surface-variant">
+              <li>Datos fiscales y actividades de la clínica</li>
+              <li>Usuarios, equipo y horarios de trabajo</li>
+              <li>Salas y jaulas (todas en estado Disponible)</li>
+              <li>Catálogo de especies y razas</li>
+              <li>Catálogo de servicios y tarifas</li>
+              <li>Conexiones VERI*FACTU y PRESVET</li>
+            </ul>
+          </div>
+        </div>
+        <form id="empty-db-form" class="space-y-3 pt-1" novalidate>
+          <label class="flex items-start gap-2.5 cursor-pointer rounded border border-light-outline-variant p-3 hover:bg-light-surface-container-low">
+            <input type="checkbox" id="empty-db-check" class="mt-0.5 accent-red-700">
+            <span class="leading-snug">Confirmo que dispongo de una copia de seguridad y deseo eliminar todos los datos operativos y de almacén.</span>
+          </label>
+          ${field('Escribe <code class="font-mono font-semibold text-red-800">ELIMINAR</code> para habilitar el borrado', `<input id="empty-db-confirm" type="text" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false" placeholder="ELIMINAR" class="${box} font-mono uppercase">`, 'Debes marcar la casilla superior y escribir exactamente ELIMINAR.', 'empty-db-confirm')}
+        </form>
+      `;
+      const actionsHtml = `
+        ${btn('close', 'Cancelar')}
+        <button type="button" id="empty-db-submit" data-action="emptyDatabase" disabled class="rounded px-4 py-2 text-label-lg bg-red-700 text-white hover:bg-red-800 disabled:opacity-45 disabled:cursor-not-allowed transition-colors">Eliminar todos los datos</button>
+      `;
+      customModal('Eliminar todos los datos', bodyHtml, actionsHtml, 'min(620px, 96vw)');
+      const chk = $('empty-db-check');
+      const inp = $('empty-db-confirm');
+      const submitBtn = $('empty-db-submit');
+      const syncBtn = () => {
+        const ok = chk.checked && inp.value.trim().toUpperCase() === 'ELIMINAR';
+        submitBtn.disabled = !ok;
+      };
+      chk.addEventListener('change', syncBtn);
+      inp.addEventListener('input', syncBtn);
+      $('empty-db-form').addEventListener('submit', e => {
+        e.preventDefault();
+        if (!submitBtn.disabled) actions.emptyDatabase();
+      });
+      chk.focus();
+    },
+    emptyDatabase() {
+      const submitBtn = $('empty-db-submit');
+      if (submitBtn && submitBtn.disabled) return;
+      const cages = (state.hospitalCages || []).map(c => ({ ...c, status: 'Disponible' }));
+      const emptyState = {
+        ...state,
+        _emptyDatabase: true,
+        _billingExamplesV1: true,
+        _tasksSeeded: true,
+        _followupsV1Seeded: true,
+        _staffProfileV1Migrated: true,
+        _medClassMigrated: true,
+        _clientProfileV2Migrated: true,
+        _petProfileV2Migrated: true,
+        _clientFiscalFlagsV1Migrated: true,
+        _hospitalMixedCagesMigrated: true,
+        _petExitFieldsMigrated: true,
+        _cashOtherCheckV1Migrated: true,
+        _groomingServicesV1Migrated: true,
+        _groomingSeedV1Migrated: true,
+        _supplierMultiTypesV1Migrated: true,
+        _supplierLinksV1Migrated: true,
+        _clinicProfileV1Migrated: true,
+        _roomsSeedV2Migrated: true,
+        _roomTypesV2Migrated: true,
+        _clinicActivitiesV1Migrated: true,
+        _clinicFreelancerDefaultV1Migrated: true,
+        _commonExpenseGroupsV1Migrated: true,
+        _groomerStaffV1Migrated: true,
+        _defaultStaffSchedulesV1Migrated: true,
+        _defaultRestEventsV1Migrated: true,
+        _batchV2MedsSeeded: true,
+        _economicDraftsV1: true,
+        _groomingDraftsV1: true,
+        _invoiceActivitiesV1: true,
+        clients: [],
+        pets: [],
+        appointments: [],
+        visits: [],
+        followups: [],
+        vaccines: [],
+        tasks: [],
+        notifications: [],
+        prescriptions: [],
+        medications: [],
+        products: [],
+        suppliers: [],
+        sales: [],
+        groomings: [],
+        quotes: [],
+        invoices: [],
+        hospitalCages: cages,
+        hospitalStays: [],
+        batchDrafts: [],
+        batchHistory: [],
+        expenses: [],
+        ivaRegularizations: [],
+        restEvents: [],
+        cashSession: {
+          id: 'CAJA-' + new Date().toISOString().slice(0, 10).replace(/-/g, ''),
+          date: new Date().toLocaleDateString('es-ES', { day: '2-digit', month: 'short', year: 'numeric' }),
+          openedAt: new Date().toTimeString().slice(0, 5),
+          openedBy: getActiveUserStaff().name,
+          openingFloat: 0,
+          isOpen: true,
+          nextDayFloat: 0,
+          movements: [],
+        },
+        cashClosings: [],
+        nextInvoiceSeq: 1,
+        nextSaleSeq: 1,
+        nextGroomingSeq: 1,
+        nextQuoteSeq: 1,
+        nextPrescriptionSeq: 1,
+        nextBatchSeq: 1,
+        nextHospitalSeq: 1,
+        seriesCounters: {},
+        clinicalCounters: {},
+      };
+      try {
+        saveState(emptyState);
+        for (let i = sessionStorage.length - 1; i >= 0; i--) {
+          const k = sessionStorage.key(i);
+          if (k && k.startsWith('vetelrocho:')) sessionStorage.removeItem(k);
+        }
+      } catch {}
+      location.href = location.pathname + '?section=import&dbEmptied=1';
+    },
     openDeclaracion: () => openLegalModal('declaracion'),
     openAviso: () => openLegalModal('aviso'),
     downloadDeclaracionPdf: () => downloadLegalPdf('declaracion'),
@@ -1153,7 +1375,16 @@ function applicationView() {
   actions.openLogs = openLogs;
   render();
   if (showLogs) openLogs();
-  else if (paramSection === 'declaracion' || paramSection === 'aviso') {
+  else if (demoReloaded) {
+    try { history.replaceState(null, '', location.pathname + '?section=import'); } catch {}
+    const shelterPets = (state.pets || []).filter(p => p.clientId === 'cli-shelter').length;
+    modal('Datos de demostración recargados', `<p>Se ha cargado de nuevo el conjunto completo de datos de demostración.</p><ul class="list-disc pl-5 space-y-1 text-light-on-surface-variant"><li><strong>${(state.clients || []).length} clientes</strong> (incl. Protectora Huellas del Sur con <strong>${shelterPets} mascotas</strong>)</li><li><strong>${(state.pets || []).length} mascotas</strong>, <strong>${(state.appointments || []).length} citas</strong> y <strong>${(state.visits || []).length} consultas</strong></li><li><strong>${(state.invoices || []).length} documentos de facturación</strong>, caja diaria, almacén y gastos listos para probar</li></ul>`, 'close', 'Entendido');
+    if (typeof window.showGlobalToast === 'function') window.showGlobalToast('Datos de demostración recargados correctamente');
+  } else if (dbEmptied) {
+    try { history.replaceState(null, '', location.pathname + '?section=import'); } catch {}
+    modal('Base de datos vaciada', '<p>Se han eliminado todos los datos operativos y de almacén (<strong>0 clientes, 0 mascotas, 0 citas, 0 consultas, 0 facturas y 0 gastos</strong>).</p><p class="text-light-on-surface-variant">Se han conservado la configuración de la clínica, usuarios/equipo, salas, jaulas (libres), especies/razas y catálogo de servicios. Ya puedes realizar una importación sobre la base de datos vacía o recargar los datos de demostración cuando quieras.</p>', 'close', 'Entendido');
+    if (typeof window.showGlobalToast === 'function') window.showGlobalToast('Base de datos vaciada correctamente');
+  } else if (paramSection === 'declaracion' || paramSection === 'aviso') {
     const targetBtn = document.querySelector(`[data-action="${paramSection}"]`);
     if (targetBtn) targetBtn.scrollIntoView({ block: 'center' });
     if (params.get('open') === '1') openLegalModal(paramSection);

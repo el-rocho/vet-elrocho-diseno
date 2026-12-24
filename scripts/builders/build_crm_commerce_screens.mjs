@@ -295,7 +295,7 @@ ${renderCoreRuntimeJs()}
       const PAGE_SIZE = 6;
       const DETAIL_PET_PAGE_SIZE = 3;
       let currentPage = 1;
-      let selectedClientId = urlParams.get('clientId') || state.clients[0].id;
+      let selectedClientId = urlParams.get('clientId') || state.clients[0]?.id || null;
       let detailPetSearch = '';
       let detailPetSpecies = 'all';
       let detailPetPage = 1;
@@ -394,7 +394,11 @@ ${renderCoreRuntimeJs()}
 
       function renderDetail() {
         const c = state.clients.find(x => x.id === selectedClientId) || state.clients[0];
-        if (!c) return;
+        if (!c) {
+          const panel = document.getElementById('client-detail-panel');
+          if (panel) panel.innerHTML = '<p class="text-body-sm text-light-outline">No hay clientes registrados. Crea un cliente nuevo o importa datos desde Configuración → Aplicación.</p>';
+          return;
+        }
         const pets = state.pets.filter(p => p.clientId === c.id);
         const apts = state.appointments.filter(a => a.clientId === c.id).slice(0, 4);
         const debt = getClientPendingDebt(c.id);
@@ -901,7 +905,7 @@ ${renderCoreRuntimeJs()}
       const PAGE_SIZE = 6;
       let currentPage = 1;
       let speciesTab = 'all';
-      let selectedPetId = urlParams.get('petId') || state.pets[0].id;
+      let selectedPetId = urlParams.get('petId') || state.pets[0]?.id || null;
 
       function renderSpeciesTabs() {
         const tabsEl = document.getElementById('pet-species-tabs');
@@ -1011,7 +1015,11 @@ ${renderCoreRuntimeJs()}
 
       function renderPetDetail() {
         const p = getPetById(selectedPetId) || state.pets[0];
-        if (!p) return;
+        if (!p) {
+          const panel = document.getElementById('pet-detail-panel');
+          if (panel) panel.innerHTML = '<p class="text-body-sm text-light-outline">No hay mascotas registradas. Da de alta una mascota o importa datos desde Configuración → Aplicación.</p>';
+          return;
+        }
         const owner = getClientById(p.clientId);
         const temp = p.temperament && p.temperament !== '-' ? p.temperament : '';
         const hospInfo = getActiveHospitalStayForPet(p.id);

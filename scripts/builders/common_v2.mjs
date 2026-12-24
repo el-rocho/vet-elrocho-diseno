@@ -161,7 +161,7 @@ export const CANONICAL_SEED = {
       category: "Veterinario",
       role: "Cirugía",
       collegiateNumber: "Col. 28/3821",
-      dni: "50381920P",
+      dni: "50381920Y",
       phone: "622 819 304",
       email: "alejandro.vidal@vetelrocho.es",
       room: "Quirófano",
@@ -177,7 +177,7 @@ export const CANONICAL_SEED = {
       category: "Veterinario",
       role: "Medicina Interna",
       collegiateNumber: "Col. 28/4512",
-      dni: "48920174M",
+      dni: "48920174W",
       phone: "635 901 442",
       email: "elena.pastor@vetelrocho.es",
       room: "Consulta 2",
@@ -193,7 +193,7 @@ export const CANONICAL_SEED = {
       category: "ATV / Auxiliar",
       role: "Auxiliar Veterinaria",
       collegiateNumber: "",
-      dni: "51829304R",
+      dni: "51829304T",
       phone: "644 128 730",
       email: "laura.navarro@vetelrocho.es",
       room: "Sala de Curas",
@@ -209,7 +209,7 @@ export const CANONICAL_SEED = {
       category: "Recepción / Administración",
       role: "Recepción y Administración",
       collegiateNumber: "",
-      dni: "47201938S",
+      dni: "47201938G",
       phone: "618 450 921",
       email: "carmen.ruiz@vetelrocho.es",
       room: "Recepción",
@@ -225,7 +225,7 @@ export const CANONICAL_SEED = {
       category: "ATV / Auxiliar",
       role: "Auxiliar Clínico",
       collegiateNumber: "",
-      dni: "53019284T",
+      dni: "53019284Y",
       phone: "659 310 228",
       email: "sergio.martin@vetelrocho.es",
       room: "Hospitalización",
@@ -241,7 +241,7 @@ export const CANONICAL_SEED = {
       category: "Peluquería",
       role: "Peluquera Canina y Felina",
       collegiateNumber: "",
-      dni: "52640193K",
+      dni: "52640193R",
       phone: "661 482 109",
       email: "paula.serrano@vetelrocho.es",
       room: "Peluquería",
@@ -1868,7 +1868,7 @@ export const CANONICAL_SEED = {
       batch: "DC-7814M",
       medType: "Estupefaciente",
       petId: "pet6",
-      clientId: "cli5",
+      clientId: "cli-shelter",
       vet: "Dr. Alejandro Vidal",
       vetCol: "Col. 28/3821",
       visitId: null,
@@ -1925,7 +1925,7 @@ export const CANONICAL_SEED = {
       batch: "DC-4410A",
       medType: "Otros controles especiales",
       petId: "pet7",
-      clientId: "cli6",
+      clientId: "cli-shelter",
       vet: "Dra. Marta Gómez",
       vetCol: "Col. 28/4109",
       visitId: null,
@@ -1944,7 +1944,7 @@ export const CANONICAL_SEED = {
       batch: "KZ-5508D",
       medType: "Antibiótico",
       petId: "pet8",
-      clientId: "cli7",
+      clientId: "cli5",
       vet: "Dra. Marta Gómez",
       vetCol: "Col. 28/4109",
       visitId: null,
@@ -2128,7 +2128,7 @@ export const CANONICAL_SEED = {
       time: "10:30",
       clientId: "cli4",
       payerClientId: "cli4",
-      petId: "pet6",
+      petId: "pet9",
       status: "Borrador",
       invoiceId: null,
       items: [
@@ -2259,7 +2259,7 @@ export const CANONICAL_SEED = {
       billingMode: "per-visit-draft",
       invoiceId: "draft-1",
       invoiceIds: ["draft-1"],
-      visitIds: ["V-2026-0410"],
+      visitIds: ["V-2026-0410", "V-2026-0411"],
       tasks: [
         { id: "bt-h1", type: "Implantación de microchip", srvId: "srv7", label: "Implantación de microchip + alta RIAC", pvp: 25.0, iva: 21 },
         { id: "bt-h2", type: "Generación de pasaporte", srvId: "srv8", label: "Emisión de pasaporte europeo", pvp: 16.0, iva: 21 },
@@ -2665,13 +2665,12 @@ export const CANONICAL_SEED = {
     movements: [
       { id: "mov-1", time: "09:00", type: "opening", method: "Efectivo", label: "Fondo de cambio inicial en cajón", clientName: "Clínica veterinaria El Rocho", docRef: "", amount: 150.0, by: "Carmen Ruiz" },
       { id: "mov-2", time: "09:35", type: "payment", method: "Efectivo", label: "Cobro factura F-2026-1039 · Vacunación Thor", clientName: "Andrés Salgado", docRef: "F-2026-1039", amount: 66.5, by: "Carmen Ruiz" },
-      { id: "mov-3", time: "10:20", type: "payment", method: "Tarjeta", label: "Cobro consulta y analítica renal · Misu", clientName: "Elena Navarro", docRef: "F-2026-1041", amount: 112.0, by: "Carmen Ruiz" },
-      { id: "mov-4", time: "11:05", type: "payment", method: "Efectivo", label: "Venta mostrador alimentación y champú · Milo", clientName: "Laura Serrano", docRef: "V-2026-089", amount: 46.7, by: "Carmen Ruiz" },
-      { id: "mov-5", time: "11:45", type: "payment", method: "Tarjeta", label: "Cobro consulta digestiva · Kira", clientName: "Carlos Mendoza", docRef: "F-2026-1042", amount: 84.5, by: "Dra. Marta Gómez" },
-      { id: "mov-6", time: "12:30", type: "payment", method: "Bizum", label: "Venta dieta clínica felina · Nala", clientName: "Sofía Ortega", docRef: "V-2026-088", amount: 42.5, by: "Carmen Ruiz" },
+      { id: "mov-3", time: "10:15", type: "payment", method: "Tarjeta", label: "Venta mostrador champú dermatológico · V-2026-088", clientName: "Cliente de paso", docRef: "F-2026-1041", amount: 21.8, by: "Carmen Ruiz" },
+      { id: "mov-4", time: "10:45", type: "payment", method: "Tarjeta", label: "Cobro consulta y perfil renal · Misu", clientName: "Elena Navarro", docRef: "F-2026-1040", amount: 140.0, by: "Carmen Ruiz" },
+      { id: "mov-5", time: "11:50", type: "payment", method: "Efectivo", label: "Cobro peluquería felina · Misu", clientName: "Elena Navarro", docRef: "FP-2026-017", amount: 42.0, by: "Carmen Ruiz" },
+      { id: "mov-6", time: "12:40", type: "payment", method: "Tarjeta", label: "Cobro deslanado · Thor", clientName: "Andrés Salgado", docRef: "FP-2026-018", amount: 38.0, by: "Carmen Ruiz" },
       { id: "mov-7", time: "13:15", type: "cash_out", method: "Efectivo", label: "Pago mensajería urgente de muestras (laboratorio)", clientName: "Envialia Clínicas", docRef: "", amount: -18.0, by: "Carmen Ruiz" },
-      { id: "mov-8", time: "16:40", type: "payment", method: "Efectivo", label: "Cobro revisión general · Bimba", clientName: "Lucía Fernández", docRef: "F-2026-1040", amount: 38.0, by: "Carmen Ruiz" },
-      { id: "mov-9", time: "17:20", type: "payment", method: "Tarjeta", label: "Reserva limpieza bucal · Otto", clientName: "Hugo Ramos", docRef: "F-2026-1037", amount: 48.5, by: "Carmen Ruiz" },
+      { id: "mov-8", time: "17:20", type: "payment", method: "Tarjeta", label: "Pago a cuenta analítica y reserva limpieza bucal · Otto", clientName: "Hugo Ramos", docRef: "F-2026-1037", amount: 50.0, by: "Carmen Ruiz" },
     ],
   },
   cashClosings: [
@@ -3765,6 +3764,7 @@ export function renderCoreRuntimeJs() {
       function clone(obj) { return JSON.parse(JSON.stringify(obj)); }
 
       function ensureShelterPets(st) {
+        if (st && st._emptyDatabase) return false;
         const existingShelter = (st.pets || []).filter(p => p.clientId === 'cli-shelter');
         if (existingShelter.length >= 105) return false;
         const dogNames = ['Toby','Roco','Bowie','Sombra','Trufa','Pipo','Nero','Gala','Maya','Zeus','Lola','Bruno','Tango','Odin','Sasha','Pancho','Mora','Fito','Leo','Duna','Baloo','Pecas','Bimba','Thor','Lucas','Nala','Koko','Bolo','Tula','Samba','Jara','Miel','Ringo','Chispa','Bongo','Kira','Draco','Cora','Toby','Barto','Lía','Mambo','Trasto','Sira','Yako','Nena','Chico','Bala','Pipa','Zarpas'];
@@ -4371,7 +4371,7 @@ export function renderCoreRuntimeJs() {
 
       function getClientById(id) {
         if (id === 'walkin') return { id: 'walkin', name: 'Cliente de paso', type: 'Mostrador', dni: '—', phone: '—', phone2: '', email: '—', address: '—' };
-        return state.clients.find(c => c.id === id) || state.clients[0];
+        return state.clients.find(c => c.id === id) || state.clients[0] || { id: '', name: '—', type: 'Particular', dni: '—', phone: '—', phone2: '', email: '—', address: '—' };
       }
 
       const PET_HABITAT_OPTIONS = [
