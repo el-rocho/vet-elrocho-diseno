@@ -1302,7 +1302,7 @@ ${renderHeader()}
               </button>
               <a id="start-batch-btn" hidden href="../operacion-lote/OperacionLote.html" class="h-9 px-gutter-md rounded border border-light-primary bg-light-secondary-container/35 text-label-lg text-light-primary hover:bg-light-secondary-container inline-flex items-center gap-1.5">
                 <span class="material-symbols-outlined text-[18px]">layers</span>
-                <span>Iniciar lote</span>
+                <span>Consultas en Lote</span>
               </a>
               <a id="start-visit-btn" href="../consulta-visita/ConsultaVisita.html" class="h-9 px-gutter-lg rounded bg-light-primary text-light-on-primary text-label-lg hover:bg-light-primary-container inline-flex items-center gap-1.5">
                 <span class="material-symbols-outlined text-[18px]">stethoscope</span>
@@ -2298,6 +2298,7 @@ ${consultationPdf.toString()}
         historial: ['../historial-clinico/HistorialClinico.html?petId=' + (urlParams.get('petId') || 'pet1'), 'Historial clínico'],
         cita: ['../cita/Cita.html' + (urlParams.get('appointmentId') ? '?appointmentId=' + urlParams.get('appointmentId') : ''), 'Cita'],
         consultas: ['../consultas/Consultas.html', 'Consultas'],
+        lote: ['../operacion-lote/OperacionLote.html?tab=historial', 'Consultas en Lote'],
         recetas: ['../medicamentos/Medicamentos.html?tab=recetas', 'Recetas'],
         facturacion: ['../facturacion/Facturacion.html', 'Facturación'],
         consulta: urlParams.get('backVisitId') ? ['../consulta-visita/ConsultaVisita.html?visitId=' + encodeURIComponent(urlParams.get('backVisitId')), 'Consulta / Visita'] : null,
@@ -3237,7 +3238,9 @@ ${consultationPdf.toString()}
 
         const msg = document.getElementById('visit-billing-feedback');
         if (anyShared) {
-          msg.textContent = 'Documento compartido. Gestiona la emisión desde Consultas.';
+          msg.textContent = visit.batchId
+            ? ('Incluida en el documento conjunto del lote ' + visit.batchId + '. Gestiona su edición o emisión en Consultas en Lote o Facturación.')
+            : 'Documento compartido. Gestiona la emisión desde Consultas.';
         } else if (drafts.locked(visit) && !docs.length) {
           msg.textContent = 'Registro histórico sin documento vinculado.';
         } else if (issuedDocs.length && !draftDocs.length) {

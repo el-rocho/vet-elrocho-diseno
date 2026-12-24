@@ -454,11 +454,14 @@ ${renderCoreRuntimeJs()}
 
           <!-- Mascotas asociadas (paginadas de 3 en 3 + buscador por nombre y microchip cuando hay > 3) -->
           <div class="space-y-gutter-sm border-t border-light-outline-variant pt-gutter-md">
-            <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center justify-between gap-2 flex-wrap">
               <h3 class="text-title-md text-light-on-surface">Mascotas asociadas (\${pets.length})</h3>
-              <button type="button" id="cli-add-pet-btn" class="h-7 px-2 rounded border border-light-outline-variant text-label-sm text-light-primary hover:bg-light-surface-container-low inline-flex items-center gap-0.5 shrink-0">
-                <span class="material-symbols-outlined text-[14px]">add</span><span>Añadir mascota</span>
-              </button>
+              <div class="flex items-center gap-1.5 shrink-0">
+                \${(pets.length >= 2 || ['Refugio / Protectora', 'Protectora', 'Núcleo zoológico'].includes(c.type)) ? \`<a href="../operacion-lote/OperacionLote.html?clientId=\${encodeURIComponent(c.id)}&from=clientes" class="h-7 px-2 rounded border border-light-primary bg-light-secondary-container/35 text-label-sm text-light-primary hover:bg-light-secondary-container inline-flex items-center gap-0.5 shrink-0"><span class="material-symbols-outlined text-[14px]">layers</span><span>Consultas en Lote</span></a>\` : ''}
+                <button type="button" id="cli-add-pet-btn" class="h-7 px-2 rounded border border-light-outline-variant text-label-sm text-light-primary hover:bg-light-surface-container-low inline-flex items-center gap-0.5 shrink-0">
+                  <span class="material-symbols-outlined text-[14px]">add</span><span>Añadir mascota</span>
+                </button>
+              </div>
             </div>
             \${pets.length > DETAIL_PET_PAGE_SIZE ? \`<div class="grid grid-cols-[minmax(0,1fr)_96px] gap-1.5">
               <div class="flex items-center gap-1.5 h-8 px-2 rounded bg-light-surface-container-low border border-light-outline-variant focus-within:bg-light-surface-container-lowest focus-within:border-light-primary">

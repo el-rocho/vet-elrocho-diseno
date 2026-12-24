@@ -1,5 +1,21 @@
 # Registro de Decisiones de Diseño y Plan de Evolución — VetElRocho
 
+## Rediseño de Consultas en Lote (flujo clínico, borradores, historial y parte PDF/CSV) · 24 dic 2026
+
+- **Renombrado en menú y accesos contextuales:** `Más opciones → Tareas en lote` pasa a llamarse **`Consultas en Lote`** (`OperacionLote.html`) para distinguirse inequívocamente de `Agenda → Tareas`. Se añaden accesos directos contextuales en la ficha de **`Clientes`** (para protectoras, núcleos zoológicos o clientes con ≥ 2 mascotas) y en la cabecera de **`Consultas`** (además de mantenerlo en **`Cita`** con el nombre unificado y añadir insignia `Lote` en las filas procedentes de lote).
+- **Ámbito estrictamente veterinario:** se eliminan `Venta / Producto` y servicios de `Peluquería`; todas las actuaciones del lote (Microchip, Pasaporte, Vacunación, Desparasitación, Test rápido / Analítica y Servicio veterinario) pertenecen a la actividad `Veterinaria`, conectadas al catálogo de `Servicios` con aplicación automática de **`shelterPvp` (tarifa convenio protectora)** y soporte del modal estándar de **descuentos por línea (`%↓`)**.
+- **Rigor clínico en la generación de `Consulta / Visita` (siempre 1 consulta por mascota):**
+  - Selector de `Tipo de Consulta / Visita` conectado a `visit_types.mjs`, `Motivo común` autogenerado editable, `Exploración física común` guardada correctamente en `visit.exam` (no en `diagnosis`), bloque opcional desplegable para `Anamnesis`, `Diagnóstico común` e `Indicaciones para casa`, registro de fármacos/vacunas aplicadas en `visit.clinicMed` + `nextReview`, y constantes honestas (solo guarda `weight` si se introduce; nunca inventa `temp: '38,5'`).
+  - **Excepciones por mascota y escape «En consulta»:** permite desmarcar actuaciones concretas en una mascota (avisando si ya tiene chip o pasaporte), propagar **pasaportes correlativos (`Correl. ↓`)**, detectar microchips duplicados contra todo el censo de la clínica (`state.pets`) y marcar mascotas concretas para dejar su consulta abierta (`En consulta`, con su borrador individual editable) sin bloquear el resto del lote.
+- **Organización coherente en Facturación (preseleccionada según el pagador):**
+  - **1 borrador por consulta** (preseleccionado automáticamente si el pagador tiene *Facturación recapitulativa mensual*, ideal para protectoras).
+  - **1 borrador conjunto para todo el lote** (preseleccionado para clientes ordinarios; los borradores con `batchId` son **emitibles, cobrables y trazables en bloque desde `Facturación`** sin bloqueo «Lote compartido», y editables desde el propio lote mientras no tengan cobros ni factura emitida).
+  - **Emitir factura única del lote ahora** (respeta la fecha real seleccionada y muestra aviso de facturación recapitulativa mensual cuando aplica).
+- **Pestañas unificadas (`Nuevo lote` | `Historial de lotes`), protocolos rápidos y parte PDF/CSV (`scripts/builders/batch_export.mjs`):**
+  - Barra de **protocolos rápidos de 1 clic** (predefinidos como *Microchip + Pasaporte*, *Entrada protectora*, *Campaña vacunación anual* y *Protocolo felino*, más guardado de protocolos propios en `state.batchTemplates`).
+  - Segunda pestaña **`Historial de lotes`** (`state.batchHistory`) con listado filtrable, panel de detalle, enlace a cada `Consulta / Visita` y a `Facturación`, repetición en nuevo lote, edición de lotes en borrador y descarga del **Parte resumen del lote en PDF (A4 horizontal) y CSV (UTF-8 `;`)** con microchips, pasaportes, vacunas/lotes y pesos para protectora y RIAC.
+- **Verificación:** `node scripts/test-batch.mjs`, `test-visit-types.mjs`, `test-auto-drafts.mjs`, `test-billing.mjs` y `test-discounts.mjs` (Playwright + Edge a `1440×900`, `1280×900` y `1100×900`, 0 errores de consola y 0 desbordamiento horizontal).
+
 ## Libros oficiales unificados (PDF / CSV), Libro de Bienes de Inversión y renombrado de pestaña · 23 dic 2026
 
 - **Renombrado en `Almacén → Gastos`:** la tercera pestaña pasa a llamarse **`Plantillas Gastos Recurrentes`** (`Facturas de gasto` | `Bienes de inversión` | `Plantillas Gastos Recurrentes`).

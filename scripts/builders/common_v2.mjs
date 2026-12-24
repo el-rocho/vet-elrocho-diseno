@@ -1798,6 +1798,8 @@ export const CANONICAL_SEED = {
     { id: "med11", regNumber: "3456 ESP", name: "Omeprazol 20 mg", active: "Omeprazol", presentation: "Cápsulas gastrorresistentes · Caja 28 ud.", type: "Ordinario", subtype: "Protector gástrico", lab: "MSD Animal Health", batch: "MS-2201G", expiry: "20 dic 2027", cost: 5.2, pvp: 9.8, iva: 10, stock: 9, minStock: 4, status: "Vigente", location: "Dispensario · Estantería B3", controlNote: "Aplicación en consulta y protección gástrica." },
     { id: "med12", regNumber: "2385 ESP", name: "Seresto Collar Perro > 8 kg", active: "Imidacloprid + Flumetrina", presentation: "Collar antiparasitario · 70 cm", type: "Ordinario", subtype: "Antiparasitario CIMAVet", lab: "Elanco", batch: "EL-4910S", expiry: "30 sep 2027", cost: 24.9, pvp: 39.95, iva: 10, stock: 14, minStock: 5, status: "Vigente", location: "Dispensario · Estantería C2", controlNote: "Medicamento veterinario registrado en CIMAVet (IVA 10%)." },
     { id: "med13", regNumber: "1521 ESP", name: "Advantix Pipetas 10–25 kg", active: "Imidacloprid + Permetrina", presentation: "Solución spot-on · Caja 4 pipetas", type: "Ordinario", subtype: "Antiparasitario CIMAVet", lab: "Elanco", batch: "EL-3028A", expiry: "15 ago 2027", cost: 18.2, pvp: 29.9, iva: 10, stock: 7, minStock: 4, status: "Vigente", location: "Dispensario · Estantería C2", controlNote: "Medicamento veterinario registrado en CIMAVet (IVA 10%). Tóxico en gatos." },
+    { id: "med16", regNumber: "EU/2/13/151/001", name: "Nobivac DHPPi + L4 (Polivalente canina)", active: "Moquillo, Adenovirus, Parvovirus, Parainfluenza + L4", presentation: "Liofilizado + disolvente · Caja 25 dosis", type: "Ordinario", subtype: "Vacuna biológica CIMAVet", lab: "MSD Animal Health", batch: "NB-4821A", expiry: "30 sep 2027", cost: 9.2, pvp: 28.0, iva: 10, stock: 28, minStock: 10, status: "Vigente", location: "Nevera 2–8 °C · Estante 2", controlNote: "Vacuna biológica refrigerada. Registro de lote obligatorio en cartilla/pasaporte." },
+    { id: "med17", regNumber: "EU/2/04/052/001", name: "Purevax RCP (Trivalente felina)", active: "Rinotraqueítis, Calicivirus y Panleucopenia felina", presentation: "Liofilizado + disolvente · Caja 20 dosis", type: "Ordinario", subtype: "Vacuna biológica CIMAVet", lab: "Boehringer Ingelheim", batch: "PV-9104F", expiry: "15 oct 2027", cost: 8.8, pvp: 26.0, iva: 10, stock: 22, minStock: 8, status: "Vigente", location: "Nevera 2–8 °C · Estante 2", controlNote: "Vacuna felina sin adyuvantes. Mantener cadena de frío 2–8 °C." },
   ],
   cimavetCatalog: [
     { regNumber: "EU/2/97/004/003", name: "Metacam 1,5 mg/ml (Meloxicam)", active: "Meloxicam", presentation: "Suspensión oral · Frasco 15 ml", lab: "Boehringer Ingelheim", type: "Ordinario", pvp: 14.6 },
@@ -2193,6 +2195,82 @@ export const CANONICAL_SEED = {
     },
   ],
   batchDrafts: [],
+  nextBatchSeq: 2,
+  batchTemplates: [
+    {
+      id: "tpl-id-pass",
+      name: "Microchip + Pasaporte",
+      builtin: true,
+      commonExam: "Exploración general previa sin incidencias. Comprobación de lector ISO antes y después de la implantación.",
+      commonDiagnosis: "Paciente sano · Acto de identificación y documentación oficial.",
+      tasks: [
+        { type: "Implantación de microchip", srvId: "srv7", label: "Implantación de microchip + alta RIAC", pvp: 38.0, iva: 21 },
+        { type: "Generación de pasaporte", srvId: "srv8", label: "Emisión de pasaporte europeo", pvp: 22.0, iva: 21 },
+      ],
+    },
+    {
+      id: "tpl-shelter-entry",
+      name: "Entrada protectora (Chip + Vacuna + Desparasit.)",
+      builtin: true,
+      commonExam: "Exploración de entrada en colectividad sin alteraciones agudas. Mucosas rosadas, estado general adecuado para protocolo preventivo.",
+      commonDiagnosis: "Apto para protocolo sanitario de entrada.",
+      tasks: [
+        { type: "Implantación de microchip", srvId: "srv7", label: "Implantación de microchip + alta RIAC", pvp: 38.0, iva: 21 },
+        { type: "Vacunación", srvId: "srv5", label: "Vacunación polivalente canina / trivalente felina", pvp: 42.0, iva: 21, medId: "med16", commonLot: "NB-4821A", nextDate: "17 dic 2027" },
+        { type: "Desparasitación", srvId: null, label: "Desparasitación interna / externa", pvp: 18.9, iva: 10, medId: "med10", commonLot: "ST-9021P", nextDate: "17 mar 2027" },
+      ],
+    },
+    {
+      id: "tpl-annual-vax",
+      name: "Campaña vacunación anual",
+      builtin: true,
+      commonExam: "Exploración pre-vacunal completa sin incidencias. Apto para revacunación anual.",
+      commonDiagnosis: "Paciente sano · Revacunación preventiva.",
+      tasks: [
+        { type: "Vacunación", srvId: "srv5", label: "Vacunación polivalente canina / trivalente felina", pvp: 42.0, iva: 21, medId: "med16", commonLot: "NB-4821A", nextDate: "17 dic 2027" },
+        { type: "Vacunación", srvId: "srv6", label: "Vacunación antirrábica oficial", pvp: 28.0, iva: 21, medId: "med16", commonLot: "RB-2026P", nextDate: "17 dic 2027" },
+      ],
+    },
+    {
+      id: "tpl-feline-screen",
+      name: "Protocolo felino (Test FeLV/FIV + Trivalente)",
+      builtin: true,
+      commonExam: "Exploración felina en ambiente tranquilo sin alteraciones significativas. Extracción para test rápido serológico.",
+      commonDiagnosis: "Control preventivo felino.",
+      tasks: [
+        { type: "Test rápido / Analítica", srvId: "srv13", label: "Test rápido serológico (Leishmania / FeLV-FIV)", pvp: 28.0, iva: 21 },
+        { type: "Vacunación", srvId: "srv5", label: "Vacunación polivalente canina / trivalente felina", pvp: 42.0, iva: 21, medId: "med17", commonLot: "PV-9104F", nextDate: "17 dic 2027" },
+      ],
+    },
+  ],
+  batchHistory: [
+    {
+      id: "L-2026-0001",
+      dateIso: "2026-12-15",
+      date: "15 dic 2026",
+      time: "11:15",
+      clientId: "cli-shelter",
+      payerClientId: "cli-shelter",
+      vet: "Dra. Marta Gómez",
+      visitType: "Vacunación y desparasitación",
+      reason: "Microchip + Pasaporte europeo · Entrada diciembre",
+      commonExam: "Exploración general previa sin incidencias. Lectura de transpondedor verificada.",
+      commonDiagnosis: "Pacientes aptos para identificación oficial.",
+      billingMode: "per-visit-draft",
+      invoiceId: "draft-1",
+      invoiceIds: ["draft-1"],
+      visitIds: ["V-2026-0410"],
+      tasks: [
+        { id: "bt-h1", type: "Implantación de microchip", srvId: "srv7", label: "Implantación de microchip + alta RIAC", pvp: 25.0, iva: 21 },
+        { id: "bt-h2", type: "Generación de pasaporte", srvId: "srv8", label: "Emisión de pasaporte europeo", pvp: 16.0, iva: 21 },
+      ],
+      rows: [
+        { petId: "pet5", petName: "Canela", species: "Perro", breed: "Podenco", weight: "13,4", newChip: "941000028101001", passportNo: "ES2800712001", note: "Lectura OK tras implantación.", visitId: "V-2026-0410", status: "Finalizada", lots: {}, testResults: {}, skippedTaskIds: [] },
+        { petId: "pet7", petName: "Duke", species: "Perro", breed: "Mestizo", weight: "24,0", newChip: "941000028101003", passportNo: "ES2800712003", note: "Manejo tranquilo con bozal preventivo.", visitId: "V-2026-0411", status: "Finalizada", lots: {}, testResults: {}, skippedTaskIds: [] },
+      ],
+      total: 82.0,
+    },
+  ],
   quotes: [
     {
       id: "P-2026-0018",
@@ -3096,7 +3174,7 @@ ${subHtml}
 
   const moreNavHtml = [
     renderNavEntry({ key: "informes", label: "Informes", icon: "bar_chart", disabled: true }, "                "),
-    renderNavEntry({ key: "lote", label: "Tareas en lote", icon: "layers", href: "../operacion-lote/OperacionLote.html" }, "                "),
+    renderNavEntry({ key: "lote", label: "Consultas en Lote", icon: "layers", href: "../operacion-lote/OperacionLote.html" }, "                "),
     renderSubmenuAccordion({ idPrefix: "almacen-options", label: "Almacén", icon: "warehouse", items: almacenItems, open: isAlmacenOpen, muted: false }),
     renderSubmenuAccordion({ idPrefix: "equipo-options", label: "Equipo", icon: "badge", items: equipoItems, open: isEquipoOpen, muted: false }),
     renderSubmenuAccordion({ idPrefix: "config-options", label: "Configuración", icon: "tune", items: configItems, open: isConfigOpen, muted: false }),
@@ -3762,6 +3840,19 @@ export function renderCoreRuntimeJs() {
               if (v413 && !v413.appointmentId) { v413.appointmentId = 'C-2026-1142'; dirty = true; }
               if (ensureShelterPets(parsed)) dirty = true;
               if (!Array.isArray(parsed.batchDrafts)) { parsed.batchDrafts = []; dirty = true; }
+              if (!Array.isArray(parsed.batchTemplates) || !parsed.batchTemplates.length) { parsed.batchTemplates = clone(SEED_DATA.batchTemplates); dirty = true; }
+              if (!Array.isArray(parsed.batchHistory)) { parsed.batchHistory = clone(SEED_DATA.batchHistory); dirty = true; }
+              if (!Number.isSafeInteger(parsed.nextBatchSeq)) { parsed.nextBatchSeq = SEED_DATA.nextBatchSeq; dirty = true; }
+              if (!parsed._batchV2MedsSeeded && Array.isArray(parsed.medications)) {
+                ['med16', 'med17'].forEach(mid => {
+                  if (!parsed.medications.some(m => m.id === mid)) {
+                    const baseMed = SEED_DATA.medications.find(m => m.id === mid);
+                    if (baseMed) parsed.medications.push(clone(baseMed));
+                  }
+                });
+                parsed._batchV2MedsSeeded = true;
+                dirty = true;
+              }
               if (!Array.isArray(parsed.quotes)) { parsed.quotes = clone(SEED_DATA.quotes); parsed.nextQuoteSeq = SEED_DATA.nextQuoteSeq; dirty = true; }
               if (!Array.isArray(parsed.tasks)) { parsed.tasks = []; dirty = true; }
               if (!parsed._tasksSeeded) {

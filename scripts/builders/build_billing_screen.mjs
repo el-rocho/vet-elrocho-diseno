@@ -707,6 +707,7 @@ ${exportIncomeBook.toString()}
 
         // --- Indexación de documentos de Facturación ---
         function resolveOriginLink(inv, sources, shared) {
+          if (inv.batchId) return { href: '../operacion-lote/OperacionLote.html?batchId=' + encodeURIComponent(inv.batchId) + '&from=facturacion', label: 'Abrir lote ' + inv.batchId, shortLabel: 'Lote · ' + inv.batchId };
           if (shared) return { href: '../consultas/Consultas.html', label: 'Ver en Consultas', shortLabel: 'Lote compartido' };
           const src = sources[0];
           if (src) {
@@ -747,8 +748,8 @@ ${exportIncomeBook.toString()}
             const paid = Number(inv.paidAmount) || 0;
             const pending = getInvoicePending(inv);
             const sources = drafts.sources(inv);
-            const shared = inv.isDraft && drafts.shared(inv);
-            const independent = inv.isDraft && !sources.length && !shared && !paid;
+            const shared = inv.isDraft && drafts.shared(inv) && !inv.batchId;
+            const independent = inv.isDraft && !sources.length && !shared && !inv.batchId && !paid;
             const canIssue = drafts.canIssue(inv);
             const openVisit = inv.isDraft && state.visits.some(v => v.invoiceId === inv.id && v.status !== 'Finalizada');
             const lockReason = !inv.isDraft ? '' : shared ? 'Lote compartido' : openVisit ? 'Consulta sin finalizar' : !canIssue ? 'Revisar conceptos' : '';
@@ -1535,7 +1536,7 @@ ${exportIncomeBook.toString()}
                 visitId: it.visitId || r.inv.visitId || undefined,
                 saleId: it.saleId || r.inv.saleId || undefined,
                 groomingId: it.groomingId || r.inv.groomingId || undefined,
-                desc: (formatIsoDateEs(op) ? formatIsoDateEs(op) + ' · ' : '') + (r.pet?.name ? r.pet.name + ' · ' : '') + (it.desc || it.name),
+                desc: (formatIsoDateEs(op) ? formatIsoDateEs(op) + ' · ' : '') + (!r.inv.batchId && r.pet?.name ? r.pet.name + ' · ' : '') + (it.desc || it.name),
               });
             }
           }
@@ -1608,6 +1609,10 @@ ${exportIncomeBook.toString()}
           for (const v of state.visits) if (consumedDraftIds.has(v.invoiceId)) { v.invoiceId = targetId; v.billingStatus = 'Facturada'; }
           for (const s of state.sales) if (consumedDraftIds.has(s.invoiceId)) { s.invoiceId = targetId; s.status = 'Facturada'; }
           for (const g of (state.groomings || [])) if (consumedDraftIds.has(g.invoiceId)) { g.invoiceId = targetId; g.status = 'Facturada'; }
+          for (const b of (state.batchHistory || [])) {
+            if (consumedDraftIds.has(b.invoiceId)) b.invoiceId = targetId;
+            if (Array.isArray(b.invoiceIds)) b.invoiceIds = b.invoiceIds.map(x => consumedDraftIds.has(x) ? targetId : x);
+          }
 
           saveState(state);
           $('recap-dialog').close();

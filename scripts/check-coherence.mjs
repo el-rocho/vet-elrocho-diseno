@@ -21,7 +21,7 @@ const activeMap = {
   "Facturacion.html": { active: "Facturación", rail: null },
   "Medicamentos.html": { active: "Medicamentos", rail: "380px" },
   "Productos.html": { active: "Productos", rail: "380px" },
-  "OperacionLote.html": { active: "Tareas en lote", rail: "340px" },
+  "OperacionLote.html": { active: "Consultas en Lote", rail: "340px" },
   "ConfiguracionRazas.html": { active: "Razas", rail: "380px" },
   "Hospitalizacion.html": { active: "Hospitalización", rail: "380px" },
   "Consultas.html": { active: "Consultas", rail: null },

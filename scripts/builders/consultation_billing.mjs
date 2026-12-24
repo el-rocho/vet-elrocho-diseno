@@ -40,7 +40,7 @@ export function consultationBilling() {
       const owner=clients.get(v.clientId), pet=pets.get(v.petId), payer=clients.get(v.payerClientId || doc?.payerClientId || v.clientId);
       const date=iso(v.date), monthly=!!payer?.monthlyRecapBilling;
       const issued=doc && !doc.isDraft;
-      const shared=doc && (counts.get(doc)>1 || doc.items?.some(i=>i.visitId) || doc.origin?.startsWith('Tareas en lote'));
+      const shared=doc && (counts.get(doc)>1 || doc.items?.some(i=>i.visitId) || doc.batchId || doc.origin?.startsWith('Tareas en lote') || doc.origin?.startsWith('Consultas en Lote'));
       const source=v.concepts?.length ? v.concepts : v.billingItems?.length ? v.billingItems : v.items || [];
       const own=source.map(i=>{
         const out={desc:i.name || i.desc,qty:Number(i.qty??1),unitPrice:Number(i.unitPrice??i.pvp??i.total),iva:Number(i.iva??21)};

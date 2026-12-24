@@ -2,6 +2,7 @@
 export function economicDrafts(st) {
   const docFor = record => st.invoices.find(i => i.id===record?.invoiceId);
   const sources = doc => !doc ? [] : [...st.visits,...st.sales,...(st.groomings||[])].filter(r=>r.invoiceId===doc.id);
+  const isBatchDoc = doc => Boolean(doc?.batchId);
   const shared = doc => !!doc && (sources(doc).length>1 || doc.items.some(l=>l.visitId && l.visitId!==doc.visitId));
   const paid = doc => Number(doc?.paidAmount)||0;
   const stateOf = doc => doc?.isDraft ? 'Borrador' : 'Facturada';
@@ -269,7 +270,7 @@ export function economicDrafts(st) {
   }
   function canIssue(doc){
     if(!doc?.isDraft || !doc.items.length || getInvoiceTotal(doc)<=0 || paid(doc)>getInvoiceTotal(doc)+0.005)return false;
-    return !shared(doc) && !st.visits.some(v=>v.invoiceId===doc.id && v.status!=='Finalizada');
+    return (!shared(doc) || isBatchDoc(doc)) && !st.visits.some(v=>v.invoiceId===doc.id && v.status!=='Finalizada');
   }
   function number(data,doc,operationDate,opts={}){
     const today=new Date(),date=[today.getFullYear(),String(today.getMonth()+1).padStart(2,'0'),String(today.getDate()).padStart(2,'0')].join('-');
@@ -282,6 +283,10 @@ export function economicDrafts(st) {
     for(const v of data.visits)if(v.invoiceId===previous){v.invoiceId=id;v.billingStatus='Facturada';}
     for(const s of data.sales)if(s.invoiceId===previous){s.invoiceId=id;s.status='Facturada';}
     for(const g of (data.groomings||[]))if(g.invoiceId===previous){g.invoiceId=id;g.status='Facturada';}
+    for(const b of (data.batchHistory||[])){
+      if(b.invoiceId===previous) b.invoiceId=id;
+      if(Array.isArray(b.invoiceIds)) b.invoiceIds=b.invoiceIds.map(x=>x===previous?id:x);
+    }
     return id;
   }
   function issue(doc,done){
@@ -325,12 +330,12 @@ export function economicDrafts(st) {
     modal.onclose=()=>modal.remove();document.body.append(modal);modal.showModal();
   }
   function checkout(doc,done){
-    if(!doc||(doc.isDraft&&shared(doc))||!getInvoicePending(doc)||!fresh())return;
+    if(!doc||(doc.isDraft&&shared(doc)&&!isBatchDoc(doc))||!getInvoicePending(doc)||!fresh())return;
     openCheckoutModal({payerClientId:doc.payerClientId,ownerClientId:doc.ownerClientId,petId:doc.petId,petName:doc.petLabel,
       currentDocId:doc.id,currentDocLabel:doc.origin,currentAmount:getInvoicePending(doc),onConfirmed:done});
   }
   function checkoutMany(docs,opts,done){
-    const payable=(docs||[]).filter(d=>d&&!(d.isDraft&&shared(d))&&getInvoicePending(d)>0.005);
+    const payable=(docs||[]).filter(d=>d&&!(d.isDraft&&shared(d)&&!isBatchDoc(d))&&getInvoicePending(d)>0.005);
     if(!payable.length||!fresh())return;
     const first=payable[0];
     openCheckoutModal({
@@ -344,5 +349,5 @@ export function economicDrafts(st) {
       onConfirmed:done,
     });
   }
-  return {docFor,sources,shared,locked,paid,summary,stateOf,settlement,activityOf,seriesPrefix,nextNumber,number,sync,migrate,canIssue,issue,issueMany,checkout,checkoutMany,findLinkedSale,findLinkedGrooming,ensureLinkedSale,ensureLinkedGrooming,cleanupLinked,syncVisitLinks,visitBlocks,fresh,keyFor};
+  return {docFor,sources,isBatchDoc,shared,locked,paid,summary,stateOf,settlement,activityOf,seriesPrefix,nextNumber,number,sync,migrate,canIssue,issue,issueMany,checkout,checkoutMany,findLinkedSale,findLinkedGrooming,ensureLinkedSale,ensureLinkedGrooming,cleanupLinked,syncVisitLinks,visitBlocks,fresh,keyFor};
 }

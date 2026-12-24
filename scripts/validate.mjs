@@ -17,7 +17,7 @@ const screens = [
   { file: "screens/facturacion/Facturacion.html", expectedActive: "Facturación", expectedRail: null },
   { file: "screens/medicamentos/Medicamentos.html", expectedActive: "Medicamentos", expectedRail: "380px" },
   { file: "screens/productos/Productos.html", expectedActive: "Productos", expectedRail: "380px" },
-  { file: "screens/operacion-lote/OperacionLote.html", expectedActive: "Tareas en lote", expectedRail: "340px" },
+  { file: "screens/operacion-lote/OperacionLote.html", expectedActive: "Consultas en Lote", expectedRail: "340px" },
   { file: "screens/configuracion-razas/ConfiguracionRazas.html", expectedActive: "Razas", expectedRail: "380px" },
   { file: "screens/hospitalizacion/Hospitalizacion.html", expectedActive: "Hospitalización", expectedRail: "380px" },
   { file: "screens/consultas/Consultas.html", expectedActive: "Consultas", expectedRail: null },
