@@ -2535,9 +2535,15 @@ ${buildAnalyticsModule.toString()}
             const totDiff = r2(closings.reduce((s, c) => s + (Number(c.diff) || 0), 0));
             const openMovs = state.cashSession?.movements || [];
             const cashInfo = typeof getCashStatusInfo === 'function' ? getCashStatusInfo() : null;
-            const fmtClosingPeriod = c => (c.periodEndDateIso && c.dateIso && c.periodEndDateIso > c.dateIso)
-              ? \`\${fmtDateEs(c.dateIso)} – \${fmtDateEs(c.periodEndDateIso)}\`
-              : fmtDateEs(c.dateIso);
+            const dayShiftCounts = new Map();
+            closings.forEach(c => { dayShiftCounts.set(c.dateIso, (dayShiftCounts.get(c.dateIso) || 0) + 1); });
+            const fmtClosingPeriod = c => {
+              const baseDate = (c.periodEndDateIso && c.dateIso && c.periodEndDateIso > c.dateIso)
+                ? \`\${fmtDateEs(c.dateIso)} – \${fmtDateEs(c.periodEndDateIso)}\`
+                : fmtDateEs(c.dateIso);
+              const sn = Math.max(1, Number(c.shiftNumber) || 1);
+              return (sn > 1 || (dayShiftCounts.get(c.dateIso) || 0) > 1) ? \`\${baseDate} · T\${sn}\` : baseDate;
+            };
             const footParts = [];
             if (cashInfo?.isOverdue) {
               footParts.push(\`Atención: caja abierta desde \${cashInfo.sessionDateLabel} pendiente de cierre (\${openMovs.length} movimientos).\`);
@@ -2591,8 +2597,8 @@ ${buildAnalyticsModule.toString()}
                       { _total: true, cells: ['TOTAL', \`\${closings.length} cierres\`, '', '', '', '', eur(totDiff), eur(totCard), eur(closings.reduce((s, c) => s + (Number(c.otherTotal) || 0), 0)), eur(totCollected)] },
                     ],
                   }],
-                  csvHeaders: ['Fecha', 'ID Cierre', 'Responsable', 'Fondo inicial', 'Entradas ef.', 'Salidas ef.', 'Previsto ef.', 'Contado ef.', 'Descuadre', 'Tarjeta', 'Otros medios', 'Total cobrado', 'Retirado', 'Queda cajón', 'Notas'],
-                  csvRows: closings.map(c => [fmtClosingPeriod(c), c.id, c.closedBy || '', csvNum(c.openingFloat), csvNum(c.cashIn), csvNum(c.cashOut), csvNum(c.expectedCash), csvNum(c.countedCash), csvNum(c.diff), csvNum(c.cardTotal), csvNum(c.otherTotal), csvNum(c.totalCollected), csvNum(c.withdrawn), csvNum(c.leftForNextDay), c.note || '']),
+                  csvHeaders: ['Fecha', 'Turno', 'ID Cierre', 'Responsable', 'Fondo inicial', 'Entradas ef.', 'Salidas ef.', 'Previsto ef.', 'Contado ef.', 'Descuadre', 'Tarjeta', 'Otros medios', 'Total cobrado', 'Retirado', 'Queda cajón', 'Notas'],
+                  csvRows: closings.map(c => [fmtClosingPeriod(c), 'T' + Math.max(1, Number(c.shiftNumber) || 1), c.id, c.closedBy || '', csvNum(c.openingFloat), csvNum(c.cashIn), csvNum(c.cashOut), csvNum(c.expectedCash), csvNum(c.countedCash), csvNum(c.diff), csvNum(c.cardTotal), csvNum(c.otherTotal), csvNum(c.totalCollected), csvNum(c.withdrawn), csvNum(c.leftForNextDay), c.note || '']),
                 });
               },
             };

@@ -11,7 +11,8 @@
   - Las salidas en efectivo registradas desde **`Gastos`** con la caja cerrada también se guardan en `state.pendingCashMovements` (con aviso explícito) en lugar de inyectarse en una sesión cerrada.
   - Al abrir la siguiente caja desde `Caja` o desde el modal de cobro, todos los movimientos pendientes se **incorporan automáticamente** (con distintivo `Incorporado`) y desaparecen las alertas de campana y menú lateral.
 - **Informes (`build_reports_screen.mjs`):** *Resumen de cierres y arqueos de caja* muestra el rango de fechas en cierres multijornada/nocturnos y advierte en el pie si hay una caja abierta atrasada o movimientos pendientes de incorporar.
-- **Verificación:** `node scripts/test-cash.mjs` (7/7 bloques en Playwright + Edge a `1440×900` y `1280×900`, 0 errores de consola y 0 desbordamiento horizontal) + `node scripts/test-auth-permissions.mjs`.
+- **Numeración de turnos del mismo día y aviso preventivo (`common_v2.mjs`, `build_cash_screen.mjs`, `build_reports_screen.mjs`, `docs/guia-caja.md`):** cuando se abre más de una sesión de caja en la misma fecha (relevo mañana/tarde o urgencias), el modal `Abrir nueva caja` (y la apertura rápida del modal de cobro) avisan de los cierres ya registrados hoy y muestran el número de turno (`Abrir Turno 2`…). Las sesiones con `shiftNumber > 1` muestran distintivo `Turno N` en pestaña, panel de cierre, histórico (`Turno 1`, `Turno 2`), resumen PDF e `Informes` (`T1`, `T2` en vista previa, PDF y columna `Turno` del CSV).
+- **Verificación:** `node scripts/test-cash.mjs` (8/8 bloques en Playwright + Edge a `1440×900` y `1280×900`, 0 errores de consola y 0 desbordamiento horizontal) + `node scripts/test-auth-permissions.mjs`.
 
 ## Inicio de sesión, 6 niveles de acceso, permisos configurables y bloqueo rápido · 25 dic 2026
 

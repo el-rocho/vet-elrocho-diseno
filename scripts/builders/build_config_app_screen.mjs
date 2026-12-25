@@ -1326,6 +1326,7 @@ function applicationView() {
           id: 'CAJA-' + getTodayIso().replace(/-/g, ''),
           date: getTodayEsShort(),
           dateIso: getTodayIso(),
+          shiftNumber: 1,
           openedAt: getNowTimeHHMM(),
           openedBy: getActiveUserStaff().name,
           openingFloat: 0,

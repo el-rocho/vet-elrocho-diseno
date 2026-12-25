@@ -79,13 +79,22 @@ Una vez cerrada la jornada, el cierre queda archivado en la pestaña **Históric
 
 En cada cierre del histórico puedes ver de un vistazo:
 - La **fecha** (o el rango de fechas si incluyó un turno nocturno o varias jornadas) y la hora de cierre.
-- Quién realizó el cierre, si se verificaron el **Datáfono** y **Bizum / Transf.**, y las etiquetas especiales cuando corresponda (**Turno nocturno (+00:00)**, **Cerrada [otra fecha]**, **Multijornada** o **Separado → hoy**).
+- Quién realizó el cierre, si se verificaron el **Datáfono** y **Bizum / Transf.**, el número de turno cuando hay más de un cierre el mismo día (**Turno 1**, **Turno 2**…) y las etiquetas especiales cuando corresponda (**Turno nocturno (+00:00)**, **Cerrada [otra fecha]**, **Multijornada** o **Separado → hoy**).
 - El **total cobrado**, el **efectivo contado**, la **diferencia** (`Cuadrada` o el importe sobrante/faltante) y el botón **PDF** para reimprimir el resumen en cualquier momento.
 
 ![Ventana de vista previa e impresión del resumen de cierre de caja](Anexos/guia-caja-05-resumen-cierre-pdf.png)
 
-### Cómo abrir la caja al empezar una nueva jornada
+### Cómo abrir la caja al empezar una nueva jornada o un segundo turno el mismo día
 Cuando comiences el día siguiente, pulsa **Abrir nueva caja** (arriba o en el panel derecho). El programa te propone automáticamente el **fondo inicial** que dejaste en el último cierre (puedes ajustarlo si cambiaste el cambio en el cajón) y abre la nueva caja lista para cobrar.
+
+**¿Se pueden hacer varios turnos en un mismo día (por ejemplo, mañana y tarde, o turno ordinario y urgencias)?**
+**Sí.** Si ya existe un cierre guardado hoy y pulsas **Abrir nueva caja**, VetElRocho te muestra primero un **aviso preventivo** indicando la hora del último cierre de hoy para evitar aperturas accidentales al terminar la jornada, y cambia el botón a **Abrir Turno 2** *(o Turno 3, etc.)*:
+
+![Ventana Abrir nueva caja avisando de que ya existe un cierre hoy y ofreciendo abrir el Turno 2](Anexos/guia-caja-09-abrir-segundo-turno.png)
+
+- Mientras el segundo turno está abierto, verás la etiqueta **`Turno 2`** tanto en la pestaña superior como en el panel derecho (**Cerrar Turno 2 de hoy**).
+- Al cerrarlo, ambos cierres quedan ordenados e identificados como **Turno 1** y **Turno 2** en el **Histórico de cierres**, en el **PDF imprimible** y en **Informes → Resumen de cierres y arqueos de caja** (`T1`, `T2`), sin duplicar ningún cobro ni tocar las facturas emitidas.
+- Si alguien intenta cobrar desde el modal de cobro cuando hoy ya se cerró el Turno 1, el propio aviso del modal también indica explícitamente que al abrir iniciará el **Turno 2** de hoy.
 
 ---
 
@@ -148,4 +157,5 @@ En cuanto una persona con permiso de Caja pulsa **Abrir caja e incorporar** (o a
 | **He visto un punto ámbar o un número junto a «Caja» en el menú izquierdo** | Un **punto ámbar** indica que hay una caja abierta de un día anterior pendiente de cierre; un **número** indica cuántos movimientos se registraron mientras la caja estaba cerrada y están esperando a incorporarse al abrirla. |
 | **Una urgencia empezó a las 23:45 y se cobró a las 00:14** | Puedes cobrarla sin problema en la caja abierta. Al cerrarla después, el asistente detectará que el cobro es de madrugada y te propondrá incluirlo en el cierre de esa jornada (quedará etiquetado como **Turno nocturno (+00:00)**). |
 | **Me equivoqué al marcar una factura de gasto como pagada en efectivo** | Vuelve a **Almacén → Gastos** y pásala de nuevo a *Pendiente* (o cambia su medio de pago a *Transferencia* o *Tarjeta*). VetElRocho retirará automáticamente la salida tanto si estaba en la caja abierta como si estaba en pendientes de incorporar. |
+| **¿Es correcto abrir y cerrar la caja dos veces el mismo día (mañana y tarde)?** | **Sí.** Es totalmente válido para relevos de personal o turno de urgencias. Al abrir una segunda caja en la misma fecha, VetElRocho te avisa antes para evitar errores y numera automáticamente cada cierre (**Turno 1**, **Turno 2**…) en el histórico, el PDF y los informes. |
 | **La clínica cierra sábado y domingo, ¿me saldrá un aviso el lunes?** | **No**, siempre que hayas cerrado la caja el viernes al terminar. Solo aparecen avisos si dejaste la caja **abierta** de un día anterior o si ya se ha registrado algún cobro/gasto mientras estaba cerrada. |

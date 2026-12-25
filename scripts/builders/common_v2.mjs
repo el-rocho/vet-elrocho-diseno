@@ -2745,6 +2745,7 @@ export const CANONICAL_SEED = {
     id: "CAJA-2026-1217",
     date: "17 dic 2026",
     dateIso: "2026-12-17",
+    shiftNumber: 1,
     openedAt: "09:00",
     openedBy: "Carmen Ruiz",
     openingFloat: 150.0,
@@ -4789,13 +4790,34 @@ export function renderCoreRuntimeJs() {
           if (c.dateIso !== cIso) { c.dateIso = cIso; changed = true; }
           if (!c.closedAtDateIso) { c.closedAtDateIso = cIso; changed = true; }
         });
+        // Asignar número de turno por fecha si faltara (orden cronológico: los más antiguos son Turno 1)
+        const byDayClosings = new Map();
+        [...(st.cashClosings || [])].reverse().forEach(c => {
+          if (!c) return;
+          const d = c.dateIso || todayIso;
+          const list = byDayClosings.get(d) || [];
+          list.push(c);
+          byDayClosings.set(d, list);
+          if (!Number.isInteger(c.shiftNumber) || c.shiftNumber < 1) {
+            c.shiftNumber = list.length;
+            changed = true;
+          }
+        });
+        if (st.cashSession) {
+          const sIso = st.cashSession.dateIso || todayIso;
+          const existingSameDay = (byDayClosings.get(sIso) || []).length;
+          if (!Number.isInteger(st.cashSession.shiftNumber) || st.cashSession.shiftNumber < 1) {
+            st.cashSession.shiftNumber = st.cashSession.isOpen ? (existingSameDay + 1) : Math.max(1, existingSameDay);
+            changed = true;
+          }
+        }
         return changed;
       }
 
       function getCashStatusInfo() {
         const todayIso = getTodayIso();
         const todayLabel = formatIsoToEsShort(todayIso);
-        const sess = state.cashSession || { isOpen: false, dateIso: todayIso, date: todayLabel, movements: [], nextDayFloat: 150 };
+        const sess = state.cashSession || { isOpen: false, dateIso: todayIso, date: todayLabel, shiftNumber: 1, movements: [], nextDayFloat: 150 };
         const sessionDateIso = parseCashDateToIso(sess.dateIso || sess.date) || todayIso;
         const sessionDateLabel = sess.date || formatIsoToEsShort(sessionDateIso);
         const movs = Array.isArray(sess.movements) ? sess.movements : [];
@@ -4808,6 +4830,10 @@ export function renderCoreRuntimeJs() {
         const pendingQueueTotal = Number(pendingQueue.reduce((s, m) => s + (Number(m.amount) || 0), 0).toFixed(2));
         const pendingCashTotal = Number(pendingQueue.filter(m => normalizeCashMethod(m.method) === 'Efectivo').reduce((s, m) => s + (Number(m.amount) || 0), 0).toFixed(2));
         const lastClosing = (state.cashClosings || [])[0] || null;
+        const todayClosings = (state.cashClosings || []).filter(c => c && (parseCashDateToIso(c.dateIso || c.date) || '') === todayIso);
+        const todayClosingsCount = todayClosings.length;
+        const nextShiftNumberForToday = todayClosingsCount + 1;
+        const currentShiftNumber = Math.max(1, Number(sess.shiftNumber) || 1);
         const lastLeftFloat = Number(sess.nextDayFloat ?? lastClosing?.leftForNextDay ?? 150);
         const [sy, sm, sd] = sessionDateIso.split('-').map(Number);
         const [ty, tm, td] = todayIso.split('-').map(Number);
@@ -4818,6 +4844,10 @@ export function renderCoreRuntimeJs() {
           isOpen,
           sessionDateIso,
           sessionDateLabel,
+          currentShiftNumber,
+          todayClosings,
+          todayClosingsCount,
+          nextShiftNumberForToday,
           isOverdue,
           daysOpen,
           hasLaterDayMovements: laterDayMovements.length > 0,
@@ -4842,13 +4872,15 @@ export function renderCoreRuntimeJs() {
         const byUser = opts.by || getActiveUserStaff().name;
         const carryMovements = Array.isArray(opts.carryMovements) ? opts.carryMovements : [];
         const pendingList = Array.isArray(state.pendingCashMovements) ? [...state.pendingCashMovements] : [];
+        const sameDayClosingsCount = (state.cashClosings || []).filter(c => c && (parseCashDateToIso(c.dateIso || c.date) || '') === dateIso).length;
+        const shiftNumber = Math.max(1, Number(opts.shiftNumber) || (sameDayClosingsCount + 1));
         const openingMov = {
           id: 'mov-open-' + Date.now(),
           dateIso,
           time: nowT,
           type: 'opening',
           method: 'Efectivo',
-          label: 'Fondo de cambio inicial en cajón',
+          label: shiftNumber > 1 ? ('Fondo de cambio inicial · Turno ' + shiftNumber) : 'Fondo de cambio inicial en cajón',
           clientName: state.clinic.name,
           docRef: '',
           amount: Number(initFloat.toFixed(2)),
@@ -4860,6 +4892,7 @@ export function renderCoreRuntimeJs() {
           id: 'CAJA-' + Date.now(),
           date: dateLabel,
           dateIso,
+          shiftNumber,
           openedAt: nowT,
           openedBy: byUser,
           openingFloat: Number(initFloat.toFixed(2)),
@@ -4874,6 +4907,7 @@ export function renderCoreRuntimeJs() {
           incorporatedPendingCount: incorporated.length,
           carriedCount: carried.length,
           openingFloat: Number(initFloat.toFixed(2)),
+          shiftNumber,
         };
       }
       window.openCashSessionNow = openCashSessionNow;
@@ -7873,7 +7907,10 @@ ${renderAuthRuntimeJs()}
             const incTxt = cashOutcome.opened?.incorporatedPendingCount
               ? ' y se incorporaron ' + cashOutcome.opened.incorporatedPendingCount + ' movimiento(s) pendiente(s)'
               : '';
-            cashReceiptNote = '<div class="p-gutter-sm rounded border border-status-confirmed-fg/25 bg-status-confirmed-bg/45 text-label-md text-status-confirmed-fg flex items-center gap-1.5"><span class="material-symbols-outlined text-[16px]">lock_open</span><span>Caja de hoy abierta automáticamente con ' + fmtEuro(cashOutcome.opened?.openingFloat || 0) + ' de fondo inicial' + escHtml(incTxt) + '.</span></div>';
+            const shiftTxt = (cashOutcome.opened?.shiftNumber || 1) > 1
+              ? ' (Turno ' + cashOutcome.opened.shiftNumber + ')'
+              : '';
+            cashReceiptNote = '<div class="p-gutter-sm rounded border border-status-confirmed-fg/25 bg-status-confirmed-bg/45 text-label-md text-status-confirmed-fg flex items-center gap-1.5"><span class="material-symbols-outlined text-[16px]">lock_open</span><span>Caja de hoy' + escHtml(shiftTxt) + ' abierta automáticamente con ' + fmtEuro(cashOutcome.opened?.openingFloat || 0) + ' de fondo inicial' + escHtml(incTxt) + '.</span></div>';
           } else if (cashOutcome?.destination === 'pending_queue') {
             cashReceiptNote = '<div class="p-gutter-sm rounded border border-status-waiting-fg/30 bg-status-waiting-bg/65 text-label-md text-status-waiting-fg flex items-center gap-1.5"><span class="material-symbols-outlined text-[16px]">schedule</span><span>La caja está cerrada: el movimiento se ha guardado en <strong>Pendientes de incorporar a Caja</strong> y entrará automáticamente al abrirla.</span></div>';
           } else if (cashOutcome?.destination === 'session' && cashOutcome?.overdue) {
@@ -7940,18 +7977,29 @@ ${renderAuthRuntimeJs()}
             const pendingNote = info.pendingQueueCount > 0
               ? ' También se incorporarán ' + info.pendingQueueCount + ' movimiento(s) pendiente(s).'
               : '';
+            const isExtraShift = info.todayClosingsCount > 0;
+            const lastTodayHour = info.todayClosings[0]?.closedAt ? (' (' + info.todayClosings[0].closedAt + ')') : '';
+            const titleText = isExtraShift
+              ? ('La caja de hoy ya se cerró (' + info.todayClosingsCount + (info.todayClosingsCount === 1 ? ' cierre hoy' : ' cierres hoy') + lastTodayHour + ')')
+              : 'La caja de hoy aún no está abierta';
+            const subText = isExtraShift
+              ? ('Si estás en un relevo de turno o urgencia, puedes abrir el Turno ' + info.nextShiftNumberForToday + ' de hoy al confirmar este cobro.' + pendingNote)
+              : ('Puedes abrirla ahora mismo en un paso con el cambio dejado en el último cierre para no perder el rastro del cobro.' + pendingNote);
+            const chkLabel = isExtraShift
+              ? ('Abrir el Turno ' + info.nextShiftNumberForToday + ' de hoy al confirmar este cobro')
+              : 'Abrir la caja de hoy al confirmar este cobro';
             box.innerHTML = \`
               <div class="flex items-start gap-2">
                 <span class="material-symbols-outlined text-[19px] text-status-waiting-fg shrink-0 mt-0.5">lock_open</span>
                 <div class="min-w-0 flex-1 space-y-2">
                   <div>
-                    <p class="text-label-lg text-status-waiting-fg">La caja de hoy aún no está abierta</p>
-                    <p class="text-label-sm text-light-on-surface-variant">Puedes abrirla ahora mismo en un paso con el cambio dejado en el último cierre para no perder el rastro del cobro.\${escHtml(pendingNote)}</p>
+                    <p class="text-label-lg text-status-waiting-fg">\${escHtml(titleText)}</p>
+                    <p class="text-label-sm text-light-on-surface-variant">\${escHtml(subText)}</p>
                   </div>
                   <div class="flex flex-wrap items-center justify-between gap-gutter-md bg-light-surface-container-lowest/90 border border-light-outline-variant rounded px-gutter-md py-gutter-sm">
                     <label for="co-auto-open-cash" class="inline-flex items-center gap-2 cursor-pointer text-label-md text-light-on-surface">
                       <input id="co-auto-open-cash" type="checkbox" checked class="rounded border-light-outline-variant text-light-primary focus:ring-light-primary" />
-                      <span>Abrir la caja de hoy al confirmar este cobro</span>
+                      <span>\${escHtml(chkLabel)}</span>
                     </label>
                     <div id="co-auto-open-float-wrap" class="inline-flex items-center gap-1.5">
                       <label for="co-auto-open-float" class="text-label-sm text-light-outline">Fondo inicial (€):</label>

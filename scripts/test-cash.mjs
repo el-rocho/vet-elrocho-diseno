@@ -247,17 +247,40 @@ try {
   await p.evaluate(() => document.fonts.ready);
   assert.match(await p.innerText('#bell-events-container'), /Caja abierta de jornada anterior/, 'Regla de aviso interno de Caja visible en Configuración -> Avisos');
 
-  // 7. Verificar informe de cierres de caja en Informes
+  // 7. Varios turnos en el mismo día (Turno 1 -> aviso al abrir Turno 2 -> badges Turno 1 / Turno 2 en histórico e Informes)
+  await go('caja/Caja.html');
+  await p.evaluate(() => document.fonts.ready);
+  await p.selectOption('#close-staff-select', 'Carmen Ruiz');
+  await p.click('#close-cash-submit-btn');
+  await p.click('#open-new-session-btn');
+  await p.waitForSelector('#open-cash-modal:not([hidden])');
+  assert.equal(await p.isVisible('#ocm-same-day-shift-notice'), true, 'Modal de abrir caja avisa de cierre ya existente hoy');
+  assert.match(await p.innerText('#ocm-same-day-shift-notice'), /Turno 2/, 'Aviso indica explícitamente que se abrirá el Turno 2');
+  assert.match(await p.innerText('#ocm-submit-btn'), /Abrir Turno 2/, 'Botón de envío cambia a Abrir Turno 2');
+  await p.click('#open-cash-form button[type="submit"]');
+  assert.equal(await p.isVisible('#cash-shift-pill'), true, 'Pestaña muestra insignia Turno 2');
+  assert.equal((await p.innerText('#cash-shift-pill')).trim(), 'Turno 2', 'Insignia indica Turno 2');
+  assert.match(await p.innerText('#close-cash-submit-btn'), /Cerrar Turno 2 de hoy/, 'Botón de cierre indica Cerrar Turno 2 de hoy');
+  await p.selectOption('#close-staff-select', 'Dra. Marta Gómez');
+  await p.click('#close-cash-submit-btn');
+  await p.click('#cash-tab-history');
+  const histShiftTxt = await p.innerText('#cash-closings-list');
+  assert.match(histShiftTxt, /Turno 2/, 'Histórico etiqueta Turno 2');
+  assert.match(histShiftTxt, /Turno 1/, 'Histórico etiqueta Turno 1 en el mismo día');
+
+  // 8. Verificar informe de cierres de caja en Informes (incluyendo T1 / T2)
   await go('informes/Informes.html');
   await p.evaluate(() => document.fonts.ready);
   await p.click('#rtab-analisis');
   await p.waitForSelector('#rpanel-analisis:not([hidden])');
   await p.locator('[data-open-report="ops-cash"]').first().click();
   await p.waitForSelector('#report-runner-dialog[open]');
-  assert.match(await p.innerText('#report-runner-dialog'), /Resumen de cierres y arqueos de caja/, 'Informe de arqueos de caja operativo');
+  const repTxt = await p.innerText('#report-runner-dialog');
+  assert.match(repTxt, /Resumen de cierres y arqueos de caja/, 'Informe de arqueos de caja operativo');
+  assert.match(repTxt, /T2/, 'Informe refleja turno T2 del mismo día');
 
   assert.equal(errors.length, 0, 'Errores detectados: ' + errors.join(' | '));
-  console.log('TEST CASH OK: 7/7 bloques superados sin errores.');
+  console.log('TEST CASH OK: 8/8 bloques superados sin errores.');
 } finally {
   await browser.close();
 }
