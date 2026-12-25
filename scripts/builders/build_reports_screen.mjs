@@ -2237,8 +2237,8 @@ ${buildAnalyticsModule.toString()}
                     ],
                     rows: rows.map(c => [c.name, c.type || 'Particular', clientTariffLabel(c), c.dni || '—', c.phone || '—', c.email || '—', [c.postalCode, c.city].filter(Boolean).join(' ') || '—', String(petCountByCli.get(c.id) || 0), c.acceptsReminders ? 'Sí' : 'No', c.status || 'Activo']),
                   }],
-                  csvHeaders: ['ID', 'Nombre', 'Tipo', 'Tarifa', 'NIF / CIF', 'Teléfono', 'Teléfono 2', 'Email', 'Dirección', 'CP', 'Localidad', 'Provincia', 'Mascotas', 'RGPD', 'Recordatorios', 'Estado'],
-                  csvRows: rows.map(c => [c.id, c.name, c.type || 'Particular', clientTariffLabel(c), c.dni || '', c.phone || '', c.phone2 || '', c.email || '', c.address || '', c.postalCode || '', c.city || '', c.province || '', petCountByCli.get(c.id) || 0, c.rgpdInformed ? 'Sí' : 'No', c.acceptsReminders ? 'Sí' : 'No', c.status || 'Activo']),
+                  csvHeaders: ['ID', 'Nombre', 'Tipo', 'Tarifa', 'NIF / CIF', 'Teléfono', 'Teléfono 2', 'Email', 'Dirección', 'CP', 'Localidad', 'Provincia', 'Mascotas', 'RGPD', 'Recordatorios', 'Canal avisos', 'Docs. PDF', 'Comercial', 'Telegram', 'Estado'],
+                  csvRows: rows.map(c => [c.id, c.name, c.type || 'Particular', clientTariffLabel(c), c.dni || '', c.phone || '', c.phone2 || '', c.email || '', c.address || '', c.postalCode || '', c.city || '', c.province || '', petCountByCli.get(c.id) || 0, c.rgpdInformed ? 'Sí' : 'No', c.acceptsReminders ? 'Sí' : 'No', notifChannelLabel(c.preferredChannel || 'default'), c.acceptsDocs ? 'Sí' : 'No', c.acceptsMarketing ? 'Sí' : 'No', c.telegramLinked ? (c.telegramHandle || 'Vinculado') : 'No', c.status || 'Activo']),
                 });
               },
             };

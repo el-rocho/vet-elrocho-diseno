@@ -1436,11 +1436,24 @@ ${renderHeader()}
                   <button type="button" data-state="Inasistencia" class="cita-state-btn h-8 rounded border border-light-outline-variant text-label-md text-light-on-surface-variant hover:bg-light-surface-container-low col-span-2">Inasistencia</button>
                 </div>
                 <div class="pt-gutter-sm border-t border-light-outline-variant space-y-gutter-sm text-body-sm">
-                  <div class="flex items-center justify-between">
+                  <div class="flex items-center justify-between gap-2">
                     <span class="text-light-outline">Recordatorio</span>
-                    <span id="cita-reminder-text" class="text-label-md text-light-on-surface">WhatsApp OK</span>
+                    <span id="cita-reminder-text" class="text-label-md text-light-on-surface text-right">Sin enviar</span>
                   </div>
-                  <button type="button" id="resend-reminder-btn" class="w-full h-8 rounded border border-light-outline-variant text-label-md text-light-on-surface-variant hover:bg-light-surface-container-low">Reenviar recordatorio</button>
+                  <p id="cita-reminder-policy-note" hidden class="p-2 rounded bg-status-waiting-bg/70 text-status-waiting-fg text-label-sm"></p>
+                  <div class="flex items-center gap-1.5">
+                    <select id="cita-reminder-channel" aria-label="Canal para enviar recordatorio" class="flex-1 min-w-0 h-8 px-2 rounded border border-light-outline-variant bg-light-surface-container-low text-label-md">
+                      <option value="whatsapp">WhatsApp</option>
+                      <option value="telegram">Telegram</option>
+                      <option value="email">Correo electrónico</option>
+                    </select>
+                    <button type="button" id="resend-reminder-btn" class="h-8 px-3 rounded border border-light-outline-variant text-label-md text-light-on-surface hover:bg-light-surface-container-low shrink-0">Enviar aviso</button>
+                  </div>
+                  <a id="cita-wa-assisted-link" hidden target="_blank" rel="noopener noreferrer" class="w-full h-8 rounded border border-emerald-300 bg-emerald-50 text-emerald-900 text-label-md inline-flex items-center justify-center gap-1 hover:bg-emerald-100">
+                    <span class="material-symbols-outlined text-[15px]">open_in_new</span>
+                    <span>Abrir WhatsApp Web (asistido)</span>
+                  </a>
+                  <a id="cita-reminder-log-link" href="../configuracion-avisos/ConfiguracionAvisos.html?tab=registro" class="block text-label-sm text-light-primary hover:underline">Ver registro de avisos →</a>
                 </div>
                 <div class="pt-gutter-sm border-t border-light-outline-variant space-y-1 text-body-sm">
                   <div class="flex items-center justify-between">
@@ -1648,7 +1661,56 @@ ${typeRuntime(true)}
         const timeVal = document.getElementById('c-time').value || '—';
         const durVal = document.getElementById('c-duration').value || '30';
         document.getElementById('cita-subtitle').textContent = formatLongDate(dateVal) + ' · ' + timeVal + ' (' + durVal + ' min) · ' + (vetSel.value || 'Sin profesional asignado');
+        syncCitaReminderCard(owner, pet);
         syncCitaAvailability();
+      }
+
+      function syncCitaReminderCard(owner, pet) {
+        const noteEl = document.getElementById('cita-reminder-policy-note');
+        const chSel = document.getElementById('cita-reminder-channel');
+        const waLink = document.getElementById('cita-wa-assisted-link');
+        const logLink = document.getElementById('cita-reminder-log-link');
+        if (!chSel) return;
+        if (logLink) {
+          logLink.href = '../configuracion-avisos/ConfiguracionAvisos.html?tab=registro' + (owner ? '&clientId=' + encodeURIComponent(owner.id) : '');
+        }
+        if (!owner) {
+          if (noteEl) noteEl.hidden = true;
+          if (waLink) waLink.hidden = true;
+          return;
+        }
+        const comm = getClientCommunicationSummary(owner, 'care');
+        if (comm.effectiveChannel && chSel.dataset.userPicked !== '1') {
+          chSel.value = comm.effectiveChannel;
+        }
+        if (noteEl) {
+          if (!comm.hasConsent || comm.preferredChannel === 'none') {
+            noteEl.textContent = comm.warnings[0] || 'El cliente no acepta recordatorios automáticos.';
+            noteEl.hidden = false;
+          } else if (comm.warnings.length) {
+            noteEl.textContent = comm.warnings[0];
+            noteEl.hidden = false;
+          } else {
+            noteEl.hidden = true;
+          }
+        }
+        if (waLink) {
+          const ns = getNotificationSettings();
+          const waDest = comm.channelsMap?.whatsapp?.destination || '';
+          const showWa = chSel.value === 'whatsapp' && ns.channels?.whatsapp?.mode === 'assisted' && !!waDest;
+          waLink.hidden = !showWa;
+          if (showWa) {
+            const sample = renderNotificationTemplate('tpl-apt-rem1', 'whatsapp', {
+              cliente_nombre: owner.name,
+              mascota_nombre: pet?.name || 'tu mascota',
+              cita_fecha: fmtNotifDateEs(document.getElementById('c-date').value || getTodayIso()),
+              cita_hora: document.getElementById('c-time').value || '10:00',
+              cita_motivo: document.getElementById('c-reason').value || 'Consulta',
+              veterinario: vetSel.value || 'el equipo veterinario',
+            });
+            waLink.href = buildAssistedWhatsAppUrl(waDest, sample.body);
+          }
+        }
       }
 
       function syncCitaAvailability() {
@@ -1844,11 +1906,56 @@ ${typeRuntime(true)}
         showFeedback('Cita ' + currentApt.id + ' guardada correctamente en la agenda.');
       });
 
+      document.getElementById('cita-reminder-channel')?.addEventListener('change', () => {
+        const chSel = document.getElementById('cita-reminder-channel');
+        chSel.dataset.userPicked = '1';
+        syncCitaReminderCard(getClientById(clientSel.value), getPetById(petSel.value));
+      });
+
       document.getElementById('resend-reminder-btn').addEventListener('click', () => {
-        const text = 'WhatsApp reenviado · Hoy';
+        const owner = getClientById(clientSel.value);
+        const pet = getPetById(petSel.value);
+        if (!owner) { showFeedback('Selecciona primero un cliente para enviar el aviso.'); return; }
+        const chId = document.getElementById('cita-reminder-channel')?.value || 'whatsapp';
+        const comm = getClientCommunicationSummary(owner, 'care');
+        const chInfo = comm.channelsMap?.[chId];
+        if (!comm.hasConsent) {
+          showFeedback('Aviso bloqueado: ' + owner.name + ' no autoriza recordatorios asistenciales en su ficha RGPD.');
+          return;
+        }
+        if (!chInfo?.destination) {
+          showFeedback('No se puede enviar por ' + notifChannelLabel(chId) + ': ' + (chInfo?.reason || 'falta dato de contacto en la ficha del cliente.'));
+          return;
+        }
+        const tpl = renderNotificationTemplate('tpl-apt-rem1', chId, {
+          cliente_nombre: owner.name,
+          mascota_nombre: pet?.name || 'tu mascota',
+          mascota_especie: pet?.species || '',
+          cita_fecha: fmtNotifDateEs(document.getElementById('c-date').value || getTodayIso()),
+          cita_hora: document.getElementById('c-time').value || '10:00',
+          cita_motivo: document.getElementById('c-reason').value || 'Consulta',
+          veterinario: vetSel.value || 'el equipo veterinario',
+        });
+        logClientNotification({
+          channel: chId,
+          type: 'Cita',
+          ruleId: 'rule-apt-rem1',
+          clientId: owner.id,
+          clientName: owner.name,
+          petId: pet?.id || '',
+          petName: pet?.name || '',
+          destination: chInfo.destination,
+          status: 'Enviado',
+          subject: tpl.subject,
+          body: tpl.body,
+          originType: 'appointment',
+          originId: currentApt?.id || '',
+          originUrl: currentApt ? ('../cita/Cita.html?appointmentId=' + encodeURIComponent(currentApt.id)) : '',
+        });
+        const text = notifChannelLabel(chId) + ' enviado · Hoy';
         document.getElementById('cita-reminder-text').textContent = text;
         if (currentApt) { currentApt.reminder = text; saveState(state); }
-        showFeedback('Recordatorio reenviado al propietario.');
+        showFeedback('Recordatorio enviado por ' + notifChannelLabel(chId) + ' a ' + chInfo.destination + ' y anotado en Registro de avisos.');
       });
 
       document.getElementById('delete-cita-btn').addEventListener('click', () => {

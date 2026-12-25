@@ -572,3 +572,21 @@ Para distinguir visualmente los códigos internos de los registros operativos (`
   - `Directorios → Listado de clientes`: incorpora filtro y columna **`Tarifa`** en vista previa, PDF y CSV.
   - `Análisis y Gráficos → Descuentos y tarifas aplicadas`: audita el ahorro de cualquier tarifa especial aplicada junto con los descuentos `%↓`.
 - **Verificación:** `node scripts/test-tariffs.mjs` (end-to-end en Edge a `1440×900`, `1280×900` y `1100×900`, incluyendo comprobación con `pdftotext` de `Tarifa aplicada:`) y regresión completa (`test-reports`, `test-batch`, `test-billing`, `test-grooming`, `test-sales`, `test-discounts`).
+
+
+---
+
+## 2026-12-25 · Configuración → Avisos (y recordatorios) + preferencias en Clientes y Cita
+
+- **Nueva pantalla (`ConfiguracionAvisos.html`, `node_11185471643895894221`):** última vista pendiente del menú `Configuración`, con 5 pestañas superiores (`Canales`, `Reglas de envío`, `Plantillas`, `Registro de avisos` y `Avisos internos`) y panel lateral derecho contextual (`380px`).
+  - **Canales:** configuración y prueba de **Correo electrónico** (SMTP propio o API transaccional), **WhatsApp** en doble modo (**WhatsApp Business Cloud API** automática y **WhatsApp asistido** vía `wa.me` / WhatsApp Web) y **Telegram** (Bot API con Webhook o Long Polling). En el prototipo solo se persisten indicadores de credenciales configuradas, nunca secretos reales en `localStorage`.
+  - **Funcionamiento interno:** prioridad reordenable de canales, canal de respaldo automático (*fallback*), ventana horaria silenciosa, respeto a domingos y festivos de `Equipo → Descanso`, política de reintentos, cancelación de cola al reprogramar/anular cita, modo pruebas e interruptor maestro de pausa.
+  - **Reglas de envío:** 11 automatizaciones agrupadas en *Agenda y Citas* (incluyendo Peluquería condicional a actividad activa), *Salud preventiva y Clínica* y *Administración y Fidelización*, con requisito de consentimiento RGPD explícito.
+  - **Plantillas:** editor por canal con inserción de variables dinámicas en el cursor, metadatos de aprobación Meta para WhatsApp, botones interactivos y vista previa en vivo.
+  - **Registro de avisos:** KPIs, filtros simultáneos (fechas, canal, estado, tipo, cliente y texto), trazabilidad de estados, reenvío por canal alternativo, enlace asistido a WhatsApp Web y exportación CSV.
+  - **Avisos internos (campana):** matriz de 10 alertas internas por área con perfiles destinatarios, umbrales editables (caducidad, hospitalización, seguimientos, PRESVET), prueba directa sobre la campana superior y acceso desde el pie del desplegable de la campana.
+- **Ajustes en ficha de cliente (`Clientes.html`), `Cita.html` e `Informes.html`:**
+  - En `Clientes → Editar → Seguro, origen y avisos`: 4 consentimientos diferenciados (RGPD informado con fecha, recordatorios asistenciales, envío electrónico de documentos y comunicaciones comerciales opt-in), canal preferido, WhatsApp alternativo con validación de teléfono móvil, y diálogo **Vincular Telegram** con código QR SVG real y enlace único copiable. El panel derecho muestra los badges enriquecidos y el bloque `Últimos avisos` enlazado al registro.
+  - En `Cita.html`: el bloque de recordatorio usa el canal efectivo del cliente, alerta ante falta de consentimiento RGPD o dato de contacto, muestra enlace asistido a WhatsApp Web si está en ese modo y anota cada envío en `state.notificationLog`.
+  - En `Informes.html`: la exportación CSV del directorio de clientes incorpora canal preferido, documentos PDF, consentimiento comercial y estado de Telegram.
+- **Verificación:** `node scripts/build-all.mjs` (`0` errores en 29 pantallas), `node scripts/test-notifications.mjs` (`10/10` bloques end-to-end en Edge a `1440×900`, `1280×900` y `1100×900`, `0` errores de consola y `0` desbordamiento horizontal) y `node scripts/test-header-patient.mjs`.

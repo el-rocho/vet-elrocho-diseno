@@ -4,6 +4,7 @@
 import { renderFollowupRuntimeJs } from "./followup_runtime.mjs";
 import { addInvoiceExamples } from './invoice_examples.mjs';
 import { economicDrafts } from './economic_drafts.mjs';
+import { renderNotificationsRuntimeJs } from "./notifications_runtime.mjs";
 
 export const CANONICAL_SEED = {
   clinic: {
@@ -3233,7 +3234,7 @@ ${indent}</a>`;
 
   const isEquipoOpen = activeKey === "personal" || activeKey === "horario" || activeKey === "descanso";
   const isAlmacenOpen = activeKey === "proveedores" || activeKey === "medicamentos" || activeKey === "productos" || activeKey === "stock" || activeKey === "gastos";
-  const isConfigOpen = activeKey === "clinica" || activeKey === "servicios" || activeKey === "tarifas" || activeKey === "razas" || activeKey === "usuarios" || activeKey === "aplicacion";
+  const isConfigOpen = activeKey === "clinica" || activeKey === "servicios" || activeKey === "tarifas" || activeKey === "razas" || activeKey === "usuarios" || activeKey === "avisos" || activeKey === "aplicacion";
   const isMoreOpen = activeKey === "informes" || activeKey === "lote" || isEquipoOpen || isAlmacenOpen || isConfigOpen;
 
   const renderSubmenuAccordion = ({ idPrefix, label, icon, items: subItems, open = false, muted = false }) => {
@@ -3276,7 +3277,7 @@ ${subHtml}
     { key: "razas", label: "Razas", icon: "cruelty_free", href: "../configuracion-razas/ConfiguracionRazas.html" },
     { divider: true },
     { key: "usuarios", label: "Usuarios", icon: "manage_accounts", href: "../configuracion-usuarios/ConfiguracionUsuarios.html" },
-    { key: "avisos", label: "Avisos", icon: "notifications_active", disabled: true },
+    { key: "avisos", label: "Avisos", icon: "notifications_active", href: "../configuracion-avisos/ConfiguracionAvisos.html" },
     { key: "aplicacion", label: "Aplicación", icon: "settings_applications", href: "../configuracion-aplicacion/ConfiguracionAplicacion.html" },
   ];
 
@@ -3441,7 +3442,14 @@ export function renderHeader() {
                   <span class="text-title-md text-light-on-surface">Notificaciones</span>
                   <button type="button" id="mark-all-notifs-read" class="text-label-sm text-light-primary hover:underline">Marcar leídas</button>
                 </div>
-                <ul id="notifications-list" class="divide-y divide-light-outline-variant"></ul>
+                <ul id="notifications-list" class="divide-y divide-light-outline-variant max-h-80 overflow-y-auto"></ul>
+                <div class="px-gutter-lg py-2 border-t border-light-outline-variant bg-light-surface-container-low/50 flex items-center justify-between gap-2">
+                  <a href="../configuracion-avisos/ConfiguracionAvisos.html?tab=internos" class="text-label-sm text-light-primary hover:underline inline-flex items-center gap-1">
+                    <span class="material-symbols-outlined text-[15px]">tune</span>
+                    <span>Configurar avisos</span>
+                  </a>
+                  <a href="../configuracion-avisos/ConfiguracionAvisos.html?tab=registro" class="text-label-sm text-light-outline hover:text-light-primary hover:underline">Registro de envíos</a>
+                </div>
               </div>
             </div>
             <div class="h-6 w-px bg-light-outline-variant"></div>
@@ -3986,6 +3994,10 @@ export function renderCoreRuntimeJs() {
         (st.pets || []).forEach(p => {
           if (!p) return;
           if (p.lastVisit) p.lastVisit = shift(p.lastVisit);
+        });
+        (st.notificationLog || []).forEach(n => {
+          if (!n) return;
+          if (n.dateIso) n.dateIso = shift(n.dateIso);
         });
         (st.restEvents || []).forEach(r => {
           if (!r) return;
@@ -4577,6 +4589,11 @@ export function renderCoreRuntimeJs() {
                 parsed._tariffsV1Migrated = true;
                 dirty = true;
               }
+              if (!parsed._notificationsV1Migrated) {
+                ensureNotificationsSeed(parsed);
+                parsed._notificationsV1Migrated = true;
+                dirty = true;
+              }
               if (!parsed._seedRebasedTo && !parsed._emptyDatabase) {
                 const hasLegacyRef = (parsed.appointments || []).some(a => a && a.id === 'C-2026-1142' && a.date === SEED_REF_ISO);
                 if (hasLegacyRef) {
@@ -4597,12 +4614,16 @@ export function renderCoreRuntimeJs() {
         ensureSupplierLinks(fresh);
         ensureExpensesSeed(fresh);
         ensureTariffsSeed(fresh);
+        ensureNotificationsSeed(fresh);
         fresh._expensesSeedV1Migrated = true;
         fresh._tariffsV1Migrated = true;
+        fresh._notificationsV1Migrated = true;
         rebaseSeedDates(fresh);
         saveState(fresh);
         return fresh;
       }
+
+${renderNotificationsRuntimeJs()}
 
       const TARIFF_GENERAL_ID = 'tariff-general';
 
@@ -6473,7 +6494,7 @@ export function renderCoreRuntimeJs() {
             notifBadge.textContent = String(unread);
             notifBadge.hidden = unread === 0;
           }
-          notifList.innerHTML = state.notifications.map(n => \`
+          notifList.innerHTML = state.notifications.length ? state.notifications.map(n => \`
             <li>
               <a href="\${n.target}" data-notif-id="\${n.id}" class="notif-link block px-gutter-lg py-gutter-md hover:bg-light-surface-container-low transition-colors \${n.read ? 'opacity-65' : ''}">
                 <div class="flex items-start justify-between gap-2">
@@ -6484,7 +6505,7 @@ export function renderCoreRuntimeJs() {
                 <p class="text-label-sm text-light-outline mt-1">\${escHtml(n.time)}</p>
               </a>
             </li>
-          \`).join('');
+          \`).join('') : '<li class="px-gutter-lg py-gutter-lg text-center text-body-sm text-light-outline">Sin notificaciones pendientes.</li>';
           notifList.querySelectorAll('.notif-link').forEach(a => {
             a.addEventListener('click', () => {
               const item = state.notifications.find(x => x.id === a.dataset.notifId);
@@ -6492,6 +6513,7 @@ export function renderCoreRuntimeJs() {
             });
           });
         }
+        window.refreshGlobalNotifications = renderNotifications;
         renderNotifications();
 
         if (notifBtn && notifPanel) {

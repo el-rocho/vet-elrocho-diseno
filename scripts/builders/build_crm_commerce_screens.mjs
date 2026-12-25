@@ -15,6 +15,7 @@ import { buildMedTransactionsData, exportMedRegisterBook } from "./med_books_exp
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const outRoot = path.resolve(__dirname, "../../prototype");
+const qrLib = fs.readFileSync(new URL("../vendor/qrcode-generator.js", import.meta.url), "utf8");
 
 function writeScreen(relPath, html) {
   const full = path.join(outRoot, relPath);
@@ -104,7 +105,7 @@ ${renderHeader()}
           </button>
           <button type="button" role="tab" id="cm-tab-btn-extra" data-cm-tab="extra" aria-selected="false" aria-controls="cm-panel-extra" tabindex="-1" class="cm-tab-btn py-2.5 border-b-2 border-transparent text-label-lg text-light-on-surface-variant hover:text-light-on-surface inline-flex items-center gap-1.5 whitespace-nowrap">
             <span class="material-symbols-outlined text-[17px]">verified_user</span>
-            <span>Seguro, origen y RGPD</span>
+            <span>Seguro, origen y avisos</span>
           </button>
         </div>
 
@@ -265,15 +266,71 @@ ${renderHeader()}
               </div>
 
               <fieldset class="border-t border-light-outline-variant pt-gutter-md space-y-gutter-sm">
-                <legend class="text-label-sm uppercase tracking-wide text-light-outline mb-1">Protección de datos y comunicaciones</legend>
-                <label for="cm-rgpd" class="flex items-start gap-2.5 p-gutter-md rounded border border-light-outline-variant bg-light-surface-container-low/60 hover:bg-light-surface-container-low cursor-pointer">
-                  <input id="cm-rgpd" name="rgpdInformed" type="checkbox" class="mt-0.5 rounded border-light-outline-variant text-light-primary focus:ring-light-primary/30" />
-                  <span class="text-body-sm text-light-on-surface">Ha sido informado del tratamiento RGPD de sus datos</span>
-                </label>
-                <label for="cm-reminders" class="flex items-start gap-2.5 p-gutter-md rounded border border-light-outline-variant bg-light-surface-container-low/60 hover:bg-light-surface-container-low cursor-pointer">
+                <legend class="text-label-sm uppercase tracking-wide text-light-outline mb-1">Protección de datos y consentimientos (RGPD)</legend>
+                <div class="p-gutter-sm rounded border border-light-outline-variant bg-light-surface-container-low/60 flex flex-wrap items-center justify-between gap-2">
+                  <label for="cm-rgpd" class="flex items-start gap-2.5 cursor-pointer flex-1 min-w-[220px]">
+                    <input id="cm-rgpd" name="rgpdInformed" type="checkbox" class="mt-0.5 rounded border-light-outline-variant text-light-primary focus:ring-light-primary/30" />
+                    <span class="text-body-sm text-light-on-surface">Ha sido informado del tratamiento RGPD de sus datos</span>
+                  </label>
+                  <label class="inline-flex items-center gap-1.5 text-label-sm text-light-outline shrink-0">
+                    <span>Fecha:</span>
+                    <input id="cm-rgpd-date" name="rgpdDate" type="date" class="h-7 px-2 rounded border border-light-outline-variant bg-white font-mono text-label-sm text-light-on-surface" />
+                  </label>
+                </div>
+                <label for="cm-reminders" class="flex items-start gap-2.5 p-gutter-sm rounded border border-light-outline-variant bg-light-surface-container-low/60 hover:bg-light-surface-container-low cursor-pointer">
                   <input id="cm-reminders" name="acceptsReminders" type="checkbox" class="mt-0.5 rounded border-light-outline-variant text-light-primary focus:ring-light-primary/30" />
-                  <span class="text-body-sm text-light-on-surface">Acepta recibir recordatorios de cita</span>
+                  <span class="text-body-sm text-light-on-surface">Recordatorios asistenciales <span class="text-light-outline">(citas, vacunas, desparasitaciones, revisiones, peluquería)</span></span>
                 </label>
+                <label for="cm-accepts-docs" class="flex items-start gap-2.5 p-gutter-sm rounded border border-light-outline-variant bg-light-surface-container-low/60 hover:bg-light-surface-container-low cursor-pointer">
+                  <input id="cm-accepts-docs" name="acceptsDocs" type="checkbox" class="mt-0.5 rounded border-light-outline-variant text-light-primary focus:ring-light-primary/30" />
+                  <span class="text-body-sm text-light-on-surface">Envío electrónico de documentos <span class="text-light-outline">(facturas, presupuestos, informes y recetas)</span></span>
+                </label>
+                <label for="cm-accepts-marketing" class="flex items-start gap-2.5 p-gutter-sm rounded border border-light-outline-variant bg-light-surface-container-low/60 hover:bg-light-surface-container-low cursor-pointer">
+                  <input id="cm-accepts-marketing" name="acceptsMarketing" type="checkbox" class="mt-0.5 rounded border-light-outline-variant text-light-primary focus:ring-light-primary/30" />
+                  <span class="text-body-sm text-light-on-surface">Comunicaciones comerciales y campañas <span class="text-light-outline">(consentimiento expreso)</span></span>
+                </label>
+              </fieldset>
+
+              <fieldset class="border-t border-light-outline-variant pt-gutter-md space-y-gutter-sm">
+                <legend class="text-label-sm uppercase tracking-wide text-light-outline mb-1">Preferencias de canales de aviso</legend>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
+                  <div>
+                    <label for="cm-preferred-channel" class="block text-label-md mb-1">Canal preferido</label>
+                    <select id="cm-preferred-channel" name="preferredChannel" class="w-full h-9 px-gutter-md rounded bg-light-surface-container-low border border-light-outline-variant text-body-sm">
+                      <option value="default">Según configuración de la clínica</option>
+                      <option value="whatsapp">WhatsApp</option>
+                      <option value="telegram">Telegram</option>
+                      <option value="email">Correo electrónico</option>
+                      <option value="none">Solo llamada telefónica (sin avisos)</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label for="cm-whatsapp-phone" class="block text-label-md mb-1">WhatsApp alternativo (opcional)</label>
+                    <input id="cm-whatsapp-phone" name="whatsappPhone" type="tel" autocomplete="tel" placeholder="Si difiere del teléfono principal" class="w-full h-9 px-gutter-md rounded bg-light-surface-container-low border border-light-outline-variant font-mono text-body-sm" />
+                  </div>
+                </div>
+                <p id="cm-channel-hint" hidden class="text-label-sm text-status-waiting-fg flex items-start gap-1">
+                  <span class="material-symbols-outlined text-[15px] shrink-0 mt-0.5" aria-hidden="true">info</span>
+                  <span id="cm-channel-hint-text"></span>
+                </p>
+
+                <div class="p-gutter-sm rounded border border-light-outline-variant bg-light-surface-container-low/50 flex flex-wrap items-center justify-between gap-2">
+                  <div class="min-w-0">
+                    <p class="text-label-md text-light-on-surface inline-flex items-center gap-1.5">
+                      <span class="material-symbols-outlined text-[16px] text-sky-700">send</span>
+                      <span>Telegram</span>
+                      <span id="cm-tg-status-pill" class="px-1.5 py-0.5 rounded-sm text-[11px] bg-light-surface-container text-light-outline">No vinculado</span>
+                    </p>
+                    <p id="cm-tg-detail" class="text-label-sm text-light-outline mt-0.5">El cliente debe iniciar el bot una vez mediante QR o enlace único.</p>
+                  </div>
+                  <div class="flex items-center gap-1.5 shrink-0">
+                    <button type="button" id="cm-tg-link-btn" class="h-8 px-3 rounded border border-light-outline-variant bg-white text-label-md text-light-primary hover:bg-light-surface-container-low inline-flex items-center gap-1">
+                      <span class="material-symbols-outlined text-[16px]">qr_code_2</span>
+                      <span>Vincular Telegram</span>
+                    </button>
+                    <button type="button" id="cm-tg-unlink-btn" hidden class="h-8 px-2.5 rounded border border-light-outline-variant bg-white text-label-md text-status-cancelled-fg hover:bg-status-cancelled-bg">Desvincular</button>
+                  </div>
+                </div>
               </fieldset>
             </div>
           </div>
@@ -293,7 +350,10 @@ ${renderPetModalHtml()}
 ${renderCheckoutModalHtml()}
 ${renderPreviewModalHtml()}
 
+    <dialog id="client-telegram-dialog" closedby="any" aria-labelledby="tg-link-title" class="p-0 rounded-md border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface w-[min(460px,95vw)] backdrop:bg-light-on-surface/35"></dialog>
+
     <script>
+${qrLib}
 ${renderCoreRuntimeJs()}
       initShell();
       initPreviewModal();
@@ -446,14 +506,19 @@ ${renderCoreRuntimeJs()}
             \${(c.insurer || c.policyNumber) ? '<p><span class="text-light-outline">Seguro:</span> ' + escHtml(c.insurer || 'Aseguradora sin indicar') + (c.policyNumber ? ' · <span class="font-mono">' + escHtml(c.policyNumber) + '</span>' : '') + '</p>' : ''}
             \${c.referralSource ? '<p><span class="text-light-outline">Origen:</span> ' + escHtml(c.referralSource) + '</p>' : ''}
             <div class="flex flex-wrap items-center gap-1.5 pt-1.5">
-              <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-sm text-[11px] font-medium \${c.rgpdInformed ? 'bg-status-confirmed-bg text-status-confirmed-fg' : 'bg-light-surface-container text-light-outline'}">
+              <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-sm text-[11px] font-medium \${c.rgpdInformed ? 'bg-status-confirmed-bg text-status-confirmed-fg' : 'bg-light-surface-container text-light-outline'}" title="\${c.rgpdDate ? 'Registrado el ' + escHtml(fmtNotifDateEs(c.rgpdDate)) : ''}">
                 <span class="material-symbols-outlined text-[13px]">\${c.rgpdInformed ? 'verified_user' : 'gpp_maybe'}</span>
                 <span>\${c.rgpdInformed ? 'RGPD informado' : 'RGPD pendiente'}</span>
               </span>
-              <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-sm text-[11px] font-medium \${c.acceptsReminders ? 'bg-status-confirmed-bg text-status-confirmed-fg' : 'bg-light-surface-container text-light-outline'}">
-                <span class="material-symbols-outlined text-[13px]">\${c.acceptsReminders ? 'notifications_active' : 'notifications_off'}</span>
-                <span>\${c.acceptsReminders ? 'Recordatorios cita' : 'Sin recordatorios'}</span>
-              </span>
+              \${(() => {
+                const comm = getClientCommunicationSummary(c, 'care');
+                const cls = comm.canSend ? 'bg-status-confirmed-bg text-status-confirmed-fg' : 'bg-light-surface-container text-light-outline';
+                const ico = comm.effectiveChannel === 'telegram' ? 'send' : (comm.effectiveChannel === 'email' ? 'mail' : (comm.effectiveChannel === 'whatsapp' ? 'chat' : 'notifications_off'));
+                const label = comm.canSend ? ('Avisos: ' + comm.channelLabel + (comm.effectiveChannel === 'telegram' && c.telegramHandle ? ' (' + c.telegramHandle + ')' : '')) : (c.acceptsReminders ? 'Sin canal listo' : 'Sin avisos');
+                return '<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-sm text-[11px] font-medium ' + cls + '"><span class="material-symbols-outlined text-[13px]">' + ico + '</span><span>' + escHtml(label) + '</span></span>';
+              })()}
+              \${c.acceptsDocs ? '<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-sm text-[11px] font-medium bg-status-consulting-bg text-status-consulting-fg"><span class="material-symbols-outlined text-[13px]">description</span><span>Docs. PDF</span></span>' : ''}
+              \${c.acceptsMarketing ? '<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-sm text-[11px] font-medium bg-status-waiting-bg text-status-waiting-fg"><span class="material-symbols-outlined text-[13px]">campaign</span><span>Comercial</span></span>' : ''}
               \${c.applyIrpf ? '<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-sm text-[11px] font-medium bg-light-secondary-container text-light-on-secondary-container"><span class="material-symbols-outlined text-[13px]">percent</span><span>IRPF aplicable</span></span>' : ''}
               \${c.monthlyRecapBilling ? '<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-sm text-[11px] font-medium bg-light-secondary-container text-light-on-secondary-container"><span class="material-symbols-outlined text-[13px]">calendar_month</span><span>Facturación mensual</span></span>' : ''}
             </div>
@@ -512,6 +577,21 @@ ${renderCoreRuntimeJs()}
               </a>\`).join('') : '<p class="text-body-sm text-light-outline">Sin citas registradas.</p>'}
             </div>
           </div>
+
+          <!-- Últimos avisos enviados -->
+          \${(() => {
+            const logs = getNotificationLog().filter(l => l.clientId === c.id).slice(0, 3);
+            return \`<div class="space-y-gutter-sm border-t border-light-outline-variant pt-gutter-md">
+              <div class="flex items-center justify-between gap-2">
+                <h3 class="text-title-md text-light-on-surface">Últimos avisos</h3>
+                <a href="../configuracion-avisos/ConfiguracionAvisos.html?tab=registro&clientId=\${encodeURIComponent(c.id)}" class="text-label-sm text-light-primary hover:underline">Ver historial →</a>
+              </div>
+              \${logs.length ? '<div class="space-y-1.5">' + logs.map(l => {
+                const stCls = (l.status === 'Confirmado' || l.status === 'Entregado' || l.status === 'Leído') ? 'bg-status-confirmed-bg text-status-confirmed-fg' : (l.status === 'Fallido' ? 'bg-status-cancelled-bg text-status-cancelled-fg' : (l.status === 'Omitido' ? 'bg-status-waiting-bg text-status-waiting-fg' : 'bg-status-consulting-bg text-status-consulting-fg'));
+                return '<a href="../configuracion-avisos/ConfiguracionAvisos.html?tab=registro&logId=' + encodeURIComponent(l.id) + '" class="block p-2 rounded border border-light-outline-variant hover:border-light-primary text-label-md"><div class="flex items-center justify-between gap-2"><span class="font-mono text-label-sm text-light-outline">' + escHtml(fmtNotifDateEs(l.dateIso)) + ' · ' + escHtml(notifChannelLabel(l.channel)) + '</span><span class="px-1.5 py-0.5 rounded-sm text-[11px] font-medium ' + stCls + '">' + escHtml(l.status) + '</span></div><p class="text-body-sm text-light-on-surface truncate mt-0.5">' + escHtml(l.type) + (l.petName ? ' · ' + escHtml(l.petName) : '') + '</p></a>';
+              }).join('') + '</div>' : '<p class="text-body-sm text-light-outline">Sin avisos registrados todavía.</p>'}
+            </div>\`;
+          })()}
 
           \${c.notes ? \`<div class="border-t border-light-outline-variant pt-gutter-md"><h3 class="text-title-md text-light-on-surface mb-1">Notas de recepción</h3><p class="text-body-sm text-light-on-surface-variant">\${escHtml(c.notes)}</p></div>\` : ''}
         \`;
@@ -762,11 +842,140 @@ ${renderCoreRuntimeJs()}
         document.getElementById('cm-policy-number').value = client ? (client.policyNumber || '') : '';
         document.getElementById('cm-referral-source').value = client ? (client.referralSource || '') : '';
         document.getElementById('cm-rgpd').checked = client ? !!client.rgpdInformed : false;
+        document.getElementById('cm-rgpd-date').value = client ? (client.rgpdDate || (client.rgpdInformed ? getTodayIso() : '')) : '';
         document.getElementById('cm-reminders').checked = client ? (client.acceptsReminders !== undefined ? !!client.acceptsReminders : true) : true;
+        document.getElementById('cm-accepts-docs').checked = client ? (client.acceptsDocs !== undefined ? !!client.acceptsDocs : true) : true;
+        document.getElementById('cm-accepts-marketing').checked = client ? !!client.acceptsMarketing : false;
+        document.getElementById('cm-preferred-channel').value = client ? (client.preferredChannel || 'default') : 'default';
+        document.getElementById('cm-whatsapp-phone').value = client ? (client.whatsappPhone || '') : '';
+        draftTelegramState = {
+          linked: client ? !!client.telegramLinked : false,
+          handle: client ? (client.telegramHandle || '') : '',
+          linkedAt: client ? (client.telegramLinkedAt || '') : '',
+        };
+        syncClientCommsUi();
 
         setClientModalTab('general');
         document.getElementById('client-modal').hidden = false;
       }
+
+      let draftTelegramState = { linked: false, handle: '', linkedAt: '' };
+      const tgDialog = document.getElementById('client-telegram-dialog');
+      if (tgDialog && !('closedBy' in HTMLDialogElement.prototype)) {
+        tgDialog.addEventListener('click', (e) => {
+          if (e.target !== tgDialog) return;
+          const r = tgDialog.getBoundingClientRect();
+          if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) tgDialog.close();
+        });
+      }
+
+      function syncClientCommsUi() {
+        const pill = document.getElementById('cm-tg-status-pill');
+        const detail = document.getElementById('cm-tg-detail');
+        const unlinkBtn = document.getElementById('cm-tg-unlink-btn');
+        const linkBtn = document.getElementById('cm-tg-link-btn');
+        if (draftTelegramState.linked) {
+          pill.textContent = 'Vinculado · ' + (draftTelegramState.handle || 'Chat activo');
+          pill.className = 'px-1.5 py-0.5 rounded-sm text-[11px] font-medium bg-status-confirmed-bg text-status-confirmed-fg';
+          detail.textContent = 'Vinculado el ' + (draftTelegramState.linkedAt ? fmtNotifDateEs(draftTelegramState.linkedAt) : fmtNotifDateEs(getTodayIso())) + '. Listo para recibir avisos por Telegram.';
+          unlinkBtn.hidden = false;
+          linkBtn.querySelector('span:last-child').textContent = 'Generar nuevo QR';
+        } else {
+          pill.textContent = 'No vinculado';
+          pill.className = 'px-1.5 py-0.5 rounded-sm text-[11px] bg-light-surface-container text-light-outline';
+          detail.textContent = 'El cliente debe iniciar el bot una vez mediante QR en mostrador o enlace único.';
+          unlinkBtn.hidden = true;
+          linkBtn.querySelector('span:last-child').textContent = 'Vincular Telegram';
+        }
+
+        const pref = document.getElementById('cm-preferred-channel').value;
+        const phone = document.getElementById('cm-whatsapp-phone').value.trim() || document.getElementById('cm-phone').value.trim();
+        const email = document.getElementById('cm-email').value.trim();
+        const hintEl = document.getElementById('cm-channel-hint');
+        const hintTxt = document.getElementById('cm-channel-hint-text');
+        const msgs = [];
+        if (pref === 'whatsapp' && phone && !isSpanishMobilePhone(phone)) msgs.push('El teléfono ' + phone + ' no parece un móvil español; añade un WhatsApp alternativo si corresponde.');
+        if (pref === 'telegram' && !draftTelegramState.linked) msgs.push('Has elegido Telegram como preferido, pero aún falta vincular el chat del cliente con el código QR.');
+        if (pref === 'email' && !email) msgs.push('Has elegido Correo electrónico, pero la ficha todavía no tiene dirección de email.');
+        if (msgs.length) {
+          hintTxt.textContent = msgs.join(' ');
+          hintEl.hidden = false;
+        } else {
+          hintEl.hidden = true;
+        }
+      }
+
+      ['cm-preferred-channel', 'cm-whatsapp-phone', 'cm-phone', 'cm-email'].forEach(id => {
+        document.getElementById(id)?.addEventListener('input', syncClientCommsUi);
+        document.getElementById(id)?.addEventListener('change', syncClientCommsUi);
+      });
+      document.getElementById('cm-rgpd')?.addEventListener('change', (e) => {
+        const d = document.getElementById('cm-rgpd-date');
+        if (e.target.checked && !d.value) d.value = getTodayIso();
+      });
+      document.getElementById('cm-tg-unlink-btn')?.addEventListener('click', () => {
+        draftTelegramState = { linked: false, handle: '', linkedAt: '' };
+        syncClientCommsUi();
+      });
+      document.getElementById('cm-tg-link-btn')?.addEventListener('click', () => {
+        const cliName = document.getElementById('cm-name').value.trim() || 'este cliente';
+        const cliId = document.getElementById('cm-id').value || 'nuevo';
+        const link = generateTelegramLinkToken(cliId);
+        let qrSvg = '';
+        try {
+          const qr = qrcode(0, 'M');
+          qr.addData(link.deepLink);
+          qr.make();
+          qrSvg = qr.createSvgTag(4, 2);
+        } catch (e) {}
+        const slugHandle = '@' + cliName.toLowerCase().normalize('NFD').replace(/[\\u0300-\\u036f]/g, '').replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '').slice(0, 18);
+        tgDialog.innerHTML = \`
+          <div class="p-gutter-lg space-y-gutter-md">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <h2 id="tg-link-title" class="font-headline text-title-md text-light-on-surface">Vincular Telegram · \${escHtml(cliName)}</h2>
+                <p class="text-label-sm text-light-outline mt-0.5">Bot @\${escHtml(link.botUsername)} · Enlace válido \${link.expiresInMinutes} min</p>
+              </div>
+              <button type="button" id="tg-close-btn" aria-label="Cerrar" class="w-8 h-8 rounded border border-light-outline-variant inline-flex items-center justify-center hover:bg-light-surface-container-low"><span class="material-symbols-outlined text-[18px]">close</span></button>
+            </div>
+            <div class="flex flex-col items-center gap-2 p-gutter-md rounded border border-light-outline-variant bg-white">
+              <div class="w-44 h-44 flex items-center justify-center [&>svg]:w-full [&>svg]:h-full">\${qrSvg}</div>
+              <p class="text-label-sm text-light-outline text-center">Pide al cliente que escanee este código con la cámara y pulse <strong>Iniciar</strong> en Telegram.</p>
+            </div>
+            <div class="space-y-1">
+              <label for="tg-deep-link" class="block text-label-sm text-light-outline">Enlace único de vinculación</label>
+              <div class="flex gap-1.5">
+                <input id="tg-deep-link" type="text" readonly value="\${escHtml(link.deepLink)}" class="flex-1 min-w-0 h-9 px-2.5 rounded border border-light-outline-variant bg-light-surface-container-low font-mono text-label-md" />
+                <button type="button" id="tg-copy-link-btn" class="h-9 px-3 rounded border border-light-outline-variant bg-white text-label-md hover:bg-light-surface-container-low shrink-0">Copiar</button>
+              </div>
+            </div>
+            <div class="space-y-1 border-t border-light-outline-variant pt-gutter-sm">
+              <label for="tg-confirm-handle" class="block text-label-sm text-light-outline">Confirmar vinculación recibida (usuario Telegram)</label>
+              <div class="flex gap-2">
+                <input id="tg-confirm-handle" type="text" value="\${escHtml(draftTelegramState.handle || slugHandle)}" class="flex-1 min-w-0 h-9 px-2.5 rounded border border-light-outline-variant bg-white font-mono text-body-sm" />
+                <button type="button" id="tg-confirm-link-btn" class="h-9 px-3 rounded bg-light-primary text-light-on-primary text-label-md hover:bg-light-primary-container shrink-0">Marcar vinculado</button>
+              </div>
+            </div>
+          </div>
+        \`;
+        document.getElementById('tg-close-btn').onclick = () => tgDialog.close();
+        document.getElementById('tg-copy-link-btn').onclick = () => {
+          navigator.clipboard?.writeText(link.deepLink).catch(() => {});
+          showGlobalToast('Enlace de Telegram copiado.');
+        };
+        document.getElementById('tg-confirm-link-btn').onclick = () => {
+          const h = document.getElementById('tg-confirm-handle').value.trim();
+          draftTelegramState = {
+            linked: true,
+            handle: h ? (h.startsWith('@') ? h : '@' + h) : slugHandle,
+            linkedAt: getTodayIso(),
+          };
+          tgDialog.close();
+          syncClientCommsUi();
+          showGlobalToast('Telegram vinculado (' + draftTelegramState.handle + '). Recuerda guardar la ficha.');
+        };
+        tgDialog.showModal();
+      });
 
       document.getElementById('new-client-btn').addEventListener('click', () => openClientModal(null));
       const closeCliModal = () => { document.getElementById('client-modal').hidden = true; };
@@ -826,7 +1035,15 @@ ${renderCoreRuntimeJs()}
           policyNumber: document.getElementById('cm-policy-number').value.trim(),
           referralSource: document.getElementById('cm-referral-source').value,
           rgpdInformed: document.getElementById('cm-rgpd').checked,
+          rgpdDate: document.getElementById('cm-rgpd').checked ? (document.getElementById('cm-rgpd-date').value || getTodayIso()) : '',
           acceptsReminders: document.getElementById('cm-reminders').checked,
+          acceptsDocs: document.getElementById('cm-accepts-docs').checked,
+          acceptsMarketing: document.getElementById('cm-accepts-marketing').checked,
+          preferredChannel: document.getElementById('cm-preferred-channel').value || 'default',
+          whatsappPhone: document.getElementById('cm-whatsapp-phone').value.trim(),
+          telegramLinked: !!draftTelegramState.linked,
+          telegramHandle: draftTelegramState.linked ? draftTelegramState.handle : '',
+          telegramLinkedAt: draftTelegramState.linked ? (draftTelegramState.linkedAt || getTodayIso()) : '',
           applyIrpf: document.getElementById('cm-apply-irpf').checked,
           monthlyRecapBilling: document.getElementById('cm-monthly-billing').checked,
         };
