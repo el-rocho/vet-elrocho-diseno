@@ -36,6 +36,7 @@ const screens = [
   { file: "screens/stock/Stock.html", expectedActive: "Stock", expectedRail: "380px" },
   { file: "screens/gastos/Gastos.html", expectedActive: "Gastos", expectedRail: "380px" },
   { file: "screens/informes/Informes.html", expectedActive: "Informes", expectedRail: null },
+  { file: "screens/inicio-sesion/IniciarSesion.html", standalone: true },
 ];
 
 let errors = 0;
@@ -68,6 +69,7 @@ for (const s of screens) {
 
   if (!html.includes("VetElRocho")) fail(s.file, "Missing VetElRocho brand");
   if (!html.includes("Clínica veterinaria El Rocho")) fail(s.file, "Missing Clínica veterinaria El Rocho");
+  if (s.standalone) continue;
   if (!html.includes(">calendar_month<")) fail(s.file, "Missing calendar_month icon for Agenda");
   if (!html.includes('id="header-new-task-btn"')) fail(s.file, "Missing header Nueva tarea button");
   if (!html.includes('id="new-task-modal"')) fail(s.file, "Missing Nueva tarea modal");

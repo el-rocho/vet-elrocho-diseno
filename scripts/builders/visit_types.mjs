@@ -32,7 +32,9 @@ export function visitCatalog(state) {
   }
   const actor = state.clinic.activeUser.staffId;
   const access = state.userAccess?.[actor] ?? (actor==='vet1' ? {enabled:true,level:'Administrador'} : {});
-  const admin = actor==='principal' || (access.enabled===true && access.level==='Administrador' && state.staff.some(s=>s.id===actor && s.active!==false));
+  const admin = typeof isAdminSession === 'function'
+    ? isAdminSession()
+    : (actor==='principal' || (access.enabled===true && access.level==='Administrador' && state.staff.some(s=>s.id===actor && s.active!==false)));
   function options(select, saved, preferred) {
     const selected = preferred || saved?.typeId || standard().id;
     select.replaceChildren();

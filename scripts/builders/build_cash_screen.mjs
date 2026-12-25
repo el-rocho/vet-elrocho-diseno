@@ -695,6 +695,10 @@ ${renderCoreRuntimeJs()}
       document.getElementById('cancel-cmov-btn').addEventListener('click', closeCmov);
       document.getElementById('cash-movement-form').addEventListener('submit', (e) => {
         e.preventDefault();
+        if (!canAction('manageCash')) {
+          window.showGlobalToast?.('Tu perfil no tiene permiso para registrar movimientos manuales de caja.');
+          return;
+        }
         const kind = document.getElementById('cmov-kind').value;
         const amt = Math.abs(parseFloat(document.getElementById('cmov-amount').value) || 0);
         const label = document.getElementById('cmov-label').value.trim();
@@ -731,6 +735,10 @@ ${renderCoreRuntimeJs()}
       document.getElementById('cancel-ocm-btn').addEventListener('click', closeOcm);
       document.getElementById('open-cash-form').addEventListener('submit', (e) => {
         e.preventDefault();
+        if (!canAction('manageCash')) {
+          window.showGlobalToast?.('Tu perfil no tiene permiso para abrir o cerrar caja.');
+          return;
+        }
         const initFloat = Math.max(0, parseFloat(document.getElementById('ocm-float').value) || 0);
         const nowT = new Date().toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' });
         const byUser = getActiveUserStaff().name;

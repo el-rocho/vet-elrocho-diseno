@@ -814,9 +814,11 @@ ${exportIncomeBook.toString()}
           const payBadgeCls = payKind === 'none' ? 'bg-light-surface-container text-light-outline' : badgeClassFor(payKind === 'paid' ? 'Pagada' : payKind === 'partial' ? 'Parcial' : 'Pendiente');
           const actBtn = (key, title, sym, primary) =>
             '<button type="button" class="btn ' + (primary ? 'primary' : '') + '" data-act="' + key + '" title="' + esc(title) + '" aria-label="' + esc(title) + '">' + icon(sym) + '</button>';
+          const canPayPerm = canAction('collectPayments');
+          const canIssuePerm = canAction('issueInvoices');
           const btns = [
-            (pending > 0.005 && !r.shared && docKind !== 'cancelled') ? actBtn('pay', 'Cobrar · ' + (inv.isDraft ? 'Borrador' : inv.id), 'payments', false) : '',
-            canIssue ? actBtn('issue', 'Emitir factura · ' + (payer?.name || inv.id), 'receipt_long', true) : '',
+            (canPayPerm && pending > 0.005 && !r.shared && docKind !== 'cancelled') ? actBtn('pay', 'Cobrar · ' + (inv.isDraft ? 'Borrador' : inv.id), 'payments', false) : '',
+            (canIssuePerm && canIssue) ? actBtn('issue', 'Emitir factura · ' + (payer?.name || inv.id), 'receipt_long', true) : '',
             !inv.isDraft ? actBtn('view', 'Ver PDF ' + inv.id, 'visibility', false) + actBtn('download', 'Descargar PDF ' + inv.id, 'download', false) : '',
           ].join('');
 
@@ -1081,17 +1083,21 @@ ${exportIncomeBook.toString()}
             + (inv.isDraft && canIssue ? '<p class="text-label-sm text-light-outline pt-1">Al emitir se numerará en la serie <strong class="font-mono text-light-primary">' + esc(nextSeriesHint) + '</strong>.</p>' : '')
             + '</div>';
 
+          const canIssuePerm = canAction('issueInvoices');
+          const canRectifyPerm = canAction('rectifyInvoices');
+          const canPayPerm = canAction('collectPayments');
+          const canDelPerm = canAction('deleteRecords');
           $('doc-drawer-footer').innerHTML = ''
             + '<div class="flex flex-wrap gap-2">'
-            + (inv.isDraft ? '<button type="button" id="dr-emit-btn" class="btn primary flex-1" ' + (canIssue ? '' : 'disabled') + '>' + icon('receipt_long') + '<span>Numerar y emitir factura</span></button>' : '')
-            + (pending > 0.005 && !shared && docKind !== 'cancelled' ? '<button type="button" id="dr-pay-btn" class="btn primary flex-1">' + icon('payments') + '<span>Cobrar ahora (' + fmtEuro(pending) + ')</span></button>' : '')
+            + (inv.isDraft && canIssuePerm ? '<button type="button" id="dr-emit-btn" class="btn primary flex-1" ' + (canIssue ? '' : 'disabled') + '>' + icon('receipt_long') + '<span>Numerar y emitir factura</span></button>' : '')
+            + (canPayPerm && pending > 0.005 && !shared && docKind !== 'cancelled' ? '<button type="button" id="dr-pay-btn" class="btn primary flex-1">' + icon('payments') + '<span>Cobrar ahora (' + fmtEuro(pending) + ')</span></button>' : '')
             + '</div>'
             + '<div class="flex flex-wrap gap-2">'
             + '<button type="button" id="dr-pdf-view" class="btn flex-1">' + icon('visibility') + '<span>Ver PDF</span></button>'
             + '<button type="button" id="dr-pdf-dl" class="btn flex-1">' + icon('download') + '<span>Descargar PDF</span></button>'
-            + (!inv.isDraft && docKind !== 'cancelled' && inv.documentType !== 'Rectificativa' ? '<button type="button" id="dr-rectify-btn" class="btn">' + icon('assignment_return') + '<span>Emitir rectificativa</span></button>' : '')
-            + (!inv.isDraft && docKind !== 'cancelled' ? '<button type="button" id="dr-annul-btn" class="btn danger">' + icon('cancel') + '<span>Anular</span></button>' : '')
-            + (inv.isDraft ? '<button type="button" id="dr-delete-btn" class="btn danger" ' + (independent ? '' : 'disabled') + ' title="' + (independent ? 'Eliminar borrador' : 'Los borradores vinculados se eliminan desde su origen') + '">' + icon('delete') + '<span>Eliminar</span></button>' : '')
+            + (canRectifyPerm && !inv.isDraft && docKind !== 'cancelled' && inv.documentType !== 'Rectificativa' ? '<button type="button" id="dr-rectify-btn" class="btn">' + icon('assignment_return') + '<span>Emitir rectificativa</span></button>' : '')
+            + (canRectifyPerm && !inv.isDraft && docKind !== 'cancelled' ? '<button type="button" id="dr-annul-btn" class="btn danger">' + icon('cancel') + '<span>Anular</span></button>' : '')
+            + (canDelPerm && inv.isDraft ? '<button type="button" id="dr-delete-btn" class="btn danger" ' + (independent ? '' : 'disabled') + ' title="' + (independent ? 'Eliminar borrador' : 'Los borradores vinculados se eliminan desde su origen') + '">' + icon('delete') + '<span>Eliminar</span></button>' : '')
             + '</div>';
 
           $('doc-drawer-body').querySelectorAll('[data-open-ref]').forEach(btn => {
@@ -1479,7 +1485,21 @@ ${exportIncomeBook.toString()}
             : 'Serie única activa en Configuración → Clínica: puedes agrupar actividades en una misma recapitulativa.';
         }
 
-        $('open-recap-btn').onclick = openRecapModal;
+        if (!canAction('rectifyInvoices')) {
+          $('open-recap-btn').hidden = true;
+        }
+        if (!canAction('issueInvoices')) {
+          const bi = $('bill-batch-issue');
+          if (bi) bi.hidden = true;
+        }
+        if (!canAction('viewFiscalReports')) {
+          const ib = $('income-book-pdf-btn');
+          if (ib) ib.hidden = true;
+        }
+        $('open-recap-btn').onclick = () => {
+          if (!canAction('rectifyInvoices')) { window.showGlobalToast?.('Tu perfil no tiene permiso para facturación recapitulativa.'); return; }
+          openRecapModal();
+        };
         $('close-recap-btn').onclick = () => $('recap-dialog').close();
         $('cancel-recap-btn').onclick = () => $('recap-dialog').close();
         $('recap-client').onchange = renderRecapCandidates;

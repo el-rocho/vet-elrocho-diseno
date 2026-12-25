@@ -40,6 +40,7 @@ const activeMap = {
   "Stock.html": { active: "Stock", rail: "380px" },
   "Gastos.html": { active: "Gastos", rail: "380px" },
   "Informes.html": { active: "Informes", rail: null },
+  "IniciarSesion.html": { standalone: true },
 };
 
 const expectedSidebarHrefs = [
@@ -104,6 +105,8 @@ for (const s of manifest.screens) {
   if (/Huellas Felices/i.test(html)) warn(s.file, "CRITICA", "Contiene 'Huellas Felices' (debe ser 'Protectora Huellas del Sur').");
   if (/Javier Ruiz/i.test(html)) warn(s.file, "ALTA", "Contiene 'Javier Ruiz' (colisión cliente/veterinario eliminada).");
   if (/2xl:grid/.test(html)) warn(s.file, "MEDIA", "Usa breakpoint '2xl:grid' en lugar de 'xl:grid'.");
+
+  if (spec?.standalone) continue;
 
   // Shell checks
   const aside = (html.match(/<aside id="app-sidebar"[\s\S]*?<\/aside>/i) || [""])[0];

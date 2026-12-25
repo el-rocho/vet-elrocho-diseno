@@ -610,12 +610,13 @@ ${renderCoreRuntimeJs()}
           if (detailPetPage > totalPages) detailPetPage = totalPages;
           const slice = filtered.slice((detailPetPage - 1) * DETAIL_PET_PAGE_SIZE, detailPetPage * DETAIL_PET_PAGE_SIZE);
 
+          const canHistLink = canAction('clinicalWrite') || canModule('consultas');
           cardsEl.innerHTML = slice.length ? slice.map(p => \`<div class="p-gutter-sm rounded border border-light-outline-variant flex items-center justify-between gap-2">
             <div class="min-w-0">
               <p class="text-label-lg text-light-on-surface truncate">\${escHtml(p.name)} <span class="text-body-sm font-normal text-light-outline">· \${escHtml(p.species)}</span></p>
               <p class="text-label-sm font-mono text-light-outline truncate">\${escHtml(p.chip)} · \${escHtml(p.breed)}</p>
             </div>
-            <a href="../historial-clinico/HistorialClinico.html?petId=\${p.id}&from=clientes" class="h-7 px-2 rounded border border-light-outline-variant text-label-sm text-light-primary hover:bg-light-surface-container-low inline-flex items-center shrink-0">Historial clínico</a>
+            \${canHistLink ? \`<a href="../historial-clinico/HistorialClinico.html?petId=\${p.id}&from=clientes" class="h-7 px-2 rounded border border-light-outline-variant text-label-sm text-light-primary hover:bg-light-surface-container-low inline-flex items-center shrink-0">Historial clínico</a>\` : \`<a href="../mascotas/Mascotas.html?petId=\${p.id}" class="h-7 px-2 rounded border border-light-outline-variant text-label-sm text-light-primary hover:bg-light-surface-container-low inline-flex items-center shrink-0">Ver ficha</a>\`}
           </div>\`).join('') : '<p class="text-body-sm text-light-outline py-1">Sin mascotas coincidentes.</p>';
 
           if (filtered.length > DETAIL_PET_PAGE_SIZE) {
@@ -1299,10 +1300,10 @@ ${renderCoreRuntimeJs()}
             <span class="material-symbols-outlined text-[16px] shrink-0">arrow_forward</span>
           </a>\` : ''}
 
-          <a href="../historial-clinico/HistorialClinico.html?petId=\${p.id}&from=mascotas" class="w-full h-9 rounded bg-light-primary text-light-on-primary text-label-lg hover:bg-light-primary-container inline-flex items-center justify-center gap-1.5">
+          \${(canAction('clinicalWrite') || canModule('consultas')) ? \`<a href="../historial-clinico/HistorialClinico.html?petId=\${p.id}&from=mascotas" class="w-full h-9 rounded bg-light-primary text-light-on-primary text-label-lg hover:bg-light-primary-container inline-flex items-center justify-center gap-1.5">
             <span class="material-symbols-outlined text-[18px]">medical_information</span>
             <span>Abrir historial clínico</span>
-          </a>
+          </a>\` : ''}
 
           <div class="grid grid-cols-2 gap-gutter-sm text-body-sm border-t border-light-outline-variant pt-gutter-md">
             <div class="p-gutter-sm rounded bg-light-surface-container-low"><p class="text-label-sm text-light-outline">Edad / Nacimiento</p><p class="font-medium">\${escHtml(p.age)}</p><p class="text-label-sm text-light-outline">\${escHtml(p.dob)}</p></div>

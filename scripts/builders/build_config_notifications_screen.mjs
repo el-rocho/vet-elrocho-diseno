@@ -55,7 +55,7 @@ function notificationsView() {
     '{vacuna_nombre}', '{vacuna_fecha}', '{documento_numero}', '{importe_pendiente}'
   ];
 
-  const ALL_ROLES = ['Todos', 'Administrador', 'Veterinario', 'Auxiliar veterinario', 'Administrativo'];
+  const ALL_ROLES = ['Todos', 'Administrador', 'Veterinario', 'Auxiliar veterinario', 'Administrativo', 'Recepción', 'Peluquero'];
 
   function badgeToneCls(tone) {
     if (tone === 'emerald') return 'bg-status-confirmed-bg text-status-confirmed-fg';

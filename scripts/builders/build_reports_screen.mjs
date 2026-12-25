@@ -3186,12 +3186,21 @@ ${buildAnalyticsModule.toString()}
         $('reports-search-input').oninput = applyGlobalSearch;
         $('reports-search-clear').onclick = () => { $('reports-search-input').value = ''; applyGlobalSearch(); };
 
-        // Inicialización
+        // Inicialización con filtrado por permisos
         renderAllCatalogGrids();
         initAnalyticsDashboard();
         initTaxModelsCard();
+        const canFiscal = canAction('viewFiscalReports');
+        if (!canFiscal) {
+          ['rtab-aeat', 'rtab-gestion', 'rtab-directorios', 'rtab-analisis'].forEach(id => {
+            const el = $(id);
+            if (el) el.hidden = true;
+          });
+          const fiscalBookSec = $('books-fiscal-grid')?.closest('section');
+          if (fiscalBookSec) fiscalBookSec.hidden = true;
+        }
         const reqTab = new URLSearchParams(location.search).get('tab');
-        selectTab(reqTab || 'aeat');
+        selectTab(!canFiscal ? 'libros' : (reqTab || 'aeat'));
       })();
     </script>
   </body>

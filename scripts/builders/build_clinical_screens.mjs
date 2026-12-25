@@ -1644,15 +1644,23 @@ ${typeRuntime(true)}
         if (cId) qs.set('clientId', cId);
         if (linkedFollowupId) qs.set('followupId', linkedFollowupId);
         startBtn.href = '../consulta-visita/ConsultaVisita.html?' + qs.toString();
+        const canStartClinical = canModule('consultas') && canAction('clinicalWrite');
+        startBtn.hidden = !canStartClinical;
+        startBtn.classList.toggle('hidden', !canStartClinical);
 
         const batchBtn = document.getElementById('start-batch-btn');
         if (batchBtn) {
           const ownerPetsCount = cId ? state.pets.filter(p => p.clientId === cId).length : 0;
-          batchBtn.hidden = !(ownerPetsCount >= 2 || (owner && ['Refugio / Protectora', 'Protectora', 'Núcleo zoológico'].includes(owner.type)));
+          const allowBatch = canModule('lote') && canAction('clinicalWrite');
+          batchBtn.hidden = !allowBatch || !(ownerPetsCount >= 2 || (owner && ['Refugio / Protectora', 'Protectora', 'Núcleo zoológico'].includes(owner.type)));
           const bqs = new URLSearchParams({ from: 'cita' });
           if (currentApt) bqs.set('appointmentId', currentApt.id);
           if (cId) bqs.set('clientId', cId);
           batchBtn.href = '../operacion-lote/OperacionLote.html?' + bqs.toString();
+        }
+        const delCitaBtn = document.getElementById('delete-cita-btn');
+        if (delCitaBtn && !canAction('deleteRecords')) {
+          delCitaBtn.hidden = true;
         }
 
         const titlePrefix = currentApt ? 'Cita ' + currentApt.id : 'Nueva cita';
@@ -2805,8 +2813,19 @@ ${consultationPdf.toString()}
 
       function renderPrescriptions() {
         const list = document.getElementById('structured-rx-list');
+        const canRx = canAction('prescribe');
+        const openRxBtn = document.getElementById('open-prescribe-modal-btn');
+        if (openRxBtn) {
+          openRxBtn.hidden = !canRx;
+          openRxBtn.classList.toggle('hidden', !canRx);
+        }
+        const delVisitBtn = document.getElementById('delete-visit-btn');
+        if (delVisitBtn && !canAction('deleteRecords')) {
+          delVisitBtn.hidden = true;
+          delVisitBtn.classList.add('hidden');
+        }
         if (!visit.prescriptions.length) {
-          list.innerHTML = '<div class="p-gutter-lg text-body-sm text-light-outline">Sin prescripciones estructuradas añadidas.</div>';
+          list.innerHTML = '<div class="p-gutter-lg text-body-sm text-light-outline">' + (canRx ? 'Sin prescripciones estructuradas añadidas.' : 'Sin prescripciones. Tu perfil no tiene permiso para emitir recetas veterinarias.') + '</div>';
           return;
         }
         list.innerHTML = visit.prescriptions.map((rx, idx) => \`<div class="px-gutter-lg py-gutter-sm flex flex-wrap items-center justify-between gap-2">
@@ -2815,8 +2834,7 @@ ${consultationPdf.toString()}
             <p class="text-label-sm text-light-outline">\${escHtml(rx.route)}\${rx.notes ? ' · ' + escHtml(rx.notes) : ''}</p>
           </div>
           <div class="flex items-center gap-gutter-xs">
-            <button type="button" data-rx-issue="\${idx}" class="h-7 px-2.5 rounded border border-light-outline-variant text-label-sm \${rx.issued ? 'bg-status-confirmed-bg text-status-confirmed-fg border-transparent' : 'text-light-primary hover:bg-light-surface-container-low'}">\${rx.issued ? 'Receta emitida' : 'Emitir receta'}</button>
-            <button type="button" data-rx-del="\${idx}" title="Eliminar prescripción" class="w-7 h-7 rounded border border-light-outline-variant text-light-outline hover:text-status-cancelled-fg flex items-center justify-center"><span class="material-symbols-outlined text-[16px]">delete</span></button>
+            \${canRx ? \`<button type="button" data-rx-issue="\${idx}" class="h-7 px-2.5 rounded border border-light-outline-variant text-label-sm \${rx.issued ? 'bg-status-confirmed-bg text-status-confirmed-fg border-transparent' : 'text-light-primary hover:bg-light-surface-container-low'}">\${rx.issued ? 'Receta emitida' : 'Emitir receta'}</button><button type="button" data-rx-del="\${idx}" title="Eliminar prescripción" class="w-7 h-7 rounded border border-light-outline-variant text-light-outline hover:text-status-cancelled-fg flex items-center justify-center"><span class="material-symbols-outlined text-[16px]">delete</span></button>\` : \`<span class="px-2 py-0.5 rounded bg-light-surface-container text-label-sm text-light-outline">\${rx.issued ? 'Receta emitida' : 'Solo lectura'}</span>\`}
           </div>
         </div>\`).join('');
 

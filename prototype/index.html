@@ -39,7 +39,7 @@
           </div>
           <div>
             <h1 class="font-headline text-headline-lg text-light-on-surface">VetElRocho — Prototipo Navegable</h1>
-            <p class="text-body-sm text-light-outline">Clínica veterinaria El Rocho · Prototipo interactivo de diseño visual (29 pantallas)</p>
+            <p class="text-body-sm text-light-outline">Clínica veterinaria El Rocho · Prototipo interactivo de diseño visual (30 pantallas)</p>
           </div>
         </div>
         <div class="flex flex-wrap items-center gap-gutter-sm">
@@ -47,19 +47,23 @@
             <span class="material-symbols-outlined text-[18px]">restart_alt</span>
             <span>Reiniciar datos de prueba</span>
           </button>
-          <a href="./screens/agenda-principal/AgendaPrincipal.html" class="h-10 px-gutter-xl rounded bg-light-primary text-light-on-primary text-label-lg hover:bg-light-primary-container inline-flex items-center gap-1.5">
-            <span class="material-symbols-outlined text-[18px]">calendar_month</span>
-            <span>Abrir aplicación (Agenda)</span>
+          <a href="./screens/inicio-sesion/IniciarSesion.html" class="h-10 px-gutter-xl rounded bg-light-primary text-light-on-primary text-label-lg hover:bg-light-primary-container inline-flex items-center gap-1.5">
+            <span class="material-symbols-outlined text-[18px]">login</span>
+            <span>Iniciar sesión</span>
           </a>
         </div>
       </header>
 
       <section class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-xl space-y-gutter-md">
         <div class="flex items-center justify-between gap-2">
-          <h2 class="font-headline text-headline-md text-light-on-surface">Acceso directo a las 29 pantallas operativas</h2>
+          <h2 class="font-headline text-headline-md text-light-on-surface">Acceso directo a las 30 pantallas operativas</h2>
           <span id="reset-status" class="text-label-md text-status-confirmed-fg"></span>
         </div>
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-gutter-md">
+          <a href="./screens/inicio-sesion/IniciarSesion.html" class="p-gutter-lg rounded border border-light-primary bg-light-secondary-container/25 hover:bg-light-secondary-container/45 transition-colors block">
+            <p class="text-title-md text-light-on-surface flex items-center gap-1.5"><span class="material-symbols-outlined text-[18px] text-light-primary">login</span>0. Iniciar sesión y bloqueo de pantalla</p>
+            <p class="text-body-sm text-light-outline mt-1">Acceso por perfil (6 niveles), cuentas en puesto compartido, 2FA, renovación obligatoria y bloqueo rápido (Ctrl+Shift+L).</p>
+          </a>
           <a href="./screens/agenda-principal/AgendaPrincipal.html" class="p-gutter-lg rounded border border-light-outline-variant hover:border-light-primary transition-colors block">
             <p class="text-title-md text-light-on-surface flex items-center gap-1.5"><span class="material-symbols-outlined text-[18px] text-light-primary">calendar_month</span>1. Agenda (Citas, Tareas y Seguimientos)</p>
             <p class="text-body-sm text-light-outline mt-1">Citas e inasistencias, tareas y control de revisiones pendientes hasta el alta clínica.</p>
@@ -132,9 +136,9 @@
             <p class="text-title-md text-light-on-surface flex items-center gap-1.5"><span class="material-symbols-outlined text-[18px] text-light-primary">storefront</span>18. Configuración · Clínica</p>
             <p class="text-body-sm text-light-outline mt-1">5 pestañas: Datos fiscales y logotipo, Actividades económicas, Tipos de cita / visita, Facturación y Salas y zonas.</p>
           </a>
-          <a href="./screens/configuracion-usuarios/ConfiguracionUsuarios.html" class="p-gutter-lg rounded border border-light-outline-variant hover:border-light-primary transition-colors block">
-            <p class="text-title-md text-light-on-surface flex items-center gap-1.5"><span class="material-symbols-outlined text-[18px] text-light-primary">manage_accounts</span>19. Configuración · Usuarios</p>
-            <p class="text-body-sm text-light-outline mt-1">Administrador permanente, acceso de empleados y configuración de contraseña y doble factor.</p>
+          <a href="./screens/configuracion-usuarios/ConfiguracionUsuarios.html" class="p-gutter-lg rounded border border-light-primary bg-light-secondary-container/25 hover:bg-light-secondary-container/45 transition-colors block">
+            <p class="text-title-md text-light-on-surface flex items-center gap-1.5"><span class="material-symbols-outlined text-[18px] text-light-primary">manage_accounts</span>19. Configuración · Usuarios y permisos</p>
+            <p class="text-body-sm text-light-outline mt-1">6 niveles configurables (incl. Recepción y Peluquero), plantillas editables, excepciones por usuario, pantalla inicial, contraseña y 2FA.</p>
           </a>
           <a href="./screens/equipo-horario/EquipoHorario.html" class="p-gutter-lg rounded border border-light-outline-variant hover:border-light-primary transition-colors block">
             <p class="text-title-md text-light-on-surface flex items-center gap-1.5"><span class="material-symbols-outlined text-[18px] text-light-primary">schedule</span>20. Equipo · Horario</p>

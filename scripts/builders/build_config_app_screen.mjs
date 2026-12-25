@@ -86,7 +86,10 @@ function applicationView() {
   const demoReloaded = params.get('demoReloaded') === '1';
   const dbEmptied = params.get('dbEmptied') === '1';
   const validInitial = ['copies', 'updates', 'logs', 'help', 'cert', 'pres', 'setup', 'import', 'declaracion', 'aviso'];
-  let selected = showLogs ? 'logs' : (paramSection === 'demo' ? 'import' : (validInitial.includes(paramSection) ? paramSection : 'copies'));
+  const legalOnlyMode = typeof canModule === 'function' && !canModule('config_sistema');
+  let selected = legalOnlyMode
+    ? (paramSection === 'aviso' ? 'aviso' : 'declaracion')
+    : (showLogs ? 'logs' : (paramSection === 'demo' ? 'import' : (validInitial.includes(paramSection) ? paramSection : 'copies')));
 
   // Light-dismiss progresivo cuando el navegador aún no soporta dialog[closedby="any"].
   if (!('closedBy' in HTMLDialogElement.prototype)) {
@@ -509,6 +512,10 @@ function applicationView() {
   function entries() {
     const vf = getVerifactuSummary();
     const pr = getPresvetSummary();
+    const legalGroup = ['Información legal y cumplimiento', [
+      ['declaracion', 'verified', 'Declaración responsable (VERI*FACTU)', `Sistema Informático de Facturación · Versión ${escHtml(app.version)}`, 'AEAT', 'sky'],
+      ['aviso', 'gavel', 'Aviso de exención y limitación de responsabilidad', 'Licencia GNU GPL v3 y condiciones de uso profesional.', '', '']]];
+    if (legalOnlyMode) return [legalGroup];
     return [
       ['Mantenimiento', [
         ['copies', 'backup', 'Copias de seguridad', `Última copia verificada: ${last()}`, 'Al día', 'emerald'],
@@ -521,9 +528,7 @@ function applicationView() {
       ['Puesta en marcha', [
         ['setup', 'checklist', 'Asistente de instalación', 'Revisar la configuración inicial sin empezar de cero.', '', ''],
         ['import', 'drive_folder_upload', 'Importar datos', 'Importar desde Wakyma o CSV, vaciar datos o recargar datos demo.', '', '']]],
-      ['Información legal y cumplimiento', [
-        ['declaracion', 'verified', 'Declaración responsable (VERI*FACTU)', `Sistema Informático de Facturación · Versión ${escHtml(app.version)}`, 'AEAT', 'sky'],
-        ['aviso', 'gavel', 'Aviso de exención y limitación de responsabilidad', 'Licencia GNU GPL v3 y condiciones de uso profesional.', '', '']]]
+      legalGroup
     ];
   }
 

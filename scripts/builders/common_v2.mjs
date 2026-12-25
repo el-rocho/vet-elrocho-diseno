@@ -5,6 +5,7 @@ import { renderFollowupRuntimeJs } from "./followup_runtime.mjs";
 import { addInvoiceExamples } from './invoice_examples.mjs';
 import { economicDrafts } from './economic_drafts.mjs';
 import { renderNotificationsRuntimeJs } from "./notifications_runtime.mjs";
+import { renderAuthRuntimeJs } from "./auth_runtime.mjs";
 
 export const CANONICAL_SEED = {
   clinic: {
@@ -208,7 +209,7 @@ export const CANONICAL_SEED = {
       id: "rec1",
       name: "Carmen Ruiz",
       category: "Recepción / Administración",
-      role: "Recepción y Administración",
+      role: "Administración y Gestión",
       collegiateNumber: "",
       dni: "47201938G",
       phone: "618 450 921",
@@ -218,7 +219,23 @@ export const CANONICAL_SEED = {
       contractType: "Jornada completa",
       agendaEnabled: false,
       active: true,
-      notes: "Atención al cliente, citas, facturación, caja y coordinación con protectoras.",
+      notes: "Facturación, caja, gastos, proveedores, coordinación con protectoras y gestión administrativa.",
+    },
+    {
+      id: "rec2",
+      name: "Nuria Castro",
+      category: "Recepción / Administración",
+      role: "Recepción y Atención al Cliente",
+      collegiateNumber: "",
+      dni: "51492038K",
+      phone: "617 308 415",
+      email: "nuria.castro@vetelrocho.es",
+      room: "Recepción",
+      hireDate: "2024-09-02",
+      contractType: "Jornada completa",
+      agendaEnabled: false,
+      active: true,
+      notes: "Mostrador, atención al cliente, agenda de citas, ventas de tienda, peluquería y cobros diarios.",
     },
     {
       id: "aux1",
@@ -291,6 +308,15 @@ export const CANONICAL_SEED = {
       [],
     ],
     rec1: [
+      [{ start: "09:00", end: "14:00" }, { start: "16:00", end: "20:00" }],
+      [{ start: "09:00", end: "14:00" }, { start: "16:00", end: "20:00" }],
+      [{ start: "09:00", end: "14:00" }, { start: "16:00", end: "20:00" }],
+      [{ start: "09:00", end: "14:00" }, { start: "16:00", end: "20:00" }],
+      [{ start: "09:00", end: "14:00" }, { start: "16:00", end: "20:00" }],
+      [{ start: "10:00", end: "14:00" }],
+      [],
+    ],
+    rec2: [
       [{ start: "09:00", end: "14:00" }, { start: "16:00", end: "20:00" }],
       [{ start: "09:00", end: "14:00" }, { start: "16:00", end: "20:00" }],
       [{ start: "09:00", end: "14:00" }, { start: "16:00", end: "20:00" }],
@@ -3224,7 +3250,8 @@ ${indent}</span>`;
       : "nav-item w-full flex items-center gap-gutter-md px-gutter-md py-gutter-sm rounded text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-on-surface text-label-lg transition-colors duration-state-change";
     const aria = isActive ? ' aria-current="page"' : "";
     const actAttr = item.activityId ? ` data-nav-activity="${item.activityId}"` : "";
-    return `${indent}<a href="${item.href}"${aria}${actAttr} class="${cls}">
+    const keyAttr = item.key ? ` data-nav-key="${item.key}"` : "";
+    return `${indent}<a href="${item.href}"${aria}${actAttr}${keyAttr} class="${cls}">
 ${indent}  <span class="material-symbols-outlined text-[20px] shrink-0">${item.icon}</span>
 ${indent}  <span class="nav-label truncate">${item.label}</span>
 ${indent}</a>`;
@@ -3242,7 +3269,7 @@ ${indent}</a>`;
     const stateCls = muted
       ? "text-light-on-surface-variant opacity-55 hover:opacity-85 hover:bg-light-surface-container-low"
       : `${open ? "text-light-on-surface font-medium" : "text-light-on-surface-variant"} hover:bg-light-surface-container-low hover:text-light-on-surface`;
-    return `                <div>
+    return `                <div id="${idPrefix}-wrap">
                   <button type="button" id="${idPrefix}-btn" aria-expanded="${open ? "true" : "false"}" aria-controls="${idPrefix}-submenu" class="nav-item w-full flex items-center justify-between gap-gutter-sm px-gutter-md py-gutter-sm rounded ${stateCls} text-label-lg transition-colors duration-state-change">
                     <span class="flex items-center gap-gutter-md min-w-0">
                       <span class="material-symbols-outlined text-[20px] shrink-0">${icon}</span>
@@ -3304,8 +3331,8 @@ ${subHtml}
           </div>
           <nav aria-label="Navegación principal" class="flex-1 overflow-y-auto p-gutter-sm space-y-gutter-xs">
 ${navHtml}
-            <div class="my-gutter-sm border-t border-light-outline-variant"></div>
-            <div>
+            <div id="more-options-divider" class="my-gutter-sm border-t border-light-outline-variant"></div>
+            <div id="more-options-wrap">
               <button type="button" id="more-options-btn" aria-expanded="${isMoreOpen ? "true" : "false"}" aria-controls="more-options-submenu" class="nav-item w-full flex items-center justify-between gap-gutter-sm px-gutter-md py-gutter-sm rounded text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-on-surface text-label-lg transition-colors duration-state-change">
                 <span class="flex items-center gap-gutter-md min-w-0">
                   <span class="material-symbols-outlined text-[20px] shrink-0">apps</span>
@@ -3453,11 +3480,41 @@ export function renderHeader() {
               </div>
             </div>
             <div class="h-6 w-px bg-light-outline-variant"></div>
-            <div class="flex items-center gap-gutter-sm min-w-0">
-              <div id="header-user-initials" class="shrink-0 w-8 h-8 rounded-full bg-light-secondary-container text-light-on-secondary-container flex items-center justify-center text-label-md font-semibold">MG</div>
-              <div class="leading-tight min-w-0">
-                <p id="header-user-name" class="truncate text-label-lg text-light-on-surface">Dra. Marta Gómez</p>
-                <p id="header-clinic-name" class="truncate text-label-sm text-light-outline">Clínica veterinaria El Rocho</p>
+            <div class="relative min-w-0">
+              <button type="button" id="header-account-btn" aria-expanded="false" aria-controls="header-account-menu" aria-haspopup="menu" class="flex items-center gap-gutter-sm min-w-0 rounded px-1.5 py-1 hover:bg-light-surface-container-low transition-colors text-left">
+                <div id="header-user-initials" class="shrink-0 w-8 h-8 rounded-full bg-light-secondary-container text-light-on-secondary-container flex items-center justify-center text-label-md font-semibold">MG</div>
+                <div class="leading-tight min-w-0">
+                  <p id="header-user-name" class="truncate text-label-lg text-light-on-surface">Dra. Marta Gómez</p>
+                  <p id="header-clinic-name" class="truncate text-label-sm text-light-outline">Clínica veterinaria El Rocho</p>
+                </div>
+                <span class="material-symbols-outlined text-[18px] text-light-outline shrink-0">expand_more</span>
+              </button>
+              <div id="header-account-menu" hidden role="menu" aria-labelledby="header-account-btn" class="absolute right-0 mt-gutter-sm w-64 bg-light-surface-container-lowest border border-light-outline-variant rounded-md z-40 overflow-hidden shadow-lg">
+                <div class="px-gutter-lg py-gutter-md border-b border-light-outline-variant bg-light-surface-container-low/50 space-y-1">
+                  <div class="flex items-center justify-between gap-2">
+                    <p id="header-account-full-name" class="text-label-lg font-medium text-light-on-surface truncate">Dra. Marta Gómez</p>
+                    <span id="header-account-level" class="px-1.5 py-0.5 rounded-sm text-[11px] font-medium bg-light-primary/12 text-light-primary shrink-0">Administrador</span>
+                  </div>
+                  <p id="header-account-email" class="text-label-sm text-light-outline truncate">marta.gomez@vetelrocho.es</p>
+                </div>
+                <div class="p-1.5 space-y-0.5">
+                  <a href="../configuracion-usuarios/ConfiguracionUsuarios.html?self=1" role="menuitem" class="w-full flex items-center gap-2.5 px-2.5 py-2 rounded text-body-sm text-light-on-surface hover:bg-light-surface-container-low transition-colors">
+                    <span class="material-symbols-outlined text-[18px] text-light-primary">shield</span>
+                    <span>Mi seguridad</span>
+                  </a>
+                  <button type="button" id="header-lock-btn" role="menuitem" class="w-full flex items-center justify-between gap-2 px-2.5 py-2 rounded text-body-sm text-light-on-surface hover:bg-light-surface-container-low transition-colors">
+                    <span class="flex items-center gap-2.5">
+                      <span class="material-symbols-outlined text-[18px] text-light-on-surface-variant">lock</span>
+                      <span>Bloquear pantalla</span>
+                    </span>
+                    <kbd class="px-1.5 py-0.5 rounded bg-light-surface-container text-[10px] font-mono text-light-outline">Ctrl+Shift+L</kbd>
+                  </button>
+                  <div role="separator" class="my-1 border-t border-light-outline-variant"></div>
+                  <button type="button" id="header-logout-btn" role="menuitem" class="w-full flex items-center gap-2.5 px-2.5 py-2 rounded text-body-sm text-status-cancelled-fg hover:bg-status-cancelled-bg/50 transition-colors">
+                    <span class="material-symbols-outlined text-[18px]">logout</span>
+                    <span>Cerrar sesión</span>
+                  </button>
+                </div>
               </div>
             </div>
           </div>
@@ -4594,6 +4651,20 @@ export function renderCoreRuntimeJs() {
                 parsed._notificationsV1Migrated = true;
                 dirty = true;
               }
+              if (!parsed._staffRec2V1Migrated && !parsed._emptyDatabase) {
+                const staffList = Array.isArray(parsed.staff) ? parsed.staff : [];
+                if (!staffList.some(s => s && s.id === 'rec2')) {
+                  const seedRec2 = SEED_DATA.staff.find(s => s.id === 'rec2');
+                  if (seedRec2) staffList.push(clone(seedRec2));
+                  parsed.staff = staffList;
+                }
+                if (parsed.staffSchedules && !parsed.staffSchedules.rec2 && SEED_DATA.staffSchedules?.rec2) {
+                  parsed.staffSchedules.rec2 = clone(SEED_DATA.staffSchedules.rec2);
+                }
+                parsed._staffRec2V1Migrated = true;
+                dirty = true;
+              }
+              if (ensureAuthState(parsed)) dirty = true;
               if (!parsed._seedRebasedTo && !parsed._emptyDatabase) {
                 const hasLegacyRef = (parsed.appointments || []).some(a => a && a.id === 'C-2026-1142' && a.date === SEED_REF_ISO);
                 if (hasLegacyRef) {
@@ -4615,15 +4686,18 @@ export function renderCoreRuntimeJs() {
         ensureExpensesSeed(fresh);
         ensureTariffsSeed(fresh);
         ensureNotificationsSeed(fresh);
+        ensureAuthState(fresh);
         fresh._expensesSeedV1Migrated = true;
         fresh._tariffsV1Migrated = true;
         fresh._notificationsV1Migrated = true;
+        fresh._staffRec2V1Migrated = true;
         rebaseSeedDates(fresh);
         saveState(fresh);
         return fresh;
       }
 
 ${renderNotificationsRuntimeJs()}
+${renderAuthRuntimeJs()}
 
       const TARIFF_GENERAL_ID = 'tariff-general';
 
@@ -5328,12 +5402,19 @@ ${renderNotificationsRuntimeJs()}
       }
 
       function getActiveUserStaff() {
+        const sessId = (state.authSession && state.authSession.loggedIn && state.authSession.accountId)
+          ? state.authSession.accountId
+          : (state.clinic && state.clinic.activeUser ? state.clinic.activeUser.staffId : null);
+        if (sessId === AUTH_PRINCIPAL_ID) {
+          const nm = (state.principalAccount && state.principalAccount.name) || 'administrador';
+          return { id: AUTH_PRINCIPAL_ID, isPrincipal: true, name: nm, category: 'Administrador principal', role: 'Administrador principal', collegiateNumber: '', room: '', active: true };
+        }
         const all = Array.isArray(state.staff) ? state.staff : [];
-        const au = state.clinic && state.clinic.activeUser ? state.clinic.activeUser : null;
-        if (au && au.staffId) {
-          const byId = all.find(s => s.id === au.staffId);
+        if (sessId) {
+          const byId = all.find(s => s.id === sessId);
           if (byId) return byId;
         }
+        const au = state.clinic && state.clinic.activeUser ? state.clinic.activeUser : null;
         if (au && au.name) {
           const byName = all.find(s => s.name === au.name);
           if (byName) return byName;
@@ -5498,22 +5579,33 @@ ${renderNotificationsRuntimeJs()}
       }
 
       function syncHeaderActiveUser() {
-        const u = getActiveUserStaff();
-        const initials = getStaffInitials(u.name);
+        const acc = getActiveSessionAccount();
         if (state.clinic) {
           state.clinic.activeUser = {
-            staffId: u.id,
-            initials,
-            name: u.name,
-            role: [u.role, u.room].filter(Boolean).join(' · '),
+            staffId: acc.id,
+            initials: acc.initials,
+            name: acc.name,
+            role: acc.isPrincipal ? 'Administrador principal' : [acc.role, acc.room].filter(Boolean).join(' · '),
           };
         }
         const elInit = document.getElementById('header-user-initials');
         const elName = document.getElementById('header-user-name');
         const elClinic = document.getElementById('header-clinic-name');
-        if (elInit) elInit.textContent = initials;
-        if (elName) elName.textContent = u.name;
+        const elFull = document.getElementById('header-account-full-name');
+        const elLevel = document.getElementById('header-account-level');
+        const elEmail = document.getElementById('header-account-email');
+        if (elInit) elInit.textContent = acc.initials;
+        if (elName) elName.textContent = acc.name;
         if (elClinic && state.clinic && state.clinic.name) elClinic.textContent = state.clinic.name;
+        if (elFull) elFull.textContent = acc.name;
+        if (elLevel) {
+          elLevel.textContent = acc.level || 'Sin nivel';
+          const meta = AUTH_LEVEL_META[acc.level];
+          elLevel.className = 'px-1.5 py-0.5 rounded-sm text-[11px] font-medium shrink-0 ' + (meta ? meta.badgeCls : 'bg-slate-100 text-slate-700');
+        }
+        if (elEmail) elEmail.textContent = acc.isPrincipal ? 'Cuenta permanente del sistema' : (acc.email || acc.role || '—');
+        const brandLink = document.querySelector('#app-sidebar .brand-wrap a');
+        if (brandLink) brandLink.setAttribute('href', getHomeHrefForAccount(acc.id));
       }
       window.syncHeaderActiveUser = syncHeaderActiveUser;
 
@@ -5635,6 +5727,10 @@ ${renderNotificationsRuntimeJs()}
 
       function openLineDiscountModal({ item, minAllowedLineNet = 0, paidAmount = 0, onApply }) {
         if (!item) return;
+        if (!canAction('applyDiscounts')) {
+          if (window.showGlobalToast) window.showGlobalToast('Tu perfil no tiene permiso para aplicar descuentos manuales.');
+          return;
+        }
         let dlg = document.getElementById('line-discount-dialog');
         if (!dlg) {
           dlg = document.createElement('dialog');
@@ -5941,6 +6037,10 @@ ${renderNotificationsRuntimeJs()}
       function openGlobalDiscountModal({ title = 'Descuento global', subtitle = '', items = [], paidAmount = 0, onApply }) {
         const list = Array.isArray(items) ? items : [];
         if (!list.length) return;
+        if (!canAction('applyDiscounts')) {
+          if (window.showGlobalToast) window.showGlobalToast('Tu perfil no tiene permiso para aplicar descuentos manuales.');
+          return;
+        }
         let dlg = document.getElementById('global-discount-dialog');
         if (!dlg) {
           dlg = document.createElement('dialog');
@@ -6405,15 +6505,45 @@ ${renderNotificationsRuntimeJs()}
 
       function syncActivityNav() {
         const acts = Array.isArray(state.clinic?.economicActivities) ? state.clinic.economicActivities : [];
-        if (!acts.length) return;
         const enabledById = new Map(acts.map(a => [a.id, a.enabled !== false]));
-        document.querySelectorAll('#app-sidebar [data-nav-activity]').forEach(el => {
+        const authed = isSessionAuthenticated();
+        document.querySelectorAll('#app-sidebar [data-nav-key]').forEach(el => {
+          const key = el.getAttribute('data-nav-key');
           const actId = el.getAttribute('data-nav-activity');
-          if (!enabledById.has(actId)) return;
-          const visible = enabledById.get(actId);
+          const actOk = !actId || !enabledById.has(actId) || enabledById.get(actId);
+          const permKey = AUTH_NAV_PERMISSION_MAP[key];
+          const permOk = !authed || !permKey || canModule(permKey);
+          const visible = actOk && permOk;
           el.hidden = !visible;
           el.classList.toggle('hidden', !visible);
         });
+        ['almacen-options', 'equipo-options', 'config-options'].forEach(prefix => {
+          const wrap = document.getElementById(prefix + '-wrap');
+          const sub = document.getElementById(prefix + '-submenu');
+          if (!wrap || !sub) return;
+          const anyVisible = Array.from(sub.querySelectorAll('a[data-nav-key]')).some(a => !a.hidden);
+          wrap.hidden = !anyVisible;
+          wrap.classList.toggle('hidden', !anyVisible);
+          if (prefix === 'config-options') {
+            const sep = sub.querySelector('[role="separator"]');
+            if (sep) {
+              const topKeys = ['clinica', 'servicios', 'tarifas', 'razas'];
+              const botKeys = ['usuarios', 'avisos', 'aplicacion'];
+              const hasTop = topKeys.some(k => { const el = sub.querySelector('a[data-nav-key="' + k + '"]'); return el && !el.hidden; });
+              const hasBot = botKeys.some(k => { const el = sub.querySelector('a[data-nav-key="' + k + '"]'); return el && !el.hidden; });
+              sep.hidden = !(hasTop && hasBot);
+            }
+          }
+        });
+        const moreWrap = document.getElementById('more-options-wrap');
+        const moreSub = document.getElementById('more-options-submenu');
+        const moreDiv = document.getElementById('more-options-divider');
+        if (moreWrap && moreSub) {
+          const anyMore = Array.from(moreSub.querySelectorAll('a[data-nav-key]')).some(a => !a.hidden);
+          moreWrap.hidden = !anyMore;
+          moreWrap.classList.toggle('hidden', !anyMore);
+          if (moreDiv) moreDiv.hidden = !anyMore;
+        }
       }
 
       function syncClinicBrand() {
@@ -6448,6 +6578,8 @@ ${renderNotificationsRuntimeJs()}
       }
 
       function initShell() {
+        const screenAccess = checkCurrentScreenAccess();
+        if (screenAccess.redirected) return;
         syncClinicBrand();
         syncHeaderActiveUser();
         const sidebar = document.getElementById('app-sidebar');
@@ -6461,6 +6593,51 @@ ${renderNotificationsRuntimeJs()}
             if (toggleIcon) toggleIcon.textContent = collapsed ? 'left_panel_open' : 'left_panel_close';
             toggleBtn.setAttribute('aria-label', collapsed ? 'Expandir menú lateral' : 'Contraer menú lateral');
           });
+        }
+
+        // Menú de cuenta en cabecera + bloqueo de pantalla (Ctrl+Shift+L)
+        const accBtn = document.getElementById('header-account-btn');
+        const accMenu = document.getElementById('header-account-menu');
+        if (accBtn && accMenu) {
+          accBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            const open = accMenu.hidden;
+            accMenu.hidden = !open;
+            accBtn.setAttribute('aria-expanded', String(open));
+          });
+          document.addEventListener('click', (e) => {
+            if (!accMenu.hidden && !accMenu.contains(e.target) && !accBtn.contains(e.target)) {
+              accMenu.hidden = true;
+              accBtn.setAttribute('aria-expanded', 'false');
+            }
+          });
+        }
+        document.getElementById('header-lock-btn')?.addEventListener('click', lockScreenSession);
+        document.getElementById('header-logout-btn')?.addEventListener('click', logoutSession);
+        document.addEventListener('keydown', (e) => {
+          if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key.toLowerCase() === 'l') {
+            e.preventDefault();
+            lockScreenSession();
+          }
+          if (e.key === 'Escape' && accMenu && !accMenu.hidden) {
+            accMenu.hidden = true;
+            accBtn?.setAttribute('aria-expanded', 'false');
+          }
+        });
+
+        const newTaskHeaderBtn = document.getElementById('header-new-task-btn');
+        if (newTaskHeaderBtn && !canModule('agenda')) {
+          newTaskHeaderBtn.hidden = true;
+          newTaskHeaderBtn.classList.add('hidden');
+        }
+        if (!canModule('config_avisos')) {
+          document.querySelectorAll('#notifications-panel a[href*="ConfiguracionAvisos.html"]').forEach(a => {
+            a.hidden = true;
+            a.classList.add('hidden');
+          });
+        }
+        if (!screenAccess.ok) {
+          renderAccessDeniedView(screenAccess.reason);
         }
 
         function bindSidebarAccordion(prefix) {
@@ -6581,6 +6758,10 @@ ${renderNotificationsRuntimeJs()}
             }
             let html = '';
             if (petHits.length) {
+              const canHist = canModule('mascotas') && (canAction('clinicalWrite') || canModule('consultas'));
+              const canPetCard = canModule('mascotas');
+              const canApt = canModule('agenda');
+              const canVisit = canModule('consultas') && canAction('clinicalWrite');
               html += '<div class="px-gutter-md py-1.5 bg-light-surface-container-low text-label-sm uppercase tracking-wide text-light-outline">Mascotas / Pacientes</div><div class="divide-y divide-light-outline-variant">';
               html += petHits.map(p => {
                 const owner = getClientById(p.clientId);
@@ -6590,14 +6771,15 @@ ${renderNotificationsRuntimeJs()}
                     <p class="text-label-sm text-light-on-surface-variant truncate">\${escHtml(owner.name)} · \${escHtml(owner.phone)}</p>
                   </button>
                   <div class="flex items-center gap-1 shrink-0">
-                    <a href="../historial-clinico/HistorialClinico.html?petId=\${p.id}" class="px-2 py-1 rounded border border-light-outline-variant text-label-sm text-light-on-surface-variant hover:bg-light-surface-container-lowest">Historial</a>
-                    <a href="../cita/Cita.html?mode=new&petId=\${encodeURIComponent(p.id)}&clientId=\${encodeURIComponent(owner.id)}" class="px-2 py-1 rounded bg-light-primary text-light-on-primary text-label-sm hover:bg-light-primary-container whitespace-nowrap">+ Nueva cita</a>
-                    <a href="../consulta-visita/ConsultaVisita.html?mode=new&petId=\${encodeURIComponent(p.id)}&clientId=\${encodeURIComponent(owner.id)}" class="px-2 py-1 rounded bg-light-primary text-light-on-primary text-label-sm hover:bg-light-primary-container whitespace-nowrap">+ Nueva Consulta / Visita</a>
+                    \${canHist ? \`<a href="../historial-clinico/HistorialClinico.html?petId=\${p.id}" class="px-2 py-1 rounded border border-light-outline-variant text-label-sm text-light-on-surface-variant hover:bg-light-surface-container-lowest">Historial</a>\` : (canPetCard ? \`<a href="../mascotas/Mascotas.html?petId=\${p.id}" class="px-2 py-1 rounded border border-light-outline-variant text-label-sm text-light-on-surface-variant hover:bg-light-surface-container-lowest">Ficha</a>\` : '')}
+                    \${canApt ? \`<a href="../cita/Cita.html?mode=new&petId=\${encodeURIComponent(p.id)}&clientId=\${encodeURIComponent(owner.id)}" class="px-2 py-1 rounded bg-light-primary text-light-on-primary text-label-sm hover:bg-light-primary-container whitespace-nowrap">+ Nueva cita</a>\` : ''}
+                    \${canVisit ? \`<a href="../consulta-visita/ConsultaVisita.html?mode=new&petId=\${encodeURIComponent(p.id)}&clientId=\${encodeURIComponent(owner.id)}" class="px-2 py-1 rounded bg-light-primary text-light-on-primary text-label-sm hover:bg-light-primary-container whitespace-nowrap">+ Nueva Consulta / Visita</a>\` : ''}
                   </div>
                 </div>\`;
               }).join('') + '</div>';
             }
             if (cliHits.length) {
+              const canCli = canModule('clientes');
               html += '<div class="px-gutter-md py-1.5 bg-light-surface-container-low border-t border-light-outline-variant text-label-sm uppercase tracking-wide text-light-outline">Clientes</div><div class="divide-y divide-light-outline-variant">';
               html += cliHits.map(c => {
                 return \`<div class="px-gutter-md py-gutter-sm hover:bg-light-surface-container-low flex items-center justify-between gap-2">
@@ -6605,7 +6787,7 @@ ${renderNotificationsRuntimeJs()}
                     <p class="text-label-lg text-light-on-surface truncate">\${escHtml(c.name)}</p>
                     <p class="text-label-sm text-light-on-surface-variant truncate">\${escHtml(c.phone)} · \${escHtml(c.dni)}</p>
                   </button>
-                  <a href="../clientes/Clientes.html?clientId=\${c.id}" class="px-2 py-1 rounded border border-light-outline-variant text-label-sm text-light-on-surface-variant hover:bg-light-surface-container-lowest shrink-0">Ver cliente</a>
+                  \${canCli ? \`<a href="../clientes/Clientes.html?clientId=\${c.id}" class="px-2 py-1 rounded border border-light-outline-variant text-label-sm text-light-on-surface-variant hover:bg-light-surface-container-lowest shrink-0">Ver cliente</a>\` : ''}
                 </div>\`;
               }).join('') + '</div>';
             }
@@ -6910,6 +7092,10 @@ ${renderNotificationsRuntimeJs()}
       let checkoutCtx = null;
 
       function openCheckoutModal({ payerClientId, ownerClientId, petId, petName, currentDocId, currentDocLabel, currentAmount, currentDocs, detectTodayDrafts, referenceDate, onConfirmed }) {
+        if (!canAction('collectPayments')) {
+          if (window.showGlobalToast) window.showGlobalToast('Tu perfil no tiene permiso para registrar cobros.');
+          return;
+        }
         const modal = document.getElementById('checkout-modal');
         if (!modal) return;
         const payerInput = document.getElementById('co-payer-search-input');
