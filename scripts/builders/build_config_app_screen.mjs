@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import { renderHead, renderSidebar, renderHeader, renderCoreRuntimeJs } from './common_v2.mjs';
 import { getLegalDocsRuntime } from './legal_docs.mjs';
+import { getSetupWizardRuntime } from './setup_wizard.mjs';
 
 // Solo indicadores de configuración en el prototipo local. Nunca persistir secretos reales en localStorage.
 function applicationView() {
@@ -83,6 +84,8 @@ function applicationView() {
   const params = new URLSearchParams(location.search);
   const showLogs = params.get('tab') === 'logs';
   const paramSection = params.get('section');
+  const paramStep = params.get('step') || '';
+  const openWelcomeWizard = params.get('welcome') === '1';
   const demoReloaded = params.get('demoReloaded') === '1';
   const dbEmptied = params.get('dbEmptied') === '1';
   const validInitial = ['copies', 'updates', 'logs', 'help', 'cert', 'pres', 'setup', 'import', 'declaracion', 'aviso'];
@@ -509,9 +512,14 @@ function applicationView() {
     `;
   }
 
+  let setupWizard = null;
+
   function entries() {
     const vf = getVerifactuSummary();
     const pr = getPresvetSummary();
+    const setupMeta = setupWizard
+      ? setupWizard.getListEntryMeta()
+      : { subtitle: 'Revisar la configuración inicial sin empezar de cero.', badge: '', tone: 'slate' };
     const legalGroup = ['Información legal y cumplimiento', [
       ['declaracion', 'verified', 'Declaración responsable (VERI*FACTU)', `Sistema Informático de Facturación · Versión ${escHtml(app.version)}`, 'AEAT', 'sky'],
       ['aviso', 'gavel', 'Aviso de exención y limitación de responsabilidad', 'Licencia GNU GPL v3 y condiciones de uso profesional.', '', '']]];
@@ -526,7 +534,7 @@ function applicationView() {
         ['cert', 'verified_user', 'VERI*FACTU (AEAT)', vf.subtitle, vf.badge, vf.tone],
         ['pres', 'vaccines', 'PRESVET (MAPA)', pr.subtitle, pr.badge, pr.tone]]],
       ['Puesta en marcha', [
-        ['setup', 'checklist', 'Asistente de instalación', 'Revisar la configuración inicial sin empezar de cero.', '', ''],
+        ['setup', 'checklist', 'Asistente de instalación', setupMeta.subtitle, setupMeta.badge, setupMeta.tone],
         ['import', 'drive_folder_upload', 'Importar datos', 'Importar desde Wakyma o CSV, vaciar datos o recargar datos demo.', '', '']]],
       legalGroup
     ];
@@ -543,7 +551,7 @@ function applicationView() {
       help: `<p>Empieza por comprobar si la aplicación y el disco de copias responden. No se cambiarán los datos.</p>${btn('diagnose', 'Comprobar funcionamiento', true)}<hr><h3 class="font-semibold">¿Faltan datos?</h3><p>Consulta las copias disponibles. Ver la lista no restaura nada.</p>${btn('history', 'Ver copias para recuperar')}`,
       cert: renderVerifactuPanel(),
       pres: renderPresvetPanel(),
-      setup: `<p>Revisa los datos de la clínica, el acceso del equipo y las copias de seguridad. Puedes salir en cualquier momento sin borrar lo que ya tienes.</p>${btn('step1', 'Abrir asistente', true)}`,
+      setup: setupWizard ? setupWizard.renderPanelSummary() : `<p>Revisa los datos de la clínica, el acceso del equipo y las copias de seguridad. Puedes salir en cualquier momento sin borrar lo que ya tienes.</p>${btn('step1', 'Abrir asistente', true)}`,
       import: renderImportPanel(),
       declaracion: `<p>Declaración responsable del Sistema Informático de Facturación exigida por el artículo 13 del Real Decreto 1007/2023 y el artículo 15 de la Orden HAC/1177/2024.</p><dl class="rounded bg-light-surface-container-low p-4 space-y-2.5">${[['Sistema informático', 'VetElRocho (Código: VR)'], ['Versión declarada', escHtml(app.version)], ['Modalidad', 'Exclusivamente VERI*FACTU'], ['Multiempresa', 'No (un único obligado tributario)'], ['Licencia', 'GNU GPL v3']].map(([a, b]) => `<div><dt class="text-light-outline text-label-sm">${a}</dt><dd class="font-semibold text-body-sm">${b}</dd></div>`).join('')}</dl><div class="flex flex-wrap gap-2">${btn('openDeclaracion', 'Consultar declaración completa', true)}${btn('downloadDeclaracionPdf', 'Descargar PDF')}</div><hr><p class="text-light-on-surface-variant">Cubre únicamente la versión oficial <b>${escHtml(app.version)}</b> sin modificaciones en el módulo de facturación. También puedes consultar el <button type="button" data-action="goAviso" class="text-light-primary underline font-medium">aviso de exención y limitación de responsabilidad</button>.</p>`,
       aviso: `<p>Condiciones generales de uso profesional, licencia de software libre y alcance de responsabilidad de VetElRocho.</p><ul class="rounded bg-light-surface-container-low p-4 space-y-2 list-disc pl-8 text-light-on-surface-variant"><li>Distribuido como software libre bajo licencia <b>GNU GPL v3</b>, sin garantías expresas ni implícitas.</li><li>Herramienta de apoyo que no sustituye el criterio veterinario ni el asesoramiento fiscal, contable o jurídico.</li><li>El centro es responsable de sus copias de seguridad, actualizaciones y permisos de acceso.</li><li>No limita ni sustituye las obligaciones legales de la declaración responsable VERI*FACTU.</li></ul><div class="flex flex-wrap gap-2">${btn('openAviso', 'Leer aviso completo', true)}${btn('downloadAvisoPdf', 'Descargar PDF')}</div><hr><p class="text-light-on-surface-variant">Para consultar el cumplimiento fiscal del sistema, accede a la <button type="button" data-action="goDeclaracion" class="text-light-primary underline font-medium">declaración responsable (VERI*FACTU)</button>.</p>`
@@ -1187,13 +1195,11 @@ function applicationView() {
       render(true);
       if (typeof window.showGlobalToast === 'function') window.showGlobalToast('Conexión con PRESVET desconectada');
     },
-    step1: () => modal('1 de 3 · Clínica', '<p>Comprueba el nombre, la dirección y los datos fiscales del centro.</p><a class="text-light-primary underline" href="../configuracion-clinica/ConfiguracionClinica.html">Abrir datos de la clínica</a>', 'step2', 'Siguiente'),
-    step2: () => modal('2 de 3 · Equipo', '<p>Revisa quién puede entrar en la aplicación.</p><a class="text-light-primary underline" href="../configuracion-usuarios/ConfiguracionUsuarios.html">Revisar usuarios</a>', 'step3', 'Siguiente'),
-    step3: () => modal('3 de 3 · Copias y documentación legal', '<p>Copias cada día a las ' + escHtml(app.hour) + ' en el disco externo. Puedes cambiar el horario en Copias de seguridad.</p><p class="text-light-on-surface-variant">Recuerda revisar la Declaración responsable (VERI*FACTU) y el Aviso de responsabilidad en el apartado <b>Información legal y cumplimiento</b>.</p>', 'close', 'Finalizar'),
+    step1: () => setupWizard?.openWizard('clinic'),
     wakyma: () => modal('Copia de seguridad de Wakyma', `<div class="flex items-center gap-3 rounded border border-light-outline-variant p-3">${icon('folder')}<div><strong>Wakyma · Copia de ejemplo</strong><p>59 archivos JSON</p></div></div><p>Revisa el contenido antes de importar. Este paso no modifica ni elimina las fichas de la clínica.</p>`, 'reviewWakyma', 'Revisar carpeta'),
     reviewWakyma: () => modal('Revisar importación de Wakyma', '<p class="rounded bg-emerald-50 text-emerald-800 p-3">59 de 59 archivos JSON encontrados</p><p>Se añadirán 18 clientes y 24 mascotas vinculadas a sus propietarios.</p><p>Se omiten 2 posibles duplicados y 1 mascota sin propietario identificado.</p><p class="rounded bg-light-surface-container-low p-3 text-light-on-surface-variant"><strong>Importación acumulativa:</strong> no se eliminarán ni sobrescribirán los datos que ya existen en la aplicación.</p>', 'bring', 'Importar 42 fichas'),
     inspect: () => modal('Revisar importación', '<p>Clientes y mascotas · CSV de ejemplo</p><p>Se añadirán 18 clientes y 24 mascotas.</p><p>Se omiten 2 posibles duplicados y 1 mascota sin propietario identificado. Corrige esas fichas en el archivo de origen.</p><p class="rounded bg-light-surface-container-low p-3 text-light-on-surface-variant"><strong>Importación acumulativa:</strong> no se eliminarán ni sobrescribirán los datos que ya existen en la aplicación.</p>', 'bring', 'Importar 42 fichas'),
-    bring: () => modal('Importación terminada', '42 fichas incorporadas. Quedan 3 para revisar. No se han eliminado ni sustituido fichas existentes.'),
+    bring() { setupWizard?.markImported(); modal('Importación terminada', '42 fichas incorporadas. Quedan 3 para revisar. No se han eliminado ni sustituido fichas existentes.'); },
     confirmReloadDemo: () => modal('Recargar datos de demostración', '<p class="bg-red-50 text-red-800 border border-red-200 p-3 rounded"><strong>Se eliminarán todos los datos actuales</strong> de la aplicación (clientes, mascotas, citas, consultas, facturas, gastos, caja y configuración) y se cargará de nuevo el conjunto completo de datos de demostración.</p><p>Incluye 10 clientes (entre ellos la <strong>Protectora Huellas del Sur</strong> con <strong>105 mascotas</strong>), 116 mascotas, agenda, consultas, recetas, hospitalización, ventas, peluquería, facturación, caja, almacén y gastos.</p><p class="text-light-on-surface-variant">Si trabajas con datos reales de la clínica, haz una copia de seguridad antes de continuar.</p>', 'reloadDemoData', 'Sí, recargar datos demo', true),
     reloadDemoData() {
       try {
@@ -1363,7 +1369,47 @@ function applicationView() {
     goAviso() { selected = 'aviso'; render(true); openLegalModal('aviso'); }
   };
 
+  setupWizard = createSetupWizard({
+    $,
+    app,
+    escHtml,
+    date,
+    last,
+    box,
+    field,
+    btn,
+    badgeClass,
+    getVerifactuSummary,
+    getPresvetSummary,
+    getActiveVets,
+    saveState,
+    renderApp: render,
+    openVerifactuModal,
+    openPresvetModal,
+    openLegalModal,
+    downloadLegalPdf,
+    openWakymaModal: () => actions.wakyma(),
+    openCsvModal: () => actions.inspect(),
+    openEmptyDbModal: () => actions.confirmEmptyDatabase(),
+    openReloadDemoModal: () => actions.confirmReloadDemo(),
+    showToast: (msg) => { if (typeof window.showGlobalToast === 'function') window.showGlobalToast(msg); },
+  });
+
+  dialog.addEventListener('close', () => {
+    setupWizard?.handleSubmodalClosed();
+  });
+
   for (const root of [$('app-main'), dialog]) root.addEventListener('click', e => {
+    const wizOpen = e.target.closest('[data-wiz-open]');
+    if (wizOpen) {
+      setupWizard?.openWizard(wizOpen.dataset.wizOpen || '');
+      return;
+    }
+    const wizJump = e.target.closest('[data-wiz-jump]');
+    if (wizJump) {
+      setupWizard?.openWizard(wizJump.dataset.wizJump || '');
+      return;
+    }
     const toggleBtn = e.target.closest('[data-toggle-secret]');
     if (toggleBtn) {
       const target = $(toggleBtn.dataset.toggleSecret);
@@ -1393,6 +1439,13 @@ function applicationView() {
     try { history.replaceState(null, '', location.pathname + '?section=import'); } catch {}
     modal('Base de datos vaciada', '<p>Se han eliminado todos los datos operativos y de almacén (<strong>0 clientes, 0 mascotas, 0 citas, 0 consultas, 0 facturas y 0 gastos</strong>).</p><p class="text-light-on-surface-variant">Se han conservado la configuración de la clínica, usuarios/equipo, salas, jaulas (libres), especies/razas y catálogo de servicios. Ya puedes realizar una importación sobre la base de datos vacía o recargar los datos de demostración cuando quieras.</p>', 'close', 'Entendido');
     if (typeof window.showGlobalToast === 'function') window.showGlobalToast('Base de datos vaciada correctamente');
+  } else if (paramSection === 'setup' && !legalOnlyMode) {
+    if (openWelcomeWizard) {
+      try { history.replaceState(null, '', location.pathname + '?section=setup'); } catch {}
+      setupWizard?.openWizard('clinic', { welcome: true });
+    } else if (paramStep) {
+      setupWizard?.openWizard(paramStep);
+    }
   } else if (paramSection === 'declaracion' || paramSection === 'aviso') {
     const targetBtn = document.querySelector(`[data-action="${paramSection}"]`);
     if (targetBtn) targetBtn.scrollIntoView({ block: 'center' });
@@ -1400,7 +1453,7 @@ function applicationView() {
   }
 }
 
-const html = `${renderHead('Configuración · Aplicación').replace('</head>', '<link rel="icon" href="data:,"><style>#app-dialog:modal{overscroll-behavior:contain;}#app-dialog::backdrop{overflow:hidden;overscroll-behavior:contain;}#app-dialog[open]{display:flex;flex-direction:column;max-height:90dvh;}#app-dialog :is(input,select,textarea):user-invalid{border-color:#b91c1c;background-color:#fef2f2;}</style></head>')}
+const html = `${renderHead('Configuración · Aplicación').replace('</head>', '<link rel="icon" href="data:,"><style>#app-dialog:modal,#setup-wizard-dialog:modal{overscroll-behavior:contain;}#app-dialog::backdrop,#setup-wizard-dialog::backdrop{overflow:hidden;overscroll-behavior:contain;}#app-dialog[open],#setup-wizard-dialog[open]{display:flex;flex-direction:column;max-height:92dvh;}#app-dialog :is(input,select,textarea):user-invalid,#setup-wizard-dialog :is(input,select,textarea):user-invalid{border-color:#b91c1c;background-color:#fef2f2;}.vet-progress{appearance:none;border:0 solid;overflow:clip;border-radius:9999px;background:#e2e8f0;}.vet-progress::-webkit-progress-bar{background:transparent;}.vet-progress::-webkit-progress-value{background:#004F88;border-radius:9999px;transition:inline-size .25s ease;}.vet-progress::-moz-progress-bar{background:#004F88;border-radius:9999px;transition:inline-size .25s ease;}</style></head>')}
 <body class="bg-light-surface text-light-on-surface font-body antialiased">
 <div class="min-h-screen flex">${renderSidebar('aplicacion')}<div class="flex-1 min-w-0 flex flex-col">${renderHeader()}
 <main id="app-main" class="flex-1 p-page-margin">
@@ -1410,8 +1463,44 @@ const html = `${renderHead('Configuración · Aplicación').replace('</head>', '
 <aside id="app-panel" tabindex="-1" class="lg:sticky lg:top-24 rounded-md border border-light-outline-variant bg-white p-gutter-lg space-y-4 text-body-sm focus:outline-none"></aside>
 </div></main></div></div>
 <dialog id="app-dialog" closedby="any" aria-labelledby="app-title" class="m-auto w-[440px] max-w-[96vw] rounded-md p-6 text-light-on-surface backdrop:bg-black/40 border border-light-outline-variant shadow-xl"><h1 id="app-title" class="font-headline text-title-md shrink-0"></h1><div id="app-body" class="my-5 space-y-4 text-body-sm overflow-y-auto flex-1 min-h-0"></div><div id="app-actions" class="flex flex-wrap justify-end gap-2 shrink-0 pt-2 border-t border-light-outline-variant/60"></div></dialog>
+<dialog id="setup-wizard-dialog" closedby="any" aria-labelledby="wiz-title" class="m-auto w-[920px] max-w-[96vw] rounded-md p-0 text-light-on-surface backdrop:bg-black/45 border border-light-outline-variant shadow-xl overflow-hidden">
+  <header class="px-6 py-4 border-b border-light-outline-variant bg-light-surface-container-low/60 flex flex-wrap items-center justify-between gap-3 shrink-0">
+    <div class="min-w-0">
+      <h1 id="wiz-title" class="font-headline text-title-lg text-light-on-surface flex items-center gap-2">
+        <span aria-hidden="true" class="material-symbols-outlined text-light-primary">rocket_launch</span>
+        <span>Asistente de instalación · Puesta en marcha</span>
+      </h1>
+      <p id="wiz-header-subtitle" class="text-label-md text-light-on-surface-variant mt-0.5"></p>
+    </div>
+    <div class="flex items-center gap-3 shrink-0">
+      <div class="w-40 space-y-1">
+        <div class="flex justify-between text-label-sm">
+          <span class="text-light-outline">Progreso</span>
+          <span id="wiz-progress-text" class="font-mono font-semibold text-light-primary"></span>
+        </div>
+        <progress id="wiz-progress-bar" aria-label="Progreso del asistente de instalación" class="vet-progress w-full h-2" max="8" value="0"></progress>
+      </div>
+      <button type="button" data-wiz-close="1" aria-label="Cerrar asistente" class="w-8 h-8 rounded border border-light-outline-variant text-light-on-surface-variant hover:bg-white flex items-center justify-center">
+        <span aria-hidden="true" class="material-symbols-outlined text-[18px]">close</span>
+      </button>
+    </div>
+  </header>
+  <div id="wiz-welcome-banner" hidden class="px-6 py-3 bg-emerald-50 border-b border-emerald-200 text-body-sm text-emerald-950 flex items-center gap-2.5 shrink-0">
+    <span aria-hidden="true" class="material-symbols-outlined text-emerald-700 shrink-0">waving_hand</span>
+    <span><strong>¡Bienvenido a VetElRocho!</strong> Tu cuenta de administrador principal ya está creada. Sigue esta guía a tu ritmo para dejar lista la clínica; puedes salir y volver cuando quieras.</span>
+  </div>
+  <div class="grid grid-cols-1 md:grid-cols-[230px_minmax(0,1fr)] flex-1 min-h-0">
+    <nav id="wiz-sidebar" aria-label="Pasos de puesta en marcha" class="border-b md:border-b-0 md:border-r border-light-outline-variant bg-light-surface-container-low/40 p-3 space-y-1 overflow-y-auto"></nav>
+    <div id="wiz-scroll-area" class="p-6 overflow-y-auto space-y-4">
+      <h2 id="wiz-step-heading" class="font-headline text-title-md text-light-on-surface flex flex-wrap items-center gap-2 pb-2 border-b border-light-outline-variant/70"></h2>
+      <div id="wiz-step-content" class="space-y-4 text-body-sm"></div>
+    </div>
+  </div>
+  <footer id="wiz-footer" class="px-6 py-3.5 border-t border-light-outline-variant bg-light-surface-container-low/50 flex flex-wrap items-center justify-between gap-2 shrink-0"></footer>
+</dialog>
 <script>${renderCoreRuntimeJs()}
 const legalDocs = (${getLegalDocsRuntime.toString()})();
+const createSetupWizard = (${getSetupWizardRuntime.toString()})();
 initShell();
 (${applicationView.toString()})();
 </script></body></html>`;

@@ -446,7 +446,7 @@ function loginView() {
     };
     saveState(state);
     pendingKeep = true;
-    postSetupTarget = '../configuracion-aplicacion/ConfiguracionAplicacion.html?section=setup';
+    postSetupTarget = '../configuracion-aplicacion/ConfiguracionAplicacion.html?section=setup&welcome=1';
     if (want2fa) {
       pendingAccountId = AUTH_PRINCIPAL_ID;
       $('setup2fa-who').textContent = adminName + ' · Administrador principal';
