@@ -126,30 +126,30 @@ ${renderHeader()}
 
             <!-- Pestañas superiores unificadas -->
             <div role="tablist" aria-label="Categorías de informes" class="rtab-list" id="reports-tablist">
-              <button type="button" role="tab" id="rtab-analisis" data-rtab="analisis" aria-selected="false" class="rtab-btn font-headline text-title-md">
-                <span class="material-symbols-outlined">monitoring</span>
-                <span>Análisis y Gráficos</span>
-                <span class="rtab-count">Fase 2</span>
+              <button type="button" role="tab" id="rtab-aeat" data-rtab="aeat" aria-selected="true" class="rtab-btn font-headline text-title-md">
+                <span class="material-symbols-outlined">account_balance</span>
+                <span>AEAT</span>
+                <span class="rtab-count">10</span>
               </button>
-              <button type="button" role="tab" id="rtab-libros" data-rtab="libros" aria-selected="true" class="rtab-btn font-headline text-title-md">
+              <button type="button" role="tab" id="rtab-libros" data-rtab="libros" aria-selected="false" class="rtab-btn font-headline text-title-md">
                 <span class="material-symbols-outlined">menu_book</span>
                 <span>Libros Oficiales</span>
                 <span class="rtab-count">7</span>
               </button>
-              <button type="button" role="tab" id="rtab-aeat" data-rtab="aeat" aria-selected="false" class="rtab-btn font-headline text-title-md">
-                <span class="material-symbols-outlined">account_balance</span>
-                <span>AEAT · Modelos Fiscales</span>
-                <span class="rtab-count">10</span>
-              </button>
               <button type="button" role="tab" id="rtab-gestion" data-rtab="gestion" aria-selected="false" class="rtab-btn font-headline text-title-md">
                 <span class="material-symbols-outlined">analytics</span>
-                <span>Gestión y Economía</span>
-                <span class="rtab-count">15</span>
+                <span>Gestión económica</span>
+                <span class="rtab-count">9</span>
               </button>
               <button type="button" role="tab" id="rtab-directorios" data-rtab="directorios" aria-selected="false" class="rtab-btn font-headline text-title-md">
-                <span class="material-symbols-outlined">sell</span>
-                <span>Directorios y Tarifas</span>
-                <span class="rtab-count">6</span>
+                <span class="material-symbols-outlined">contacts</span>
+                <span>Directorios</span>
+                <span class="rtab-count">4</span>
+              </button>
+              <button type="button" role="tab" id="rtab-analisis" data-rtab="analisis" aria-selected="false" class="rtab-btn font-headline text-title-md">
+                <span class="material-symbols-outlined">monitoring</span>
+                <span>Análisis y Gráficos</span>
+                <span class="rtab-count">Fase 2</span>
               </button>
             </div>
 
@@ -162,52 +162,8 @@ ${renderHeader()}
               <div id="reports-search-grid" class="report-grid"></div>
             </section>
 
-            <!-- ================= PESTAÑA 1: ANÁLISIS Y GRÁFICOS ================= -->
-            <div id="rpanel-analisis" role="tabpanel" aria-labelledby="rtab-analisis" hidden>
-              <div class="space-y-4">
-                <div id="analysis-kpi-strip" class="kpi-grid"></div>
-                <section class="box p-4 space-y-3">
-                  <div class="flex flex-wrap items-center justify-between gap-2">
-                    <div>
-                      <h2 class="font-headline text-title-md text-light-on-surface">Cuadro de mando interactivo y gráficos de empresa</h2>
-                      <p class="text-label-sm text-light-outline">Panel visual con filtros de periodo y exportación de resumen ejecutivo (PDF y CSV). Se activará en la siguiente fase de desarrollo.</p>
-                    </div>
-                    <span class="pill pill-amber">Planificado · Fase 2</span>
-                  </div>
-                  <div id="analysis-roadmap-grid" class="report-grid"></div>
-                </section>
-              </div>
-            </div>
-
-            <!-- ================= PESTAÑA 2: LIBROS OFICIALES ================= -->
-            <div id="rpanel-libros" role="tabpanel" aria-labelledby="rtab-libros">
-              <div class="space-y-5">
-                <section class="space-y-2.5">
-                  <div class="flex flex-wrap items-center justify-between gap-2">
-                    <div>
-                      <h2 class="font-headline text-title-md text-light-on-surface">Libros fiscales y contables obligatorios (AEAT)</h2>
-                      <p class="text-label-sm text-light-outline">Adaptados a la configuración de facturación y régimen fiscal definidos en Configuración → Clínica. También accesibles desde sus pantallas de origen.</p>
-                    </div>
-                    <span class="pill pill-blue">PDF · CSV</span>
-                  </div>
-                  <div id="books-fiscal-grid" class="report-grid"></div>
-                </section>
-
-                <section class="space-y-2.5">
-                  <div class="flex flex-wrap items-center justify-between gap-2">
-                    <div>
-                      <h2 class="font-headline text-title-md text-light-on-surface">Registros sanitarios veterinarios (Sanidad / Agricultura)</h2>
-                      <p class="text-label-sm text-light-outline">Trazabilidad de recetas, sustancias controladas y registro informatizado de transacciones (RD 666/2023 · conservación obligatoria 5 años).</p>
-                    </div>
-                    <span class="pill pill-teal">PDF · CSV</span>
-                  </div>
-                  <div id="books-sanitary-grid" class="report-grid"></div>
-                </section>
-              </div>
-            </div>
-
-            <!-- ================= PESTAÑA 3: AEAT · MODELOS FISCALES ================= -->
-            <div id="rpanel-aeat" role="tabpanel" aria-labelledby="rtab-aeat" hidden>
+            <!-- ================= PESTAÑA 1: AEAT ================= -->
+            <div id="rpanel-aeat" role="tabpanel" aria-labelledby="rtab-aeat">
               <div class="space-y-5">
                 <!-- Tarjeta resumen de bases y cuotas (trasladada desde Almacén -> Gastos) -->
                 <section id="taxModelsCard" class="box p-4 space-y-3" aria-label="Resumen de bases y cuotas para modelos fiscales">
@@ -257,7 +213,34 @@ ${renderHeader()}
               </div>
             </div>
 
-            <!-- ================= PESTAÑA 4: GESTIÓN Y ECONOMÍA ================= -->
+            <!-- ================= PESTAÑA 2: LIBROS OFICIALES ================= -->
+            <div id="rpanel-libros" role="tabpanel" aria-labelledby="rtab-libros" hidden>
+              <div class="space-y-5">
+                <section class="space-y-2.5">
+                  <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                      <h2 class="font-headline text-title-md text-light-on-surface">Libros fiscales y contables obligatorios (AEAT)</h2>
+                      <p class="text-label-sm text-light-outline">Adaptados a la configuración de facturación y régimen fiscal definidos en Configuración → Clínica. También accesibles desde sus pantallas de origen.</p>
+                    </div>
+                    <span class="pill pill-blue">PDF · CSV</span>
+                  </div>
+                  <div id="books-fiscal-grid" class="report-grid"></div>
+                </section>
+
+                <section class="space-y-2.5">
+                  <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                      <h2 class="font-headline text-title-md text-light-on-surface">Registros sanitarios veterinarios (Sanidad / Agricultura)</h2>
+                      <p class="text-label-sm text-light-outline">Trazabilidad de recetas, sustancias controladas y registro informatizado de transacciones (RD 666/2023 · conservación obligatoria 5 años).</p>
+                    </div>
+                    <span class="pill pill-teal">PDF · CSV</span>
+                  </div>
+                  <div id="books-sanitary-grid" class="report-grid"></div>
+                </section>
+              </div>
+            </div>
+
+            <!-- ================= PESTAÑA 3: GESTIÓN ECONÓMICA ================= -->
             <div id="rpanel-gestion" role="tabpanel" aria-labelledby="rtab-gestion" hidden>
               <div class="space-y-5">
                 <section class="space-y-2.5">
@@ -285,22 +268,6 @@ ${renderHeader()}
                 <section class="space-y-2.5">
                   <div class="flex flex-wrap items-center justify-between gap-2">
                     <div>
-                      <h2 class="font-headline text-title-md text-light-on-surface">Informes de análisis operativo y seguimiento</h2>
-                      <p class="text-label-sm text-light-outline">Herramientas de control de morosidad, caja, productividad clínica y reactivación de clientes previstas para la Fase 2.</p>
-                    </div>
-                    <span class="pill pill-amber">Planificado · Fase 2</span>
-                  </div>
-                  <div id="mgmt-ops-grid" class="report-grid"></div>
-                </section>
-              </div>
-            </div>
-
-            <!-- ================= PESTAÑA 5: DIRECTORIOS Y TARIFAS ================= -->
-            <div id="rpanel-directorios" role="tabpanel" aria-labelledby="rtab-directorios" hidden>
-              <div class="space-y-5">
-                <section class="space-y-2.5">
-                  <div class="flex flex-wrap items-center justify-between gap-2">
-                    <div>
                       <h2 class="font-headline text-title-md text-light-on-surface">Listas de precios dinámicas imprimibles</h2>
                       <p class="text-label-sm text-light-outline">Actualizadas automáticamente a partir del catálogo actual de servicios, peluquería, productos y medicamentos. Tarifa al público y convenios de protectoras independientes.</p>
                     </div>
@@ -308,7 +275,12 @@ ${renderHeader()}
                   </div>
                   <div id="dir-prices-grid" class="report-grid"></div>
                 </section>
+              </div>
+            </div>
 
+            <!-- ================= PESTAÑA 4: DIRECTORIOS ================= -->
+            <div id="rpanel-directorios" role="tabpanel" aria-labelledby="rtab-directorios" hidden>
+              <div class="space-y-5">
                 <section class="space-y-2.5">
                   <div class="flex flex-wrap items-center justify-between gap-2">
                     <div>
@@ -318,6 +290,35 @@ ${renderHeader()}
                     <span class="pill pill-teal">PDF · CSV</span>
                   </div>
                   <div id="dir-masters-grid" class="report-grid"></div>
+                </section>
+              </div>
+            </div>
+
+            <!-- ================= PESTAÑA 5: ANÁLISIS Y GRÁFICOS ================= -->
+            <div id="rpanel-analisis" role="tabpanel" aria-labelledby="rtab-analisis" hidden>
+              <div class="space-y-5">
+                <div id="analysis-kpi-strip" class="kpi-grid"></div>
+
+                <section class="box p-4 space-y-3">
+                  <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                      <h2 class="font-headline text-title-md text-light-on-surface">Cuadro de mando interactivo y gráficos de empresa</h2>
+                      <p class="text-label-sm text-light-outline">Panel visual con filtros de periodo y exportación de resumen ejecutivo (PDF y CSV). Se activará en la siguiente fase de desarrollo.</p>
+                    </div>
+                    <span class="pill pill-amber">Planificado · Fase 2</span>
+                  </div>
+                  <div id="analysis-roadmap-grid" class="report-grid"></div>
+                </section>
+
+                <section class="space-y-2.5">
+                  <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                      <h2 class="font-headline text-title-md text-light-on-surface">Informes de análisis operativo y seguimiento</h2>
+                      <p class="text-label-sm text-light-outline">Herramientas de control de morosidad, caja, productividad clínica y reactivación de clientes previstas para la Fase 2.</p>
+                    </div>
+                    <span class="pill pill-amber">Planificado · Fase 2</span>
+                  </div>
+                  <div id="mgmt-ops-grid" class="report-grid"></div>
                 </section>
               </div>
             </div>
@@ -957,10 +958,10 @@ ${exportPriceListDocument.toString()}
             tags: 'cuadro regularizaciones iva bienes inversion prorrata liva casilla 43',
           },
 
-          // --- GESTIÓN Y ECONOMÍA: LISTADOS OPERATIVOS (4) ---
+          // --- GESTIÓN ECONÓMICA: LISTADOS OPERATIVOS (3) ---
           {
             id: 'mgmt-invoices-list', tab: 'gestion', group: 'mgmt-lists-grid', status: 'active',
-            icon: 'receipt', tone: 'teal', category: 'Gestión · Facturación',
+            icon: 'receipt', tone: 'teal', category: 'Gestión económica · Facturación',
             title: 'Listado de facturas de ingresos',
             desc: 'Listado personalizado de facturas emitidas filtrable por fechas, actividad económica, tipo de documento y estado de cobro.',
             formats: ['PDF', 'CSV'],
@@ -968,7 +969,7 @@ ${exportPriceListDocument.toString()}
           },
           {
             id: 'mgmt-expenses-list', tab: 'gestion', group: 'mgmt-lists-grid', status: 'active',
-            icon: 'shopping_cart_checkout', tone: 'teal', category: 'Gestión · Gastos',
+            icon: 'shopping_cart_checkout', tone: 'teal', category: 'Gestión económica · Gastos',
             title: 'Listado de facturas de gastos',
             desc: 'Listado filtrable de facturas recibidas por fechas, actividad, proveedor, concepto fiscal y estado de pago.',
             formats: ['PDF', 'CSV'],
@@ -976,49 +977,41 @@ ${exportPriceListDocument.toString()}
           },
           {
             id: 'mgmt-stock-list', tab: 'gestion', group: 'mgmt-lists-grid', status: 'active',
-            icon: 'inventory_2', tone: 'teal', category: 'Gestión · Almacén',
+            icon: 'inventory_2', tone: 'teal', category: 'Gestión económica · Almacén',
             title: 'Listado del stock disponible',
             desc: 'Existencias actuales de medicamentos y productos filtrables por tipo, stock bajo mínimo, agotados, caducidad y proveedor.',
             formats: ['PDF', 'CSV'],
             tags: 'listado stock disponible existencias almacen medicamentos productos caducidad minimo',
           },
-          {
-            id: 'mgmt-med-transactions-dup', aliasOf: 'book-med-transactions', tab: 'gestion', group: 'mgmt-lists-grid', status: 'active',
-            icon: 'fact_check', tone: 'teal', category: 'Gestión · Almacén sanitario',
-            title: 'Registro de Transacciones de Medicamentos (RD 666/2023)',
-            desc: 'Acceso directo desde Gestión y Almacén al registro informatizado obligatorio de entradas, salidas y recetas veterinarias.',
-            formats: ['PDF', 'CSV'],
-            tags: 'registro transacciones medicamentos almacen entradas salidas rd 666',
-          },
 
-          // --- GESTIÓN Y ECONOMÍA: OPERATIVOS FASE 2 (7) ---
-          { id: 'ops-debt', tab: 'gestion', group: 'mgmt-ops-grid', status: 'upcoming', icon: 'account_balance_wallet', tone: 'slate', category: 'Gestión · Fase 2', title: 'Cartera de cobros y morosidad', desc: 'Clientes con saldo pendiente y antigüedad de deuda (0–30, 31–60 y >60 días).', formats: ['Fase 2'], tags: 'morosidad deudas cobros pendientes impagos' },
-          { id: 'ops-cash', tab: 'gestion', group: 'mgmt-ops-grid', status: 'upcoming', icon: 'point_of_sale', tone: 'slate', category: 'Gestión · Fase 2', title: 'Resumen de cierres y arqueos de caja', desc: 'Histórico de cierres de caja entre fechas, efectivo vs tarjeta/otros y descuadres.', formats: ['Fase 2'], tags: 'caja cierres arqueos efectivo tarjeta descuadre' },
-          { id: 'ops-productivity', tab: 'gestion', group: 'mgmt-ops-grid', status: 'upcoming', icon: 'groups', tone: 'slate', category: 'Gestión · Fase 2', title: 'Actividad clínica y productividad del equipo', desc: 'Consultas, cirugías, lotes, hospitalizaciones y facturación generada por profesional.', formats: ['Fase 2'], tags: 'productividad veterinarios equipo consultas cirugias facturacion' },
-          { id: 'ops-quotes', tab: 'gestion', group: 'mgmt-ops-grid', status: 'upcoming', icon: 'request_page', tone: 'slate', category: 'Gestión · Fase 2', title: 'Presupuestos y tasa de conversión', desc: 'Presupuestos emitidos, aceptados, pendientes o rechazados y porcentaje de conversión.', formats: ['Fase 2'], tags: 'presupuestos conversion aceptacion' },
-          { id: 'ops-discounts', tab: 'gestion', group: 'mgmt-ops-grid', status: 'upcoming', icon: 'percent', tone: 'slate', category: 'Gestión · Fase 2', title: 'Descuentos aplicados y tarifa protectora', desc: 'Control interno de descuentos por línea y globales (con motivo interno) y bonificaciones.', formats: ['Fase 2'], tags: 'descuentos promociones tarifa protectora' },
-          { id: 'ops-preventive', tab: 'gestion', group: 'mgmt-ops-grid', status: 'upcoming', icon: 'vaccines', tone: 'slate', category: 'Gestión · Fase 2', title: 'Control preventivo y reactivación de clientes', desc: 'Mascotas con vacunas vencidas/próximas y clientes inactivos sin visita reciente.', formats: ['Fase 2'], tags: 'vacunas preventivo reactivacion clientes inactivos recordatorios' },
-          { id: 'ops-margins', tab: 'gestion', group: 'mgmt-ops-grid', status: 'upcoming', icon: 'trending_up', tone: 'slate', category: 'Gestión · Fase 2', title: 'Compras por proveedor y márgenes de catálogo', desc: 'Ranking de compras a proveedores y margen PVP frente a coste en productos y fármacos.', formats: ['Fase 2'], tags: 'compras proveedores margenes rentabilidad catalogo' },
-
-          // --- DIRECTORIOS Y TARIFAS: LISTAS DE PRECIOS (2) ---
+          // --- GESTIÓN ECONÓMICA: LISTAS DE PRECIOS DINÁMICAS (2) ---
           {
-            id: 'price-public', tab: 'directorios', group: 'dir-prices-grid', status: 'active',
-            icon: 'sell', tone: 'blue', category: 'Tarifas · Público general',
+            id: 'price-public', tab: 'gestion', group: 'dir-prices-grid', status: 'active',
+            icon: 'sell', tone: 'blue', category: 'Gestión económica · Tarifas',
             title: 'Lista de precios al público (PVP)',
             desc: 'Tarifa dinámica actualizada en tiempo real (Servicios, Peluquería, Productos y Medicamentos) con PVP impuestos incluidos lista para imprimir.',
             formats: ['PDF', 'CSV'],
             tags: 'lista precios pvp tarifas imprimir catalogo servicios peluqueria productos medicamentos',
           },
           {
-            id: 'price-shelter', tab: 'directorios', group: 'dir-prices-grid', status: 'active',
-            icon: 'volunteer_activism', tone: 'teal', category: 'Tarifas · Convenios',
+            id: 'price-shelter', tab: 'gestion', group: 'dir-prices-grid', status: 'active',
+            icon: 'volunteer_activism', tone: 'teal', category: 'Gestión económica · Convenios',
             title: 'Tarifa para Protectoras y Convenios',
             desc: 'Lista independiente de precios pactados para protectoras y convenios con comparativa frente a PVP general y ahorro.',
             formats: ['PDF', 'CSV'],
             tags: 'tarifa protectora convenios precios especiales descuento protectoras',
           },
 
-          // --- DIRECTORIOS Y TARIFAS: MAESTROS (4) ---
+          // --- ANÁLISIS Y GRÁFICOS: ANÁLISIS OPERATIVO FASE 2 (7) ---
+          { id: 'ops-debt', tab: 'analisis', group: 'mgmt-ops-grid', status: 'upcoming', icon: 'account_balance_wallet', tone: 'slate', category: 'Análisis · Fase 2', title: 'Cartera de cobros y morosidad', desc: 'Clientes con saldo pendiente y antigüedad de deuda (0–30, 31–60 y >60 días).', formats: ['Fase 2'], tags: 'morosidad deudas cobros pendientes impagos' },
+          { id: 'ops-cash', tab: 'analisis', group: 'mgmt-ops-grid', status: 'upcoming', icon: 'point_of_sale', tone: 'slate', category: 'Análisis · Fase 2', title: 'Resumen de cierres y arqueos de caja', desc: 'Histórico de cierres de caja entre fechas, efectivo vs tarjeta/otros y descuadres.', formats: ['Fase 2'], tags: 'caja cierres arqueos efectivo tarjeta descuadre' },
+          { id: 'ops-productivity', tab: 'analisis', group: 'mgmt-ops-grid', status: 'upcoming', icon: 'groups', tone: 'slate', category: 'Análisis · Fase 2', title: 'Actividad clínica y productividad del equipo', desc: 'Consultas, cirugías, lotes, hospitalizaciones y facturación generada por profesional.', formats: ['Fase 2'], tags: 'productividad veterinarios equipo consultas cirugias facturacion' },
+          { id: 'ops-quotes', tab: 'analisis', group: 'mgmt-ops-grid', status: 'upcoming', icon: 'request_page', tone: 'slate', category: 'Análisis · Fase 2', title: 'Presupuestos y tasa de conversión', desc: 'Presupuestos emitidos, aceptados, pendientes o rechazados y porcentaje de conversión.', formats: ['Fase 2'], tags: 'presupuestos conversion aceptacion' },
+          { id: 'ops-discounts', tab: 'analisis', group: 'mgmt-ops-grid', status: 'upcoming', icon: 'percent', tone: 'slate', category: 'Análisis · Fase 2', title: 'Descuentos aplicados y tarifa protectora', desc: 'Control interno de descuentos por línea y globales (con motivo interno) y bonificaciones.', formats: ['Fase 2'], tags: 'descuentos promociones tarifa protectora' },
+          { id: 'ops-preventive', tab: 'analisis', group: 'mgmt-ops-grid', status: 'upcoming', icon: 'vaccines', tone: 'slate', category: 'Análisis · Fase 2', title: 'Control preventivo y reactivación de clientes', desc: 'Mascotas con vacunas vencidas/próximas y clientes inactivos sin visita reciente.', formats: ['Fase 2'], tags: 'vacunas preventivo reactivacion clientes inactivos recordatorios' },
+          { id: 'ops-margins', tab: 'analisis', group: 'mgmt-ops-grid', status: 'upcoming', icon: 'trending_up', tone: 'slate', category: 'Análisis · Fase 2', title: 'Compras por proveedor y márgenes de catálogo', desc: 'Ranking de compras a proveedores y margen PVP frente a coste en productos y fármacos.', formats: ['Fase 2'], tags: 'compras proveedores margenes rentabilidad catalogo' },
+
+          // --- DIRECTORIOS MAESTROS (4) ---
           {
             id: 'dir-clients', tab: 'directorios', group: 'dir-masters-grid', status: 'active',
             icon: 'group', tone: 'blue', category: 'Directorios',
@@ -2417,11 +2410,11 @@ ${exportPriceListDocument.toString()}
 
         // ================= NAVEGACIÓN DE PESTAÑAS + TECLADO + URL =================
         const tabButtons = [...document.querySelectorAll('.rtab-btn')];
-        let activeTab = 'libros';
+        let activeTab = 'aeat';
 
         function selectTab(tabKey, focusTab = false) {
           const exists = tabButtons.some(b => b.dataset.rtab === tabKey);
-          activeTab = exists ? tabKey : 'libros';
+          activeTab = exists ? tabKey : 'aeat';
           const isSearching = !!$('reports-search-input').value.trim();
           for (const btn of tabButtons) {
             const on = btn.dataset.rtab === activeTab;
@@ -2496,7 +2489,7 @@ ${exportPriceListDocument.toString()}
         renderAnalysisKpis();
         initTaxModelsCard();
         const reqTab = new URLSearchParams(location.search).get('tab');
-        selectTab(reqTab || 'libros');
+        selectTab(reqTab || 'aeat');
       })();
     </script>
   </body>

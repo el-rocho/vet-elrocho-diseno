@@ -42,8 +42,10 @@ try {
   }
   await p.setViewportSize({ width: 1440, height: 900 });
 
-  // 3. Pestaña Libros Oficiales (7 libros) -> probar Libro Controlados y Transacciones RD 666/2023 en PDF y CSV
-  assert.equal(await p.locator('#rpanel-libros [data-report-card]').count(), 7, '7 libros oficiales en Libros Oficiales');
+  // 3. Verificar orden y títulos definitivos de las 5 pestañas (AEAT activa por defecto)
+  const tabLabels = await p.evaluate(() => [...document.querySelectorAll('#reports-tablist [role="tab"]')].map(b => b.querySelector('span:nth-child(2)').textContent.trim()));
+  assert.deepEqual(tabLabels, ['AEAT', 'Libros Oficiales', 'Gestión económica', 'Directorios', 'Análisis y Gráficos'], 'Orden y títulos de pestañas');
+  assert.equal(await p.getAttribute('#rtab-aeat', 'aria-selected'), 'true', 'AEAT activa por defecto');
 
   async function testRunnerDownload(reportId, expectedPdfRx, expectedCsvRx, csvContentRx) {
     await p.locator(`[data-open-report="${reportId}"]`).first().click();
@@ -61,17 +63,7 @@ try {
     return { pdfText: pdfToText(pdfPath), csvTxt };
   }
 
-  await testRunnerDownload('book-income', /^Libro_Ingresos_Anual_\d{4}\.pdf$/, /^Libro_Ingresos_Anual_\d{4}\.csv$/, /Base imponible total;IVA repercutido total/);
-  await testRunnerDownload('book-expenses', /^Libro_Gastos_Anual_\d{4}\.pdf$/, /^Libro_Gastos_Anual_\d{4}\.csv$/, /Autoclave|FV-26-1055/);
-  await testRunnerDownload('book-assets', /^Libro_Bienes_Inversion_.*\.pdf$/, /^Libro_Bienes_Inversion_.*\.csv$/, /Ecógrafo/);
-  await testRunnerDownload('book-stock-valuation', /^Relacion_Valorada_Existencias_.*\.pdf$/, /^Relacion_Valorada_Existencias_.*\.csv$/, /Valoración total/);
-  await testRunnerDownload('book-rx', /^Libro_Recetas_.*\.pdf$/, /^Libro_Recetas_.*\.csv$/, /N\.º Receta/);
-  await testRunnerDownload('book-controlled-meds', /^Registro_Medicamentos_Controlados_.*\.pdf$/, /^Registro_Medicamentos_Controlados_.*\.csv$/, /Estupefaciente|Psicótropo|Otros controles/);
-  const txRes = await testRunnerDownload('book-med-transactions', /^Registro_Transacciones_Medicamentos_RD666_.*\.pdf$/, /^Registro_Transacciones_Medicamentos_RD666_.*\.csv$/, /Tipo de transacción/);
-  if (txRes.pdfText) assert.match(txRes.pdfText, /RD 666\/2023/);
-
-  // 4. Pestaña AEAT: tarjetas fiscales movidas de Gastos, 349 presente, sin 200/202, y Modelo 347 unificado (A+B)
-  await p.click('#rtab-aeat');
+  // 4. Pestaña 1 · AEAT: tarjetas fiscales movidas de Gastos, 349 presente, sin 200/202, y Modelo 347 unificado (A+B)
   await p.waitForSelector('#rpanel-aeat:not([hidden])');
   const aeatText = await p.innerText('#rpanel-aeat');
   assert.match(aeatText, /Modelo 303/);
@@ -99,10 +91,26 @@ try {
   await p.click('#m347-close');
   await p.waitForSelector('#m347-dialog', { state: 'hidden' });
 
-  // 5. Pestaña Gestión y Economía (resúmenes, cuadros, listados + duplicado RD 666/2023)
+  // 5. Pestaña 2 · Libros Oficiales (7 libros)
+  await p.click('#rtab-libros');
+  await p.waitForSelector('#rpanel-libros:not([hidden])');
+  assert.equal(await p.locator('#rpanel-libros [data-report-card]').count(), 7, '7 libros oficiales en Libros Oficiales');
+  await testRunnerDownload('book-income', /^Libro_Ingresos_Anual_\d{4}\.pdf$/, /^Libro_Ingresos_Anual_\d{4}\.csv$/, /Base imponible total;IVA repercutido total/);
+  await testRunnerDownload('book-expenses', /^Libro_Gastos_Anual_\d{4}\.pdf$/, /^Libro_Gastos_Anual_\d{4}\.csv$/, /Autoclave|FV-26-1055/);
+  await testRunnerDownload('book-assets', /^Libro_Bienes_Inversion_.*\.pdf$/, /^Libro_Bienes_Inversion_.*\.csv$/, /Ecógrafo/);
+  await testRunnerDownload('book-stock-valuation', /^Relacion_Valorada_Existencias_.*\.pdf$/, /^Relacion_Valorada_Existencias_.*\.csv$/, /Valoración total/);
+  await testRunnerDownload('book-rx', /^Libro_Recetas_.*\.pdf$/, /^Libro_Recetas_.*\.csv$/, /N\.º Receta/);
+  await testRunnerDownload('book-controlled-meds', /^Registro_Medicamentos_Controlados_.*\.pdf$/, /^Registro_Medicamentos_Controlados_.*\.csv$/, /Estupefaciente|Psicótropo|Otros controles/);
+  const txRes = await testRunnerDownload('book-med-transactions', /^Registro_Transacciones_Medicamentos_RD666_.*\.pdf$/, /^Registro_Transacciones_Medicamentos_RD666_.*\.csv$/, /Tipo de transacción/);
+  if (txRes.pdfText) assert.match(txRes.pdfText, /RD 666\/2023/);
+
+  // 6. Pestaña 3 · Gestión económica (9 tarjetas: resúmenes, cuadros, listados y listas de precios; sin RD 666 ni operativos Fase 2)
   await p.click('#rtab-gestion');
   await p.waitForSelector('#rpanel-gestion:not([hidden])');
-  assert.ok(await p.locator('[data-report-card="mgmt-med-transactions-dup"]').isVisible(), 'Registro RD 666/2023 accesible también en Gestión y Economía');
+  assert.equal(await p.locator('#rpanel-gestion [data-report-card]').count(), 9, '9 informes en Gestión económica');
+  assert.equal(await p.locator('#rpanel-gestion [data-report-card="mgmt-med-transactions-dup"]').count(), 0, 'Registro RD 666/2023 eliminado de Gestión económica');
+  assert.equal(await p.locator('#rpanel-gestion #mgmt-ops-grid').count(), 0, 'Operativos Fase 2 movidos fuera de Gestión económica');
+  assert.equal(await p.locator('#rpanel-gestion #dir-prices-grid [data-report-card]').count(), 2, 'Listas de precios movidas a Gestión económica');
   await testRunnerDownload('mgmt-income-summary', /^Resumen_Anual_Ingresos_2026\.pdf$/, /^Resumen_Anual_Ingresos_2026\.csv$/, /Base 21 %/);
   await testRunnerDownload('mgmt-expenses-summary', /^Resumen_Anual_Gastos_2026\.pdf$/, /^Resumen_Anual_Gastos_2026\.csv$/, /IVA deducible/);
   await testRunnerDownload('mgmt-amort-schedule', /^Cuadro_Amortizaciones_2026\.pdf$/, /^Cuadro_Amortizaciones_2026\.csv$/, /Ecógrafo/);
@@ -110,18 +118,19 @@ try {
   await testRunnerDownload('mgmt-invoices-list', /^Listado_Facturas_Ingresos_.*\.pdf$/, /^Listado_Facturas_Ingresos_.*\.csv$/, /Cliente pagador/);
   await testRunnerDownload('mgmt-expenses-list', /^Listado_Facturas_Gastos_.*\.pdf$/, /^Listado_Facturas_Gastos_.*\.csv$/, /Proveedor/);
   await testRunnerDownload('mgmt-stock-list', /^Listado_Stock_Disponible_.*\.pdf$/, /^Listado_Stock_Disponible_.*\.csv$/, /Stock mínimo/);
-
-  // 6. Pestaña Directorios y Tarifas (listas de precios independientes PVP vs Protectoras + 4 directorios)
-  await p.click('#rtab-directorios');
-  await p.waitForSelector('#rpanel-directorios:not([hidden])');
   await testRunnerDownload('price-public', /^Lista_Precios_PVP_.*\.pdf$/, /^Lista_Precios_PVP_.*\.csv$/, /PVP Público/);
   await testRunnerDownload('price-shelter', /^Tarifa_Protectoras_Convenios_.*\.pdf$/, /^Tarifa_Protectoras_Convenios_.*\.csv$/, /Tarifa Convenio/);
+
+  // 7. Pestaña 4 · Directorios (4 directorios maestros)
+  await p.click('#rtab-directorios');
+  await p.waitForSelector('#rpanel-directorios:not([hidden])');
+  assert.equal(await p.locator('#rpanel-directorios [data-report-card]').count(), 4, '4 directorios maestros en Directorios');
   await testRunnerDownload('dir-clients', /^Listado_Clientes_.*\.pdf$/, /^Listado_Clientes_.*\.csv$/, /Protectora Huellas del Sur/);
   await testRunnerDownload('dir-pets', /^Listado_Mascotas_.*\.pdf$/, /^Listado_Mascotas_.*\.csv$/, /Microchip/);
   await testRunnerDownload('dir-suppliers', /^Listado_Proveedores_.*\.pdf$/, /^Listado_Proveedores_.*\.csv$/, /CIF \/ VAT/);
   await testRunnerDownload('dir-users', /^Listado_Usuarios_Personal_.*\.pdf$/, /^Listado_Usuarios_Personal_.*\.csv$/, /administrador/);
 
-  // 7. Buscador universal entre pestañas
+  // 8. Buscador universal entre pestañas
   await p.fill('#reports-search-input', '347');
   await p.waitForSelector('#reports-search-view:not([hidden])');
   assert.match(await p.innerText('#reports-search-grid'), /Modelo 347/);
@@ -130,10 +139,11 @@ try {
   await p.click('#reports-search-clear');
   await p.waitForSelector('#reports-search-view', { state: 'hidden' });
 
-  // 8. Pestaña Análisis y Gráficos (KPIs reales + roadmap Fase 2)
+  // 9. Pestaña 5 · Análisis y Gráficos (KPIs reales + roadmap gráficos + 7 operativos Fase 2 movidos aquí)
   await p.click('#rtab-analisis');
   await p.waitForSelector('#rpanel-analisis:not([hidden])');
   assert.match(await p.innerText('#analysis-kpi-strip'), /Facturación sin IVA/);
+  assert.equal(await p.locator('#rpanel-analisis #mgmt-ops-grid [data-report-card]').count(), 7, '7 informes operativos Fase 2 en Análisis y Gráficos');
 
   // 9. Verificar accesos sanitarios añadidos en Almacén -> Medicamentos
   await go('medicamentos/Medicamentos.html');
