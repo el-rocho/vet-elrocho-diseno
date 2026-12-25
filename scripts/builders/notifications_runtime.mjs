@@ -425,6 +425,7 @@ export const NOTIFICATION_SETTINGS_SEED = {
       { id: "bell-stock-low", group: "Almacén y normativa", label: "Stock de medicamento o producto bajo mínimo", enabled: true, roles: ["Administrador", "Auxiliar veterinario", "Administrativo"] },
       { id: "bell-stock-expiry", group: "Almacén y normativa", label: "Lotes próximos a caducar", enabled: true, roles: ["Administrador", "Veterinario", "Auxiliar veterinario"], thresholdValue: 30, thresholdUnit: "días" },
       { id: "bell-presvet-due", group: "Almacén y normativa", label: "Recetas de antibióticos pendientes de PRESVET", enabled: true, roles: ["Administrador", "Veterinario"], thresholdValue: 5, thresholdUnit: "días antes del plazo" },
+      { id: "bell-cash-pending", group: "Almacén y normativa", label: "Caja abierta de jornada anterior o movimientos pendientes de incorporar", enabled: true, roles: ["Administrador", "Administrativo", "Recepción"] },
     ],
   },
 };

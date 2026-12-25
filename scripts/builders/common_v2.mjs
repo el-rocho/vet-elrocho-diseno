@@ -2744,26 +2744,30 @@ export const CANONICAL_SEED = {
   cashSession: {
     id: "CAJA-2026-1217",
     date: "17 dic 2026",
+    dateIso: "2026-12-17",
     openedAt: "09:00",
     openedBy: "Carmen Ruiz",
     openingFloat: 150.0,
     isOpen: true,
     nextDayFloat: 150.0,
     movements: [
-      { id: "mov-1", time: "09:00", type: "opening", method: "Efectivo", label: "Fondo de cambio inicial en cajón", clientName: "Clínica veterinaria El Rocho", docRef: "", amount: 150.0, by: "Carmen Ruiz" },
-      { id: "mov-2", time: "09:35", type: "payment", method: "Efectivo", label: "Cobro factura F-2026-1039 · Vacunación Thor", clientName: "Andrés Salgado", docRef: "F-2026-1039", amount: 66.5, by: "Carmen Ruiz" },
-      { id: "mov-3", time: "10:15", type: "payment", method: "Tarjeta", label: "Venta mostrador champú dermatológico · V-2026-088", clientName: "Cliente de paso", docRef: "F-2026-1041", amount: 21.8, by: "Carmen Ruiz" },
-      { id: "mov-4", time: "10:45", type: "payment", method: "Tarjeta", label: "Cobro consulta y perfil renal · Misu", clientName: "Elena Navarro", docRef: "F-2026-1040", amount: 140.0, by: "Carmen Ruiz" },
-      { id: "mov-5", time: "11:50", type: "payment", method: "Efectivo", label: "Cobro peluquería felina · Misu", clientName: "Elena Navarro", docRef: "FP-2026-017", amount: 42.0, by: "Carmen Ruiz" },
-      { id: "mov-6", time: "12:40", type: "payment", method: "Tarjeta", label: "Cobro deslanado · Thor", clientName: "Andrés Salgado", docRef: "FP-2026-018", amount: 38.0, by: "Carmen Ruiz" },
-      { id: "mov-7", time: "13:15", type: "cash_out", method: "Efectivo", label: "Pago mensajería urgente de muestras (laboratorio)", clientName: "Envialia Clínicas", docRef: "", amount: -18.0, by: "Carmen Ruiz" },
-      { id: "mov-8", time: "17:20", type: "payment", method: "Tarjeta", label: "Pago a cuenta analítica y reserva limpieza bucal · Otto", clientName: "Hugo Ramos", docRef: "F-2026-1037", amount: 50.0, by: "Carmen Ruiz" },
+      { id: "mov-1", dateIso: "2026-12-17", time: "09:00", type: "opening", method: "Efectivo", label: "Fondo de cambio inicial en cajón", clientName: "Clínica veterinaria El Rocho", docRef: "", amount: 150.0, by: "Carmen Ruiz" },
+      { id: "mov-2", dateIso: "2026-12-17", time: "09:35", type: "payment", method: "Efectivo", label: "Cobro factura F-2026-1039 · Vacunación Thor", clientName: "Andrés Salgado", docRef: "F-2026-1039", amount: 66.5, by: "Carmen Ruiz" },
+      { id: "mov-3", dateIso: "2026-12-17", time: "10:15", type: "payment", method: "Tarjeta", label: "Venta mostrador champú dermatológico · V-2026-088", clientName: "Cliente de paso", docRef: "F-2026-1041", amount: 21.8, by: "Carmen Ruiz" },
+      { id: "mov-4", dateIso: "2026-12-17", time: "10:45", type: "payment", method: "Tarjeta", label: "Cobro consulta y perfil renal · Misu", clientName: "Elena Navarro", docRef: "F-2026-1040", amount: 140.0, by: "Carmen Ruiz" },
+      { id: "mov-5", dateIso: "2026-12-17", time: "11:50", type: "payment", method: "Efectivo", label: "Cobro peluquería felina · Misu", clientName: "Elena Navarro", docRef: "FP-2026-017", amount: 42.0, by: "Carmen Ruiz" },
+      { id: "mov-6", dateIso: "2026-12-17", time: "12:40", type: "payment", method: "Tarjeta", label: "Cobro deslanado · Thor", clientName: "Andrés Salgado", docRef: "FP-2026-018", amount: 38.0, by: "Carmen Ruiz" },
+      { id: "mov-7", dateIso: "2026-12-17", time: "13:15", type: "cash_out", method: "Efectivo", label: "Pago mensajería urgente de muestras (laboratorio)", clientName: "Envialia Clínicas", docRef: "", amount: -18.0, by: "Carmen Ruiz" },
+      { id: "mov-8", dateIso: "2026-12-17", time: "17:20", type: "payment", method: "Tarjeta", label: "Pago a cuenta analítica y reserva limpieza bucal · Otto", clientName: "Hugo Ramos", docRef: "F-2026-1037", amount: 50.0, by: "Carmen Ruiz" },
     ],
   },
+  pendingCashMovements: [],
   cashClosings: [
     {
       id: "CIERRE-2026-1216",
       date: "16 dic 2026",
+      dateIso: "2026-12-16",
+      closedAtDateIso: "2026-12-16",
       closedAt: "20:10",
       closedBy: "Carmen Ruiz",
       openingFloat: 150.0,
@@ -2779,11 +2783,15 @@ export const CANONICAL_SEED = {
       withdrawn: 184.5,
       cardChecked: true,
       otherChecked: true,
+      closingMode: "normal",
+      isDeferred: false,
       note: "Caja cuadrada sin incidencias. Sobre guardado en caja fuerte.",
     },
     {
       id: "CIERRE-2026-1215",
       date: "15 dic 2026",
+      dateIso: "2026-12-15",
+      closedAtDateIso: "2026-12-15",
       closedAt: "20:05",
       closedBy: "Dra. Marta Gómez",
       openingFloat: 150.0,
@@ -2799,6 +2807,8 @@ export const CANONICAL_SEED = {
       withdrawn: 115.0,
       cardChecked: true,
       otherChecked: false,
+      closingMode: "normal",
+      isDeferred: false,
       note: "Pequeña diferencia de 0,50 € en monedas de cambio.",
     },
   ],
@@ -3251,9 +3261,12 @@ ${indent}</span>`;
     const aria = isActive ? ' aria-current="page"' : "";
     const actAttr = item.activityId ? ` data-nav-activity="${item.activityId}"` : "";
     const keyAttr = item.key ? ` data-nav-key="${item.key}"` : "";
+    const extraBadge = item.key === "caja"
+      ? `\n${indent}  <span id="sidebar-cash-alert-dot" hidden class="ml-auto inline-flex items-center justify-center min-w-[10px] h-[10px] rounded-full bg-status-waiting-fg text-white text-[10px] font-mono font-semibold shrink-0" aria-label="Caja con atención pendiente"></span>`
+      : "";
     return `${indent}<a href="${item.href}"${aria}${actAttr}${keyAttr} class="${cls}">
 ${indent}  <span class="material-symbols-outlined text-[20px] shrink-0">${item.icon}</span>
-${indent}  <span class="nav-label truncate">${item.label}</span>
+${indent}  <span class="nav-label truncate">${item.label}</span>${extraBadge}
 ${indent}</a>`;
   };
 
@@ -3641,6 +3654,9 @@ export function renderCheckoutModalHtml() {
             </div>
             <div id="co-debt-list" class="divide-y divide-light-outline-variant max-h-56 overflow-y-auto"></div>
           </div>
+
+          <!-- Estado de Caja (aviso no bloqueante si es de jornada anterior o apertura rápida / cola pendiente si está cerrada) -->
+          <div id="co-cash-status-box" hidden class="p-gutter-md rounded border border-status-waiting-fg/35 bg-status-waiting-bg/70 space-y-gutter-sm text-body-sm text-light-on-surface"></div>
 
           <!-- Balance resultante -->
           <div class="flex flex-wrap items-center justify-between gap-gutter-md p-gutter-md rounded bg-light-surface-container-low border border-light-outline-variant">
@@ -4036,8 +4052,19 @@ export function renderCoreRuntimeJs() {
           h.expectedDischarge = shift(h.expectedDischarge);
           h.dischargedAt = shift(h.dischargedAt);
         });
-        if (st.cashSession) st.cashSession.date = shift(st.cashSession.date);
-        (st.cashClosings || []).forEach(c => { if (c) c.date = shift(c.date); });
+        if (st.cashSession) {
+          st.cashSession.date = shift(st.cashSession.date);
+          if (st.cashSession.dateIso) st.cashSession.dateIso = shift(st.cashSession.dateIso);
+          (st.cashSession.movements || []).forEach(m => { if (m && m.dateIso) m.dateIso = shift(m.dateIso); });
+        }
+        (st.pendingCashMovements || []).forEach(m => { if (m && m.dateIso) m.dateIso = shift(m.dateIso); });
+        (st.cashClosings || []).forEach(c => {
+          if (!c) return;
+          c.date = shift(c.date);
+          if (c.dateIso) c.dateIso = shift(c.dateIso);
+          if (c.periodEndDateIso) c.periodEndDateIso = shift(c.periodEndDateIso);
+          if (c.closedAtDateIso) c.closedAtDateIso = shift(c.closedAtDateIso);
+        });
         (st.batchHistory || []).forEach(b => {
           if (!b) return;
           b.dateIso = shift(b.dateIso);
@@ -4377,6 +4404,10 @@ export function renderCoreRuntimeJs() {
                 parsed.cashSession = clone(SEED_DATA.cashSession);
                 dirty = true;
               }
+              if (!Array.isArray(parsed.pendingCashMovements)) {
+                parsed.pendingCashMovements = [];
+                dirty = true;
+              }
               if (!Array.isArray(parsed.cashClosings)) {
                 parsed.cashClosings = clone(SEED_DATA.cashClosings);
                 dirty = true;
@@ -4388,6 +4419,9 @@ export function renderCoreRuntimeJs() {
                   }
                 });
                 parsed._cashOtherCheckV1Migrated = true;
+                dirty = true;
+              }
+              if (normalizeCashStateInPlace(parsed)) {
                 dirty = true;
               }
               if (!Array.isArray(parsed.serviceTypes) || !parsed.serviceTypes.length) {
@@ -4692,9 +4726,208 @@ export function renderCoreRuntimeJs() {
         fresh._notificationsV1Migrated = true;
         fresh._staffRec2V1Migrated = true;
         rebaseSeedDates(fresh);
+        normalizeCashStateInPlace(fresh);
         saveState(fresh);
         return fresh;
       }
+
+      function parseCashDateToIso(val) {
+        const s = String(val || '').trim();
+        if (!s) return '';
+        if (/^\\d{4}-\\d{2}-\\d{2}/.test(s)) return s.slice(0, 10);
+        const low = s.toLowerCase();
+        let m = /^(\\d{1,2})[\\s\\/.-]+([a-záéíóú]{3,})\\.?[\\s\\/.-]+(\\d{4})/.exec(low);
+        if (m) {
+          const mo = ES_MONTHS_SHORT.indexOf(m[2].slice(0, 3));
+          if (mo >= 0) return m[3] + '-' + String(mo + 1).padStart(2, '0') + '-' + String(Number(m[1])).padStart(2, '0');
+        }
+        m = /^(\\d{1,2})\\/(\\d{1,2})\\/(\\d{4})$/.exec(low);
+        if (m) return m[3] + '-' + String(Number(m[2])).padStart(2, '0') + '-' + String(Number(m[1])).padStart(2, '0');
+        return '';
+      }
+
+      function normalizeCashMethod(method) {
+        const s = String(method || '').trim();
+        if (/^met[áa]lico$/i.test(s) || /^efectivo$/i.test(s)) return 'Efectivo';
+        return s || 'Efectivo';
+      }
+
+      function normalizeCashStateInPlace(st) {
+        if (!st) return false;
+        let changed = false;
+        const todayIso = getTodayIso();
+        if (!Array.isArray(st.pendingCashMovements)) {
+          st.pendingCashMovements = [];
+          changed = true;
+        }
+        if (st.cashSession) {
+          const sIso = parseCashDateToIso(st.cashSession.dateIso || st.cashSession.date) || todayIso;
+          if (st.cashSession.dateIso !== sIso) { st.cashSession.dateIso = sIso; changed = true; }
+          if (!st.cashSession.date || /^\\d{4}-\\d{2}-\\d{2}$/.test(String(st.cashSession.date).trim())) {
+            st.cashSession.date = formatIsoToEsShort(sIso);
+            changed = true;
+          }
+          if (!Array.isArray(st.cashSession.movements)) { st.cashSession.movements = []; changed = true; }
+          st.cashSession.movements.forEach(m => {
+            if (!m) return;
+            const mIso = parseCashDateToIso(m.dateIso) || sIso;
+            if (m.dateIso !== mIso) { m.dateIso = mIso; changed = true; }
+            const normM = normalizeCashMethod(m.method);
+            if (m.method !== normM) { m.method = normM; changed = true; }
+          });
+        }
+        st.pendingCashMovements.forEach(m => {
+          if (!m) return;
+          const mIso = parseCashDateToIso(m.dateIso) || todayIso;
+          if (m.dateIso !== mIso) { m.dateIso = mIso; changed = true; }
+          const normM = normalizeCashMethod(m.method);
+          if (m.method !== normM) { m.method = normM; changed = true; }
+        });
+        (st.cashClosings || []).forEach(c => {
+          if (!c) return;
+          const cIso = parseCashDateToIso(c.dateIso || c.date) || todayIso;
+          if (c.dateIso !== cIso) { c.dateIso = cIso; changed = true; }
+          if (!c.closedAtDateIso) { c.closedAtDateIso = cIso; changed = true; }
+        });
+        return changed;
+      }
+
+      function getCashStatusInfo() {
+        const todayIso = getTodayIso();
+        const todayLabel = formatIsoToEsShort(todayIso);
+        const sess = state.cashSession || { isOpen: false, dateIso: todayIso, date: todayLabel, movements: [], nextDayFloat: 150 };
+        const sessionDateIso = parseCashDateToIso(sess.dateIso || sess.date) || todayIso;
+        const sessionDateLabel = sess.date || formatIsoToEsShort(sessionDateIso);
+        const movs = Array.isArray(sess.movements) ? sess.movements : [];
+        const isOpen = Boolean(sess.isOpen);
+        const isOverdue = Boolean(isOpen && sessionDateIso < todayIso);
+        const laterDayMovements = isOpen
+          ? movs.filter(m => m && m.type !== 'opening' && (parseCashDateToIso(m.dateIso) || sessionDateIso) > sessionDateIso)
+          : [];
+        const pendingQueue = Array.isArray(state.pendingCashMovements) ? state.pendingCashMovements : [];
+        const pendingQueueTotal = Number(pendingQueue.reduce((s, m) => s + (Number(m.amount) || 0), 0).toFixed(2));
+        const pendingCashTotal = Number(pendingQueue.filter(m => normalizeCashMethod(m.method) === 'Efectivo').reduce((s, m) => s + (Number(m.amount) || 0), 0).toFixed(2));
+        const lastClosing = (state.cashClosings || [])[0] || null;
+        const lastLeftFloat = Number(sess.nextDayFloat ?? lastClosing?.leftForNextDay ?? 150);
+        const [sy, sm, sd] = sessionDateIso.split('-').map(Number);
+        const [ty, tm, td] = todayIso.split('-').map(Number);
+        const daysOpen = Math.max(0, Math.round((Date.UTC(ty, tm - 1, td) - Date.UTC(sy, sm - 1, sd)) / 86400000));
+        return {
+          todayIso,
+          todayLabel,
+          isOpen,
+          sessionDateIso,
+          sessionDateLabel,
+          isOverdue,
+          daysOpen,
+          hasLaterDayMovements: laterDayMovements.length > 0,
+          laterDayMovements,
+          pendingQueue,
+          pendingQueueCount: pendingQueue.length,
+          pendingQueueTotal,
+          pendingCashTotal,
+          lastClosing,
+          lastLeftFloat: Number.isFinite(lastLeftFloat) ? Math.max(0, lastLeftFloat) : 150,
+          canManageCash: typeof canAction === 'function' ? canAction('manageCash') : true,
+        };
+      }
+      window.getCashStatusInfo = getCashStatusInfo;
+
+      function openCashSessionNow(opts = {}) {
+        const info = getCashStatusInfo();
+        const initFloat = Math.max(0, Number(opts.openingFloat ?? info.lastLeftFloat ?? 150) || 0);
+        const dateIso = parseCashDateToIso(opts.dateIso) || getTodayIso();
+        const dateLabel = formatIsoToEsShort(dateIso);
+        const nowT = opts.time || getNowTimeHHMM();
+        const byUser = opts.by || getActiveUserStaff().name;
+        const carryMovements = Array.isArray(opts.carryMovements) ? opts.carryMovements : [];
+        const pendingList = Array.isArray(state.pendingCashMovements) ? [...state.pendingCashMovements] : [];
+        const openingMov = {
+          id: 'mov-open-' + Date.now(),
+          dateIso,
+          time: nowT,
+          type: 'opening',
+          method: 'Efectivo',
+          label: 'Fondo de cambio inicial en cajón',
+          clientName: state.clinic.name,
+          docRef: '',
+          amount: Number(initFloat.toFixed(2)),
+          by: byUser,
+        };
+        const incorporated = pendingList.map(m => ({ ...m, incorporatedFromPending: true }));
+        const carried = carryMovements.map(m => ({ ...m }));
+        state.cashSession = {
+          id: 'CAJA-' + Date.now(),
+          date: dateLabel,
+          dateIso,
+          openedAt: nowT,
+          openedBy: byUser,
+          openingFloat: Number(initFloat.toFixed(2)),
+          isOpen: true,
+          nextDayFloat: Number(initFloat.toFixed(2)),
+          movements: [openingMov, ...incorporated, ...carried],
+        };
+        state.pendingCashMovements = [];
+        saveState(state);
+        if (typeof window.refreshCashShellIndicators === 'function') window.refreshCashShellIndicators();
+        return {
+          incorporatedPendingCount: incorporated.length,
+          carriedCount: carried.length,
+          openingFloat: Number(initFloat.toFixed(2)),
+        };
+      }
+      window.openCashSessionNow = openCashSessionNow;
+
+      function registerCashMovementSafe(movement, opts = {}) {
+        const info = getCashStatusInfo();
+        const mov = {
+          id: movement.id || ('mov-' + Date.now() + '-' + Math.floor(Math.random() * 1000)),
+          dateIso: parseCashDateToIso(movement.dateIso) || getTodayIso(),
+          time: movement.time || getNowTimeHHMM(),
+          type: movement.type || 'payment',
+          method: normalizeCashMethod(movement.method),
+          label: movement.label || '',
+          clientName: movement.clientName || '',
+          docRef: movement.docRef || '',
+          amount: Number((Number(movement.amount) || 0).toFixed(2)),
+          by: movement.by || getActiveUserStaff().name,
+        };
+        if (movement.originExpenseId) mov.originExpenseId = movement.originExpenseId;
+
+        if (state.cashSession && state.cashSession.isOpen) {
+          state.cashSession.movements = state.cashSession.movements || [];
+          state.cashSession.movements.push(mov);
+          if (typeof window.refreshCashShellIndicators === 'function') window.refreshCashShellIndicators();
+          return { destination: 'session', overdue: info.isOverdue, movement: mov };
+        }
+        if (opts.allowAutoOpen && info.canManageCash) {
+          const opened = openCashSessionNow({ openingFloat: opts.openingFloat ?? info.lastLeftFloat });
+          state.cashSession.movements.push(mov);
+          if (typeof window.refreshCashShellIndicators === 'function') window.refreshCashShellIndicators();
+          return { destination: 'opened_and_session', opened, movement: mov };
+        }
+        state.pendingCashMovements = state.pendingCashMovements || [];
+        state.pendingCashMovements.push(mov);
+        if (typeof window.refreshCashShellIndicators === 'function') window.refreshCashShellIndicators();
+        return { destination: 'pending_queue', movement: mov };
+      }
+      window.registerCashMovementSafe = registerCashMovementSafe;
+
+      function removeCashMovementById(movId) {
+        if (!movId) return false;
+        let removed = false;
+        if (state.cashSession && Array.isArray(state.cashSession.movements)) {
+          const i = state.cashSession.movements.findIndex(m => m && m.id === movId);
+          if (i >= 0) { state.cashSession.movements.splice(i, 1); removed = true; }
+        }
+        if (Array.isArray(state.pendingCashMovements)) {
+          const j = state.pendingCashMovements.findIndex(m => m && m.id === movId);
+          if (j >= 0) { state.pendingCashMovements.splice(j, 1); removed = true; }
+        }
+        if (removed && typeof window.refreshCashShellIndicators === 'function') window.refreshCashShellIndicators();
+        return removed;
+      }
+      window.removeCashMovementById = removeCashMovementById;
 
 ${renderNotificationsRuntimeJs()}
 ${renderAuthRuntimeJs()}
@@ -6664,34 +6897,97 @@ ${renderAuthRuntimeJs()}
         const notifBadge = document.getElementById('notifications-badge');
         const markReadBtn = document.getElementById('mark-all-notifs-read');
 
+        function getDynamicCashBellAlerts() {
+          if (typeof getCashStatusInfo !== 'function') return [];
+          if (typeof canModule === 'function' && !canModule('caja')) return [];
+          const bellEv = (state.notificationSettings?.internalBell?.events || []).find(e => e && e.id === 'bell-cash-pending');
+          if (bellEv && bellEv.enabled === false) return [];
+          const info = getCashStatusInfo();
+          const alerts = [];
+          if (info.isOverdue) {
+            const detail = info.hasLaterDayMovements
+              ? 'Abierta desde ' + info.sessionDateLabel + ' con ' + info.laterDayMovements.length + ' movimiento(s) posterior(es). Revísala para cerrar o separar jornadas.'
+              : 'Abierta desde ' + info.sessionDateLabel + ' y pendiente de recuento y cierre.';
+            alerts.push({
+              id: 'sys-cash-overdue',
+              target: '../caja/Caja.html',
+              title: 'Caja pendiente de cierre (' + info.sessionDateLabel + ')',
+              detail,
+              time: 'Atención · Caja',
+              isWarning: true,
+              read: false,
+            });
+          }
+          if (info.pendingQueueCount > 0) {
+            alerts.push({
+              id: 'sys-cash-pending-queue',
+              target: '../caja/Caja.html',
+              title: info.pendingQueueCount + (info.pendingQueueCount === 1 ? ' movimiento pendiente de incorporar a Caja' : ' movimientos pendientes de incorporar a Caja'),
+              detail: 'Registrado(s) con la caja cerrada (' + fmtEuro(info.pendingQueueTotal) + '). Abre la caja para incorporarlos.',
+              time: 'Atención · Caja',
+              isWarning: true,
+              read: false,
+            });
+          }
+          return alerts;
+        }
+
+        function updateSidebarCashDot() {
+          const dot = document.getElementById('sidebar-cash-alert-dot');
+          if (!dot || typeof getCashStatusInfo !== 'function') return;
+          const info = getCashStatusInfo();
+          if (!info.isOverdue && info.pendingQueueCount === 0) {
+            dot.hidden = true;
+            dot.textContent = '';
+            return;
+          }
+          dot.hidden = false;
+          if (info.pendingQueueCount > 0) {
+            dot.textContent = String(info.pendingQueueCount);
+            dot.className = 'ml-auto inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 rounded-full bg-status-waiting-fg text-white text-[10px] font-mono font-semibold shrink-0';
+            dot.title = info.pendingQueueCount + ' movimiento(s) pendiente(s) de incorporar a Caja' + (info.isOverdue ? ' · Caja del ' + info.sessionDateLabel + ' pendiente de cierre' : '');
+          } else {
+            dot.textContent = '';
+            dot.className = 'ml-auto inline-flex items-center justify-center w-2.5 h-2.5 rounded-full bg-status-waiting-fg shrink-0';
+            dot.title = 'Caja abierta del ' + info.sessionDateLabel + ' pendiente de cierre';
+          }
+        }
+
         function renderNotifications() {
           if (!notifList) return;
-          const unread = state.notifications.filter(n => !n.read).length;
+          const cashAlerts = getDynamicCashBellAlerts();
+          const allNotifs = [...cashAlerts, ...(state.notifications || [])];
+          const unread = cashAlerts.length + (state.notifications || []).filter(n => !n.read).length;
           if (notifBadge) {
             notifBadge.textContent = String(unread);
             notifBadge.hidden = unread === 0;
           }
-          notifList.innerHTML = state.notifications.length ? state.notifications.map(n => \`
+          notifList.innerHTML = allNotifs.length ? allNotifs.map(n => \`
             <li>
-              <a href="\${n.target}" data-notif-id="\${n.id}" class="notif-link block px-gutter-lg py-gutter-md hover:bg-light-surface-container-low transition-colors \${n.read ? 'opacity-65' : ''}">
+              <a href="\${n.target}" data-notif-id="\${n.id}" class="notif-link block px-gutter-lg py-gutter-md hover:bg-light-surface-container-low transition-colors \${n.read ? 'opacity-65' : ''} \${n.isWarning ? 'bg-status-waiting-bg/35' : ''}">
                 <div class="flex items-start justify-between gap-2">
-                  <p class="text-label-lg text-light-on-surface">\${escHtml(n.title)}</p>
-                  \${n.read ? '' : '<span class="w-2 h-2 rounded-full bg-light-primary mt-1.5 shrink-0"></span>'}
+                  <p class="text-label-lg \${n.isWarning ? 'text-status-waiting-fg' : 'text-light-on-surface'}">\${escHtml(n.title)}</p>
+                  \${n.read ? '' : (n.isWarning ? '<span class="w-2 h-2 rounded-full bg-status-waiting-fg mt-1.5 shrink-0"></span>' : '<span class="w-2 h-2 rounded-full bg-light-primary mt-1.5 shrink-0"></span>')}
                 </div>
                 <p class="text-body-sm text-light-on-surface-variant mt-0.5">\${escHtml(n.detail)}</p>
-                <p class="text-label-sm text-light-outline mt-1">\${escHtml(n.time)}</p>
+                <p class="text-label-sm \${n.isWarning ? 'text-status-waiting-fg font-medium' : 'text-light-outline'} mt-1">\${escHtml(n.time)}</p>
               </a>
             </li>
           \`).join('') : '<li class="px-gutter-lg py-gutter-lg text-center text-body-sm text-light-outline">Sin notificaciones pendientes.</li>';
           notifList.querySelectorAll('.notif-link').forEach(a => {
             a.addEventListener('click', () => {
-              const item = state.notifications.find(x => x.id === a.dataset.notifId);
+              const item = (state.notifications || []).find(x => x.id === a.dataset.notifId);
               if (item) { item.read = true; saveState(state); }
             });
           });
         }
+        function refreshCashShellIndicators() {
+          updateSidebarCashDot();
+          renderNotifications();
+        }
+        window.refreshCashShellIndicators = refreshCashShellIndicators;
         window.refreshGlobalNotifications = renderNotifications;
-        renderNotifications();
+        refreshCashShellIndicators();
 
         if (notifBtn && notifPanel) {
           notifBtn.addEventListener('click', (e) => {
@@ -7498,18 +7794,27 @@ ${renderAuthRuntimeJs()}
               }
             }
           });
-          // Registrar automáticamente el cobro en la caja del día si está abierta
-          if (totalApplied > 0 && state.cashSession && state.cashSession.isOpen) {
+          // Registrar el cobro de forma segura en Caja (siempre con fecha real; nunca se pierde si la caja está cerrada)
+          let cashOutcome = null;
+          if (totalApplied > 0) {
             const payerObj = getClientById(checkoutCtx.payerClientId);
-            const nowT = new Date().toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' });
+            const nowT = getNowTimeHHMM();
+            const todayIsoNow = getTodayIso();
             const byUser = getActiveUserStaff().name;
             const docRefs = appliedRows.map(r => r.id).join(', ');
+            const autoOpenChk = document.getElementById('co-auto-open-cash');
+            const autoOpenFloatInp = document.getElementById('co-auto-open-float');
+            const allowAutoOpen = Boolean(autoOpenChk && !autoOpenChk.disabled && autoOpenChk.checked);
+            const openingFloatVal = Math.max(0, parseFloat(autoOpenFloatInp?.value) || 0);
+            const regOpts = { allowAutoOpen, openingFloat: openingFloatVal };
+
             if (checkoutCtx.method === 'Mixto') {
               const cashPart = Math.max(0, parseFloat(document.getElementById('co-mix-cash').value) || 0);
               const cardPart = Math.max(0, Number((totalApplied - cashPart).toFixed(2)));
               if (cashPart > 0) {
-                state.cashSession.movements.push({
+                cashOutcome = registerCashMovementSafe({
                   id: 'mov-' + Date.now() + '-c',
+                  dateIso: todayIsoNow,
                   time: nowT,
                   type: 'payment',
                   method: 'Efectivo',
@@ -7518,11 +7823,12 @@ ${renderAuthRuntimeJs()}
                   docRef: appliedRows[0]?.id || '',
                   amount: Number(Math.min(cashPart, totalApplied).toFixed(2)),
                   by: byUser,
-                });
+                }, regOpts);
               }
               if (cardPart > 0) {
-                state.cashSession.movements.push({
+                const resCard = registerCashMovementSafe({
                   id: 'mov-' + Date.now() + '-t',
+                  dateIso: todayIsoNow,
                   time: nowT,
                   type: 'payment',
                   method: 'Tarjeta',
@@ -7531,23 +7837,26 @@ ${renderAuthRuntimeJs()}
                   docRef: appliedRows[0]?.id || '',
                   amount: cardPart,
                   by: byUser,
-                });
+                }, regOpts);
+                if (!cashOutcome) cashOutcome = resCard;
               }
             } else {
-              state.cashSession.movements.push({
+              cashOutcome = registerCashMovementSafe({
                 id: 'mov-' + Date.now(),
+                dateIso: todayIsoNow,
                 time: nowT,
                 type: 'payment',
-                method: checkoutCtx.method,
+                method: normalizeCashMethod(checkoutCtx.method),
                 label: 'Cobro ' + (docRefs || checkoutCtx.currentDocLabel),
                 clientName: payerObj.name,
                 docRef: appliedRows[0]?.id || '',
                 amount: Number(totalApplied.toFixed(2)),
                 by: byUser,
-              });
+              }, regOpts);
             }
           }
           saveState(state);
+          if (typeof window.refreshCashShellIndicators === 'function') window.refreshCashShellIndicators();
           modal.hidden = true;
           if (typeof checkoutCtx.onConfirmed === 'function') {
             checkoutCtx.onConfirmed({
@@ -7555,9 +7864,21 @@ ${renderAuthRuntimeJs()}
               method: checkoutCtx.method,
               totalApplied,
               appliedRows,
+              cashOutcome,
             });
           }
           const payer = getClientById(checkoutCtx.payerClientId);
+          let cashReceiptNote = '';
+          if (cashOutcome?.destination === 'opened_and_session') {
+            const incTxt = cashOutcome.opened?.incorporatedPendingCount
+              ? ' y se incorporaron ' + cashOutcome.opened.incorporatedPendingCount + ' movimiento(s) pendiente(s)'
+              : '';
+            cashReceiptNote = '<div class="p-gutter-sm rounded border border-status-confirmed-fg/25 bg-status-confirmed-bg/45 text-label-md text-status-confirmed-fg flex items-center gap-1.5"><span class="material-symbols-outlined text-[16px]">lock_open</span><span>Caja de hoy abierta automáticamente con ' + fmtEuro(cashOutcome.opened?.openingFloat || 0) + ' de fondo inicial' + escHtml(incTxt) + '.</span></div>';
+          } else if (cashOutcome?.destination === 'pending_queue') {
+            cashReceiptNote = '<div class="p-gutter-sm rounded border border-status-waiting-fg/30 bg-status-waiting-bg/65 text-label-md text-status-waiting-fg flex items-center gap-1.5"><span class="material-symbols-outlined text-[16px]">schedule</span><span>La caja está cerrada: el movimiento se ha guardado en <strong>Pendientes de incorporar a Caja</strong> y entrará automáticamente al abrirla.</span></div>';
+          } else if (cashOutcome?.destination === 'session' && cashOutcome?.overdue) {
+            cashReceiptNote = '<div class="p-gutter-sm rounded border border-status-waiting-fg/30 bg-status-waiting-bg/55 text-label-md text-status-waiting-fg flex items-center gap-1.5"><span class="material-symbols-outlined text-[16px]">info</span><span>Anotado con fecha de hoy (' + escHtml(getTodayEsShort()) + ') en la caja abierta pendiente de cierre.</span></div>';
+          }
           openPreviewModal({
             title: 'Recibo de cobro emitido',
             subtitle: state.clinic.name + ' · ' + state.clinic.cif,
@@ -7566,6 +7887,7 @@ ${renderAuthRuntimeJs()}
                 <span class="material-symbols-outlined text-[20px]">check_circle</span>
                 <span class="text-label-lg">Cobro registrado correctamente por \${fmtEuro(totalApplied)} (\${escHtml(checkoutCtx.method)})</span>
               </div>
+              \${cashReceiptNote}
               <div class="grid grid-cols-2 gap-gutter-md border border-light-outline-variant rounded p-gutter-md">
                 <div><p class="text-label-sm text-light-outline">Cliente pagador</p><p class="text-title-md text-light-on-surface">\${escHtml(payer.name)}</p><p class="text-label-md text-light-outline">\${escHtml(payer.dni)}</p></div>
                 <div><p class="text-label-sm text-light-outline">Fecha y forma de pago</p><p class="text-body-md text-light-on-surface">\${escHtml(getTodayEsShort())} · \${escHtml(checkoutCtx.method)}</p></div>
@@ -7589,6 +7911,80 @@ ${renderAuthRuntimeJs()}
           });
         };
 
+        function renderCheckoutCashStatusBox() {
+          const box = document.getElementById('co-cash-status-box');
+          if (!box || typeof getCashStatusInfo !== 'function') return;
+          const info = getCashStatusInfo();
+          if (info.isOpen && !info.isOverdue) {
+            box.hidden = true;
+            box.innerHTML = '';
+            return;
+          }
+          box.hidden = false;
+          if (info.isOverdue) {
+            box.innerHTML = \`
+              <div class="flex flex-wrap items-start justify-between gap-2">
+                <div class="flex items-start gap-2 min-w-0">
+                  <span class="material-symbols-outlined text-[19px] text-status-waiting-fg shrink-0 mt-0.5">warning</span>
+                  <div class="space-y-0.5">
+                    <p class="text-label-lg text-status-waiting-fg">Caja abierta del \${escHtml(info.sessionDateLabel)} pendiente de cierre</p>
+                    <p class="text-label-sm text-light-on-surface-variant">Puedes cobrar con normalidad (por ejemplo, si es una urgencia nocturna tras las 00:00 o hay espera en mostrador). El movimiento se guardará con la fecha de hoy (\${escHtml(info.todayLabel)}) para que luego en Caja elijas si incluirlo en ese cierre o pasarlo a la caja de hoy.</p>
+                  </div>
+                </div>
+                <a href="../caja/Caja.html" class="h-7 px-2.5 rounded border border-status-waiting-fg/40 bg-light-surface-container-lowest text-label-sm text-status-waiting-fg hover:bg-light-surface-container-low inline-flex items-center gap-1 shrink-0">Ir a Caja</a>
+              </div>
+            \`;
+            return;
+          }
+          if (info.canManageCash) {
+            const pendingNote = info.pendingQueueCount > 0
+              ? ' También se incorporarán ' + info.pendingQueueCount + ' movimiento(s) pendiente(s).'
+              : '';
+            box.innerHTML = \`
+              <div class="flex items-start gap-2">
+                <span class="material-symbols-outlined text-[19px] text-status-waiting-fg shrink-0 mt-0.5">lock_open</span>
+                <div class="min-w-0 flex-1 space-y-2">
+                  <div>
+                    <p class="text-label-lg text-status-waiting-fg">La caja de hoy aún no está abierta</p>
+                    <p class="text-label-sm text-light-on-surface-variant">Puedes abrirla ahora mismo en un paso con el cambio dejado en el último cierre para no perder el rastro del cobro.\${escHtml(pendingNote)}</p>
+                  </div>
+                  <div class="flex flex-wrap items-center justify-between gap-gutter-md bg-light-surface-container-lowest/90 border border-light-outline-variant rounded px-gutter-md py-gutter-sm">
+                    <label for="co-auto-open-cash" class="inline-flex items-center gap-2 cursor-pointer text-label-md text-light-on-surface">
+                      <input id="co-auto-open-cash" type="checkbox" checked class="rounded border-light-outline-variant text-light-primary focus:ring-light-primary" />
+                      <span>Abrir la caja de hoy al confirmar este cobro</span>
+                    </label>
+                    <div id="co-auto-open-float-wrap" class="inline-flex items-center gap-1.5">
+                      <label for="co-auto-open-float" class="text-label-sm text-light-outline">Fondo inicial (€):</label>
+                      <input id="co-auto-open-float" type="number" step="0.01" min="0" value="\${info.lastLeftFloat.toFixed(2)}" class="w-24 h-8 px-2 rounded border border-light-outline-variant bg-light-surface-container-low font-mono text-label-md text-right text-light-on-surface" />
+                    </div>
+                  </div>
+                  <p id="co-closed-queue-hint" hidden class="text-label-sm text-status-waiting-fg">Si no abres la caja ahora, el cobro se guardará en <strong>Pendientes de incorporar a Caja</strong> y entrará automáticamente cuando se abra.</p>
+                </div>
+              </div>
+            \`;
+            const chk = document.getElementById('co-auto-open-cash');
+            const fWrap = document.getElementById('co-auto-open-float-wrap');
+            const qHint = document.getElementById('co-closed-queue-hint');
+            if (chk) {
+              chk.addEventListener('change', () => {
+                if (fWrap) fWrap.hidden = !chk.checked;
+                if (qHint) qHint.hidden = chk.checked;
+              });
+            }
+          } else {
+            box.innerHTML = \`
+              <div class="flex items-start gap-2">
+                <span class="material-symbols-outlined text-[19px] text-status-waiting-fg shrink-0 mt-0.5">schedule</span>
+                <div class="space-y-0.5">
+                  <p class="text-label-lg text-status-waiting-fg">La caja de hoy está cerrada</p>
+                  <p class="text-label-sm text-light-on-surface-variant">Tu perfil no tiene permiso para abrir la caja, pero puedes cobrar al cliente sin esperar: el cobro se guardará automáticamente en <strong>Pendientes de incorporar a Caja</strong> hasta que un responsable la abra.</p>
+                </div>
+              </div>
+            \`;
+          }
+        }
+
+        renderCheckoutCashStatusBox();
         buildRowsForPayer();
         modal.hidden = false;
       }

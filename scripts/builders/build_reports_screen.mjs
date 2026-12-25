@@ -2534,6 +2534,21 @@ ${buildAnalyticsModule.toString()}
             const totCard = r2(closings.reduce((s, c) => s + (Number(c.cardTotal) || 0), 0));
             const totDiff = r2(closings.reduce((s, c) => s + (Number(c.diff) || 0), 0));
             const openMovs = state.cashSession?.movements || [];
+            const cashInfo = typeof getCashStatusInfo === 'function' ? getCashStatusInfo() : null;
+            const fmtClosingPeriod = c => (c.periodEndDateIso && c.dateIso && c.periodEndDateIso > c.dateIso)
+              ? \`\${fmtDateEs(c.dateIso)} – \${fmtDateEs(c.periodEndDateIso)}\`
+              : fmtDateEs(c.dateIso);
+            const footParts = [];
+            if (cashInfo?.isOverdue) {
+              footParts.push(\`Atención: caja abierta desde \${cashInfo.sessionDateLabel} pendiente de cierre (\${openMovs.length} movimientos).\`);
+            } else if (state.cashSession?.isOpen) {
+              footParts.push(\`Sesión actual abierta: \${openMovs.length} movimientos registrados (fondo inicial \${eur(state.cashSession?.openingFloat || 0)}).\`);
+            } else {
+              footParts.push('Caja actualmente cerrada.');
+            }
+            if (cashInfo?.pendingQueueCount) {
+              footParts.push(\`\${cashInfo.pendingQueueCount} movimiento(s) pendiente(s) de incorporar (\${eur(cashInfo.pendingQueueTotal)}).\`);
+            }
             return {
               title: 'Resumen de cierres y arqueos de caja', badge: 'Análisis · Caja',
               desc: 'Histórico de cierres diarios con efectivo previsto vs contado, tarjeta, otros medios y descuadres acumulados.',
@@ -2549,8 +2564,8 @@ ${buildAnalyticsModule.toString()}
                 { label: 'Descuadre acumulado', value: eur(totDiff) },
               ],
               previewHeaders: ['Fecha', 'Cierre', 'Responsable', 'Previsto ef.', 'Contado ef.', 'Descuadre', 'Tarjeta', 'Otros', 'Total cobrado'],
-              previewRows: closings.map(c => [fmtDateEs(c.dateIso), c.id, c.closedBy || '—', eur(c.expectedCash), eur(c.countedCash), eur(c.diff), eur(c.cardTotal), eur(c.otherTotal), eur(c.totalCollected)]),
-              footNote: \`Sesión actual abierta: \${openMovs.length} movimientos registrados (fondo inicial \${eur(state.cashSession?.openingFloat || 0)}).\`,
+              previewRows: closings.map(c => [fmtClosingPeriod(c), c.id, c.closedBy || '—', eur(c.expectedCash), eur(c.countedCash), eur(c.diff), eur(c.cardTotal), eur(c.otherTotal), eur(c.totalCollected)]),
+              footNote: footParts.join(' '),
               canDownload: closings.length > 0 || openMovs.length > 0,
               exportFn: async (format) => {
                 await exportGenericReport({
@@ -2572,12 +2587,12 @@ ${buildAnalyticsModule.toString()}
                       { label: 'Descuadre', w: 22, align: 'right' }, { label: 'Tarjeta', w: 25, align: 'right' }, { label: 'Otros', w: 22, align: 'right' }, { label: 'Total cobrado', w: 34, align: 'right' },
                     ],
                     rows: [
-                      ...closings.map(c => [fmtDateEs(c.dateIso), c.id, c.closedBy || '—', eur(c.openingFloat), eur(c.expectedCash), eur(c.countedCash), eur(c.diff), eur(c.cardTotal), eur(c.otherTotal), eur(c.totalCollected)]),
+                      ...closings.map(c => [fmtClosingPeriod(c), c.id, c.closedBy || '—', eur(c.openingFloat), eur(c.expectedCash), eur(c.countedCash), eur(c.diff), eur(c.cardTotal), eur(c.otherTotal), eur(c.totalCollected)]),
                       { _total: true, cells: ['TOTAL', \`\${closings.length} cierres\`, '', '', '', '', eur(totDiff), eur(totCard), eur(closings.reduce((s, c) => s + (Number(c.otherTotal) || 0), 0)), eur(totCollected)] },
                     ],
                   }],
                   csvHeaders: ['Fecha', 'ID Cierre', 'Responsable', 'Fondo inicial', 'Entradas ef.', 'Salidas ef.', 'Previsto ef.', 'Contado ef.', 'Descuadre', 'Tarjeta', 'Otros medios', 'Total cobrado', 'Retirado', 'Queda cajón', 'Notas'],
-                  csvRows: closings.map(c => [fmtDateEs(c.dateIso), c.id, c.closedBy || '', csvNum(c.openingFloat), csvNum(c.cashIn), csvNum(c.cashOut), csvNum(c.expectedCash), csvNum(c.countedCash), csvNum(c.diff), csvNum(c.cardTotal), csvNum(c.otherTotal), csvNum(c.totalCollected), csvNum(c.withdrawn), csvNum(c.leftForNextDay), c.note || '']),
+                  csvRows: closings.map(c => [fmtClosingPeriod(c), c.id, c.closedBy || '', csvNum(c.openingFloat), csvNum(c.cashIn), csvNum(c.cashOut), csvNum(c.expectedCash), csvNum(c.countedCash), csvNum(c.diff), csvNum(c.cardTotal), csvNum(c.otherTotal), csvNum(c.totalCollected), csvNum(c.withdrawn), csvNum(c.leftForNextDay), c.note || '']),
                 });
               },
             };

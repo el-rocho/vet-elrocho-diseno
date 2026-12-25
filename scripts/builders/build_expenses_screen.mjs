@@ -258,8 +258,9 @@ const html = `${renderHead('Almacén · Gastos').replace('</head>', '<link rel="
             <label>Estado de pago<select id="paymentStatus"><option value="Pagada">Pagada</option><option value="Pendiente">Pendiente</option></select></label>
             <label>Medio de pago<select id="paymentMethod"><option value="Transferencia">Transferencia</option><option value="Recibo domiciliado (SEPA)">Recibo domiciliado (SEPA)</option><option value="Tarjeta">Tarjeta</option><option value="Efectivo">Efectivo</option><option value="Bizum">Bizum</option></select></label>
           </div>
-          <div id="cashSyncWrap" hidden class="pt-1">
+          <div id="cashSyncWrap" hidden class="pt-1 space-y-1">
             <label class="flex items-center gap-1.5 text-xs text-light-on-surface cursor-pointer"><input type="checkbox" id="syncCash" class="text-light-primary"><span>Registrar salida en <strong>Caja</strong> (efectivo del cajón)</span></label>
+            <p id="cashSyncHint" hidden class="text-xs text-status-waiting-fg"></p>
           </div>
           <small id="regime"></small>
         </div>
@@ -970,45 +971,57 @@ function expenses(){
   el('all').onchange=e=>{selected.clear();if(e.target.checked)filtered.forEach(x=>selected.add(x));render()};
   el('rows').onchange=({target})=>{const x=filtered[target.dataset.index];target.checked?selected.add(x):selected.delete(x);totals()};
 
-  // ---- Sincronización con Caja cuando se paga en efectivo ----
+  // ---- Sincronización con Caja cuando se paga en efectivo (segura ante caja cerrada o atrasada) ----
   function syncCashMovementForExpense(x, shouldSync) {
-    if (!state.cashSession) {
-      state.cashSession = { id: 'CAJA-' + Date.now(), date: todayIso, isOpen: true, openingFloat: 150, movements: [] };
-    }
-    state.cashSession.movements ??= [];
-    const movs = state.cashSession.movements;
-    const existingIdx = x.cashMovementId ? movs.findIndex(m => m.id === x.cashMovementId) : -1;
+    state.pendingCashMovements ??= [];
+    const sessMovs = (state.cashSession && state.cashSession.isOpen && Array.isArray(state.cashSession.movements))
+      ? state.cashSession.movements
+      : null;
+    const findExisting = (id) => {
+      if (!id) return null;
+      if (sessMovs) {
+        const i = sessMovs.findIndex(m => m && m.id === id);
+        if (i >= 0) return { list: sessMovs, idx: i, dest: 'session' };
+      }
+      const j = state.pendingCashMovements.findIndex(m => m && m.id === id);
+      if (j >= 0) return { list: state.pendingCashMovements, idx: j, dest: 'pending_queue' };
+      return null;
+    };
+    const existing = findExisting(x.cashMovementId);
 
     if (shouldSync && x.paymentStatus === 'Pagada' && x.paymentMethod === 'Efectivo' && x.total > 0 && !x.isAmortization) {
       const amountEur = -Number((Math.abs(x.total) / 100).toFixed(2));
       const label = `Pago gasto ${x.number} · ${x.supplier}`;
       const staffName = (typeof getActiveUserStaff === 'function' ? getActiveUserStaff().name : clinicCfg.activeUser?.name) || 'Recepción';
-      const nowT = new Date().toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' });
-      if (existingIdx >= 0) {
-        movs[existingIdx].amount = amountEur;
-        movs[existingIdx].label = label;
-        movs[existingIdx].clientName = x.supplier;
-        movs[existingIdx].docRef = x.number;
-      } else {
-        const movId = 'mov-exp-' + Date.now() + '-' + Math.floor(Math.random() * 1000);
-        movs.push({
-          id: movId,
-          time: nowT,
-          type: 'cash_out',
-          method: 'Efectivo',
-          label,
-          clientName: x.supplier,
-          docRef: x.number,
-          amount: amountEur,
-          by: staffName,
-        });
-        x.cashMovementId = movId;
+      const nowT = typeof getNowTimeHHMM === 'function' ? getNowTimeHHMM() : new Date().toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' });
+      if (existing) {
+        const m = existing.list[existing.idx];
+        m.amount = amountEur;
+        m.label = label;
+        m.clientName = x.supplier;
+        m.docRef = x.number;
+        if (typeof window.refreshCashShellIndicators === 'function') window.refreshCashShellIndicators();
+        return existing.dest;
       }
-      return true;
+      const movId = 'mov-exp-' + Date.now() + '-' + Math.floor(Math.random() * 1000);
+      const res = registerCashMovementSafe({
+        id: movId,
+        dateIso: todayIso,
+        time: nowT,
+        type: 'cash_out',
+        method: 'Efectivo',
+        label,
+        clientName: x.supplier,
+        docRef: x.number,
+        amount: amountEur,
+        by: staffName,
+      });
+      x.cashMovementId = movId;
+      return res.destination;
     } else {
-      if (existingIdx >= 0) movs.splice(existingIdx, 1);
+      if (x.cashMovementId) removeCashMovementById(x.cashMovementId);
       x.cashMovementId = '';
-      return false;
+      return '';
     }
   }
 
@@ -1061,8 +1074,10 @@ function expenses(){
         syncCashMovementForExpense(item, false);
         window.showGlobalToast('Factura marcada como pendiente (salida retirada de Caja)');
       } else if (item.paymentStatus === 'Pagada' && item.paymentMethod === 'Efectivo') {
-        syncCashMovementForExpense(item, true);
-        window.showGlobalToast('Factura pagada en efectivo · salida registrada en Caja');
+        const cashDest = syncCashMovementForExpense(item, true);
+        window.showGlobalToast(cashDest === 'pending_queue'
+          ? 'Factura pagada en efectivo · salida guardada en Pendientes de incorporar a Caja (caja cerrada)'
+          : 'Factura pagada en efectivo · salida registrada en Caja');
       } else {
         window.showGlobalToast(`Estado de pago actualizado a ${item.paymentStatus}`);
       }
@@ -1208,6 +1223,25 @@ function expenses(){
     const show = val('paymentStatus') === 'Pagada' && val('paymentMethod') === 'Efectivo' && !editing?.isAmortization;
     el('cashSyncWrap').hidden = !show;
     if (show && defaultChecked !== undefined) el('syncCash').checked = !!defaultChecked;
+    const hint = el('cashSyncHint');
+    if (hint) {
+      if (show && typeof getCashStatusInfo === 'function') {
+        const info = getCashStatusInfo();
+        if (!info.isOpen) {
+          hint.textContent = 'La caja está cerrada: la salida se guardará en «Pendientes de incorporar a Caja» y entrará automáticamente al abrirla.';
+          hint.hidden = false;
+        } else if (info.isOverdue) {
+          hint.textContent = `La caja abierta es del ${info.sessionDateLabel} (pendiente de cierre): la salida se anotará con fecha de hoy.`;
+          hint.hidden = false;
+        } else {
+          hint.hidden = true;
+          hint.textContent = '';
+        }
+      } else {
+        hint.hidden = true;
+        hint.textContent = '';
+      }
+    }
   }
   function addLine(l={}){
     const last=el('lines').lastElementChild,row=document.createElement('div');row.className='line';
@@ -1429,7 +1463,9 @@ function expenses(){
       else el('assetAmortDialog').close();
     }
     if(activeTab==='recurring')renderRecurringTab();
-    window.showGlobalToast(syncedCash ? 'Factura guardada y salida anotada en Caja' : 'Factura guardada');
+    window.showGlobalToast(syncedCash === 'pending_queue'
+      ? 'Factura guardada · salida en efectivo en Pendientes de incorporar a Caja'
+      : (syncedCash ? 'Factura guardada y salida anotada en Caja' : 'Factura guardada'));
   };
 
   // ---- Pestaña 2: Bienes de inversión (Inventario + Amortizaciones registradas + Regularizaciones IVA) ----

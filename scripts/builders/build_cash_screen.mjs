@@ -57,13 +57,19 @@ ${renderHeader()}
 
               <!-- PESTAÑA 1: Caja de hoy -->
               <div id="cash-panel-today" role="tabpanel" aria-labelledby="cash-tab-today" class="space-y-gutter-lg">
+                <!-- Banner advertencia si la caja abierta pertenece a una jornada anterior -->
+                <div id="cash-overdue-banner" hidden class="p-gutter-md rounded-md bg-status-waiting-bg/75 border border-status-waiting-fg/30 flex flex-wrap items-start justify-between gap-gutter-md"></div>
+
+                <!-- Tarjeta de movimientos registrados con la caja cerrada (cola pendiente de incorporar) -->
+                <div id="cash-pending-queue-card" hidden class="p-gutter-md rounded-md bg-status-waiting-bg/65 border border-status-waiting-fg/35 space-y-gutter-sm"></div>
+
                 <!-- Banner informativo si la caja ya está cerrada -->
                 <div id="cash-closed-banner" hidden class="p-gutter-md rounded-md bg-status-confirmed-bg/70 border border-status-confirmed-fg/20 flex flex-wrap items-center justify-between gap-gutter-md">
                   <div class="flex items-start gap-2 text-body-sm text-status-confirmed-fg">
                     <span class="material-symbols-outlined text-[20px] shrink-0 mt-0.5">task_alt</span>
                     <div>
-                      <p class="font-semibold">La caja de hoy está cerrada y archivada en el histórico.</p>
-                      <p class="text-label-sm opacity-90">Cuando empiece el siguiente turno, pulsa «Abrir nueva caja» con el fondo de cambio que dejaste en el cajón.</p>
+                      <p id="cash-closed-banner-title" class="font-semibold">La caja de hoy está cerrada y archivada en el histórico.</p>
+                      <p id="cash-closed-banner-sub" class="text-label-sm opacity-90">Cuando empiece el siguiente turno, pulsa «Abrir nueva caja» con el fondo de cambio que dejaste en el cajón.</p>
                     </div>
                   </div>
                 </div>
@@ -83,8 +89,8 @@ ${renderHeader()}
                     </div>
                     <input id="cash-search-input" type="search" placeholder="Buscar concepto, cliente o factura..." class="h-8 w-60 px-gutter-md rounded bg-light-surface-container-lowest border border-light-outline-variant text-body-sm" />
                   </div>
-                  <div class="hidden xl:grid xl:grid-cols-[64px_minmax(0,1.4fr)_116px_118px_104px] gap-gutter-sm px-gutter-md py-gutter-sm bg-light-surface-container-low border-b border-light-outline-variant text-label-sm uppercase tracking-wide text-light-outline">
-                    <span>Hora</span>
+                  <div id="cash-movements-head" class="hidden xl:grid xl:grid-cols-[64px_minmax(0,1.4fr)_116px_118px_104px] gap-gutter-sm px-gutter-md py-gutter-sm bg-light-surface-container-low border-b border-light-outline-variant text-label-sm uppercase tracking-wide text-light-outline">
+                    <span id="cash-movements-time-col">Hora</span>
                     <span>Concepto y cliente</span>
                     <span>Medio</span>
                     <span>Tipo</span>
@@ -170,6 +176,7 @@ ${renderHeader()}
         </div>
         <form id="open-cash-form" class="p-gutter-xl space-y-gutter-md">
           <p class="text-body-sm text-light-on-surface-variant">Indica el efectivo inicial que hay ahora mismo en el cajón para dar cambio durante la jornada.</p>
+          <div id="ocm-pending-notice" hidden class="p-gutter-sm rounded border border-status-waiting-fg/35 bg-status-waiting-bg/70 text-body-sm text-status-waiting-fg"></div>
           <div>
             <label for="ocm-float" class="block text-label-md text-light-on-surface mb-1">Fondo inicial en cajón (€) *</label>
             <input id="ocm-float" type="number" step="0.01" min="0" required value="150.00" class="w-full h-10 px-gutter-md rounded bg-light-surface-container-low border border-light-outline-variant font-mono text-title-md text-light-on-surface" />
@@ -198,21 +205,68 @@ ${renderCoreRuntimeJs()}
       let closeStaffNameVal = '';
       let closeNoteVal = '';
       let showBillHelper = false;
+      let closeSplitMode = 'auto'; // 'auto' | 'combined' | 'split'
+      let carryToNextDayIds = null; // Set<string> | null
+      let lastLaterKey = '';
       const billCounts = { 50: 0, 20: 0, 10: 0, 5: 0, coins: 0 };
 
-      function computeCashTotals() {
+      function isEarlyMorningNextDay(m, sessionDateIso) {
+        if (!m || !sessionDateIso) return false;
+        const mIso = parseCashDateToIso(m.dateIso) || sessionDateIso;
+        const nextIso = addDaysToIso(sessionDateIso, 1);
+        if (mIso !== nextIso) return false;
+        const hh = parseInt(String(m.time || '').split(':')[0], 10);
+        return Number.isFinite(hh) && hh >= 0 && hh < 7;
+      }
+
+      function resolveSplitContext(info) {
         const sess = state.cashSession;
-        const movs = sess.movements || [];
+        const allMovs = Array.isArray(sess?.movements) ? sess.movements : [];
+        const laterMovs = info.isOverdue ? info.laterDayMovements : [];
+        const laterKey = laterMovs.map(m => m.id).join(',');
+        const allLaterAreOvernight = laterMovs.length > 0 && laterMovs.every(m => isEarlyMorningNextDay(m, info.sessionDateIso));
+
+        if (laterKey !== lastLaterKey) {
+          lastLaterKey = laterKey;
+          closeSplitMode = 'auto';
+          const daytimeLater = laterMovs.filter(m => !isEarlyMorningNextDay(m, info.sessionDateIso));
+          carryToNextDayIds = new Set((daytimeLater.length ? daytimeLater : laterMovs).map(m => m.id));
+        }
+        if (!(carryToNextDayIds instanceof Set)) {
+          carryToNextDayIds = new Set(laterMovs.map(m => m.id));
+        }
+
+        const effectiveMode = !laterMovs.length
+          ? 'normal'
+          : (closeSplitMode === 'auto' ? (allLaterAreOvernight ? 'combined' : 'split') : closeSplitMode);
+
+        const carrySet = effectiveMode === 'split' ? carryToNextDayIds : new Set();
+        const includedMovs = allMovs.filter(m => !carrySet.has(m.id));
+        const carriedMovs = allMovs.filter(m => carrySet.has(m.id));
+        return {
+          allMovs,
+          laterMovs,
+          allLaterAreOvernight,
+          effectiveMode,
+          includedMovs,
+          carriedMovs,
+        };
+      }
+
+      function computeCashTotals(movsOverride) {
+        const sess = state.cashSession;
+        const movs = Array.isArray(movsOverride) ? movsOverride : (sess.movements || []);
         let opening = 0, cashPayments = 0, cashPaymentsCount = 0, cashManualIn = 0, cashManualOut = 0;
         let cardTotal = 0, cardCount = 0, otherTotal = 0, otherCount = 0;
         movs.forEach(m => {
           const amt = Number(m.amount) || 0;
+          const meth = normalizeCashMethod(m.method);
           if (m.type === 'opening') { opening += amt; }
           else if (m.type === 'cash_in') { cashManualIn += amt; }
           else if (m.type === 'cash_out') { cashManualOut += Math.abs(amt); }
           else if (m.type === 'payment') {
-            if (m.method === 'Efectivo') { cashPayments += amt; cashPaymentsCount++; }
-            else if (m.method === 'Tarjeta') { cardTotal += amt; cardCount++; }
+            if (meth === 'Efectivo') { cashPayments += amt; cashPaymentsCount++; }
+            else if (meth === 'Tarjeta') { cardTotal += amt; cardCount++; }
             else { otherTotal += amt; otherCount++; }
           }
         });
@@ -222,9 +276,10 @@ ${renderCoreRuntimeJs()}
       }
 
       function methodIcon(method) {
-        if (method === 'Efectivo') return 'payments';
-        if (method === 'Tarjeta') return 'credit_card';
-        if (method === 'Bizum') return 'smartphone';
+        const meth = normalizeCashMethod(method);
+        if (meth === 'Efectivo') return 'payments';
+        if (meth === 'Tarjeta') return 'credit_card';
+        if (meth === 'Bizum') return 'smartphone';
         return 'account_balance';
       }
 
@@ -233,6 +288,29 @@ ${renderCoreRuntimeJs()}
         if (type === 'cash_in') return '<span class="px-2 py-0.5 rounded-sm text-[11px] font-medium bg-status-confirmed-bg text-status-confirmed-fg">Entrada cajón</span>';
         if (type === 'cash_out') return '<span class="px-2 py-0.5 rounded-sm text-[11px] font-medium bg-status-waiting-bg text-status-waiting-fg">Salida cajón</span>';
         return '<span class="px-2 py-0.5 rounded-sm text-[11px] font-medium bg-status-consulting-bg text-status-consulting-fg">Cobro</span>';
+      }
+
+      function formatClosingDateRange(c) {
+        const startLabel = c.date || (c.dateIso ? formatIsoToEsShort(c.dateIso) : '—');
+        if (c.periodEndDateIso && c.dateIso && c.periodEndDateIso > c.dateIso) {
+          return startLabel + ' – ' + formatIsoToEsShort(c.periodEndDateIso);
+        }
+        return startLabel;
+      }
+
+      function closingModeBadgeHtml(c) {
+        const badges = [];
+        if (c.closingMode === 'overnight') {
+          badges.push('<span class="inline-flex items-center px-1.5 py-0.5 rounded-sm text-[11px] font-medium bg-status-consulting-bg text-status-consulting-fg" title="Incluyó cobros de urgencia o turno nocturno pasadas las 00:00">Turno nocturno (+00:00)</span>');
+        } else if (c.closingMode === 'combined' && c.periodEndDateIso && c.dateIso && c.periodEndDateIso > c.dateIso) {
+          badges.push('<span class="inline-flex items-center px-1.5 py-0.5 rounded-sm text-[11px] font-medium bg-status-waiting-bg text-status-waiting-fg" title="Cierre acumulado de varias jornadas">Multijornada</span>');
+        } else if (c.closingMode === 'split') {
+          badges.push('<span class="inline-flex items-center px-1.5 py-0.5 rounded-sm text-[11px] font-medium bg-light-secondary-container text-light-on-secondary-container" title="Movimientos posteriores traspasados a la nueva caja">Separado → hoy</span>');
+        }
+        if (c.isDeferred && c.closedAtDateIso && c.dateIso && c.closedAtDateIso > c.dateIso) {
+          badges.push('<span class="inline-flex items-center px-1.5 py-0.5 rounded-sm text-[11px] font-medium bg-light-surface-container text-light-on-surface-variant" title="Cerrada en una fecha posterior a la jornada">Cerrada ' + escHtml(formatIsoToEsShort(c.closedAtDateIso)) + '</span>');
+        }
+        return badges.join('');
       }
 
       function setCashTab(tab) {
@@ -251,21 +329,120 @@ ${renderCoreRuntimeJs()}
 
       function renderHeaderAndKpis() {
         const sess = state.cashSession;
+        const info = getCashStatusInfo();
         const t = computeCashTotals();
 
+        const tabTodayLabel = document.querySelector('#cash-tab-today > span:first-child');
+        if (tabTodayLabel) {
+          tabTodayLabel.textContent = info.isOverdue ? ('Caja abierta · ' + info.sessionDateLabel) : 'Caja de hoy';
+        }
         const pill = document.getElementById('cash-status-pill');
-        pill.textContent = sess.isOpen ? 'Abierta' : 'Cerrada';
-        pill.className = 'px-2 py-0.5 rounded-sm text-label-sm ' + (sess.isOpen ? 'bg-status-confirmed-bg text-status-confirmed-fg' : 'bg-light-surface-container text-light-outline');
+        if (info.isOverdue) {
+          pill.textContent = 'Pendiente de cierre';
+          pill.className = 'px-2 py-0.5 rounded-sm text-label-sm bg-status-waiting-bg text-status-waiting-fg font-medium';
+        } else {
+          pill.textContent = sess.isOpen ? 'Abierta' : 'Cerrada';
+          pill.className = 'px-2 py-0.5 rounded-sm text-label-sm ' + (sess.isOpen ? 'bg-status-confirmed-bg text-status-confirmed-fg' : 'bg-light-surface-container text-light-outline');
+        }
 
         document.getElementById('cash-closings-badge').textContent = String((state.cashClosings || []).length);
         document.getElementById('open-movement-modal-btn').hidden = !sess.isOpen;
         document.getElementById('open-new-session-btn').hidden = sess.isOpen;
-        document.getElementById('cash-closed-banner').hidden = sess.isOpen;
+
+        // Banner caja pendiente de cierre de una jornada anterior
+        const overdueBanner = document.getElementById('cash-overdue-banner');
+        if (info.isOverdue) {
+          const laterTxt = info.hasLaterDayMovements
+            ? 'Además incluye <strong>' + info.laterDayMovements.length + ' movimiento(s) posterior(es)</strong> (p. ej. urgencias tras las 00:00 o cobros de hoy). En el panel derecho puedes elegir si incluirlos en este cierre o pasarlos automáticamente a la caja de hoy.'
+            : 'Realiza el recuento y cierre de esa jornada en el panel derecho. Al terminar podrás abrir la caja de hoy (' + escHtml(info.todayLabel) + ') con el cambio dejado.';
+          overdueBanner.innerHTML = \`
+            <div class="flex items-start gap-2.5 text-body-sm text-light-on-surface">
+              <span class="material-symbols-outlined text-[21px] text-status-waiting-fg shrink-0 mt-0.5">warning</span>
+              <div class="space-y-0.5">
+                <p class="font-semibold text-status-waiting-fg">Caja abierta desde el \${escHtml(info.sessionDateLabel)} pendiente de cierre</p>
+                <p class="text-label-md text-light-on-surface-variant">\${laterTxt}</p>
+              </div>
+            </div>
+          \`;
+          overdueBanner.hidden = false;
+        } else {
+          overdueBanner.hidden = true;
+          overdueBanner.innerHTML = '';
+        }
+
+        // Tarjeta de cola pendiente de incorporar (registrados con la caja cerrada)
+        const pendingCard = document.getElementById('cash-pending-queue-card');
+        if (info.pendingQueueCount > 0) {
+          const rowsHtml = info.pendingQueue.map(m => {
+            const isNeg = Number(m.amount) < 0;
+            return \`<div class="flex items-center justify-between gap-2 px-gutter-sm py-1.5 rounded bg-light-surface-container-lowest/90 border border-light-outline-variant text-body-sm">
+              <div class="min-w-0 flex items-center gap-2">
+                <span class="font-mono text-label-sm text-light-outline shrink-0">\${escHtml(formatIsoToEsShort(m.dateIso))} · \${escHtml(m.time)}</span>
+                <span class="truncate text-light-on-surface font-medium">\${escHtml(m.label)}</span>
+                <span class="text-label-sm text-light-outline shrink-0">(\${escHtml(normalizeCashMethod(m.method))})</span>
+              </div>
+              <span class="font-mono text-label-md shrink-0 \${isNeg ? 'text-status-cancelled-fg' : 'text-status-confirmed-fg'}">\${isNeg ? '−' : '+'}\${fmtEuro(Math.abs(Number(m.amount) || 0))}</span>
+            </div>\`;
+          }).join('');
+          const actionBtnHtml = !info.isOpen
+            ? (info.canManageCash
+              ? '<button type="button" id="pending-open-cash-btn" class="h-8 px-gutter-md rounded bg-light-primary text-light-on-primary text-label-md hover:bg-light-primary-container inline-flex items-center gap-1.5 shrink-0"><span class="material-symbols-outlined text-[16px]">lock_open</span><span>Abrir caja e incorporar</span></button>'
+              : '<span class="text-label-sm text-status-waiting-fg font-medium">Pendiente de que un responsable abra la caja</span>')
+            : (info.canManageCash
+              ? '<button type="button" id="pending-merge-open-btn" class="h-8 px-gutter-md rounded bg-light-primary text-light-on-primary text-label-md hover:bg-light-primary-container inline-flex items-center gap-1.5 shrink-0"><span class="material-symbols-outlined text-[16px]">playlist_add_check</span><span>Incorporar a la caja abierta</span></button>'
+              : '');
+          pendingCard.innerHTML = \`
+            <div class="flex flex-wrap items-center justify-between gap-gutter-sm">
+              <div class="flex items-start gap-2 text-body-sm">
+                <span class="material-symbols-outlined text-[20px] text-status-waiting-fg shrink-0 mt-0.5">schedule</span>
+                <div>
+                  <p class="font-semibold text-status-waiting-fg">\${info.pendingQueueCount} \${info.pendingQueueCount === 1 ? 'movimiento pendiente' : 'movimientos pendientes'} de incorporar a Caja (\${fmtEuro(info.pendingQueueTotal)})</p>
+                  <p class="text-label-sm text-light-on-surface-variant">Se registraron mientras la caja estaba cerrada para no perder ningún cobro ni pago en efectivo. Entrarán automáticamente al abrir la caja.</p>
+                </div>
+              </div>
+              \${actionBtnHtml}
+            </div>
+            <div class="space-y-1 max-h-40 overflow-y-auto">\${rowsHtml}</div>
+          \`;
+          pendingCard.hidden = false;
+          document.getElementById('pending-open-cash-btn')?.addEventListener('click', openNewCashModal);
+          document.getElementById('pending-merge-open-btn')?.addEventListener('click', () => {
+            if (!canAction('manageCash')) return;
+            const list = [...(state.pendingCashMovements || [])];
+            list.forEach(m => state.cashSession.movements.push({ ...m, incorporatedFromPending: true }));
+            state.pendingCashMovements = [];
+            saveState(state);
+            refreshCashShellIndicators();
+            countedCashInputVal = '';
+            renderAll();
+            window.showGlobalToast?.('Se han incorporado ' + list.length + ' movimiento(s) pendiente(s) a la caja abierta.');
+          });
+        } else {
+          pendingCard.hidden = true;
+          pendingCard.innerHTML = '';
+        }
+
+        // Banner caja cerrada (cuando no hay cola pendiente)
+        const closedBanner = document.getElementById('cash-closed-banner');
+        if (!sess.isOpen && info.pendingQueueCount === 0) {
+          closedBanner.hidden = false;
+          const lastIso = info.lastClosing?.dateIso || '';
+          const closedToday = lastIso === info.todayIso;
+          document.getElementById('cash-closed-banner-title').textContent = closedToday
+            ? 'La caja de hoy está cerrada y archivada en el histórico.'
+            : ('La caja del ' + (info.lastClosing?.date || info.sessionDateLabel) + ' está cerrada · Caja de hoy (' + info.todayLabel + ') pendiente de apertura.');
+          document.getElementById('cash-closed-banner-sub').textContent = closedToday
+            ? 'Cuando empiece el siguiente turno, pulsa «Abrir nueva caja» con el fondo de cambio que dejaste en el cajón.'
+            : 'Pulsa «Abrir nueva caja» para iniciar la jornada de hoy con el fondo de cambio (' + fmtEuro(info.lastLeftFloat) + ').';
+        } else {
+          closedBanner.hidden = true;
+        }
 
         const manualNetParts = [];
         if (t.cashManualIn > 0) manualNetParts.push('+ ' + fmtEuro(t.cashManualIn) + ' entradas');
         if (t.cashManualOut > 0) manualNetParts.push('− ' + fmtEuro(t.cashManualOut) + ' salidas');
         const formula = fmtEuro(t.opening) + ' inicial + ' + fmtEuro(t.cashPayments) + ' cobros' + (manualNetParts.length ? ' ' + manualNetParts.join(' ') : '');
+        const totalCardTitle = info.isOverdue ? 'Total cobrado en esta caja' : 'Total cobrado hoy';
 
         document.getElementById('cash-kpi-grid').innerHTML = \`
           <div class="p-gutter-md rounded-md bg-light-surface-container-lowest border-2 border-light-primary/35 space-y-1">
@@ -284,7 +461,7 @@ ${renderCoreRuntimeJs()}
             <p class="text-[11px] leading-[15px] font-normal text-light-outline">\${t.otherCount} \${t.otherCount === 1 ? 'cobro' : 'cobros'} · Directo a banco</p>
           </div>
           <div class="p-gutter-md rounded-md bg-light-surface-container-lowest border border-light-outline-variant space-y-1">
-            <p class="text-label-sm text-light-outline flex items-center gap-1"><span class="material-symbols-outlined text-[15px]">receipt_long</span><span>Total cobrado hoy</span></p>
+            <p class="text-label-sm text-light-outline flex items-center gap-1"><span class="material-symbols-outlined text-[15px]">receipt_long</span><span>\${escHtml(totalCardTitle)}</span></p>
             <p class="font-mono text-headline-md text-status-confirmed-fg">\${fmtEuro(t.totalCollected)}</p>
             <p class="text-[11px] leading-[15px] font-normal text-light-outline">Suma de todos los medios (sin cambio inicial)</p>
           </div>
@@ -292,11 +469,26 @@ ${renderCoreRuntimeJs()}
       }
 
       function renderMovements() {
+        const info = getCashStatusInfo();
+        const allMovs = state.cashSession.movements || [];
+        const distinctDays = new Set(allMovs.map(m => parseCashDateToIso(m.dateIso) || info.sessionDateIso));
+        const showDateCol = info.isOverdue || distinctDays.size > 1;
+        const gridColsCls = showDateCol
+          ? 'xl:grid-cols-[106px_minmax(0,1.4fr)_116px_118px_104px]'
+          : 'xl:grid-cols-[64px_minmax(0,1.4fr)_116px_118px_104px]';
+        const headEl = document.getElementById('cash-movements-head');
+        if (headEl) {
+          headEl.className = 'hidden xl:grid ' + gridColsCls + ' gap-gutter-sm px-gutter-md py-gutter-sm bg-light-surface-container-low border-b border-light-outline-variant text-label-sm uppercase tracking-wide text-light-outline';
+        }
+        const timeColEl = document.getElementById('cash-movements-time-col');
+        if (timeColEl) timeColEl.textContent = showDateCol ? 'Fecha / Hora' : 'Hora';
+
         const q = document.getElementById('cash-search-input').value.trim().toLowerCase();
-        const movs = [...(state.cashSession.movements || [])].reverse().filter(m => {
-          if (movFilter === 'drawer' && m.method !== 'Efectivo') return false;
-          if (movFilter === 'Tarjeta' && m.method !== 'Tarjeta') return false;
-          if (movFilter === 'other' && !(m.method === 'Bizum' || m.method === 'Transferencia')) return false;
+        const movs = [...allMovs].reverse().filter(m => {
+          const meth = normalizeCashMethod(m.method);
+          if (movFilter === 'drawer' && meth !== 'Efectivo') return false;
+          if (movFilter === 'Tarjeta' && meth !== 'Tarjeta') return false;
+          if (movFilter === 'other' && !(meth === 'Bizum' || meth === 'Transferencia')) return false;
           if (movFilter === 'manual' && !(m.type === 'cash_in' || m.type === 'cash_out' || m.type === 'opening')) return false;
           if (!q) return true;
           return (m.label || '').toLowerCase().includes(q) || (m.clientName || '').toLowerCase().includes(q) || (m.docRef || '').toLowerCase().includes(q);
@@ -304,21 +496,34 @@ ${renderCoreRuntimeJs()}
 
         const el = document.getElementById('cash-movements-list');
         el.innerHTML = movs.length ? movs.map(m => {
+          const meth = normalizeCashMethod(m.method);
           const isNeg = Number(m.amount) < 0;
           const sign = isNeg ? '−' : '+';
           const amtCls = isNeg ? 'text-status-cancelled-fg' : (m.type === 'opening' ? 'text-light-outline' : 'text-status-confirmed-fg');
-          const docHref = m.docRef && m.docRef.startsWith('F-')
+          const docHref = m.docRef && m.docRef.startsWith('F')
             ? '../facturacion/Facturacion.html?invoiceId=' + encodeURIComponent(m.docRef)
             : (m.docRef && m.docRef.startsWith('V-') ? '../ventas/Ventas.html' : '');
-          return \`<div class="grid grid-cols-1 xl:grid-cols-[64px_minmax(0,1.4fr)_116px_118px_104px] gap-gutter-sm px-gutter-md py-gutter-sm items-center text-body-sm hover:bg-light-surface-container-low/50">
-            <span class="font-mono text-label-md text-light-outline">\${escHtml(m.time)}</span>
+          const mIso = parseCashDateToIso(m.dateIso) || info.sessionDateIso;
+          const isLater = m.type !== 'opening' && mIso > info.sessionDateIso;
+          const shortDay = formatIsoToEsShort(mIso).replace(/\\s+\\d{4}$/, '');
+          const timeCellHtml = showDateCol
+            ? \`<div class="flex xl:flex-col items-center xl:items-start gap-1">
+                <span class="font-mono text-[11px] px-1.5 py-0.5 rounded-sm \${isLater ? 'bg-status-waiting-bg text-status-waiting-fg font-semibold' : 'bg-light-surface-container text-light-outline'}">\${escHtml(shortDay)}</span>
+                <span class="font-mono text-label-md text-light-outline">\${escHtml(m.time)}</span>
+              </div>\`
+            : \`<span class="font-mono text-label-md text-light-outline">\${escHtml(m.time)}</span>\`;
+          const incBadge = m.incorporatedFromPending
+            ? ' <span class="inline-flex px-1.5 py-0.2 rounded-sm text-[10px] font-medium bg-light-secondary-container text-light-on-secondary-container align-middle">Incorporado</span>'
+            : '';
+          return \`<div class="grid grid-cols-1 \${gridColsCls} gap-gutter-sm px-gutter-md py-gutter-sm items-center text-body-sm hover:bg-light-surface-container-low/50 \${isLater ? 'bg-status-waiting-bg/20' : ''}">
+            \${timeCellHtml}
             <div class="min-w-0">
-              <p class="text-light-on-surface font-medium truncate">\${escHtml(m.label)}</p>
+              <p class="text-light-on-surface font-medium truncate">\${escHtml(m.label)}\${incBadge}</p>
               <p class="text-label-sm text-light-outline truncate">\${escHtml(m.clientName || '')}\${docHref ? ' · <a href="' + docHref + '" class="text-light-primary hover:underline font-mono">' + escHtml(m.docRef) + '</a>' : ''}</p>
             </div>
             <span class="inline-flex items-center gap-1 text-label-md text-light-on-surface-variant">
-              <span class="material-symbols-outlined text-[15px] text-light-outline">\${methodIcon(m.method)}</span>
-              <span>\${escHtml(m.method)}</span>
+              <span class="material-symbols-outlined text-[15px] text-light-outline">\${methodIcon(meth)}</span>
+              <span>\${escHtml(meth)}</span>
             </span>
             <div>\${movTypeBadge(m.type)}</div>
             <span class="font-mono text-title-md xl:text-right \${amtCls}">\${sign}\${fmtEuro(Math.abs(Number(m.amount) || 0))}</span>
@@ -333,14 +538,18 @@ ${renderCoreRuntimeJs()}
         const diffLabel = Math.abs(closingObj.diff) < 0.009
           ? 'Caja cuadrada al céntimo (0,00 €)'
           : (closingObj.diff > 0 ? 'Sobra ' + fmtEuro(closingObj.diff) : 'Falta ' + fmtEuro(Math.abs(closingObj.diff)));
+        const dateRange = formatClosingDateRange(closingObj);
+        const closedDateStr = closingObj.isDeferred && closingObj.closedAtDateIso
+          ? formatIsoToEsShort(closingObj.closedAtDateIso) + ' · ' + (closingObj.closedAt || '')
+          : (closingObj.closedAt || '');
 
         openPreviewModal({
-          title: 'Resumen de cierre de caja · ' + closingObj.date,
-          subtitle: state.clinic.name + ' · Responsable: ' + closingObj.closedBy + (closingObj.closedAt ? ' · ' + closingObj.closedAt : ''),
+          title: 'Resumen de cierre de caja · ' + dateRange,
+          subtitle: state.clinic.name + ' · Responsable: ' + closingObj.closedBy + (closedDateStr ? ' · Cierre: ' + closedDateStr : ''),
           html: \`
-            <div class="p-gutter-md rounded \${diffCls} flex items-center gap-2 text-label-lg">
-              <span class="material-symbols-outlined text-[20px]">\${Math.abs(closingObj.diff) < 0.009 ? 'check_circle' : 'info'}</span>
-              <span>\${escHtml(diffLabel)}</span>
+            <div class="p-gutter-md rounded \${diffCls} flex flex-wrap items-center justify-between gap-2 text-label-lg">
+              <span class="inline-flex items-center gap-2"><span class="material-symbols-outlined text-[20px]">\${Math.abs(closingObj.diff) < 0.009 ? 'check_circle' : 'info'}</span><span>\${escHtml(diffLabel)}</span></span>
+              <span class="inline-flex flex-wrap items-center gap-1">\${closingModeBadgeHtml(closingObj)}</span>
             </div>
             <div class="grid grid-cols-2 gap-gutter-md text-body-sm">
               <div class="p-gutter-md rounded border border-light-outline-variant space-y-1">
@@ -382,14 +591,16 @@ ${renderCoreRuntimeJs()}
           const ok = Math.abs(c.diff) < 0.009;
           const diffText = ok ? 'Cuadrada' : ((c.diff > 0 ? '+' : '−') + fmtEuro(Math.abs(c.diff)));
           const diffCls = ok ? 'bg-status-confirmed-bg text-status-confirmed-fg' : (c.diff > 0 ? 'bg-status-waiting-bg text-status-waiting-fg' : 'bg-light-error-container text-light-on-error-container');
+          const dateLabel = formatClosingDateRange(c);
           return \`<div class="grid grid-cols-1 xl:grid-cols-[110px_minmax(0,1fr)_112px_112px_106px_100px] gap-gutter-sm px-gutter-md py-gutter-sm items-center text-body-sm">
             <div>
-              <p class="font-mono text-label-md text-light-on-surface">\${escHtml(c.date)}</p>
+              <p class="font-mono text-label-md text-light-on-surface">\${escHtml(dateLabel)}</p>
               <p class="text-label-sm font-mono text-light-outline">\${escHtml(c.closedAt || '')}</p>
             </div>
             <div class="min-w-0 space-y-0.5">
               <div class="flex flex-wrap items-center gap-1.5">
                 <p class="text-light-on-surface font-medium truncate">\${escHtml(c.closedBy)}</p>
+                \${closingModeBadgeHtml(c)}
                 <span class="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-sm text-[11px] font-medium \${c.cardChecked ? 'bg-status-confirmed-bg text-status-confirmed-fg' : 'bg-light-surface-container text-light-outline'}" title="Comprobación de cierre de datáfono">Datáfono \${c.cardChecked ? '✓' : '· pendiente'}</span>
                 <span class="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-sm text-[11px] font-medium \${c.otherChecked ? 'bg-status-confirmed-bg text-status-confirmed-fg' : ((Number(c.otherTotal) || 0) > 0 ? 'bg-status-waiting-bg text-status-waiting-fg' : 'bg-light-surface-container text-light-outline')}" title="Verificación de cobros por Bizum o transferencia">Bizum / Transf. \${c.otherChecked ? '✓' : '· sin verificar'}</span>
               </div>
@@ -417,16 +628,22 @@ ${renderCoreRuntimeJs()}
       function renderRightPanel() {
         const panel = document.getElementById('cash-right-panel');
         const sess = state.cashSession;
-        const t = computeCashTotals();
+        const info = getCashStatusInfo();
 
         if (!sess.isOpen) {
           const last = (state.cashClosings || [])[0];
+          const pendingHtml = info.pendingQueueCount > 0
+            ? \`<div class="p-gutter-sm rounded border border-status-waiting-fg/35 bg-status-waiting-bg/70 text-body-sm text-status-waiting-fg">
+                <strong>\${info.pendingQueueCount} movimiento(s) pendiente(s)</strong> (\${fmtEuro(info.pendingQueueTotal)}) se incorporarán automáticamente al abrir la nueva caja.
+              </div>\`
+            : '';
           panel.innerHTML = \`
             <div class="space-y-1">
               <p class="text-label-sm uppercase tracking-wide text-light-outline">Turno cerrado</p>
               <h2 class="font-headline text-headline-md text-light-on-surface">Caja cerrada correctamente</h2>
-              <p class="text-body-sm text-light-outline">Último cierre: \${escHtml(last ? last.date + ' · ' + last.closedAt : sess.date)}</p>
+              <p class="text-body-sm text-light-outline">Último cierre: \${escHtml(last ? formatClosingDateRange(last) + ' · ' + last.closedAt : sess.date)}</p>
             </div>
+            \${pendingHtml}
             \${last ? \`<div class="p-gutter-md rounded bg-light-surface-container-low border border-light-outline-variant space-y-1.5 text-body-sm">
               <p class="flex justify-between"><span class="text-light-outline">Cerrada por:</span><strong class="text-light-on-surface">\${escHtml(last.closedBy)}</strong></p>
               <p class="flex justify-between"><span class="text-light-outline">Total cobrado:</span><strong class="font-mono">\${fmtEuro(last.totalCollected)}</strong></p>
@@ -438,7 +655,7 @@ ${renderCoreRuntimeJs()}
               \${last ? '<button type="button" id="rp-print-last-btn" class="w-full h-9 rounded border border-light-outline-variant text-label-lg text-light-on-surface hover:bg-light-surface-container-low inline-flex items-center justify-center gap-1.5"><span class="material-symbols-outlined text-[18px]">print</span><span>Imprimir resumen del cierre</span></button>' : ''}
               <button type="button" id="rp-open-cash-btn" class="w-full h-9 rounded bg-light-primary text-light-on-primary text-label-lg hover:bg-light-primary-container inline-flex items-center justify-center gap-1.5">
                 <span class="material-symbols-outlined text-[18px]">lock_open</span>
-                <span>Abrir nueva caja</span>
+                <span>\${info.pendingQueueCount > 0 ? 'Abrir caja e incorporar pendientes' : 'Abrir nueva caja'}</span>
               </button>
             </div>
           \`;
@@ -446,6 +663,9 @@ ${renderCoreRuntimeJs()}
           document.getElementById('rp-open-cash-btn')?.addEventListener('click', openNewCashModal);
           return;
         }
+
+        const splitCtx = resolveSplitContext(info);
+        const t = computeCashTotals(splitCtx.includedMovs);
 
         if (countedCashInputVal === '') countedCashInputVal = t.expectedDrawer.toFixed(2);
         if (leaveFloatInputVal === '') leaveFloatInputVal = (sess.nextDayFloat ?? 150).toFixed(2);
@@ -466,14 +686,69 @@ ${renderCoreRuntimeJs()}
           ? '¡Caja cuadrada al céntimo!'
           : (diff > 0 ? 'Sobra ' + fmtEuro(diff) + ' respecto a lo esperado' : 'Falta ' + fmtEuro(Math.abs(diff)) + ' respecto a lo esperado');
 
+        // Bloque selector de movimientos posteriores (urgencias tras las 00:00 o cobros del día siguiente)
+        let splitSelectorHtml = '';
+        if (info.isOverdue && splitCtx.laterMovs.length > 0) {
+          const carriedSum = Number(splitCtx.carriedMovs.reduce((s, m) => s + (Number(m.amount) || 0), 0).toFixed(2));
+          const checklistHtml = splitCtx.effectiveMode === 'split'
+            ? \`<div class="mt-2 pt-2 border-t border-status-waiting-fg/20 space-y-1">
+                <p class="text-[11px] text-light-on-surface-variant">Marca los que pasan a la caja de hoy (desmarca una urgencia de madrugada si pertenece al turno del \${escHtml(info.sessionDateLabel)}):</p>
+                <div class="max-h-36 overflow-y-auto space-y-1">
+                  \${splitCtx.laterMovs.map(m => {
+                    const checked = carryToNextDayIds.has(m.id);
+                    const early = isEarlyMorningNextDay(m, info.sessionDateIso);
+                    const dayShort = formatIsoToEsShort(parseCashDateToIso(m.dateIso) || info.todayIso).replace(/\\s+\\d{4}$/, '');
+                    return \`<label class="flex items-start justify-between gap-2 px-2 py-1 rounded bg-light-surface-container-lowest border border-light-outline-variant text-[11px] cursor-pointer">
+                      <span class="flex items-start gap-1.5 min-w-0">
+                        <input type="checkbox" class="carry-mov-chk mt-0.5 rounded border-light-outline-variant text-light-primary" data-mov-id="\${escHtml(m.id)}" \${checked ? 'checked' : ''} />
+                        <span class="min-w-0">
+                          <span class="font-mono text-light-outline">\${escHtml(dayShort)} \${escHtml(m.time)}</span>
+                          \${early ? '<span class="ml-1 px-1 rounded-sm bg-status-consulting-bg text-status-consulting-fg">Madrugada</span>' : ''}
+                          <span class="block text-light-on-surface truncate">\${escHtml(m.label)}</span>
+                        </span>
+                      </span>
+                      <span class="font-mono shrink-0 text-light-on-surface">\${fmtEuro(m.amount)}</span>
+                    </label>\`;
+                  }).join('')}
+                </div>
+                <p class="text-[11px] text-light-primary font-medium">\${splitCtx.carriedMovs.length > 0 ? 'Pasarán ' + splitCtx.carriedMovs.length + ' movimiento(s) (' + fmtEuro(carriedSum) + ') a la nueva caja de hoy.' : 'Todos los movimientos quedarán incluidos en este cierre.'}</p>
+              </div>\`
+            : '';
+          splitSelectorHtml = \`
+            <div id="cash-split-box" class="p-gutter-sm rounded border border-status-waiting-fg/35 bg-status-waiting-bg/55 space-y-1.5">
+              <p class="text-label-md text-status-waiting-fg flex items-center gap-1">
+                <span class="material-symbols-outlined text-[16px]">event_note</span>
+                <span>Hay \${splitCtx.laterMovs.length} movimiento(s) posteriores al \${escHtml(info.sessionDateLabel)}</span>
+              </p>
+              <label class="flex items-start gap-2 text-[12px] text-light-on-surface cursor-pointer">
+                <input type="radio" name="cash-split-mode" value="combined" \${splitCtx.effectiveMode === 'combined' ? 'checked' : ''} class="mt-0.5 text-light-primary" />
+                <span><strong>Incluir todo en este cierre</strong> <span class="text-light-outline">(urgencia tras 00:00 o cierre acumulado)</span></span>
+              </label>
+              <label class="flex items-start gap-2 text-[12px] text-light-on-surface cursor-pointer">
+                <input type="radio" name="cash-split-mode" value="split" \${splitCtx.effectiveMode === 'split' ? 'checked' : ''} class="mt-0.5 text-light-primary" />
+                <span><strong>Separar jornadas</strong> <span class="text-light-outline">(cerrar \${escHtml(info.sessionDateLabel)} y pasar hoy a nueva caja)</span></span>
+              </label>
+              \${checklistHtml}
+            </div>
+          \`;
+        }
+
+        const submitLabel = info.isOverdue
+          ? (splitCtx.effectiveMode === 'split' && splitCtx.carriedMovs.length > 0
+            ? 'Cerrar ' + info.sessionDateLabel + ' y abrir caja de hoy'
+            : 'Cerrar caja del ' + info.sessionDateLabel)
+          : 'Cerrar caja de hoy';
+
         panel.innerHTML = \`
           <div class="space-y-0.5">
             <div class="flex items-center justify-between gap-2">
               <h2 class="font-headline text-headline-md text-light-on-surface">Recuento y cierre guiado</h2>
-              <span class="font-mono text-label-sm text-light-outline">\${escHtml(sess.date)}</span>
+              <span class="font-mono text-label-sm \${info.isOverdue ? 'text-status-waiting-fg font-semibold' : 'text-light-outline'}">\${escHtml(sess.date)}</span>
             </div>
-            <p class="text-[12px] leading-[16px] font-normal text-light-outline">Sigue estos 3 pasos al final del día para cuadrar el cajón sin complicaciones.</p>
+            <p class="text-[12px] leading-[16px] font-normal text-light-outline">\${info.isOverdue ? 'Cierra esta caja pendiente de la jornada anterior para dejar el historial cuadrado.' : 'Sigue estos 3 pasos al final del día para cuadrar el cajón sin complicaciones.'}</p>
           </div>
+
+          \${splitSelectorHtml}
 
           <!-- Paso 1: Contar efectivo del cajón -->
           <div class="space-y-gutter-sm border-t border-light-outline-variant pt-gutter-md">
@@ -524,7 +799,7 @@ ${renderCoreRuntimeJs()}
 
           <!-- Paso 3: Cambio para mañana -->
           <div class="space-y-gutter-sm border-t border-light-outline-variant pt-gutter-md">
-            <p class="text-label-lg text-light-on-surface">3. Cambio que dejas para mañana</p>
+            <p class="text-label-lg text-light-on-surface">\${splitCtx.effectiveMode === 'split' && splitCtx.carriedMovs.length > 0 ? '3. Fondo inicial para la caja de hoy' : '3. Cambio que dejas para mañana'}</p>
             <div class="grid grid-cols-2 gap-gutter-sm items-end">
               <div>
                 <label for="close-leave-float" class="block text-label-sm text-light-outline mb-1">Dejar en cajón (€)</label>
@@ -550,7 +825,7 @@ ${renderCoreRuntimeJs()}
           <div class="pt-gutter-sm border-t border-light-outline-variant flex flex-col gap-gutter-xs">
             <button type="button" id="close-cash-submit-btn" class="w-full h-10 rounded bg-light-primary text-light-on-primary text-label-lg hover:bg-light-primary-container inline-flex items-center justify-center gap-1.5">
               <span class="material-symbols-outlined text-[18px]">lock</span>
-              <span>Cerrar caja de hoy</span>
+              <span>\${escHtml(submitLabel)}</span>
             </button>
             <button type="button" id="preview-today-cash-btn" class="w-full h-8 rounded border border-light-outline-variant text-label-md text-light-on-surface hover:bg-light-surface-container-low inline-flex items-center justify-center gap-1.5">
               <span class="material-symbols-outlined text-[16px]">print</span>
@@ -558,6 +833,23 @@ ${renderCoreRuntimeJs()}
             </button>
           </div>
         \`;
+
+        panel.querySelectorAll('input[name="cash-split-mode"]').forEach(radio => {
+          radio.addEventListener('change', () => {
+            closeSplitMode = radio.value;
+            countedCashInputVal = '';
+            renderRightPanel();
+          });
+        });
+        panel.querySelectorAll('.carry-mov-chk').forEach(chk => {
+          chk.addEventListener('change', () => {
+            const id = chk.dataset.movId;
+            if (chk.checked) carryToNextDayIds.add(id);
+            else carryToNextDayIds.delete(id);
+            countedCashInputVal = '';
+            renderRightPanel();
+          });
+        });
 
         function syncCloseMathInPlace() {
           const cVal = Math.max(0, parseFloat(document.getElementById('close-counted-cash').value) || 0);
@@ -602,10 +894,26 @@ ${renderCoreRuntimeJs()}
           const cVal = Math.max(0, parseFloat(document.getElementById('close-counted-cash').value) || 0);
           const lVal = Math.max(0, parseFloat(document.getElementById('close-leave-float').value) || 0);
           const selectedStaff = document.getElementById('close-staff-select')?.value || closeStaffNameVal || '';
-          const nowT = new Date().toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' });
+          const nowT = getNowTimeHHMM();
+          const todayIsoNow = getTodayIso();
+          const incLater = splitCtx.includedMovs.filter(m => m.type !== 'opening' && (parseCashDateToIso(m.dateIso) || info.sessionDateIso) > info.sessionDateIso);
+          const maxIncIso = incLater.reduce((mx, m) => {
+            const d = parseCashDateToIso(m.dateIso) || info.sessionDateIso;
+            return d > mx ? d : mx;
+          }, info.sessionDateIso);
+          const incLaterAllOvernight = incLater.length > 0 && incLater.every(m => isEarlyMorningNextDay(m, info.sessionDateIso));
+          let mode = 'normal';
+          if (splitCtx.effectiveMode === 'split' && splitCtx.carriedMovs.length > 0) {
+            mode = 'split';
+          } else if (incLater.length > 0) {
+            mode = incLaterAllOvernight ? 'overnight' : 'combined';
+          }
           return {
             id: 'CIERRE-' + Date.now(),
             date: sess.date,
+            dateIso: info.sessionDateIso,
+            periodEndDateIso: maxIncIso > info.sessionDateIso ? maxIncIso : '',
+            closedAtDateIso: todayIsoNow,
             closedAt: nowT,
             closedBy: selectedStaff,
             openingFloat: t.opening,
@@ -621,6 +929,9 @@ ${renderCoreRuntimeJs()}
             withdrawn: Math.max(0, Number((cVal - lVal).toFixed(2))),
             cardChecked: cardCheckedVal,
             otherChecked: otherCheckedVal,
+            closingMode: mode,
+            isDeferred: todayIsoNow > info.sessionDateIso,
+            carriedOutCount: splitCtx.carriedMovs.length,
             note: closeNoteVal.trim(),
           };
         }
@@ -629,6 +940,10 @@ ${renderCoreRuntimeJs()}
           openClosingPreview(buildDraftClosingObj());
         });
         document.getElementById('close-cash-submit-btn').addEventListener('click', () => {
+          if (!canAction('manageCash')) {
+            window.showGlobalToast?.('Tu perfil no tiene permiso para cerrar la caja.');
+            return;
+          }
           const closing = buildDraftClosingObj();
           if (!closing.closedBy) {
             window.showGlobalToast?.('Selecciona el empleado que realiza el cierre de caja.');
@@ -637,9 +952,31 @@ ${renderCoreRuntimeJs()}
           }
           state.cashClosings = state.cashClosings || [];
           state.cashClosings.unshift(closing);
+          const willCarry = splitCtx.effectiveMode === 'split' && splitCtx.carriedMovs.length > 0;
+          if (willCarry) {
+            const openedRes = openCashSessionNow({
+              openingFloat: closing.leftForNextDay,
+              carryMovements: splitCtx.carriedMovs,
+              dateIso: getTodayIso(),
+              by: closing.closedBy,
+            });
+            countedCashInputVal = '';
+            leaveFloatInputVal = '';
+            closeStaffNameVal = '';
+            closeNoteVal = '';
+            cardCheckedVal = false;
+            otherCheckedVal = false;
+            showBillHelper = false;
+            closeSplitMode = 'auto';
+            lastLaterKey = '';
+            renderAll();
+            window.showGlobalToast?.('Cierre del ' + closing.date + ' guardado. Caja de hoy abierta con ' + fmtEuro(closing.leftForNextDay) + ' y ' + openedRes.carriedCount + ' movimiento(s) traspasado(s).');
+            return;
+          }
           state.cashSession.isOpen = false;
           state.cashSession.nextDayFloat = closing.leftForNextDay;
           saveState(state);
+          refreshCashShellIndicators();
           countedCashInputVal = '';
           leaveFloatInputVal = '';
           closeStaffNameVal = '';
@@ -647,6 +984,8 @@ ${renderCoreRuntimeJs()}
           cardCheckedVal = false;
           otherCheckedVal = false;
           showBillHelper = false;
+          closeSplitMode = 'auto';
+          lastLaterKey = '';
           renderAll();
           if (window.showGlobalToast) window.showGlobalToast('Caja cerrada y guardada en el histórico.');
         });
@@ -703,9 +1042,10 @@ ${renderCoreRuntimeJs()}
         const amt = Math.abs(parseFloat(document.getElementById('cmov-amount').value) || 0);
         const label = document.getElementById('cmov-label').value.trim();
         if (!amt || !label) return;
-        const nowT = new Date().toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' });
+        const nowT = getNowTimeHHMM();
         state.cashSession.movements.push({
           id: 'mov-' + Date.now(),
+          dateIso: getTodayIso(),
           time: nowT,
           type: kind,
           method: 'Efectivo',
@@ -716,6 +1056,7 @@ ${renderCoreRuntimeJs()}
           by: getActiveUserStaff().name,
         });
         saveState(state);
+        refreshCashShellIndicators();
         countedCashInputVal = '';
         closeCmov();
         renderAll();
@@ -725,7 +1066,18 @@ ${renderCoreRuntimeJs()}
       // Modal: Abrir nueva caja
       const ocmModal = document.getElementById('open-cash-modal');
       function openNewCashModal() {
-        document.getElementById('ocm-float').value = Number(state.cashSession.nextDayFloat ?? 150).toFixed(2);
+        const info = getCashStatusInfo();
+        document.getElementById('ocm-float').value = Number(info.lastLeftFloat ?? 150).toFixed(2);
+        const pendingNotice = document.getElementById('ocm-pending-notice');
+        if (pendingNotice) {
+          if (info.pendingQueueCount > 0) {
+            pendingNotice.innerHTML = 'Se incorporarán automáticamente <strong>' + info.pendingQueueCount + ' movimiento(s) pendiente(s)</strong> registrados con la caja cerrada (' + fmtEuro(info.pendingQueueTotal) + ').';
+            pendingNotice.hidden = false;
+          } else {
+            pendingNotice.hidden = true;
+            pendingNotice.innerHTML = '';
+          }
+        }
         ocmModal.hidden = false;
         document.getElementById('ocm-float').focus();
       }
@@ -740,26 +1092,15 @@ ${renderCoreRuntimeJs()}
           return;
         }
         const initFloat = Math.max(0, parseFloat(document.getElementById('ocm-float').value) || 0);
-        const nowT = new Date().toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' });
-        const byUser = getActiveUserStaff().name;
-        state.cashSession = {
-          id: 'CAJA-' + Date.now(),
-          date: getTodayEsShort(),
-          openedAt: nowT,
-          openedBy: byUser,
-          openingFloat: Number(initFloat.toFixed(2)),
-          isOpen: true,
-          nextDayFloat: Number(initFloat.toFixed(2)),
-          movements: [
-            { id: 'mov-' + Date.now(), time: nowT, type: 'opening', method: 'Efectivo', label: 'Fondo de cambio inicial en cajón', clientName: state.clinic.name, docRef: '', amount: Number(initFloat.toFixed(2)), by: byUser },
-          ],
-        };
+        const res = openCashSessionNow({ openingFloat: initFloat });
         countedCashInputVal = '';
         leaveFloatInputVal = '';
-        saveState(state);
         closeOcm();
         setCashTab('today');
-        if (window.showGlobalToast) window.showGlobalToast('Nueva caja abierta con ' + fmtEuro(initFloat) + ' de fondo inicial.');
+        const incTxt = res.incorporatedPendingCount > 0
+          ? ' y ' + res.incorporatedPendingCount + ' movimiento(s) pendiente(s) incorporado(s).'
+          : '.';
+        if (window.showGlobalToast) window.showGlobalToast('Nueva caja abierta con ' + fmtEuro(initFloat) + ' de fondo inicial' + incTxt);
       });
 
       function renderAll() {
