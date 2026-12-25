@@ -2450,6 +2450,27 @@
           st._authRolesV2Seeded = true;
           dirty = true;
         }
+        if (!st.authSettings || typeof st.authSettings !== 'object') {
+          st.authSettings = {
+            sharedTerminalPinEnabled: true,
+            recommendAdmin2FA: true,
+            pinMaxAttempts: 3,
+          };
+          dirty = true;
+        }
+        if (!st._authPinSeedV1Migrated) {
+          ['vet1', 'vet4', 'rec2', 'pel1'].forEach(id => {
+            if (st.userAccess[id]) {
+              st.userAccess[id].security ||= { passwordConfigured: true };
+              if (st.userAccess[id].security.pinConfigured === undefined) {
+                st.userAccess[id].security.pinConfigured = true;
+                dirty = true;
+              }
+            }
+          });
+          st._authPinSeedV1Migrated = true;
+          dirty = true;
+        }
         if (!st.authSession || typeof st.authSession !== 'object') {
           st.authSession = {
             loggedIn: false,
@@ -2462,6 +2483,26 @@
           dirty = true;
         }
         return dirty;
+      }
+
+      function isWeakPin(pin) {
+        const s = String(pin || '');
+        if (!/^[0-9]{4,6}$/.test(s)) return true;
+        if (/^(\d)\1+$/.test(s)) return true;
+        const asc = '0123456789', desc = '9876543210';
+        return asc.includes(s) || desc.includes(s);
+      }
+
+      function isSharedPinAllowedOnStation() {
+        return !!(state.authSettings && state.authSettings.sharedTerminalPinEnabled !== false && state.authSession && state.authSession.locked === true);
+      }
+
+      function isSharedPinAvailableFor(accountId) {
+        if (!isSharedPinAllowedOnStation() || !isAuthAccountAllowed(accountId)) return false;
+        const rec = getAuthAccountRecord(accountId);
+        const sec = rec.security || {};
+        if (!sec.pinConfigured || sec.passwordReset || sec.activationPending || sec.passwordConfigured === false) return false;
+        return true;
       }
 
       function getAuthAccountRecord(accountId) {
@@ -2802,6 +2843,9 @@
       window.lockScreenSession = lockScreenSession;
       window.logoutSession = logoutSession;
       window.completeLoginSession = completeLoginSession;
+      window.isWeakPin = isWeakPin;
+      window.isSharedPinAllowedOnStation = isSharedPinAllowedOnStation;
+      window.isSharedPinAvailableFor = isSharedPinAvailableFor;
   
 
       const TARIFF_GENERAL_ID = 'tariff-general';

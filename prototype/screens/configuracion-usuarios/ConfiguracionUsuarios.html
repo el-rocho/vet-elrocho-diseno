@@ -406,10 +406,16 @@
                 <h1 class="font-headline text-headline-lg text-light-on-surface">Configuración · Usuarios</h1>
                 <p class="text-body-sm text-light-outline">Configura los accesos del equipo, los permisos de cada nivel y la seguridad de tu cuenta.</p>
               </div>
-              <button id="mine" type="button" class="inline-flex items-center gap-2 rounded border border-light-outline-variant bg-light-surface-container-lowest px-3 py-2 text-light-primary text-label-lg hover:bg-light-surface-container-low">
-                <span class="material-symbols-outlined text-[18px]">shield</span>
-                <span>Mi seguridad</span>
-              </button>
+              <div class="flex flex-wrap items-center gap-2">
+                <button id="shared-terminal-policy-btn" type="button" class="inline-flex items-center gap-2 rounded border border-light-outline-variant bg-light-surface-container-lowest px-3 py-2 text-light-on-surface text-label-lg hover:bg-light-surface-container-low">
+                  <span class="material-symbols-outlined text-[18px] text-light-primary">pin</span>
+                  <span>Puesto compartido</span>
+                </button>
+                <button id="mine" type="button" class="inline-flex items-center gap-2 rounded border border-light-outline-variant bg-light-surface-container-lowest px-3 py-2 text-light-primary text-label-lg hover:bg-light-surface-container-low">
+                  <span class="material-symbols-outlined text-[18px]">shield</span>
+                  <span>Mi seguridad</span>
+                </button>
+              </div>
             </div>
             <div role="tablist" aria-label="Gestión de usuarios y permisos" class="flex flex-wrap gap-6 border-b border-light-outline-variant">
               <button type="button" role="tab" id="tab-users" data-utab="users" aria-selected="true" class="pb-2.5 border-b-2 border-light-primary text-light-primary font-headline text-title-md inline-flex items-center gap-1.5">
@@ -1843,6 +1849,27 @@
           st._authRolesV2Seeded = true;
           dirty = true;
         }
+        if (!st.authSettings || typeof st.authSettings !== 'object') {
+          st.authSettings = {
+            sharedTerminalPinEnabled: true,
+            recommendAdmin2FA: true,
+            pinMaxAttempts: 3,
+          };
+          dirty = true;
+        }
+        if (!st._authPinSeedV1Migrated) {
+          ['vet1', 'vet4', 'rec2', 'pel1'].forEach(id => {
+            if (st.userAccess[id]) {
+              st.userAccess[id].security ||= { passwordConfigured: true };
+              if (st.userAccess[id].security.pinConfigured === undefined) {
+                st.userAccess[id].security.pinConfigured = true;
+                dirty = true;
+              }
+            }
+          });
+          st._authPinSeedV1Migrated = true;
+          dirty = true;
+        }
         if (!st.authSession || typeof st.authSession !== 'object') {
           st.authSession = {
             loggedIn: false,
@@ -1855,6 +1882,26 @@
           dirty = true;
         }
         return dirty;
+      }
+
+      function isWeakPin(pin) {
+        const s = String(pin || '');
+        if (!/^[0-9]{4,6}$/.test(s)) return true;
+        if (/^(\d)\1+$/.test(s)) return true;
+        const asc = '0123456789', desc = '9876543210';
+        return asc.includes(s) || desc.includes(s);
+      }
+
+      function isSharedPinAllowedOnStation() {
+        return !!(state.authSettings && state.authSettings.sharedTerminalPinEnabled !== false && state.authSession && state.authSession.locked === true);
+      }
+
+      function isSharedPinAvailableFor(accountId) {
+        if (!isSharedPinAllowedOnStation() || !isAuthAccountAllowed(accountId)) return false;
+        const rec = getAuthAccountRecord(accountId);
+        const sec = rec.security || {};
+        if (!sec.pinConfigured || sec.passwordReset || sec.activationPending || sec.passwordConfigured === false) return false;
+        return true;
       }
 
       function getAuthAccountRecord(accountId) {
@@ -2195,6 +2242,9 @@
       window.lockScreenSession = lockScreenSession;
       window.logoutSession = logoutSession;
       window.completeLoginSession = completeLoginSession;
+      window.isWeakPin = isWeakPin;
+      window.isSharedPinAllowedOnStation = isSharedPinAllowedOnStation;
+      window.isSharedPinAvailableFor = isSharedPinAvailableFor;
   
 
       const TARIFF_GENERAL_ID = 'tariff-general';
@@ -9018,7 +9068,10 @@ var qrcode = function() {
 
         <div class="space-y-2 pt-1">
           <label class="flex gap-2 items-center cursor-pointer"><input id="user-enabled" type="checkbox" class="rounded border-light-outline-variant text-light-primary" ${allowed(id) ? 'checked' : ''}> <span>Autorizar acceso a la aplicación</span></label>
-          <label class="flex gap-2 items-center cursor-pointer"><input id="required" type="checkbox" class="rounded border-light-outline-variant text-light-primary" ${a.requireFactor ? 'checked' : ''}> <span>Exigir doble factor (2FA)</span></label>
+          <div>
+            <label class="flex gap-2 items-center cursor-pointer"><input id="required" type="checkbox" class="rounded border-light-outline-variant text-light-primary" ${a.requireFactor ? 'checked' : ''}> <span>Exigir doble factor (2FA)</span></label>
+            <p id="admin-2fa-hint" ${curLevel === 'Administrador' ? '' : 'hidden'} class="text-[11px] text-amber-800 pl-6 mt-0.5">Recomendado obligatorio para cuentas con nivel Administrador.</p>
+          </div>
         </div>
         <p role="status" id="user-feedback" class="text-status-urgent-fg text-label-sm"></p>
         <button id="save-access" class="w-full h-9 rounded bg-light-primary text-white text-label-lg hover:bg-light-primary-container transition-colors">Guardar acceso</button>
@@ -9047,7 +9100,7 @@ var qrcode = function() {
           ${allowed(id)
             ? `${(sec.activationPending || !sec.passwordConfigured)
                 ? '<div class="w-full space-y-2"><p class="text-amber-800 text-label-sm">Pendiente de primer acceso: deberá crear su contraseña inicial al entrar.</p>' + button('reissue-activation', 'Generar nuevo código de primer acceso') + '</div>'
-                : (sec.passwordReset ? '<p class="text-amber-800 text-label-sm">Contraseña pendiente de renovación en próximo acceso.</p>' : button('reset-password', 'Restablecer contraseña'))}${sec.twoFactorEnabled ? button('reset-factor', 'Restablecer doble factor') : (sec.factorReset || a.requireFactor ? '<p class="text-amber-800 text-label-sm">Doble factor pendiente de configurar.</p>' : '')}`
+                : (sec.passwordReset ? '<p class="text-amber-800 text-label-sm">Contraseña pendiente de renovación en próximo acceso.</p>' : button('reset-password', 'Restablecer contraseña'))}${sec.twoFactorEnabled ? button('reset-factor', 'Restablecer doble factor') : (sec.factorReset || a.requireFactor ? '<p class="text-amber-800 text-label-sm">Doble factor pendiente de configurar.</p>' : '')}${sec.pinConfigured ? button('reset-pin', 'Restablecer PIN') : ''}`
             : '<p class="text-label-sm text-light-outline">Autoriza primero el acceso para habilitar códigos de activación y restablecimientos.</p>'}
         </div>
       </section>`}`;
@@ -9064,6 +9117,10 @@ var qrcode = function() {
     $('user-level')?.addEventListener('change', () => {
       const chosen = $('user-level').value;
       if (chosen) $('user-start-page').innerHTML = buildStartPageOptions(id, chosen);
+      const isAdmLvl = chosen === 'Administrador';
+      const hint = $('admin-2fa-hint');
+      if (hint) hint.hidden = !isAdmLvl;
+      if (isAdmLvl && $('required') && !a.requireFactor) $('required').checked = true;
     });
 
     $('customize-user-perms-btn')?.addEventListener('click', () => openUserPermissionsDialog(id));
@@ -9150,6 +9207,23 @@ var qrcode = function() {
     }
     if ($('reset-password')) $('reset-password').onclick = () => reset(false);
     if ($('reset-factor')) $('reset-factor').onclick = () => reset(true);
+    if ($('reset-pin')) {
+      $('reset-pin').onclick = () => {
+        show(
+          'Restablecer PIN de puesto compartido',
+          `<strong>${escHtml(name(id))}</strong><p>El PIN actual dejará de funcionar. El empleado podrá configurar uno nuevo desde «Mi seguridad» y deberá usar su contraseña completa mientras tanto.</p>`,
+          'Restablecer PIN',
+          () => {
+            if (!isAdmin() || selected !== id || !allowed(id) || !fresh()) return;
+            state.userAccess[id] = { ...a, security: { ...sec, pinConfigured: false } };
+            if (persist()) {
+              render();
+              window.showGlobalToast?.('PIN restablecido.');
+            }
+          }
+        );
+      };
+    }
   }
 
   function openUserPermissionsDialog(id) {
@@ -9383,10 +9457,13 @@ var qrcode = function() {
       if (actor === principal) state.principalAccount = updated; else state.userAccess[actor] = updated;
       return persist();
     };
+    const pinAllowedClinic = !state.authSettings || state.authSettings.sharedTerminalPinEnabled !== false;
+    const isAdminActor = level(actor) === 'Administrador';
     container.innerHTML = `<div class="border-t border-light-outline-variant pt-gutter-md space-y-gutter-sm">
-      <h3 class="font-headline text-title-sm">Contraseña y doble factor</h3>
+      <h3 class="font-headline text-title-sm">Contraseña, doble factor y PIN</h3>
       ${security.passwordReset ? '<p class="text-amber-800 text-body-sm">Crea una nueva contraseña para recuperar el acceso.</p>' : ''}
       ${required ? '<p class="text-body-sm text-amber-800">' + (security.twoFactorEnabled ? 'Doble factor obligatorio.' : 'Configura el doble factor para completar tu acceso.') + '</p>' : ''}
+      ${isAdminActor && !security.twoFactorEnabled && !required ? '<div class="p-2.5 rounded border border-amber-200 bg-amber-50/80 text-amber-900 text-label-sm"><strong>Recomendado para Administrador:</strong> activa el doble factor (2FA) para proteger la gestión de la clínica y los accesos.</div>' : ''}
       <div class="flex items-center justify-between gap-2 text-body-sm"><span>Contraseña: <strong>${security.passwordConfigured ? 'configurada' : 'sin configurar'}</strong></span><button type="button" id="security-password-toggle" class="text-label-md text-light-primary disabled:opacity-40">${security.passwordConfigured ? 'Cambiar' : 'Configurar'}</button></div>
       <form id="security-password-form" hidden class="space-y-2 p-gutter-sm rounded bg-light-surface-container-low">
         ${security.passwordConfigured ? '<label for="security-current" class="block text-label-sm">Contraseña actual</label><input id="security-current" type="password" autocomplete="off" required class="w-full h-9 px-gutter-sm rounded border border-light-outline-variant text-body-sm" />' : ''}
@@ -9398,6 +9475,25 @@ var qrcode = function() {
         <div class="flex gap-2"><button type="submit" class="h-9 px-gutter-md rounded bg-light-primary text-light-on-primary text-label-md">Guardar</button><button type="button" id="security-password-cancel" class="h-9 px-gutter-md rounded border border-light-outline-variant text-label-md">Cancelar</button></div>
       </form>
       <div class="flex items-center justify-between gap-2 text-body-sm"><span>Doble factor: <strong>${security.twoFactorEnabled ? 'activado' : 'desactivado'}</strong></span><button type="button" id="security-factor-toggle" class="text-label-md text-light-primary disabled:opacity-40">${security.twoFactorEnabled ? 'Desactivar' : 'Configurar'}</button></div>
+      <div class="pt-2 border-t border-light-outline-variant/60 space-y-2">
+        <div class="flex items-center justify-between gap-2 text-body-sm">
+          <span>PIN puesto compartido: <strong>${security.pinConfigured ? 'configurado' : 'sin configurar'}</strong></span>
+          <span class="inline-flex items-center gap-2">
+            ${pinAllowedClinic ? `<button type="button" id="security-pin-toggle" class="text-label-md text-light-primary">${security.pinConfigured ? 'Cambiar' : 'Configurar'}</button>` : '<span class="text-label-sm text-light-outline">Desactivado</span>'}
+            ${security.pinConfigured ? '<button type="button" id="security-pin-remove" class="text-label-sm text-status-cancelled-fg hover:underline">Quitar</button>' : ''}
+          </span>
+        </div>
+        <p class="text-[11px] text-light-outline leading-snug">4 a 6 dígitos para desbloquear puestos ya autenticados (Ctrl+Shift+L). Máximo 3 intentos antes de pedir contraseña.</p>
+        <form id="security-pin-form" hidden class="space-y-2 p-gutter-sm rounded bg-light-surface-container-low">
+          <label for="security-pin-new" class="block text-label-sm">Nuevo PIN (4 a 6 dígitos)</label>
+          <input id="security-pin-new" type="password" inputmode="numeric" autocomplete="off" maxlength="6" pattern="[0-9]{4,6}" required class="w-full h-9 px-gutter-sm rounded border border-light-outline-variant font-mono text-body-sm" />
+          <label for="security-pin-confirm" class="block text-label-sm">Confirmar PIN</label>
+          <input id="security-pin-confirm" type="password" inputmode="numeric" autocomplete="off" maxlength="6" pattern="[0-9]{4,6}" required class="w-full h-9 px-gutter-sm rounded border border-light-outline-variant font-mono text-body-sm" />
+          <label class="flex items-center gap-2 text-label-sm"><input id="security-pin-show" type="checkbox" /> Mostrar PIN</label>
+          <p id="security-pin-error" role="status" class="text-label-sm text-status-urgent-fg"></p>
+          <div class="flex gap-2"><button type="submit" class="h-9 px-gutter-md rounded bg-light-primary text-light-on-primary text-label-md">Guardar PIN</button><button type="button" id="security-pin-cancel" class="h-9 px-gutter-md rounded border border-light-outline-variant text-label-md">Cancelar</button></div>
+        </form>
+      </div>
       <dialog id="security-factor-dialog" aria-labelledby="factor-heading" style="margin:auto" class="w-[420px] rounded-md p-5 text-light-on-surface backdrop:bg-black/40">
       <form id="security-factor-form" class="space-y-3">
         <h3 id="factor-heading" class="font-headline text-title-md">${security.twoFactorEnabled ? 'Desactivar doble factor' : 'Configurar doble factor'}</h3>
@@ -9423,6 +9519,39 @@ var qrcode = function() {
       passwordForm.reset();
       render();
       window.showGlobalToast?.('Contraseña actualizada.');
+    });
+
+    const pinForm = $('security-pin-form');
+    const resetPinForm = () => {
+      if (!pinForm) return;
+      pinForm.reset();
+      $('security-pin-new').type = 'password';
+      $('security-pin-confirm').type = 'password';
+      $('security-pin-error').textContent = '';
+    };
+    $('security-pin-toggle')?.addEventListener('click', () => { pinForm.hidden = !pinForm.hidden; resetPinForm(); if (!pinForm.hidden) $('security-pin-new').focus(); });
+    $('security-pin-cancel')?.addEventListener('click', () => { resetPinForm(); pinForm.hidden = true; });
+    $('security-pin-show')?.addEventListener('change', e => {
+      const t = e.target.checked ? 'text' : 'password';
+      $('security-pin-new').type = t;
+      $('security-pin-confirm').type = t;
+    });
+    $('security-pin-remove')?.addEventListener('click', () => {
+      if (!storeSecurity({ pinConfigured: false })) return;
+      render();
+      window.showGlobalToast?.('PIN de puesto compartido eliminado.');
+    });
+    pinForm?.addEventListener('submit', event => {
+      event.preventDefault();
+      const p1 = ($('security-pin-new').value || '').trim();
+      const p2 = ($('security-pin-confirm').value || '').trim();
+      if (!/^[0-9]{4,6}$/.test(p1)) { $('security-pin-error').textContent = 'Introduce entre 4 y 6 dígitos numéricos.'; return; }
+      if (isWeakPin(p1)) { $('security-pin-error').textContent = 'Evita secuencias obvias (como 0000, 1111 o 1234).'; return; }
+      if (p1 !== p2) { $('security-pin-error').textContent = 'Los PIN no coinciden.'; return; }
+      if (!storeSecurity({ pinConfigured: true })) return;
+      resetPinForm();
+      render();
+      window.showGlobalToast?.('PIN de puesto compartido guardado.');
     });
     const factorDialog = $('security-factor-dialog');
     const toggle = $('security-factor-toggle');
@@ -9481,6 +9610,39 @@ var qrcode = function() {
       render();
       panel.focus();
     };
+    $('shared-terminal-policy-btn')?.addEventListener('click', () => {
+      const enabled = !state.authSettings || state.authSettings.sharedTerminalPinEnabled !== false;
+      show(
+        'Política de acceso y puesto compartido',
+        `<div class="space-y-3">
+          <label class="flex items-start gap-2.5 p-3 rounded border border-light-outline-variant bg-light-surface-container-low/60 cursor-pointer">
+            <input id="pol-pin-enabled" type="checkbox" ${enabled ? 'checked' : ''} class="mt-0.5 rounded border-light-outline-variant text-light-primary">
+            <span>
+              <strong class="block text-light-on-surface">Permitir desbloqueo rápido con PIN en puestos compartidos</strong>
+              <span class="block text-label-sm text-light-outline mt-0.5">Cada empleado configura su PIN personal (4–6 dígitos) en «Mi seguridad». Solo funciona tras bloquear pantalla (Ctrl+Shift+L) en un equipo ya autenticado; al cerrar sesión o entrar en un equipo nuevo siempre se exige contraseña completa.</span>
+            </span>
+          </label>
+          <div class="p-3 rounded border border-amber-200 bg-amber-50/70 text-amber-950 text-label-sm space-y-1">
+            <p><strong>Seguridad recomendada:</strong></p>
+            <ul class="list-disc pl-4 space-y-0.5">
+              <li><strong>Doble factor (2FA) obligatorio</strong> para todas las cuentas de <strong>Administrador</strong>.</li>
+              <li><strong>Máximo 3 intentos fallidos</strong> de PIN antes de exigir la contraseña completa.</li>
+              <li><strong>Contraseñas de al menos 12 caracteres</strong> sin caducidad periódica forzada.</li>
+            </ul>
+          </div>
+        </div>`,
+        'Guardar política',
+        () => {
+          if (!isAdmin() || !fresh()) return;
+          const nextOn = !!$('pol-pin-enabled')?.checked;
+          state.authSettings = { ...(state.authSettings || { recommendAdmin2FA: true, pinMaxAttempts: 3 }), sharedTerminalPinEnabled: nextOn };
+          if (persist()) {
+            render();
+            window.showGlobalToast?.(nextOn ? 'PIN rápido habilitado para puestos compartidos.' : 'PIN rápido desactivado en toda la clínica.');
+          }
+        }
+      );
+    });
     document.querySelectorAll('[data-utab]').forEach(btn => {
       btn.onclick = () => { activeTab = btn.dataset.utab; render(); };
     });

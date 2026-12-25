@@ -48,6 +48,9 @@ function loginView() {
   let selectedAccountId = '';
   let pendingAccountId = '';
   let pendingKeep = true;
+  let authMode = 'password'; // 'password' | 'pin'
+  const pinFailedCounts = {};
+  const pinBlockedIds = {};
 
   function randomText(n) {
     return Array.from(crypto.getRandomValues(new Uint8Array(n)), v => 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567'[v % 32]).join('');
@@ -82,6 +85,7 @@ function loginView() {
         subtitle: 'Cuenta permanente',
         twoFactor: !!(state.principalAccount && state.principalAccount.security && state.principalAccount.security.twoFactorEnabled),
         pendingReset: !!(state.principalAccount && state.principalAccount.security && state.principalAccount.security.passwordReset),
+        pinAvailable: isSharedPinAvailableFor(AUTH_PRINCIPAL_ID) && !pinBlockedIds[AUTH_PRINCIPAL_ID],
       },
     ];
     const staffSorted = (state.staff || []).slice().sort((a, b) => a.name.localeCompare(b.name, 'es'));
@@ -99,6 +103,7 @@ function loginView() {
         twoFactor: !!sec.twoFactorEnabled,
         pendingReset: !!sec.passwordReset,
         activationPending: !!sec.activationPending || !sec.passwordConfigured,
+        pinAvailable: isSharedPinAvailableFor(s.id) && !pinBlockedIds[s.id],
       });
     });
     return list;
@@ -139,12 +144,37 @@ function loginView() {
     }
   }
 
+  function setAuthMode(mode, acc) {
+    const canPin = !!(acc && isSharedPinAvailableFor(acc.id) && !pinBlockedIds[acc.id]);
+    const bar = $('login-auth-mode-bar');
+    if (bar) bar.hidden = !canPin;
+    authMode = (mode === 'pin' && canPin) ? 'pin' : 'password';
+    const isPin = authMode === 'pin';
+    const passGroup = $('login-password-group');
+    const pinGroup = $('login-pin-group');
+    const submitLabel = $('login-submit-label');
+    const submitIcon = $('login-submit-icon');
+    if (passGroup) passGroup.hidden = isPin;
+    if (pinGroup) pinGroup.hidden = !isPin;
+    if (submitLabel) submitLabel.textContent = isPin ? 'Desbloquear con PIN' : 'Iniciar sesión';
+    if (submitIcon) submitIcon.textContent = isPin ? 'lock_open' : 'login';
+    document.querySelectorAll('[data-auth-mode]').forEach(btn => {
+      const on = btn.dataset.authMode === authMode;
+      btn.setAttribute('aria-pressed', String(on));
+      btn.className = on
+        ? 'h-8 rounded-sm bg-white text-light-primary text-label-md font-semibold shadow-sm transition-colors'
+        : 'h-8 rounded-sm text-light-on-surface-variant hover:text-light-on-surface text-label-md transition-colors';
+    });
+  }
+
   function syncPasswordFieldHint(acc) {
     const lbl = $('login-password-label');
     const inp = $('login-password');
     const isAct = !!(acc && acc.activationPending);
     if (lbl) lbl.textContent = isAct ? 'Código de primer acceso' : 'Contraseña';
     if (inp) inp.placeholder = isAct ? 'Introduce el código temporal facilitado por administración' : 'Introduce tu contraseña';
+    const canPin = !!(acc && isSharedPinAvailableFor(acc.id) && !pinBlockedIds[acc.id]);
+    setAuthMode(canPin ? 'pin' : 'password', acc);
   }
 
   function renderAccountList() {
@@ -167,7 +197,7 @@ function loginView() {
               ? '<span class="px-1.5 py-0.5 rounded-sm bg-amber-50 text-amber-800 text-[10px] font-semibold shrink-0">Primer acceso</span>'
               : (acc.pendingReset
                 ? '<span class="px-1.5 py-0.5 rounded-sm bg-amber-50 text-amber-800 text-[10px] font-semibold shrink-0">Renovar clave</span>'
-                : (acc.twoFactor ? '<span title="Doble factor activado" class="inline-flex items-center gap-0.5 text-[10px] text-light-primary font-medium shrink-0"><span class="material-symbols-outlined text-[13px]">verified_user</span>2FA</span>' : ''))}
+                : `<span class="inline-flex items-center gap-1 shrink-0">${acc.pinAvailable ? '<span title="Desbloqueo rápido con PIN disponible" class="px-1.5 py-0.5 rounded-sm bg-emerald-50 text-emerald-800 text-[10px] font-semibold">PIN</span>' : ''}${acc.twoFactor ? '<span title="Doble factor activado" class="inline-flex items-center gap-0.5 text-[10px] text-light-primary font-medium"><span class="material-symbols-outlined text-[13px]">verified_user</span>2FA</span>' : ''}</span>`)}
           </div>
         </div>
       </button>`;
@@ -184,9 +214,15 @@ function loginView() {
         syncPasswordFieldHint(acc);
         showStep('login-step-credentials');
         renderAccountList();
-        const pass = $('login-password');
-        pass.value = '';
-        pass.focus();
+        if (authMode === 'pin') {
+          const pinEl = $('login-pin');
+          pinEl.value = '';
+          pinEl.focus();
+        } else {
+          const pass = $('login-password');
+          pass.value = '';
+          pass.focus();
+        }
       });
     });
   }
@@ -248,13 +284,30 @@ function loginView() {
     finishSignIn(accountId);
   }
 
-  // Toggle password visibility
+  // Toggle password & PIN visibility + auth mode switch
   $('login-pass-toggle')?.addEventListener('click', () => {
     const inp = $('login-password');
     const ic = $('login-pass-toggle-icon');
     const show = inp.type === 'password';
     inp.type = show ? 'text' : 'password';
     if (ic) ic.textContent = show ? 'visibility_off' : 'visibility';
+  });
+  $('login-pin-toggle')?.addEventListener('click', () => {
+    const inp = $('login-pin');
+    const ic = $('login-pin-toggle-icon');
+    const show = inp.type === 'password';
+    inp.type = show ? 'text' : 'password';
+    if (ic) ic.textContent = show ? 'visibility_off' : 'visibility';
+  });
+  document.querySelectorAll('[data-auth-mode]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const found = findAccountByInput($('login-user').value);
+      const acc = found ? getAuthorizedAccounts().find(x => x.id === found.id) : null;
+      $('login-error').hidden = true;
+      setAuthMode(btn.dataset.authMode, acc);
+      if (authMode === 'pin') $('login-pin').focus();
+      else $('login-password').focus();
+    });
   });
 
   // Step 1 submit
@@ -263,9 +316,8 @@ function loginView() {
     const err = $('login-error');
     err.hidden = true;
     const userRaw = $('login-user').value.trim();
-    const passVal = $('login-password').value;
-    if (!userRaw || !passVal) {
-      err.textContent = 'Introduce tu usuario o correo y tu contraseña.';
+    if (!userRaw) {
+      err.textContent = 'Introduce tu usuario o correo electrónico.';
       err.hidden = false;
       return;
     }
@@ -286,6 +338,39 @@ function loginView() {
       return;
     }
     pendingKeep = $('login-keep').checked;
+
+    if (authMode === 'pin' && isSharedPinAvailableFor(found.id) && !pinBlockedIds[found.id]) {
+      const pinVal = ($('login-pin').value || '').trim();
+      const maxAtt = (state.authSettings && state.authSettings.pinMaxAttempts) || 3;
+      if (!/^[0-9]{4,6}$/.test(pinVal) || pinVal === '0000') {
+        pinFailedCounts[found.id] = (pinFailedCounts[found.id] || 0) + 1;
+        const used = pinFailedCounts[found.id];
+        if (used >= maxAtt) {
+          pinBlockedIds[found.id] = true;
+          const accObj = getAuthorizedAccounts().find(x => x.id === found.id);
+          setAuthMode('password', accObj);
+          renderAccountList();
+          err.textContent = 'Has superado los ' + maxAtt + ' intentos de PIN. Introduce tu contraseña completa para continuar.';
+          err.hidden = false;
+          $('login-password').focus();
+          return;
+        }
+        err.textContent = 'PIN incorrecto (intento ' + used + ' de ' + maxAtt + '). Introduce tu PIN personal de 4 a 6 dígitos.';
+        err.hidden = false;
+        $('login-pin').select();
+        return;
+      }
+      pinFailedCounts[found.id] = 0;
+      finishSignIn(found.id);
+      return;
+    }
+
+    const passVal = $('login-password').value;
+    if (!passVal) {
+      err.textContent = 'Introduce tu contraseña.';
+      err.hidden = false;
+      return;
+    }
     advancePostPasswordChecks(found.id);
   });
 
@@ -474,8 +559,12 @@ function loginView() {
     showStep('login-step-credentials');
     renderAccountList();
     setTimeout(() => {
-      if ($('login-user').value) $('login-password').focus();
-      else $('login-user').focus();
+      if ($('login-user').value) {
+        if (authMode === 'pin') $('login-pin').focus();
+        else $('login-password').focus();
+      } else {
+        $('login-user').focus();
+      }
     }, 30);
   }
 }
@@ -535,8 +624,8 @@ const loginHtml = `${renderHead('Iniciar sesión')}
                     <span>Mostrar contraseñas</span>
                   </label>
                   <label class="flex items-center gap-2 cursor-pointer">
-                    <input id="setup-enable-2fa" type="checkbox" class="rounded border-light-outline-variant text-light-primary" />
-                    <span>Activar doble factor (2FA) ahora</span>
+                    <input id="setup-enable-2fa" type="checkbox" checked class="rounded border-light-outline-variant text-light-primary" />
+                    <span>Activar doble factor (2FA) ahora <span class="text-label-sm text-light-primary font-medium">(recomendado para administradores)</span></span>
                   </label>
                 </div>
                 <p id="setup-error" hidden role="alert" class="p-2.5 rounded bg-status-urgent-bg text-status-urgent-fg text-body-sm"></p>
@@ -563,7 +652,26 @@ const loginHtml = `${renderHead('Iniciar sesión')}
                   <input id="login-user" type="text" autocomplete="username" required placeholder="Ej. marta.gomez@vetelrocho.es o administrador" class="w-full h-10 px-gutter-md rounded bg-light-surface-container-low border border-light-outline-variant text-body-md text-light-on-surface focus:bg-white focus:border-light-primary focus:ring-2 focus:ring-light-primary/20" />
                 </div>
 
-                <div>
+                <div id="login-auth-mode-bar" hidden class="p-1 rounded bg-light-surface-container border border-light-outline-variant grid grid-cols-2 gap-1" role="group" aria-label="Método de desbloqueo">
+                  <button type="button" data-auth-mode="pin" aria-pressed="true" class="h-8 rounded-sm bg-white text-light-primary text-label-md font-semibold shadow-sm transition-colors">PIN rápido (puesto compartido)</button>
+                  <button type="button" data-auth-mode="password" aria-pressed="false" class="h-8 rounded-sm text-light-on-surface-variant text-label-md transition-colors">Contraseña completa</button>
+                </div>
+
+                <div id="login-pin-group" hidden>
+                  <div class="flex items-center justify-between gap-2 mb-1">
+                    <label for="login-pin" class="text-label-md text-light-on-surface">PIN personal (4 a 6 dígitos)</label>
+                    <span class="text-label-sm text-light-outline">Máx. 3 intentos</span>
+                  </div>
+                  <div class="relative">
+                    <input id="login-pin" type="password" inputmode="numeric" maxlength="6" autocomplete="off" placeholder="••••" class="w-full h-10 pl-gutter-md pr-10 rounded bg-light-surface-container-low border border-light-outline-variant font-mono text-title-md tracking-[0.3em] text-light-on-surface focus:bg-white focus:border-light-primary focus:ring-2 focus:ring-light-primary/20" />
+                    <button type="button" id="login-pin-toggle" aria-label="Mostrar u ocultar PIN" class="absolute right-2 top-1/2 -translate-y-1/2 w-7 h-7 rounded text-light-outline hover:text-light-on-surface flex items-center justify-center">
+                      <span id="login-pin-toggle-icon" class="material-symbols-outlined text-[18px]">visibility</span>
+                    </button>
+                  </div>
+                  <p class="text-[11px] text-light-outline mt-1">Solo disponible en puestos ya autenticados y bloqueados. Al cerrar sesión se exige la contraseña completa.</p>
+                </div>
+
+                <div id="login-password-group">
                   <div class="flex items-center justify-between gap-2 mb-1">
                     <label id="login-password-label" for="login-password" class="text-label-md text-light-on-surface">Contraseña</label>
                     <button type="button" id="login-forgot-btn" class="text-label-sm text-light-primary hover:underline">¿Has olvidado tu contraseña?</button>
@@ -584,8 +692,8 @@ const loginHtml = `${renderHead('Iniciar sesión')}
                 <p id="login-error" hidden role="alert" class="p-2.5 rounded bg-status-urgent-bg text-status-urgent-fg text-body-sm"></p>
 
                 <button type="submit" id="login-submit-btn" class="w-full h-10 rounded bg-light-primary text-light-on-primary text-label-lg hover:bg-light-primary-container transition-colors inline-flex items-center justify-center gap-2">
-                  <span class="material-symbols-outlined text-[18px]">login</span>
-                  <span>Iniciar sesión</span>
+                  <span id="login-submit-icon" class="material-symbols-outlined text-[18px]">login</span>
+                  <span id="login-submit-label">Iniciar sesión</span>
                 </button>
               </form>
             </div>

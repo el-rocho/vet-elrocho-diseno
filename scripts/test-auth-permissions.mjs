@@ -74,13 +74,30 @@ try {
   assert.equal(await p.locator('#directory').count(), 0, 'Peluquero no ve el directorio de usuarios');
   assert.match(await p.innerText('#users-detail'), /Mi seguridad/i, 'Peluquero ve su propia tarjeta Mi seguridad');
 
-  // 3. Atajo de bloqueo rápido Ctrl+Shift+L
+  // 3. Atajo de bloqueo rápido Ctrl+Shift+L + PIN rápido en puesto compartido
   await p.keyboard.press('Control+Shift+L');
   await p.waitForURL(/IniciarSesion\.html\?locked=1/);
   assert.equal(await p.isVisible('#login-lock-banner'), true, 'Banner de pantalla bloqueada visible');
 
-  // 4. Inicio de sesión como Recepción (Nuria Castro): facturas diarias sin rectificativas y Caja
+  // 4. Desbloqueo rápido con PIN como Recepción (Nuria Castro): 3 fallos con 0000 pasan a contraseña; PIN válido desbloquea al instante
   await p.click('[data-account-id="rec2"]');
+  assert.equal(await p.isVisible('#login-auth-mode-bar'), true, 'Conmutador PIN rápido / Contraseña visible en puesto bloqueado');
+  assert.equal(await p.isVisible('#login-pin-group'), true, 'Modo PIN rápido activo por defecto para cuenta con PIN');
+  await p.fill('#login-pin', '2580');
+  await p.click('#login-submit-btn');
+  await p.waitForURL(/AgendaPrincipal\.html|ConfiguracionUsuarios\.html/);
+  assert.equal(await p.innerText('#header-user-name'), 'Nuria Castro');
+
+  // Comprobar caída a contraseña completa tras 3 intentos fallidos de PIN (0000)
+  await p.keyboard.press('Control+Shift+L');
+  await p.waitForURL(/IniciarSesion\.html\?locked=1/);
+  await p.click('[data-account-id="rec2"]');
+  for (let i = 0; i < 3; i++) {
+    await p.fill('#login-pin', '0000');
+    await p.click('#login-submit-btn');
+  }
+  assert.equal(await p.isVisible('#login-password-group'), true, 'Tras 3 fallos de PIN exige contraseña completa');
+  assert.match(await p.innerText('#login-error'), /3 intentos/, 'Aviso claro de límite de intentos');
   await p.fill('#login-password', 'clave-recepcion');
   await p.click('#login-submit-btn');
   await p.waitForURL(/AgendaPrincipal\.html|ConfiguracionUsuarios\.html/);
@@ -127,7 +144,7 @@ try {
   await p.keyboard.press('Control+Shift+L');
   await p.waitForURL(/IniciarSesion\.html/);
   await p.click('[data-account-id="vet4"]');
-  await p.fill('#login-password', 'clave-aux');
+  await p.fill('#login-pin', '4829');
   await p.click('#login-submit-btn');
   await p.waitForURL(/AgendaPrincipal\.html|Informes\.html/);
   await p.goto(url('consulta-visita/ConsultaVisita.html?visitId=V-2026-0413'));
@@ -145,9 +162,26 @@ try {
   assert.equal(await p.innerText('#header-user-name'), 'administrador', 'Cuenta principal no se sobreescribe al navegar');
   assert.equal(await p.innerText('#header-user-initials'), 'AP');
 
-  // Rediseño de Configuración -> Usuarios (2 pestañas + personalizar permisos + restablecer contraseña)
+  // Rediseño de Configuración -> Usuarios (2 pestañas + personalizar permisos + política PIN + Mi seguridad)
   await p.goto(url('configuracion-usuarios/ConfiguracionUsuarios.html'));
   await checkNoOverflow('ConfiguracionUsuarios (Admin)');
+  // Recomendación 2FA para administrador visible en Mi seguridad + configurar PIN personal
+  assert.match(await p.innerText('#users-detail'), /Recomendado para Administrador/, 'Aviso de 2FA recomendado visible para Administrador');
+  await p.click('#security-pin-toggle');
+  await p.fill('#security-pin-new', '1234');
+  await p.fill('#security-pin-confirm', '1234');
+  await p.click('#security-pin-form button[type="submit"]');
+  assert.match(await p.innerText('#security-pin-error'), /secuencias obvias/, 'Rechaza PIN débil 1234');
+  await p.fill('#security-pin-new', '7391');
+  await p.fill('#security-pin-confirm', '7391');
+  await p.click('#security-pin-form button[type="submit"]');
+  assert.match(await p.innerText('#users-detail'), /PIN puesto compartido:\s*configurado/i, 'PIN personal guardado');
+  // Modal política puesto compartido
+  await p.click('#shared-terminal-policy-btn');
+  await p.waitForSelector('#users-modal[open]');
+  assert.match(await p.innerText('#users-modal'), /Doble factor \(2FA\) obligatorio/, 'Política refleja 2FA recomendado y PIN');
+  await p.click('#modal-close');
+
   await p.click('[data-user-id="pel1"]');
   await p.click('#customize-user-perms-btn');
   await p.waitForSelector('#user-perms-dialog[open]');
@@ -172,10 +206,12 @@ try {
   await p.waitForSelector('#users-modal[open]');
   await p.click('#confirm-reset');
 
-  // Cerrar sesión explícitamente
+  // Cerrar sesión explícitamente -> PIN NO debe estar disponible tras cerrar sesión
   await p.click('#header-account-btn');
   await p.click('#header-logout-btn');
   await p.waitForURL(/IniciarSesion\.html/);
+  await p.click('[data-account-id="pel1"]');
+  assert.equal(await p.isVisible('#login-auth-mode-bar'), false, 'Tras cerrar sesión no se permite desbloquear con PIN');
 
   // Comprobar que volver atrás sin sesión vuelve al login
   await p.goto(url('agenda-principal/AgendaPrincipal.html'));
@@ -196,7 +232,7 @@ try {
   await p.keyboard.press('Control+Shift+L');
   await p.waitForURL(/IniciarSesion\.html/);
   await p.click('[data-account-id="principal"]');
-  await p.fill('#login-password', 'admin-pass');
+  await p.fill('#login-pin', '7391');
   await p.click('#login-submit-btn');
   await p.waitForURL(/AgendaPrincipal\.html/);
 
@@ -227,10 +263,11 @@ try {
   await p.waitForURL(/AgendaPrincipal\.html/);
   assert.equal(await p.innerText('#header-user-name'), 'Sergio Martín');
 
-  // 9. Flujo de primer arranque (?setup=1): crear contraseña inicial del Administrador principal
+  // 9. Flujo de primer arranque (?setup=1): 2FA recomendado marcado por defecto + QR + códigos de recuperación
   await p.goto(url('inicio-sesion/IniciarSesion.html?setup=1'));
   await p.waitForSelector('#login-step-first-setup:not([hidden])');
   assert.equal(await p.isVisible('#login-accounts-aside'), false, 'Oculta lista de cuentas en primer arranque');
+  assert.equal(await p.isChecked('#setup-enable-2fa'), true, '2FA marcado por defecto para administrador en primer arranque');
   await checkNoOverflow('IniciarSesion (Primer arranque)');
   await p.fill('#setup-pass', 'corta');
   await p.fill('#setup-confirm', 'corta');
@@ -239,6 +276,11 @@ try {
   await p.fill('#setup-pass', 'AdminInicialSegura2026!');
   await p.fill('#setup-confirm', 'AdminInicialSegura2026!');
   await p.click('#setup-submit-btn');
+  await p.waitForSelector('#login-step-setup-2fa:not([hidden])');
+  await p.fill('#setup2fa-code', '654321');
+  await p.click('#setup2fa-form button[type="submit"]');
+  await p.waitForSelector('#login-step-recovery-codes:not([hidden])');
+  await p.click('#recovery-continue-btn');
   await p.waitForURL(/ConfiguracionAplicacion\.html\?section=setup/);
   assert.equal(await p.innerText('#header-user-name'), 'administrador');
 
