@@ -57,7 +57,7 @@ function usersView() {
 
   const button = (id, label, primary = false) =>
     `<button id="${id}" type="button" class="rounded px-3 py-2 text-label-lg ${primary ? 'bg-light-primary text-white hover:bg-light-primary-container' : 'text-light-primary border border-light-outline-variant hover:bg-light-surface-container-low'} transition-colors">${label}</button>`;
-  const grid = 'xl:grid-cols-[minmax(0,1.45fr)_minmax(0,1.15fr)_94px_92px_102px] gap-2 px-3 items-center';
+  const grid = 'xl:grid-cols-[minmax(0,1.4fr)_minmax(0,1.05fr)_126px_88px_98px] gap-2 px-3 items-center';
   const identity = id => `<h2 class="font-headline text-title-md break-words">${escHtml(name(id))}</h2><p class="text-body-sm text-light-outline">${escHtml(id === principal ? 'Administrador principal' : (staff(id)?.role || staff(id)?.category || 'Personal'))}</p>`;
 
   function show(title, body, confirm, accept) {

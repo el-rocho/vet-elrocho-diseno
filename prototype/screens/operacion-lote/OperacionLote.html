@@ -2785,7 +2785,7 @@
       }
 
       function countPermissionOverrides(accountId) {
-        if (accountId === AUTH_PRINCIPAL_ID) return { total: 0, added: 0, removed: 0 };
+        if (accountId === AUTH_PRINCIPAL_ID || !isAuthAccountAllowed(accountId)) return { total: 0, added: 0, removed: 0 };
         const lvl = getAuthAccountLevel(accountId);
         if (!lvl || lvl === 'Administrador') return { total: 0, added: 0, removed: 0 };
         const base = getRoleTemplate(lvl);
