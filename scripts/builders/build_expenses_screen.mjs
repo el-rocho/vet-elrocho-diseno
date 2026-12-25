@@ -1,7 +1,6 @@
 import fs from 'node:fs';
 import { renderHead, renderSidebar, renderHeader, renderCoreRuntimeJs, renderPreviewModalHtml } from './common_v2.mjs';
 import { exportBook, exportAnnualExpensesBook, exportAssetsBook } from './expenses_export.mjs';
-import { buildModel347Data, exportModel347 } from './model347_export.mjs';
 
 const html = `${renderHead('Almacén · Gastos').replace('</head>', '<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Cpath fill=%22%23005c55%22 d=%22M10 0h12v10h10v12H22v10H10V22H0V10h10z%22/%3E%3C/svg%3E"></head>')}
 <body class="bg-light-surface text-light-on-surface font-body antialiased">
@@ -67,7 +66,7 @@ const html = `${renderHead('Almacén · Gastos').replace('</head>', '<link rel="
 .exp .warn-box{border:1px solid #f59e0b;background:#fffbeb;color:#92400e;border-radius:8px;padding:9px 12px;font-size:12.5px}
 .exp .link-inline{color:#004F88;font-size:12px;font-weight:600;background:none;border:0;padding:0;text-decoration:none}
 .exp .link-inline:hover{text-decoration:underline}
-#m347Dialog,#amortDialog,#ivaRegDialog{width:min(96vw,1080px)}
+#amortDialog,#ivaRegDialog{width:min(96vw,1080px)}
 #assetAmortDialog{width:min(96vw,960px)}
 #amortFormDialog,#ivaRegFormDialog{width:min(94vw,680px)}
 #recDialog{width:min(94vw,720px)}
@@ -82,7 +81,6 @@ const html = `${renderHead('Almacén · Gastos').replace('</head>', '<link rel="
     </div>
     <div class="actions">
       <button class="btn text-light-primary" id="annualBookBtn" title="Descargar Libro de Gastos anual en PDF o CSV según la configuración de facturación"><span class="material-symbols-outlined">menu_book</span><span>Libro de Gastos</span></button>
-      <button class="btn text-light-primary" id="open347" title="Informe Modelo 347 de compras y gastos (Clave A · > 3.005,06 €)"><span class="material-symbols-outlined">summarize</span>Modelo 347</button>
       <button class="btn text-light-primary" id="dossier"><span class="material-symbols-outlined">folder_zip</span>Dossier trimestral</button>
       <button class="btn primary" id="add"><span class="material-symbols-outlined">add</span>Registrar factura</button>
     </div>
@@ -111,28 +109,8 @@ const html = `${renderHead('Almacén · Gastos').replace('</head>', '<link rel="
 <div id="panel-invoices" role="tabpanel" aria-labelledby="tab-invoices" class="space-y-4">
   <section id="overview" class="grid lg:grid-cols-3 gap-4"></section>
 
-  <!-- Tarjeta resumen de bases y cuotas para modelos fiscales -->
-  <section id="taxModelsCard" class="box p-4 space-y-3" aria-label="Resumen de bases y cuotas para modelos fiscales">
-    <div class="bar">
-      <div>
-        <h2 class="font-headline text-title-md text-light-on-surface flex items-center gap-1.5"><span class="material-symbols-outlined text-light-primary">calculate</span>Resumen de bases y cuotas para modelos fiscales</h2>
-        <small id="taxModelsSubtitle">Cálculo orientativo según la configuración fiscal de la clínica.</small>
-      </div>
-      <div class="actions">
-        <label class="flex items-center gap-2 text-xs font-semibold m-0">Periodo de revisión
-          <select id="taxModelsPeriod" style="width:auto;margin:0;height:32px;font-size:12.5px"></select>
-        </label>
-        <button type="button" class="btn" id="toggleTaxModels" aria-expanded="true" style="padding:5px 10px;font-size:12px">Ocultar</button>
-      </div>
-    </div>
-    <div id="taxModelsBody" class="space-y-2">
-      <div id="taxModelsGrid" class="tax-grid"></div>
-      <small>Importes orientativos para revisión con asesoría fiscal. El Modelo 130 muestra el acumulado desde el 1 de enero hasta el trimestre seleccionado.</small>
-    </div>
-  </section>
-
   <section class="box overflow-hidden">
-    <div class="bar px-4 pt-4 pb-3"><h2 class="font-headline text-title-md">Facturas de gasto</h2><div class="actions"><small id="scope"></small><button class="btn" id="pdf"><span class="material-symbols-outlined">print</span>Imprimir PDF</button><button class="btn" id="excel"><span class="material-symbols-outlined">download</span>Descargar Excel</button></div></div>
+    <div class="bar px-4 pt-4 pb-3"><h2 class="font-headline text-title-md">Facturas de gasto</h2><div class="actions"><small id="scope"></small><button class="btn" id="pdf"><span class="material-symbols-outlined">print</span>Imprimir PDF</button><button class="btn" id="csv"><span class="material-symbols-outlined">download</span>Descargar CSV</button></div></div>
     <div class="filters" id="filters">
       <div class="filter-row-1"><label>Año fiscal<select id="year"></select></label><label>Trimestre fiscal<select id="quarter"></select></label><label>Mes de factura<select id="month"></select></label><label>Actividad económica<select id="activityFilter"></select></label><label>Buscar<input type="search" id="search" placeholder="N.º factura, proveedor, concepto o bien…"></label></div>
       <div class="filter-row-2"><label><span id="categoryLabel">Concepto IRPF</span><select id="category"></select></label><label>Proveedor<select id="vendor"></select></label><label>Bien de inversión<select id="assetFilter"></select></label><label>Impuestos / Retención<select id="taxFilter"></select></label><label>Estado de pago<select id="payFilter"></select></label><button type="button" id="clear" class="text-light-primary h-9 px-2 whitespace-nowrap">Limpiar filtros</button></div>
@@ -550,31 +528,6 @@ const html = `${renderHead('Almacén · Gastos').replace('</head>', '<link rel="
   </form>
 </dialog>
 
-<!-- ================= MODAL: INFORME MODELO 347 (COMPRAS · CLAVE A) ================= -->
-<dialog id="m347Dialog" aria-labelledby="m347Title">
-  <div class="bar mb-3">
-    <div><h2 id="m347Title" class="font-headline text-title-md">Informe Modelo 347 · Gastos (Clave A)</h2><small>Operaciones anuales con proveedores superiores a 3.005,06 € (IVA incluido) con desglose trimestral.</small></div>
-    <button type="button" class="btn" data-close aria-label="Cerrar"><span class="material-symbols-outlined">close</span></button>
-  </div>
-  <div class="flex flex-wrap items-center gap-4 p-3 rounded-lg bg-light-surface-container-low border border-light-outline-variant mb-3">
-    <label class="flex items-center gap-2 m-0">Ejercicio<select id="m347Year" style="width:92px;margin:0;height:32px"></select></label>
-    <label class="flex items-center gap-1.5 m-0 cursor-pointer"><input type="checkbox" id="m347ExclRet" checked class="text-light-primary"><span>Excluir facturas con retención IRPF (Mod. 180/190)</span></label>
-    <label class="flex items-center gap-1.5 m-0 cursor-pointer"><input type="checkbox" id="m347ExclIntra" checked class="text-light-primary"><span>Excluir intracomunitarias (Mod. 349)</span></label>
-    <label class="flex items-center gap-1.5 m-0 cursor-pointer"><input type="checkbox" id="m347All" class="text-light-primary"><span>Mostrar también &le; 3.005,06 €</span></label>
-  </div>
-  <div id="m347Summary" class="grid sm:grid-cols-3 gap-3 mb-3"></div>
-  <div class="table-wrap border border-light-outline-variant rounded-lg mb-4" style="max-height:44dvh">
-    <table><thead><tr><th>NIF / CIF</th><th>Proveedor / Razón social</th><th>Prov.</th><th>Clave</th><th class="num">Fact.</th><th class="num">1T</th><th class="num">2T</th><th class="num">3T</th><th class="num">4T</th><th class="num">Total anual</th></tr></thead><tbody id="m347Rows"></tbody></table>
-  </div>
-  <div class="bar">
-    <small>Uso orientativo. Las compras en Recargo de equivalencia se señalan con [RE] para su revisión con asesoría.</small>
-    <div class="actions">
-      <button type="button" class="btn text-light-primary" id="m347Pdf"><span class="material-symbols-outlined">picture_as_pdf</span>Descargar PDF</button>
-      <button type="button" class="btn primary" id="m347Csv"><span class="material-symbols-outlined">table_view</span>Descargar CSV</button>
-    </div>
-  </div>
-</dialog>
-
 <!-- ================= MODAL UNIFICADO: DESCARGA DE LIBRO OFICIAL (PDF / CSV) ================= -->
 <dialog id="bookExportDialog" style="max-width:500px" aria-labelledby="bookExportTitle">
   <div class="bar mb-3">
@@ -596,8 +549,6 @@ initShell(); initPreviewModal();
 const exportBook = ${exportBook.toString()};
 const exportAnnualExpensesBook = ${exportAnnualExpensesBook.toString()};
 const exportAssetsBook = ${exportAssetsBook.toString()};
-const buildModel347Data = ${buildModel347Data.toString()};
-const exportModel347 = ${exportModel347.toString()};
 (${expenses.toString()})();
 </script></body></html>`;
 const dir = new URL('../../prototype/screens/gastos/',import.meta.url);
@@ -896,110 +847,6 @@ function expenses(){
     return 0;
   }
 
-  // ---- Tarjeta resumen de bases y cuotas para modelos fiscales ----
-  function syncTaxModelsPeriodOptions() {
-    const y = year();
-    const cur = el('taxModelsPeriod').value;
-    const defVal = val('quarter') ? 'T' + val('quarter') : 'T' + q(reference());
-    el('taxModelsPeriod').innerHTML = [
-      opt('T1', `1.º trimestre ${y}`),
-      opt('T2', `2.º trimestre ${y}`),
-      opt('T3', `3.º trimestre ${y}`),
-      opt('T4', `4.º trimestre ${y}`),
-      opt('ALL', `Ejercicio completo ${y}`),
-    ].join('');
-    el('taxModelsPeriod').value = cur && [...el('taxModelsPeriod').options].some(o => o.value === cur) ? cur : defVal;
-  }
-
-  function renderTaxModels() {
-    const y = year();
-    const mode = el('taxModelsPeriod').value || ('T' + q(reference()));
-    const isFull = mode === 'ALL';
-    const selQ = isFull ? 4 : Number(mode.slice(1));
-    const qMatch = x => (x.fy ?? +x.date.slice(0, 4)) === y && (isFull || fiscalQ(x) === selQ);
-    const ytMatch = x => (x.fy ?? +x.date.slice(0, 4)) === y && fiscalQ(x) <= selQ;
-
-    const expPeriod = data.filter(qMatch);
-    const incPeriod = issued.filter(x => +x.date.slice(0, 4) === y && (isFull || q(+x.date.slice(5, 7)) === selQ));
-    const expYtd = data.filter(ytMatch);
-    const incYtd = issued.filter(x => +x.date.slice(0, 4) === y && q(+x.date.slice(5, 7)) <= selQ);
-
-    const vatRep = sum(incPeriod, 'vat');
-    const vatSop = sum(expPeriod, 'vat');
-    const vatDed = expPeriod.reduce((s, x) => s + Math.round((x.vat || 0) * getDeductPct(x) / 100), 0);
-    const includeIvaReg = isFull || selQ === 4;
-    const ivaRegYearRows = includeIvaReg ? ivaRegs.filter(r => r.year === y) : [];
-    const ivaRegTotal = ivaRegYearRows.reduce((s, r) => s + (Number(r.adjustmentCents) || 0), 0);
-    const vatDiff = vatRep - (vatDed + ivaRegTotal);
-    const reTot = sum(expPeriod, 're');
-    const intraTot = expPeriod.filter(x => x.operationType === 'Intracomunitaria (ISP)').reduce((s, x) => s + (x.base || 0), 0);
-
-    const rateSums = [21, 10, 4, 0].map(r => {
-      const b = expPeriod.reduce((s, x) => s + (x.lines || []).filter(l => Number(l.rate) === r).reduce((ls, l) => ls + (l.base || 0), 0), 0);
-      return b ? `${r}%: ${money(b)}` : '';
-    }).filter(Boolean);
-
-    // Modelo 130 (acumulado YTD) o Resultado IS
-    const ytdIncome = sum(incYtd, 'base');
-    const ytdDedExpense = expYtd.reduce((s, x) => {
-      if (/no deducible/i.test(x.concept || '')) return s;
-      const dedVat = Math.round((x.vat || 0) * getDeductPct(x) / 100);
-      const nonDedTaxes = (x.vat || 0) - dedVat + (x.re || 0);
-      return s + (x.base || 0) + nonDedTaxes;
-    }, 0);
-    const ytdNet = ytdIncome - ytdDedExpense;
-    const est130 = ytdNet > 0 ? Math.round(ytdNet * 0.2) : 0;
-
-    // Modelos 111 y 115 (retenciones practicadas en el periodo)
-    const ret115Rows = expPeriod.filter(x => (x.ret || 0) > 0 && x.concept === catalog.rent);
-    const ret111Rows = expPeriod.filter(x => (x.ret || 0) > 0 && x.concept !== catalog.rent);
-    const ret115 = sum(ret115Rows, 'ret');
-    const ret111 = sum(ret111Rows, 'ret');
-    const ret115Parties = new Set(ret115Rows.map(x => x.supplier)).size;
-    const ret111Parties = new Set(ret111Rows.map(x => x.supplier)).size;
-
-    const periodLabel = isFull ? `Ejercicio ${y}` : `${selQ}.º trimestre ${y}`;
-    el('taxModelsSubtitle').textContent = `${periodLabel} · ${expPeriod.length} gastos y ${incPeriod.length} facturas emitidas`;
-    el('taxModelsGrid').innerHTML = `
-      <div class="tax-card">
-        <div class="bar mb-1"><b class="text-light-primary text-sm">Modelo 303 · IVA</b><span class="pill pill-blue">${esc(periodLabel)}</span></div>
-        <div class="space-y-1 text-xs">
-          <div class="bar"><span>IVA repercutido (ventas)</span><b>${money(vatRep)}</b></div>
-          <div class="bar"><span>IVA soportado (${clinicCfg.differentiatedSectors ? 'deducible orient.' : 'gastos'})</span><b>${money(vatDed)}${vatDed !== vatSop ? ` <span class="text-light-outline font-normal">(de ${money(vatSop)})</span>` : ''}</b></div>
-          ${ivaRegYearRows.length ? `<div class="bar"><span>Regularización bienes inversión (Cas. 43)</span><b class="${ivaRegTotal >= 0 ? 'text-emerald-700' : 'text-red-700'}">${signedMoney(ivaRegTotal)}</b></div>` : ''}
-          <div class="bar pt-1 border-t border-light-outline-variant"><span>Diferencia orientativa</span><b class="${vatDiff >= 0 ? 'text-light-primary' : 'text-emerald-700'}">${money(vatDiff)}</b></div>
-          <small class="pt-1">Bases gastos: ${rateSums.length ? rateSums.join(' · ') : '0,00 €'}${reTot ? ` · RE ${money(reTot)}` : ''}${intraTot ? ` · ISP ${money(intraTot)}` : ''}</small>
-        </div>
-      </div>
-      <div class="tax-card">
-        <div class="bar mb-1"><b class="text-light-primary text-sm">${isCompany ? 'Resultado acumulado · IS' : 'Modelo 130 · IRPF'}</b><span class="pill pill-slate">Acum. T1–T${selQ} ${y}</span></div>
-        <div class="space-y-1 text-xs">
-          <div class="bar"><span>Ingresos acumulados (sin IVA)</span><b>${money(ytdIncome)}</b></div>
-          <div class="bar"><span>Gastos deducibles acumulados</span><b>${money(ytdDedExpense)}</b></div>
-          <div class="bar pt-1 border-t border-light-outline-variant"><span>Rendimiento neto orientativo</span><b class="${ytdNet < 0 ? 'text-red-700' : 'text-emerald-700'}">${money(ytdNet)}</b></div>
-          <small class="pt-1">${isCompany ? 'Base previa orientativa (Impuesto sobre Sociedades).' : `Pago fraccionado orientativo (20 %): ${money(est130)}`}</small>
-        </div>
-      </div>
-      <div class="tax-card">
-        <div class="bar mb-1"><b class="text-light-primary text-sm">Modelos 111 y 115 · Retenciones</b><span class="pill pill-amber">${esc(periodLabel)}</span></div>
-        <div class="space-y-1 text-xs">
-          <div class="bar"><span>Mod. 111 (profesionales · ${ret111Parties} perc.)</span><b>${money(ret111)}</b></div>
-          <div class="bar"><span>Mod. 115 (alquileres · ${ret115Parties} perc.)</span><b>${money(ret115)}</b></div>
-          <div class="bar pt-1 border-t border-light-outline-variant"><span>Total retenciones a ingresar</span><b class="text-light-primary">${money(ret111 + ret115)}</b></div>
-          <small class="pt-1">${(ret111 + ret115) > 0 ? 'Las facturas con retención se excluyen por defecto del Modelo 347.' : 'Sin retenciones practicadas en este periodo.'}</small>
-        </div>
-      </div>
-    `;
-  }
-  el('taxModelsPeriod').onchange = renderTaxModels;
-  el('toggleTaxModels').onclick = () => {
-    const body = el('taxModelsBody');
-    const willHide = !body.hidden;
-    body.hidden = willHide;
-    el('toggleTaxModels').textContent = willHide ? 'Mostrar' : 'Ocultar';
-    el('toggleTaxModels').setAttribute('aria-expanded', willHide ? 'false' : 'true');
-  };
-
   function syncAnnualBookButtons() {
     const y = year();
     const yearCount = data.filter(inYear).length;
@@ -1021,7 +868,7 @@ function expenses(){
   function totals(){
     const a=chosen();el('all').checked=!!selected.size&&selected.size===filtered.length;el('all').indeterminate=selected.size>0&&!el('all').checked;
     el('scope').textContent=selected.size?`${selected.size} seleccionadas`:`Listado filtrado (${filtered.length})`;
-    el('pdf').disabled=el('excel').disabled=!a.length;
+    el('pdf').disabled=el('csv').disabled=!a.length;
     el('subtotal').innerHTML=`<b>${selected.size?'Selección':'Total filtrado'}</b><div class="actions">Base ${money(sum(a,'base'))} · IVA ${money(sum(a,'vat'))} · Recargo ${money(sum(a,'re'))} · Retención ${money(sum(a,'ret'))}<b class="ml-2">A pagar ${money(sum(a,'total'))}</b></div>`;
   }
   function render(){
@@ -1114,7 +961,7 @@ function expenses(){
       && matchesPay(x, payF)
       && matchesQuery(x, qText)
     ).sort((a,b)=>b.date.localeCompare(a.date));
-    overview();syncTaxModelsPeriodOptions();renderTaxModels();syncAnnualBookButtons();updateTabCounts();render();
+    overview();syncAnnualBookButtons();updateTabCounts();render();
   }
   el('filters').onchange=({target})=>{if(target.id!=='search')filter()};
   el('search').oninput=()=>{filter()};
@@ -1236,7 +1083,6 @@ function expenses(){
       pendingIvaReg = null;
       safePersist(); el('remove').close();
       if (el('ivaRegFormDialog').open) el('ivaRegFormDialog').close();
-      renderTaxModels();
       if (activeTab === 'assets') renderAssetsTab();
       if (el('assetAmortDialog').open && activeAssetModal) renderAssetAmortModal(activeAssetModal);
       if (el('ivaRegDialog').open) renderIvaRegPreview();
@@ -2210,7 +2056,6 @@ function expenses(){
     }
     safePersist();
     el('ivaRegDialog').close();
-    renderTaxModels();
     renderAssetsTab();
     if (el('assetAmortDialog').open && activeAssetModal) renderAssetAmortModal(activeAssetModal);
     window.showGlobalToast(`${chosenProps.length} regularización${chosenProps.length===1?'':'es'} de IVA registrada${chosenProps.length===1?'':'s'} (Casilla 43)`);
@@ -2463,7 +2308,6 @@ function expenses(){
     const wasEdit = !!editingIvaReg;
     safePersist();
     el('ivaRegFormDialog').close();
-    renderTaxModels();
     renderAssetsTab();
     if (el('assetAmortDialog').open && activeAssetModal) renderAssetAmortModal(activeAssetModal);
     if (el('ivaRegDialog').open) renderIvaRegPreview();
@@ -3001,87 +2845,7 @@ function expenses(){
     window.showGlobalToast(`${created} factura${created===1?'':'s'} recurrente${created===1?'':'s'} generada${created===1?'':'s'} como Pendiente para revisión`);
   };
 
-  // ---- Informe Modelo 347 (Gastos · Clave A) ----
-  let last347Report = null;
-  function buildExpenses347Records() {
-    const supByName = new Map();
-    for (const s of (state.suppliers || [])) {
-      if (s.name) supByName.set(s.name.trim().toLowerCase(), s);
-      if (s.legalName) supByName.set(s.legalName.trim().toLowerCase(), s);
-    }
-    return data.map(x => {
-      const sup = supByName.get(String(x.supplier || '').trim().toLowerCase());
-      return {
-        year: x.fy ?? +x.date.slice(0, 4),
-        quarter: fiscalQ(x),
-        date: x.date,
-        number: x.number,
-        docType: x.docType || 'Factura ordinaria',
-        name: sup?.legalName || x.supplier,
-        nif: sup?.cif || '',
-        postalCode: sup?.postalCode || '',
-        province: sup?.province || '',
-        country: sup?.country || 'España',
-        grossTotal: ((x.base || 0) + (x.vat || 0) + (x.re || 0)) / 100,
-        withholding: (x.ret || 0) / 100,
-        isIntracommunity: x.operationType === 'Intracomunitaria (ISP)',
-        isInternal: !!x.isAmortization,
-        hasRE: (x.re || 0) > 0,
-      };
-    });
-  }
-
-  function render347Modal() {
-    last347Report = buildModel347Data({
-      mode: 'expenses',
-      year: +val('m347Year'),
-      records: buildExpenses347Records(),
-      excludeWithheld: el('m347ExclRet').checked,
-      excludeIntracommunity: el('m347ExclIntra').checked,
-      includeBelowThreshold: el('m347All').checked,
-    });
-    const r = last347Report;
-    el('m347Summary').innerHTML = `
-      <div class="box p-3"><small>Proveedores declarables (&gt; 3.005,06 €)</small><strong class="text-xl text-light-primary">${r.totals.declarableCount}</strong></div>
-      <div class="box p-3"><small>Importe anual declarable (Clave A)</small><strong class="text-xl text-light-primary">${eurVal(r.totals.declarableTotal)}</strong></div>
-      <div class="box p-3"><small>Facturas excluidas automáticamente</small><strong class="text-base">${r.excludedWithheldCount} retención · ${r.excludedIntraCount} ISP</strong></div>
-    `;
-    el('m347Rows').innerHTML = r.rows.map(p => `<tr>
-      <td class="font-mono text-xs">${esc(p.nif)}</td>
-      <td><b>${esc(p.name)}</b>${p.hasRE ? ' <span class="pill pill-amber">RE</span>' : ''}${p.declarable ? '' : ' <span class="pill pill-slate">&le; 3.005,06 €</span>'}</td>
-      <td class="font-mono text-xs">${esc(p.provinceCode)}</td>
-      <td><span class="pill pill-blue">${p.operationKey}</span></td>
-      <td class="num">${p.invoiceCount}</td>
-      <td class="num">${eurVal(p.q1)}</td>
-      <td class="num">${eurVal(p.q2)}</td>
-      <td class="num">${eurVal(p.q3)}</td>
-      <td class="num">${eurVal(p.q4)}</td>
-      <td class="num font-bold">${eurVal(p.total)}</td>
-    </tr>`).join('') || `<tr><td colspan="10" style="text-align:center;padding:26px">Ningún proveedor supera los 3.005,06 € en ${r.year} con los criterios marcados. Marca «Mostrar también &le; 3.005,06 €» para ver el detalle completo.</td></tr>`;
-  }
-
-  el('open347').onclick = () => {
-    const yrs = [...new Set([Y, Y - 1, ...data.map(x => x.fy)])].sort((a, b) => b - a);
-    el('m347Year').innerHTML = yrs.map(n => opt(n, n)).join('');
-    el('m347Year').value = year();
-    render347Modal();
-    el('m347Dialog').showModal();
-  };
-  el('m347Year').onchange = el('m347ExclRet').onchange = el('m347ExclIntra').onchange = el('m347All').onchange = render347Modal;
-  async function download347(format) {
-    if (!last347Report) return;
-    const btn = el(format === 'pdf' ? 'm347Pdf' : 'm347Csv'), orig = btn.innerHTML;
-    btn.disabled = true; btn.textContent = 'Preparando…';
-    try {
-      await exportModel347({ format, report: last347Report, clinic: clinicCfg });
-      window.showGlobalToast(`Informe Modelo 347 (${last347Report.year}) descargado en ${format.toUpperCase()}`);
-    } catch (e) { console.error(e); alert('No se pudo generar el informe Modelo 347.'); }
-    finally { btn.innerHTML = orig; btn.disabled = false; }
-  }
-  el('m347Pdf').onclick = () => download347('pdf');
-  el('m347Csv').onclick = () => download347('csv');
-
-  // ---- Impresión, Excel filtrado, Dossier trimestral y Libro anual ----
+  // ---- Impresión, CSV filtrado, Dossier trimestral y Libro anual ----
   el('pdf').onclick=()=>{const a=chosen();openPreviewModal({title:'Facturas de gasto · '+year(),subtitle:`${a.length} facturas · Total a pagar ${money(sum(a,'total'))}`,html:`<table style="width:100%;font-size:11px;text-align:left"><thead><tr>${['Fecha','Factura','Proveedor / Actividad',isCompany?'Concepto de gasto':'Concepto IRPF','Pago','Base','IVA','RE','Ret.','A pagar'].map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${a.map(x=>`<tr>${[formatIsoDateEs(x.date)+' · T'+x.fq+'/'+x.fy,x.number,x.supplier+' · '+x.activityName,x.concept+(x.asset?' (Bien inversión)':''),x.paymentStatus||'Pagada',...['base','vat','re','ret','total'].map(k=>money(x[k]))].map(s=>`<td style="padding:6px 3px;border-bottom:1px solid #ddd;overflow-wrap:anywhere">${esc(s)}</td>`).join('')}</tr>`).join('')}</tbody></table>`})};
   const quarterRows=a=>a.filter(x=>inYear(x)&&fiscalQ(x)===+val('period'));
   function describe(){
@@ -3093,11 +2857,11 @@ function expenses(){
       `Facturas emitidas (${quarterRows(issued).length})`,
       `Facturas de gastos (${qExp.length})`,
       ...(attCount ? [`Justificantes adjuntos (${attCount})`] : []),
-    ].map((s,i)=>`<div class="bar"><span>${s}</span><b class="text-light-primary">${i===1?'Excel':(i===4?'Adjuntos':'PDF')}</b></div>`).join('');
+    ].map((s,i)=>`<div class="bar"><span>${s}</span><b class="text-light-primary">${i===1?'CSV':(i===4?'Adjuntos':'PDF')}</b></div>`).join('');
   }
   el('period').onchange=describe;el('dossier').onclick=()=>{el('period').innerHTML=quarters.map(n=>opt(n,`${n}.º trimestre de ${year()}`)).join('');el('period').value=+val('quarter')||q(reference());describe();el('bundle').showModal()};
   async function download(bundle){
-    const button=el(bundle?'zip':'excel'),label=button.innerHTML;button.disabled=true;button.textContent='Preparando…';
+    const button=el(bundle?'zip':'csv'),label=button.innerHTML;button.disabled=true;button.textContent='Preparando…';
     try{
       const rowsToExport = bundle ? quarterRows(data) : chosen();
       const attMap = new Map();
@@ -3215,6 +2979,6 @@ function expenses(){
   el('bookExportSelect').onchange = updateBookExportInfo;
   el('bookExportPdfBtn').onclick = () => runBookExport('pdf');
   el('bookExportCsvBtn').onclick = () => runBookExport('csv');
-  el('zip').onclick=()=>download(true);el('excel').onclick=()=>download(false);
+  el('zip').onclick=()=>download(true);el('csv').onclick=()=>download(false);
   filter();
 }

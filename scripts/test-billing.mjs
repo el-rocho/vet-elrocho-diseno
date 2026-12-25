@@ -27,12 +27,15 @@ try {
   assert.equal(await count('#billing-summary [data-card]'), 4, '4 tarjetas KPI');
   assert.ok(await p.isVisible('#open-recap-btn'), 'Botón Recapitulativa mensual');
   assert.ok(await p.isVisible('#income-book-pdf-btn'), 'Botón Libro registro PDF');
-  assert.ok(await p.isVisible('#export-excel-btn'), 'Botón Exportar Excel');
-  assert.equal(await p.isDisabled('#export-excel-btn'), true, 'Exportar Excel deshabilitado sin selección');
+  assert.equal(await count('#open-347-btn'), 0, 'Botón Modelo 347 retirado de Facturación (movido a Informes)');
+  assert.ok(await p.isVisible('#export-csv-btn'), 'Botón Exportar CSV');
+  assert.equal(await p.isDisabled('#export-csv-btn'), true, 'Exportar CSV deshabilitado sin selección');
   await p.locator('#invoices-list article input[type="checkbox"]').first().check();
-  assert.equal(await p.isDisabled('#export-excel-btn'), false, 'Exportar Excel habilitado al seleccionar filas');
+  assert.equal(await p.isDisabled('#export-csv-btn'), false, 'Exportar CSV habilitado al seleccionar filas');
+  const [dlBillCsv] = await Promise.all([p.waitForEvent('download'), p.click('#export-csv-btn')]);
+  assert.match(dlBillCsv.suggestedFilename(), /^Facturacion-.*\.csv$/);
   await p.click('#bill-clear-selection');
-  assert.equal(await p.isDisabled('#export-excel-btn'), true, 'Exportar Excel deshabilitado al deseleccionar');
+  assert.equal(await p.isDisabled('#export-csv-btn'), true, 'Exportar CSV deshabilitado al deseleccionar');
 
   // Click en Libro de Ingresos: abre diálogo con descarga PDF y CSV sin mutar estado
   const beforeBook = await state();

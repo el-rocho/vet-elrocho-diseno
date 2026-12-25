@@ -67,13 +67,13 @@ try {
   await go('gastos/Gastos.html');
   await p.evaluate(() => document.fonts.ready);
 
-  // 1. Verificar estructura, pestañas, tarjeta de modelos fiscales y cero desbordamiento
+  // 1. Verificar estructura, pestañas, retirada de tarjetas fiscales/347 (movidas a Informes) y cero desbordamiento
   assert.equal(await p.title(), 'Almacén · Gastos — VetElRocho');
   assert.match(await p.innerText('#fiscalScope'), /Autónomo \(IRPF\)/);
-  assert.match(await p.innerText('#taxModelsGrid'), /Modelo 303/);
-  assert.match(await p.innerText('#taxModelsGrid'), /Modelo 130/);
-  assert.match(await p.innerText('#taxModelsGrid'), /Modelos 111 y 115/);
+  assert.equal(await p.locator('#taxModelsCard').count(), 0, 'Tarjetas fiscales retiradas de Gastos (movidas a Informes -> AEAT)');
+  assert.equal(await p.locator('#open347').count(), 0, 'Botón Modelo 347 retirado de Gastos (movido a Informes -> AEAT)');
   assert.match(await p.innerText('#annualBookBtn'), /Libro de Gastos/);
+  assert.match(await p.innerText('#csv'), /Descargar CSV/);
   assert.match(await p.innerText('#tab-recurring'), /Plantillas Gastos Recurrentes/);
 
   for (const width of [1440, 1280, 1100]) {
@@ -301,11 +301,8 @@ try {
   const [dlAssetsPdfReg] = await Promise.all([p.waitForEvent('download'), p.click('#bookExportPdfBtn')]);
   assert.equal(readFileSync(await dlAssetsPdfReg.path()).subarray(0, 5).toString('utf8'), '%PDF-');
 
-  // Verificar reflejo en Modelo 303 (T4 · Casilla 43) sin mezclarla en Facturas de gasto
+  // Verificar que la regularización de IVA no se mezcla en Facturas de gasto
   await p.click('#tab-invoices');
-  await p.selectOption('#taxModelsPeriod', 'T4');
-  assert.match(await p.innerText('#taxModelsGrid'), /Regularización bienes inversión \(Cas\. 43\)/);
-  assert.match(await p.innerText('#taxModelsGrid'), /35,00/);
   await p.fill('#search', 'REGIVA-2026-01');
   assert.match(await p.innerText('#scope'), /Listado filtrado \(0\)/);
   await p.click('#clear');
@@ -327,17 +324,10 @@ try {
   assert.match(await p.innerText('#scope'), /Listado filtrado \(1\)/);
   await p.click('#clear');
 
-  // 7. Informe Modelo 347 en Gastos (Clave A) + descarga PDF y CSV
-  await p.click('#open347');
-  await p.waitForSelector('#m347Dialog[open]');
-  assert.match(await p.innerText('#m347Rows'), /B\. Braun VetCare/); // > 3.005,06 €
-  const [dl347Pdf] = await Promise.all([p.waitForEvent('download'), p.click('#m347Pdf')]);
-  assert.equal(dl347Pdf.suggestedFilename(), 'Modelo347_Gastos_2026.pdf');
-  assert.equal(readFileSync(await dl347Pdf.path()).subarray(0, 5).toString('utf8'), '%PDF-');
-  const [dl347Csv] = await Promise.all([p.waitForEvent('download'), p.click('#m347Csv')]);
-  assert.equal(dl347Csv.suggestedFilename(), 'Modelo347_Gastos_2026.csv');
-  assert.match(readFileSync(await dl347Csv.path(), 'utf8'), /B\. Braun VetCare/);
-  await p.click('#m347Dialog [data-close]');
+  // 7. Descargar listado filtrado en CSV (sustitución de Excel por CSV)
+  const [dlExpCsv] = await Promise.all([p.waitForEvent('download'), p.click('#csv')]);
+  assert.equal(dlExpCsv.suggestedFilename(), 'Gastos.csv');
+  assert.match(readFileSync(await dlExpCsv.path(), 'utf8'), /Autoclave|FV-26-1055/);
 
   // 8. Libro de Gastos (diálogo unificado PDF y CSV) con Configuración A (Autónomo IRPF + Sectores diferenciados)
   await p.click('#annualBookBtn');
@@ -372,17 +362,7 @@ try {
   assert.equal(dlIncCsv.suggestedFilename(), 'Libro_Ingresos_Anual_2026.csv');
   assert.match(readFileSync(await dlIncCsv.path(), 'utf8'), /Base imponible total;IVA repercutido total/);
 
-  assert.ok(await p.isVisible('#open-347-btn'), 'Botón Modelo 347 visible en Facturación');
-  await p.click('#open-347-btn');
-  await p.waitForSelector('#m347-dialog[open]');
-  await p.check('#m347-all');
-  assert.match(await p.innerText('#m347-rows'), /B/);
-  const [dlBill347Pdf] = await Promise.all([p.waitForEvent('download'), p.click('#m347-pdf-btn')]);
-  assert.equal(dlBill347Pdf.suggestedFilename(), 'Modelo347_Ingresos_2026.pdf');
-  assert.equal(readFileSync(await dlBill347Pdf.path()).subarray(0, 5).toString('utf8'), '%PDF-');
-  const [dlBill347Csv] = await Promise.all([p.waitForEvent('download'), p.click('#m347-csv-btn')]);
-  assert.equal(dlBill347Csv.suggestedFilename(), 'Modelo347_Ingresos_2026.csv');
-  await p.click('#close-347-btn');
+  assert.equal(await p.locator('#open-347-btn').count(), 0, 'Botón Modelo 347 retirado de Facturación');
 
   // 9b. Verificar Libro de Recetas (PDF/CSV) en Medicamentos -> Recetas
   await go('medicamentos/Medicamentos.html?tab=recetas');
@@ -411,7 +391,6 @@ try {
 
   await go('gastos/Gastos.html');
   assert.match(await p.innerText('#fiscalScope'), /Sociedad mercantil \(IS\)/);
-  assert.match(await p.innerText('#taxModelsGrid'), /Resultado acumulado · IS/);
   await p.click('#annualBookBtn');
   await p.waitForSelector('#bookExportDialog[open]');
   const [dlCsvB] = await Promise.all([p.waitForEvent('download'), p.click('#bookExportCsvBtn')]);

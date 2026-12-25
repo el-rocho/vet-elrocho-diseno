@@ -121,10 +121,10 @@
                 <span id="more-options-chevron" class="nav-label material-symbols-outlined text-[18px] shrink-0">expand_less</span>
               </button>
               <div id="more-options-submenu"  class="mt-gutter-xs space-y-gutter-xs">
-                <span aria-disabled="true" class="nav-item w-full flex items-center gap-gutter-md px-gutter-md py-gutter-sm rounded text-light-on-surface-variant opacity-45 cursor-not-allowed select-none text-label-lg">
+                <a href="../informes/Informes.html" class="nav-item w-full flex items-center gap-gutter-md px-gutter-md py-gutter-sm rounded text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-on-surface text-label-lg transition-colors duration-state-change">
                   <span class="material-symbols-outlined text-[20px] shrink-0">bar_chart</span>
                   <span class="nav-label truncate">Informes</span>
-                </span>
+                </a>
                 <a href="../operacion-lote/OperacionLote.html" class="nav-item w-full flex items-center gap-gutter-md px-gutter-md py-gutter-sm rounded text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-on-surface text-label-lg transition-colors duration-state-change">
                   <span class="material-symbols-outlined text-[20px] shrink-0">layers</span>
                   <span class="nav-label truncate">Consultas en Lote</span>
@@ -361,17 +361,29 @@
           <div class="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_380px] gap-gutter-xl items-start">
             <section class="min-w-0 space-y-gutter-lg">
               <!-- Pestañas superiores unificadas con Agenda y Facturación: Medicamentos | Recetas -->
-              <div role="tablist" aria-label="Secciones de medicamentos" class="flex items-center gap-gutter-lg border-b border-light-outline-variant">
-                <button type="button" role="tab" id="tab-btn-meds" data-msection="medicamentos" aria-selected="true" class="med-section-tab pb-gutter-sm border-b-2 border-light-primary text-light-primary font-headline text-title-md inline-flex items-center gap-2 transition-colors">
-                  <span class="material-symbols-outlined text-[18px]">medication</span>
-                  <span>Medicamentos</span>
-                  <span id="section-count-meds" class="px-1.5 py-0.5 rounded-sm bg-light-secondary-container text-light-on-secondary-container text-label-sm font-mono">0</span>
-                </button>
-                <button type="button" role="tab" id="tab-btn-rx" data-msection="recetas" aria-selected="false" class="med-section-tab pb-gutter-sm border-b-2 border-transparent text-light-on-surface-variant hover:text-light-on-surface font-headline text-title-md inline-flex items-center gap-2 transition-colors">
-                  <span class="material-symbols-outlined text-[18px]">prescriptions</span>
-                  <span>Recetas</span>
-                  <span id="section-count-rx" class="px-1.5 py-0.5 rounded-sm bg-light-surface-container text-light-on-surface-variant text-label-sm font-mono">0</span>
-                </button>
+              <div class="flex flex-wrap items-center justify-between gap-gutter-sm border-b border-light-outline-variant">
+                <div role="tablist" aria-label="Secciones de medicamentos" class="flex items-center gap-gutter-lg">
+                  <button type="button" role="tab" id="tab-btn-meds" data-msection="medicamentos" aria-selected="true" class="med-section-tab pb-gutter-sm border-b-2 border-light-primary text-light-primary font-headline text-title-md inline-flex items-center gap-2 transition-colors">
+                    <span class="material-symbols-outlined text-[18px]">medication</span>
+                    <span>Medicamentos</span>
+                    <span id="section-count-meds" class="px-1.5 py-0.5 rounded-sm bg-light-secondary-container text-light-on-secondary-container text-label-sm font-mono">0</span>
+                  </button>
+                  <button type="button" role="tab" id="tab-btn-rx" data-msection="recetas" aria-selected="false" class="med-section-tab pb-gutter-sm border-b-2 border-transparent text-light-on-surface-variant hover:text-light-on-surface font-headline text-title-md inline-flex items-center gap-2 transition-colors">
+                    <span class="material-symbols-outlined text-[18px]">prescriptions</span>
+                    <span>Recetas</span>
+                    <span id="section-count-rx" class="px-1.5 py-0.5 rounded-sm bg-light-surface-container text-light-on-surface-variant text-label-sm font-mono">0</span>
+                  </button>
+                </div>
+                <div class="flex items-center gap-2 pb-1.5">
+                  <button type="button" id="open-controlled-book-btn" title="Registro de medicamentos controlados (Estupefacientes, Psicótropos y Otros controles especiales · PDF/CSV)" class="h-8 px-2.5 rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-primary hover:bg-light-surface-container-low text-label-md inline-flex items-center gap-1 whitespace-nowrap">
+                    <span class="material-symbols-outlined text-[16px]">shield_lock</span>
+                    <span>Controlados</span>
+                  </button>
+                  <button type="button" id="open-tx-book-btn" title="Registro informatizado de transacciones de medicamentos veterinarios (Art. 23 RD 666/2023 · PDF/CSV)" class="h-8 px-2.5 rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-primary hover:bg-light-surface-container-low text-label-md inline-flex items-center gap-1 whitespace-nowrap">
+                    <span class="material-symbols-outlined text-[16px]">fact_check</span>
+                    <span>Transacciones RD 666</span>
+                  </button>
+                </div>
               </div>
 
               <!-- PESTAÑA 1: MEDICAMENTOS -->
@@ -542,6 +554,33 @@
         <button type="button" id="rx-book-csv-btn" class="p-3 rounded bg-light-primary hover:bg-light-primary-container text-light-on-primary font-semibold flex flex-col items-center gap-1"><span class="material-symbols-outlined text-[24px]">table_view</span><span class="text-label-lg">Descargar CSV</span><span class="text-[11px] font-normal text-white/85">Hoja de cálculo estándar (UTF-8 · ;)</span></button>
       </div>
       <div class="flex justify-end"><button type="button" id="cancel-rx-book-btn" class="h-9 px-gutter-lg rounded border border-light-outline-variant text-label-lg">Cerrar</button></div>
+    </dialog>
+
+    <!-- Modal: Registros Sanitarios de Medicamentos (Controlados / Transacciones RD 666/2023) -->
+    <dialog id="med-reg-dialog" closedby="any" class="m-auto p-6 bg-white border border-light-outline-variant rounded-md shadow-xl w-[min(94vw,520px)] backdrop:bg-light-on-surface/35" aria-labelledby="med-reg-title">
+      <div class="flex items-start justify-between gap-3 mb-2">
+        <h2 id="med-reg-title" class="font-headline text-headline-md text-light-on-surface">Registro de medicamentos</h2>
+        <button type="button" id="close-med-reg-btn" aria-label="Cerrar" class="w-8 h-8 rounded border border-light-outline-variant flex items-center justify-center hover:bg-light-surface-container-low"><span class="material-symbols-outlined text-[18px]">close</span></button>
+      </div>
+      <p id="med-reg-desc" class="text-body-sm text-light-on-surface-variant mb-3"></p>
+      <div class="grid sm:grid-cols-2 gap-3 mb-3">
+        <label class="block text-label-md text-light-on-surface">Desde
+          <input id="med-reg-from" type="date" class="mt-1 w-full h-9 px-2.5 rounded border border-light-outline-variant font-mono text-body-sm" />
+        </label>
+        <label class="block text-label-md text-light-on-surface">Hasta
+          <input id="med-reg-to" type="date" class="mt-1 w-full h-9 px-2.5 rounded border border-light-outline-variant font-mono text-body-sm" />
+        </label>
+      </div>
+      <label id="med-reg-abx-wrap" class="flex items-center gap-2 text-body-sm text-light-on-surface mb-3 cursor-pointer">
+        <input id="med-reg-abx" type="checkbox" class="rounded border-light-outline-variant" />
+        <span>Incluir también antibióticos (trazabilidad PRESVET)</span>
+      </label>
+      <div id="med-reg-info" class="p-3 rounded bg-light-surface-container-low border border-light-outline-variant text-label-sm mb-4"></div>
+      <div class="grid sm:grid-cols-2 gap-3 mb-4">
+        <button type="button" id="med-reg-pdf-btn" class="p-3 rounded border border-light-outline-variant bg-white hover:bg-light-surface-container-low text-light-primary font-semibold flex flex-col items-center gap-1"><span class="material-symbols-outlined text-[24px]">picture_as_pdf</span><span class="text-label-lg">Descargar PDF</span><span class="text-[11px] font-normal text-light-outline">Documento A4 horizontal</span></button>
+        <button type="button" id="med-reg-csv-btn" class="p-3 rounded bg-light-primary hover:bg-light-primary-container text-light-on-primary font-semibold flex flex-col items-center gap-1"><span class="material-symbols-outlined text-[24px]">table_view</span><span class="text-label-lg">Descargar CSV</span><span class="text-[11px] font-normal text-white/85">Hoja de cálculo estándar (UTF-8 · ;)</span></button>
+      </div>
+      <div class="flex justify-end"><button type="button" id="cancel-med-reg-btn" class="h-9 px-gutter-lg rounded border border-light-outline-variant text-label-lg">Cerrar</button></div>
     </dialog>
 
     <script>
@@ -1246,6 +1285,11 @@
                 parsed._stockMovementsV1Migrated = true;
                 dirty = true;
               }
+              if (!parsed._expensesSeedV1Migrated) {
+                ensureExpensesSeed(parsed);
+                parsed._expensesSeedV1Migrated = true;
+                dirty = true;
+              }
               if (!parsed._seedRebasedTo && !parsed._emptyDatabase) {
                 const hasLegacyRef = (parsed.appointments || []).some(a => a && a.id === 'C-2026-1142' && a.date === SEED_REF_ISO);
                 if (hasLegacyRef) {
@@ -1264,9 +1308,122 @@
         const fresh = clone(SEED_DATA);
         ensureShelterPets(fresh);
         ensureSupplierLinks(fresh);
+        ensureExpensesSeed(fresh);
+        fresh._expensesSeedV1Migrated = true;
         rebaseSeedDates(fresh);
         saveState(fresh);
         return fresh;
+      }
+
+      function ensureExpensesSeed(st) {
+        if (!st) return;
+        if (st._emptyDatabase) {
+          st.expenses ??= [];
+          st.ivaRegularizations ??= [];
+          st.recurringExpenses ??= [];
+          return;
+        }
+        const pad2 = n => String(n).padStart(2, '0');
+        const cents = n => Math.round(Number(n) * 100);
+        const qOf = m => Math.ceil(m / 3);
+        const surcharge = r => ({ 21: 5.2, 10: 1.4, 4: 0.5 }[r] || 0);
+        const cat = {
+          amort: 'Amortizaciones.',
+          rent: 'Arrendamientos y cánones.',
+          stock: 'Consumos de explotación (compra de existencias).',
+          external: 'Otros servicios exteriores.',
+          professional: 'Servicios de profesionales independientes.',
+          utilities: 'Suministros (Electricidad, agua, gas, telefonía e internet)',
+        };
+        const sups = (st.suppliers || []).map(x => x.name);
+        const clinicCfg = st.clinic || SEED_DATA.clinic;
+        const allActs = clinicCfg.economicActivities || SEED_DATA.clinic.economicActivities || [];
+        const activeActs = allActs.filter(a => a.enabled !== false);
+        const commonGroups = Array.isArray(clinicCfg.commonExpenseGroups) ? clinicCfg.commonExpenseGroups : (SEED_DATA.clinic.commonExpenseGroups || []);
+        const mkExp = (date, number, supplier, concept, base, rate, ret = 0) => {
+          const vat = Math.round(base * rate / 100);
+          return { date, number, supplier, concept, base, rate, ret, vat, total: base + vat - ret };
+        };
+        const isFresh = !Array.isArray(st.expenses);
+        if (isFresh) {
+          st.expenses = [
+            ...[[1,1,0,85,10],[4,3,1,76,21],[7,4,11,94,21],[10,2,0,165,21],[10,6,4,118,21],[11,7,9,180,21,27],[11,5,11,32,21],[12,0,0,128.4,10],[12,6,4,83.5,21],[12,3,1,45,21],[12,7,9,120,21,18],[12,4,11,90,21],[12,2,0,68,21],[12,1,0,92,10]].map(([m,s,c,b,r,t=0],i) =>
+              mkExp('2026-' + pad2(m) + '-' + pad2(i + 2), 'FV-26-' + (1041 + i), sups[s] || 'Proveedor clínico', ({ 0: cat.stock, 1: cat.stock, 4: cat.utilities, 9: cat.professional, 11: cat.external })[c], cents(b), r, cents(t))
+            ),
+            {
+              ...mkExp('2026-03-18', 'FV-26-1055', sups[3] || 'B. Braun VetCare', cat.amort, cents(2650), 21, 0),
+              _seedAct: 'vet',
+              _seedDesc: 'Autoclave de sobremesa Clase B 18L',
+              paymentStatus: 'Pagada',
+              paymentMethod: 'Transferencia',
+              asset: { id: 'ast-autoclave-2026', assetDesc: 'Autoclave de sobremesa Clase B 18L', amort: 12, yearsRE: 5, assetType: 'Maquinaria', notes: 'Quirófano · Garantía 3 años', offDate: '' },
+            },
+            {
+              ...mkExp('2026-09-14', 'FV-26-1056', sups[1] || 'Centauro Veterinaria', cat.stock, cents(112.5), 21, 0),
+              _seedAct: 'grooming',
+              _seedDesc: 'Cosmética dermatológica y cuchillas de peluquería',
+              paymentStatus: 'Pendiente',
+              paymentMethod: 'Recibo domiciliado (SEPA)',
+            },
+            {
+              ...mkExp('2025-05-10', 'FV-25-0812', sups[0] || 'Distrivet · Covetrus', cat.amort, cents(3800), 21, 0),
+              _seedAct: 'vet',
+              _seedDesc: 'Ecógrafo portátil Doppler veterinario',
+              paymentStatus: 'Pagada',
+              paymentMethod: 'Transferencia',
+              asset: { id: 'ast-ecografo-2025', assetDesc: 'Ecógrafo portátil Doppler veterinario', amort: 12, yearsRE: 4, assetType: 'Maquinaria', notes: 'Sala de imagen y consulta 2', offDate: '' },
+            },
+            ...[
+              ['2025-06-30', 2, 'AMORT-2025-T2-01', 6514, 'Prorrateo alta 10/05/2025 (52/91 días)'],
+              ['2025-09-30', 3, 'AMORT-2025-T3-01', 11400, ''],
+              ['2025-12-31', 4, 'AMORT-2025-T4-01', 11400, ''],
+            ].map(([d, tq, num, amt, note]) => ({
+              date: d, receiptDate: '', docType: 'Asiento de amortización', operationType: 'Nacional',
+              number: num, supplier: 'Amortización inmovilizado',
+              activity: 'vet', activityName: activeActs.find(a => a.id === 'vet')?.name || 'Veterinaria',
+              fy: 2025, fq: tq, paymentStatus: 'No aplica', paymentMethod: '—', cashMovementId: '',
+              isAmortization: true, amortAssetId: 'ast-ecografo-2025',
+              amortAssetKey: '2025-05-10|FV-25-0812|' + (sups[0] || 'Distrivet · Covetrus'),
+              amortOrigin: 'auto', amortOriginalCents: amt, amortNote: note,
+              attachment: null, asset: null, concept: cat.amort,
+              lines: [{ desc: 'Amortización T' + tq + '/2025 · Ecógrafo portátil Doppler veterinario' + (note ? ' · ' + note : ''), source: 'price', qty: 1, price: amt, pvp: amt, base: amt, rate: 0, reRate: 0, vat: 0, re: 0, total: amt }],
+              base: amt, vat: 0, re: 0, ret: 0, total: amt,
+            })),
+          ];
+          for (const x of st.expenses) {
+            x.fy ??= Number(String(x.date || '').slice(0, 4)) || 2026;
+            x.fq ??= qOf(Number(String(x.date || '').slice(5, 7)) || 1);
+            x.docType ??= x.isAmortization ? 'Asiento de amortización' : 'Factura ordinaria';
+            x.operationType ??= 'Nacional';
+            x.receiptDate ??= '';
+            x.paymentStatus ??= x.isAmortization ? 'No aplica' : 'Pagada';
+            if (!x.paymentMethod) {
+              const supObj = (st.suppliers || []).find(s => s.name === x.supplier);
+              x.paymentMethod = x.isAmortization ? '—' : (supObj?.paymentMethod === 'Contado / Efectivo' ? 'Efectivo' : (supObj?.paymentMethod || 'Transferencia'));
+            }
+            if (x.lines) continue;
+            const id = x._seedAct || (['sup7', 'sup8'].some(k => (st.suppliers || []).some(s => s.id === k && s.name === x.supplier)) ? 'common' : (x.supplier === sups[2] ? 'shop' : 'vet'));
+            const act = activeActs.find(a => a.id === id);
+            const cg = commonGroups.find(g => g.id === id);
+            x.activity = act?.id || (cg ? cg.id : '');
+            x.activityName = act?.name || (cg ? cg.name : 'Sin asignar');
+            const reRate = act?.ivaRegime === 'Recargo de equivalencia' ? surcharge(x.rate) : 0;
+            x.re = Math.round(x.base * Math.round(reRate * 10) / 1000);
+            x.total += x.re;
+            x.lines = [{ desc: x._seedDesc || '', qty: 1, price: x.base, base: x.base, rate: x.rate, vat: x.vat, reRate, re: x.re, total: x.total + x.ret }];
+            delete x._seedAct;
+            delete x._seedDesc;
+          }
+        }
+        st.ivaRegularizations ??= [];
+        if (!Array.isArray(st.recurringExpenses)) {
+          st.recurringExpenses = [
+            { id: 'rec-1', name: 'Alquiler local clínica', supplier: 'Patrimonial El Rocho S.L.', activity: commonGroups[0]?.id || 'vet', concept: cat.rent, freq: 'Mensual', day: 1, paymentMethod: 'Transferencia', base: cents(1100), rate: 21, ret: cents(209), active: true, lastGenerated: '' },
+            { id: 'rec-2', name: 'Suministro eléctrico clínica', supplier: sups[6] || 'Iberdrola Energía', activity: commonGroups[0]?.id || 'vet', concept: cat.utilities, freq: 'Mensual', day: 5, paymentMethod: 'Recibo domiciliado (SEPA)', base: cents(95), rate: 21, ret: 0, active: true, lastGenerated: '2026-12' },
+            { id: 'rec-3', name: 'Asesoría fiscal y laboral', supplier: sups[7] || 'Gestoría Fiscal Sur', activity: commonGroups[0]?.id || 'vet', concept: cat.professional, freq: 'Mensual', day: 10, paymentMethod: 'Recibo domiciliado (SEPA)', base: cents(120), rate: 21, ret: cents(18), active: true, lastGenerated: '2026-12' },
+            { id: 'rec-4', name: 'Recogida residuos biosanitarios', supplier: sups[5] || 'Envialia Clínicas', activity: 'vet', concept: cat.external, freq: 'Trimestral', day: 15, paymentMethod: 'Recibo domiciliado (SEPA)', base: cents(78), rate: 21, ret: 0, active: true, lastGenerated: '2026-11' },
+          ];
+        }
       }
 
       function ensureSupplierLinks(st) {
@@ -5306,6 +5463,399 @@
 
   saveBlob(doc.output('blob'), `Libro_Recetas_${today}.pdf`);
 };
+      const buildMedTransactionsData = function buildMedTransactionsData(state, { controlledOnly = false, includeAntibiotics = false, typeFilter = 'all', dateFrom = '', dateTo = '' } = {}) {
+  const CONTROLLED_TYPES = new Set(['Estupefaciente', 'Psicótropo', 'Otros controles especiales']);
+  if (includeAntibiotics) CONTROLLED_TYPES.add('Antibiótico');
+
+  const meds = Array.isArray(state?.medications) ? state.medications : [];
+  const rxs = Array.isArray(state?.prescriptions) ? state.prescriptions : [];
+  const movs = Array.isArray(state?.stockMovements) ? state.stockMovements : [];
+  const visits = Array.isArray(state?.visits) ? state.visits : [];
+  const pets = Array.isArray(state?.pets) ? state.pets : [];
+  const clients = Array.isArray(state?.clients) ? state.clients : [];
+  const suppliers = Array.isArray(state?.suppliers) ? state.suppliers : [];
+  const staff = Array.isArray(state?.staff) ? state.staff : [];
+
+  const medById = new Map(meds.map(m => [m.id, m]));
+  const medByName = new Map(meds.map(m => [String(m.name || '').toLowerCase(), m]));
+  const petById = new Map(pets.map(p => [p.id, p]));
+  const cliById = new Map(clients.map(c => [c.id, c]));
+  const supById = new Map(suppliers.map(s => [s.id, s]));
+  const staffByName = new Map(staff.map(s => [String(s.name || '').toLowerCase(), s]));
+
+  const normIso = (d) => {
+    if (!d) return '';
+    const s = String(d).trim();
+    if (/^\d{4}-\d{2}-\d{2}/.test(s)) return s.slice(0, 10);
+    const m = s.match(/^(\d{2})\/(\d{2})\/(\d{4})/);
+    if (m) return `${m[3]}-${m[2]}-${m[1]}`;
+    const months = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
+    const p = s.toLowerCase().split(/\s+/);
+    if (p.length >= 3) {
+      const mi = months.findIndex(x => p[1].startsWith(x));
+      if (mi >= 0) return `${p[2]}-${String(mi + 1).padStart(2, '0')}-${String(p[0]).padStart(2, '0')}`;
+    }
+    return '';
+  };
+
+  const matchType = (t) => {
+    const type = t || 'Ordinario';
+    if (controlledOnly && !CONTROLLED_TYPES.has(type)) return false;
+    if (typeFilter && typeFilter !== 'all' && type !== typeFilter) return false;
+    return true;
+  };
+  const matchDate = (iso) => {
+    if (!iso) return !dateFrom && !dateTo;
+    if (dateFrom && iso < dateFrom) return false;
+    if (dateTo && iso > dateTo) return false;
+    return true;
+  };
+
+  const inventoryRows = meds
+    .filter(m => matchType(m.type))
+    .map(m => {
+      const sup = supById.get(m.supplierId);
+      return {
+        id: m.id,
+        name: m.name || '—',
+        active: m.active || '',
+        presentation: m.presentation || '',
+        regNumber: m.regNumber || '',
+        type: m.type || 'Ordinario',
+        subtype: m.subtype || '',
+        lab: m.lab || '',
+        supplierName: sup?.name || m.lab || '—',
+        batch: m.batch || '—',
+        expiry: m.expiry || '—',
+        stock: Number(m.stock) || 0,
+        minStock: Number(m.minStock) || 0,
+        location: m.location || 'Botiquín clínico',
+        controlNote: m.controlNote || '',
+      };
+    });
+
+  const transactions = [];
+
+  // 1) Movimientos de stock de medicamentos (entradas, reposiciones, ajustes, bajas)
+  for (const mv of movs) {
+    if (mv.kind !== 'med') continue;
+    const med = medById.get(mv.itemId) || medByName.get(String(mv.itemName || '').toLowerCase());
+    const medType = med?.type || 'Ordinario';
+    if (!matchType(medType)) continue;
+    const iso = normIso(mv.dateIso || mv.date);
+    if (!matchDate(iso)) continue;
+    const delta = Number(mv.delta) || 0;
+    const sup = med ? supById.get(med.supplierId) : null;
+    transactions.push({
+      dateIso: iso,
+      txType: delta > 0 ? 'Entrada / Compra' : (delta < 0 ? 'Salida / Ajuste' : 'Recuento'),
+      medName: med?.name || mv.itemName || '—',
+      presentation: med?.presentation || '',
+      regNumber: med?.regNumber || '',
+      medType,
+      batch: med?.batch || '—',
+      expiry: med?.expiry || '—',
+      qtyLabel: (delta > 0 ? '+' : '') + delta + ' ud.',
+      balanceAfter: mv.newStock != null ? String(mv.newStock) + ' ud.' : '',
+      party: delta > 0 ? (sup?.name || med?.lab || 'Proveedor') : 'Botiquín interno',
+      partyId: delta > 0 ? (sup?.cif || '') : '',
+      patient: '—',
+      vet: mv.user || 'Equipo clínica',
+      vetCol: staffByName.get(String(mv.user || '').toLowerCase())?.collegiateNumber || '',
+      ref: mv.id || 'MOV',
+      notes: [mv.reason, mv.note].filter(Boolean).join(' · '),
+    });
+  }
+
+  // 2) Prescripciones / Recetas
+  for (const rx of rxs) {
+    const med = medById.get(rx.medId) || medByName.get(String(rx.medName || '').toLowerCase());
+    const medType = rx.medType || med?.type || 'Ordinario';
+    if (!matchType(medType)) continue;
+    const iso = normIso(rx.dateIso || rx.date);
+    if (!matchDate(iso)) continue;
+    const pet = petById.get(rx.petId);
+    const cli = cliById.get(rx.clientId || pet?.clientId);
+    transactions.push({
+      dateIso: iso,
+      txType: 'Prescripción / Receta',
+      medName: rx.medName || med?.name || '—',
+      presentation: med?.presentation || '',
+      regNumber: rx.regNumber || med?.regNumber || '',
+      medType,
+      batch: rx.batch || med?.batch || '—',
+      expiry: med?.expiry || '—',
+      qtyLabel: rx.dosage || '1 env./pauta',
+      balanceAfter: med ? String(med.stock) + ' ud.' : '',
+      party: cli?.name || 'Propietario',
+      partyId: cli?.dni || '',
+      patient: pet ? `${pet.name}${pet.chip ? ' · ' + pet.chip : ''}` : '—',
+      vet: rx.vet || '—',
+      vetCol: rx.vetCol || staffByName.get(String(rx.vet || '').toLowerCase())?.collegiateNumber || '',
+      ref: rx.id || 'RX',
+      notes: [rx.status, rx.notes].filter(Boolean).join(' · '),
+    });
+  }
+
+  // 3) Administraciones en clínica registradas en consultas (concepts / clinicMed)
+  for (const v of visits) {
+    const iso = normIso(v.date);
+    if (!matchDate(iso)) continue;
+    const pet = petById.get(v.petId);
+    const cli = cliById.get(v.clientId || pet?.clientId);
+    const vetStaff = staffByName.get(String(v.vet || '').toLowerCase());
+    const usedIds = new Set();
+    for (const c of (v.concepts || [])) {
+      const med = (c.medId && medById.get(c.medId)) || meds.find(m => c.desc && String(c.desc).toLowerCase().includes(String(m.name || '').toLowerCase()));
+      if (!med || usedIds.has(med.id)) continue;
+      if (!matchType(med.type)) continue;
+      usedIds.add(med.id);
+      transactions.push({
+        dateIso: iso,
+        txType: 'Administración clínica',
+        medName: med.name,
+        presentation: med.presentation || '',
+        regNumber: med.regNumber || '',
+        medType: med.type || 'Ordinario',
+        batch: med.batch || '—',
+        expiry: med.expiry || '—',
+        qtyLabel: `${c.qty || 1} ud./dosis`,
+        balanceAfter: String(med.stock) + ' ud.',
+        party: cli?.name || 'Propietario',
+        partyId: cli?.dni || '',
+        patient: pet ? `${pet.name}${pet.chip ? ' · ' + pet.chip : ''}` : '—',
+        vet: v.vet || '—',
+        vetCol: vetStaff?.collegiateNumber || '',
+        ref: v.id || 'VIS',
+        notes: v.reason || 'Botiquín clínica (Art. 32.1 RD 666/2023)',
+      });
+    }
+  }
+
+  transactions.sort((a, b) => String(b.dateIso || '').localeCompare(String(a.dateIso || '')) || String(a.ref || '').localeCompare(String(b.ref || '')));
+
+  return { inventoryRows, transactions };
+};
+      const exportMedRegisterBook = async function exportMedRegisterBook({ kind = 'transactions', format = 'pdf', inventoryRows = [], transactions = [], clinic, filterSummary = '' }) {
+  function load(key, path) {
+    if (window[key]) return Promise.resolve();
+    return new Promise((resolve, reject) => {
+      const script = document.createElement('script');
+      script.onload = () => resolve();
+      script.onerror = reject;
+      script.src = 'https://cdn.jsdelivr.net/npm/' + path;
+      document.head.append(script);
+    });
+  }
+
+  const isControlled = kind === 'controlled';
+  const csvCell = v => {
+    const s = String(v ?? '');
+    const safe = /^[=+@]/.test(s) ? "'" + s : s;
+    return /[;"\r\n]/.test(safe) ? '"' + safe.replace(/"/g, '""') + '"' : safe;
+  };
+  const fmtDate = iso => {
+    const m = String(iso || '').match(/^(\d{4})-(\d{2})-(\d{2})/);
+    return m ? `${m[3]}/${m[2]}/${m[1]}` : (iso || '—');
+  };
+  const saveBlob = (blob, filename) => {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = filename;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 30000);
+  };
+
+  const cfg = clinic || {};
+  const legalName = cfg.legalName || cfg.name || 'Clínica veterinaria';
+  const tradeName = cfg.name || legalName;
+  const cif = cfg.cif || '—';
+  const regSan = cfg.sanitaryRegistry || '—';
+  const todayIso = new Date().toLocaleDateString('sv-SE');
+  const generatedStr = new Date().toLocaleDateString('es-ES');
+  const fileBase = isControlled
+    ? `Registro_Medicamentos_Controlados_${todayIso}`
+    : `Registro_Transacciones_Medicamentos_RD666_${todayIso}`;
+
+  if (format === 'csv') {
+    const headers = [
+      'Fecha', 'Tipo de transacción', 'Medicamento', 'Presentación', 'N.º Registro CIMAVet',
+      'Clasificación', 'Lote', 'Caducidad', 'Cantidad / Posología', 'Saldo stock',
+      'Proveedor / Propietario', 'NIF / CIF', 'Paciente / Microchip',
+      'Facultativo', 'N.º Colegiado', 'Referencia / N.º Receta', 'Observaciones',
+    ];
+    const lines = [headers.map(csvCell).join(';')];
+    for (const r of transactions) {
+      lines.push([
+        fmtDate(r.dateIso), r.txType, r.medName, r.presentation || '', r.regNumber || '',
+        r.medType || '', r.batch || '', r.expiry || '', r.qtyLabel || '', r.balanceAfter || '',
+        r.party || '', r.partyId || '', r.patient || '',
+        r.vet || '', r.vetCol || '', r.ref || '', r.notes || '',
+      ].map(csvCell).join(';'));
+    }
+    if (!transactions.length && inventoryRows.length) {
+      for (const m of inventoryRows) {
+        lines.push([
+          generatedStr, 'Existencias en botiquín', m.name, m.presentation, m.regNumber,
+          m.type, m.batch, m.expiry, String(m.stock) + ' ud.', String(m.stock) + ' ud.',
+          m.supplierName, '', '—', '—', '', m.id, m.controlNote || m.location,
+        ].map(csvCell).join(';'));
+      }
+    }
+    saveBlob(new Blob(['\uFEFF' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8;' }), fileBase + '.csv');
+    return;
+  }
+
+  await load('jspdf', 'jspdf@3.0.4/dist/jspdf.umd.min.js');
+  const doc = new jspdf.jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' });
+  const title = isControlled
+    ? 'LIBRO REGISTRO DE MEDICAMENTOS CONTROLADOS (ESTUPEFACIENTES Y PSICÓTROPOS)'
+    : 'REGISTRO INFORMATIZADO DE TRANSACCIONES DE MEDICAMENTOS VETERINARIOS (RD 666/2023)';
+  const subtitle = isControlled
+    ? `RD 1675/2012 · RD 2829/1977 · ${filterSummary || 'Sustancias sometidas a control especial'}`
+    : `Art. 23 RD 666/2023 · Conservación obligatoria 5 años · ${filterSummary || 'Entradas, salidas y prescripciones'}`;
+  doc.setProperties({ title, creator: tradeName || 'VetElRocho' });
+
+  const PW = 297, PH = 210, ML = 12, MR = 12, W = PW - ML - MR, MAX_Y = PH - 16;
+  const headerRgb = isControlled ? [122, 42, 42] : [0, 92, 85];
+  let y = 0;
+
+  function drawHeader() {
+    doc.setFillColor(...headerRgb);
+    doc.rect(0, 0, PW, 17, 'F');
+    doc.setFont('helvetica', 'bold').setFontSize(10.8).setTextColor(255, 255, 255);
+    doc.text(title, ML, 7.6);
+    doc.setFont('helvetica', 'normal').setFontSize(7.9).setTextColor(235, 240, 242);
+    doc.text(subtitle, ML, 13.2);
+    doc.setFont('helvetica', 'bold').setFontSize(9.2).setTextColor(255, 255, 255);
+    doc.text(tradeName, PW - MR, 7.6, { align: 'right' });
+    doc.setFont('helvetica', 'normal').setFontSize(7.8).setTextColor(235, 240, 242);
+    doc.text(`NIF/CIF ${cif} · Reg. Sanitario ${regSan} · ${generatedStr}`, PW - MR, 13.2, { align: 'right' });
+    doc.setTextColor(33, 53, 59);
+    y = 22.5;
+  }
+  function ensureSpace(h) { if (y + h > MAX_Y) { doc.addPage(); drawHeader(); } }
+  function secHead(t, sub = '') {
+    ensureSpace(13);
+    doc.setFont('helvetica', 'bold').setFontSize(9.8).setTextColor(...headerRgb);
+    doc.text(t, ML, y);
+    if (sub) { doc.setFont('helvetica', 'normal').setFontSize(7.8).setTextColor(90, 104, 112); doc.text(sub, PW - MR, y, { align: 'right' }); }
+    y += 1.8;
+    doc.setDrawColor(200, 210, 218).setLineWidth(0.28);
+    doc.line(ML, y, PW - MR, y);
+    y += 3.5;
+    doc.setTextColor(33, 53, 59);
+  }
+  function drawTable(cols, rows) {
+    const drawTh = () => {
+      doc.setFillColor(238, 243, 247);
+      doc.rect(ML, y, W, 6.2, 'F');
+      doc.setFont('helvetica', 'bold').setFontSize(7.2).setTextColor(30, 50, 62);
+      let x = ML;
+      for (const c of cols) {
+        if (c.align === 'right') doc.text(c.label, x + c.w - 1.3, y + 4.2, { align: 'right' });
+        else doc.text(c.label, x + 1.3, y + 4.2);
+        x += c.w;
+      }
+      doc.setDrawColor(196, 208, 218).setLineWidth(0.25);
+      doc.line(ML, y + 6.2, ML + W, y + 6.2);
+      y += 6.2;
+    };
+    ensureSpace(12);
+    drawTh();
+    if (!rows.length) {
+      doc.setFont('helvetica', 'italic').setFontSize(8.2).setTextColor(100, 112, 120);
+      doc.text('Sin registros en el ámbito seleccionado.', ML + 2, y + 5.2);
+      y += 9;
+      return;
+    }
+    rows.forEach((cells, idx) => {
+      doc.setFont('helvetica', 'normal').setFontSize(7.1);
+      const wrapped = cells.map((t, i) => doc.splitTextToSize(String(t ?? ''), cols[i].w - 2.2));
+      const maxL = Math.max(1, ...wrapped.map(a => a.length));
+      const rh = Math.max(5.5, maxL * 3.3 + 2);
+      if (y + rh > MAX_Y) { doc.addPage(); drawHeader(); drawTh(); }
+      if (idx % 2) { doc.setFillColor(250, 252, 254); doc.rect(ML, y, W, rh, 'F'); }
+      doc.setTextColor(33, 53, 59);
+      let x = ML;
+      cells.forEach((_, i) => {
+        const tx = cols[i].align === 'right' ? x + cols[i].w - 1.3 : x + 1.3;
+        wrapped[i].forEach((ln, li) => {
+          doc.text(ln, tx, y + 3.6 + li * 3.3, cols[i].align === 'right' ? { align: 'right' } : undefined);
+        });
+        x += cols[i].w;
+      });
+      doc.setDrawColor(232, 238, 244).setLineWidth(0.15);
+      doc.line(ML, y + rh, ML + W, y + rh);
+      y += rh;
+    });
+    y += 4;
+  }
+
+  drawHeader();
+
+  // Bloque 1: Registro cronológico de transacciones / movimientos y salidas
+  secHead('1. Registro cronológico de transacciones, prescripciones y movimientos', `${transactions.length} registro${transactions.length === 1 ? '' : 's'}`);
+  const txCols = [
+    { label: 'Fecha', w: 19 },
+    { label: 'Tipo', w: 28 },
+    { label: 'Medicamento / Reg. CIMAVet', w: 48 },
+    { label: 'Clasificación', w: 23 },
+    { label: 'Lote / Cad.', w: 25 },
+    { label: 'Cant. / Pauta', w: 29 },
+    { label: 'Proveedor / Propietario', w: 35 },
+    { label: 'Paciente / Chip', w: 28 },
+    { label: 'Facultativo / Ref.', w: 0 },
+  ];
+  txCols[txCols.length - 1].w = W - txCols.slice(0, -1).reduce((a, c) => a + c.w, 0);
+  drawTable(txCols, transactions.map(r => [
+    fmtDate(r.dateIso),
+    r.txType,
+    `${r.medName}${r.regNumber ? ' (' + r.regNumber + ')' : ''}`,
+    r.medType,
+    `${r.batch}${r.expiry && r.expiry !== '—' ? ' · ' + r.expiry : ''}`,
+    `${r.qtyLabel}${r.balanceAfter ? ' [Saldo ' + r.balanceAfter + ']' : ''}`,
+    `${r.party}${r.partyId ? ' (' + r.partyId + ')' : ''}`,
+    r.patient,
+    `${r.vet}${r.vetCol ? ' · ' + r.vetCol : ''}${r.ref ? ' · ' + r.ref : ''}`,
+  ]));
+
+  // Bloque 2: Saldo actual de existencias en botiquín
+  secHead(isControlled ? '2. Existencias actuales de medicamentos controlados en botiquín' : '2. Situación actual de existencias en botiquín', `${inventoryRows.length} referencia${inventoryRows.length === 1 ? '' : 's'}`);
+  const invCols = [
+    { label: 'Medicamento / Principio activo', w: 58 },
+    { label: 'Reg. CIMAVet', w: 26 },
+    { label: 'Clasificación / Subtipo', w: 38 },
+    { label: 'Lote', w: 22 },
+    { label: 'Caducidad', w: 20 },
+    { label: 'Stock', w: 16, align: 'right' },
+    { label: 'Ubicación / Custodia', w: 42 },
+    { label: 'Proveedor / Lab.', w: 0 },
+  ];
+  invCols[invCols.length - 1].w = W - invCols.slice(0, -1).reduce((a, c) => a + c.w, 0);
+  drawTable(invCols, inventoryRows.map(m => [
+    `${m.name}${m.active ? ' · ' + m.active : ''}`,
+    m.regNumber || '—',
+    `${m.type}${m.subtype ? ' · ' + m.subtype : ''}`,
+    m.batch,
+    m.expiry,
+    String(m.stock) + ' ud.',
+    [m.location, m.controlNote].filter(Boolean).join(' · '),
+    m.supplierName,
+  ]));
+
+  const totalPages = doc.getNumberOfPages();
+  for (let p = 1; p <= totalPages; p++) {
+    doc.setPage(p);
+    doc.setDrawColor(215, 224, 232).setLineWidth(0.2);
+    doc.line(ML, PH - 11, PW - MR, PH - 11);
+    doc.setFont('helvetica', 'normal').setFontSize(7.3).setTextColor(95, 108, 118);
+    doc.text(`${legalName} (${cif}) · Reg. Sanitario ${regSan} · Conservar a disposición de las autoridades sanitarias durante 5 años (RD 666/2023)`, ML, PH - 6.8);
+    doc.text(`Página ${p} / ${totalPages}`, PW - MR, PH - 6.8, { align: 'right' });
+  }
+
+  saveBlob(doc.output('blob'), fileBase + '.pdf');
+};
       initShell();
       initPreviewModal();
 
@@ -5807,6 +6357,64 @@
       }
       document.getElementById('rx-book-pdf-btn').addEventListener('click', () => runRxBookExport('pdf'));
       document.getElementById('rx-book-csv-btn').addEventListener('click', () => runRxBookExport('csv'));
+
+      // Registros sanitarios (Medicamentos Controlados y Transacciones RD 666/2023)
+      const medRegDialog = document.getElementById('med-reg-dialog');
+      let medRegKind = 'controlled';
+      function getMedRegPayload() {
+        const dateFrom = document.getElementById('med-reg-from').value;
+        const dateTo = document.getElementById('med-reg-to').value;
+        const includeAntibiotics = document.getElementById('med-reg-abx').checked;
+        const data = buildMedTransactionsData(state, {
+          controlledOnly: medRegKind === 'controlled',
+          includeAntibiotics,
+          dateFrom,
+          dateTo,
+        });
+        const scope = medRegKind === 'controlled'
+          ? ('Estupefacientes, Psicótropos y Otros controles especiales' + (includeAntibiotics ? ' + Antibióticos' : ''))
+          : 'Todas las clasificaciones veterinarias';
+        const period = (dateFrom || dateTo) ? (' · Fechas ' + (dateFrom || 'inicio') + ' a ' + (dateTo || 'hoy')) : ' · Histórico completo';
+        return { ...data, filterSummary: scope + period };
+      }
+      function refreshMedRegDialog() {
+        const { inventoryRows, transactions, filterSummary } = getMedRegPayload();
+        document.getElementById('med-reg-info').innerHTML = `<strong>${transactions.length} transacción${transactions.length === 1 ? '' : 'es'} / movimiento${transactions.length === 1 ? '' : 's'}</strong> · <strong>${inventoryRows.length} referencia${inventoryRows.length === 1 ? '' : 's'}</strong> en botiquín<br><span class="text-light-outline">${escHtml(filterSummary)}</span>`;
+      }
+      function openMedRegDialog(kind) {
+        medRegKind = kind;
+        const isCtrl = kind === 'controlled';
+        document.getElementById('med-reg-title').textContent = isCtrl
+          ? 'Registro de Medicamentos Controlados'
+          : 'Registro Informatizado de Transacciones (RD 666/2023)';
+        document.getElementById('med-reg-desc').textContent = isCtrl
+          ? 'Libro de contabilidad y control de estupefacientes (RD 1675/2012), psicótropos (RD 2829/1977) y sustancias de control especial.'
+          : 'Registro informatizado de entradas, salidas, administraciones clínicas y recetas de medicamentos veterinarios (Art. 23 RD 666/2023 · conservación 5 años).';
+        document.getElementById('med-reg-abx-wrap').hidden = !isCtrl;
+        refreshMedRegDialog();
+        medRegDialog.showModal();
+      }
+      document.getElementById('open-controlled-book-btn').addEventListener('click', () => openMedRegDialog('controlled'));
+      document.getElementById('open-tx-book-btn').addEventListener('click', () => openMedRegDialog('transactions'));
+      document.getElementById('close-med-reg-btn').addEventListener('click', () => medRegDialog.close());
+      document.getElementById('cancel-med-reg-btn').addEventListener('click', () => medRegDialog.close());
+      document.getElementById('med-reg-from').addEventListener('change', refreshMedRegDialog);
+      document.getElementById('med-reg-to').addEventListener('change', refreshMedRegDialog);
+      document.getElementById('med-reg-abx').addEventListener('change', refreshMedRegDialog);
+      async function runMedRegExport(format) {
+        const { inventoryRows, transactions, filterSummary } = getMedRegPayload();
+        const btn = document.getElementById(format === 'pdf' ? 'med-reg-pdf-btn' : 'med-reg-csv-btn');
+        const orig = btn.innerHTML;
+        btn.disabled = true; btn.textContent = 'Preparando…';
+        try {
+          await exportMedRegisterBook({ kind: medRegKind, format, inventoryRows, transactions, clinic: state.clinic, filterSummary });
+          if (window.showGlobalToast) window.showGlobalToast((medRegKind === 'controlled' ? 'Registro de Medicamentos Controlados' : 'Registro de Transacciones RD 666/2023') + ' descargado (' + format.toUpperCase() + ')');
+          medRegDialog.close();
+        } catch (e) { console.error(e); alert('No se pudo generar el registro.'); }
+        finally { btn.innerHTML = orig; btn.disabled = false; }
+      }
+      document.getElementById('med-reg-pdf-btn').addEventListener('click', () => runMedRegExport('pdf'));
+      document.getElementById('med-reg-csv-btn').addEventListener('click', () => runMedRegExport('csv'));
 
       renderActiveMedSection();
     </script>

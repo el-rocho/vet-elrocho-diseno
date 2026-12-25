@@ -121,10 +121,10 @@
                 <span id="more-options-chevron" class="nav-label material-symbols-outlined text-[18px] shrink-0">expand_more</span>
               </button>
               <div id="more-options-submenu" hidden class="mt-gutter-xs space-y-gutter-xs">
-                <span aria-disabled="true" class="nav-item w-full flex items-center gap-gutter-md px-gutter-md py-gutter-sm rounded text-light-on-surface-variant opacity-45 cursor-not-allowed select-none text-label-lg">
+                <a href="../informes/Informes.html" class="nav-item w-full flex items-center gap-gutter-md px-gutter-md py-gutter-sm rounded text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-on-surface text-label-lg transition-colors duration-state-change">
                   <span class="material-symbols-outlined text-[20px] shrink-0">bar_chart</span>
                   <span class="nav-label truncate">Informes</span>
-                </span>
+                </a>
                 <a href="../operacion-lote/OperacionLote.html" class="nav-item w-full flex items-center gap-gutter-md px-gutter-md py-gutter-sm rounded text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-on-surface text-label-lg transition-colors duration-state-change">
                   <span class="material-symbols-outlined text-[20px] shrink-0">layers</span>
                   <span class="nav-label truncate">Consultas en Lote</span>
@@ -1491,6 +1491,11 @@
                 parsed._stockMovementsV1Migrated = true;
                 dirty = true;
               }
+              if (!parsed._expensesSeedV1Migrated) {
+                ensureExpensesSeed(parsed);
+                parsed._expensesSeedV1Migrated = true;
+                dirty = true;
+              }
               if (!parsed._seedRebasedTo && !parsed._emptyDatabase) {
                 const hasLegacyRef = (parsed.appointments || []).some(a => a && a.id === 'C-2026-1142' && a.date === SEED_REF_ISO);
                 if (hasLegacyRef) {
@@ -1509,9 +1514,122 @@
         const fresh = clone(SEED_DATA);
         ensureShelterPets(fresh);
         ensureSupplierLinks(fresh);
+        ensureExpensesSeed(fresh);
+        fresh._expensesSeedV1Migrated = true;
         rebaseSeedDates(fresh);
         saveState(fresh);
         return fresh;
+      }
+
+      function ensureExpensesSeed(st) {
+        if (!st) return;
+        if (st._emptyDatabase) {
+          st.expenses ??= [];
+          st.ivaRegularizations ??= [];
+          st.recurringExpenses ??= [];
+          return;
+        }
+        const pad2 = n => String(n).padStart(2, '0');
+        const cents = n => Math.round(Number(n) * 100);
+        const qOf = m => Math.ceil(m / 3);
+        const surcharge = r => ({ 21: 5.2, 10: 1.4, 4: 0.5 }[r] || 0);
+        const cat = {
+          amort: 'Amortizaciones.',
+          rent: 'Arrendamientos y cánones.',
+          stock: 'Consumos de explotación (compra de existencias).',
+          external: 'Otros servicios exteriores.',
+          professional: 'Servicios de profesionales independientes.',
+          utilities: 'Suministros (Electricidad, agua, gas, telefonía e internet)',
+        };
+        const sups = (st.suppliers || []).map(x => x.name);
+        const clinicCfg = st.clinic || SEED_DATA.clinic;
+        const allActs = clinicCfg.economicActivities || SEED_DATA.clinic.economicActivities || [];
+        const activeActs = allActs.filter(a => a.enabled !== false);
+        const commonGroups = Array.isArray(clinicCfg.commonExpenseGroups) ? clinicCfg.commonExpenseGroups : (SEED_DATA.clinic.commonExpenseGroups || []);
+        const mkExp = (date, number, supplier, concept, base, rate, ret = 0) => {
+          const vat = Math.round(base * rate / 100);
+          return { date, number, supplier, concept, base, rate, ret, vat, total: base + vat - ret };
+        };
+        const isFresh = !Array.isArray(st.expenses);
+        if (isFresh) {
+          st.expenses = [
+            ...[[1,1,0,85,10],[4,3,1,76,21],[7,4,11,94,21],[10,2,0,165,21],[10,6,4,118,21],[11,7,9,180,21,27],[11,5,11,32,21],[12,0,0,128.4,10],[12,6,4,83.5,21],[12,3,1,45,21],[12,7,9,120,21,18],[12,4,11,90,21],[12,2,0,68,21],[12,1,0,92,10]].map(([m,s,c,b,r,t=0],i) =>
+              mkExp('2026-' + pad2(m) + '-' + pad2(i + 2), 'FV-26-' + (1041 + i), sups[s] || 'Proveedor clínico', ({ 0: cat.stock, 1: cat.stock, 4: cat.utilities, 9: cat.professional, 11: cat.external })[c], cents(b), r, cents(t))
+            ),
+            {
+              ...mkExp('2026-03-18', 'FV-26-1055', sups[3] || 'B. Braun VetCare', cat.amort, cents(2650), 21, 0),
+              _seedAct: 'vet',
+              _seedDesc: 'Autoclave de sobremesa Clase B 18L',
+              paymentStatus: 'Pagada',
+              paymentMethod: 'Transferencia',
+              asset: { id: 'ast-autoclave-2026', assetDesc: 'Autoclave de sobremesa Clase B 18L', amort: 12, yearsRE: 5, assetType: 'Maquinaria', notes: 'Quirófano · Garantía 3 años', offDate: '' },
+            },
+            {
+              ...mkExp('2026-09-14', 'FV-26-1056', sups[1] || 'Centauro Veterinaria', cat.stock, cents(112.5), 21, 0),
+              _seedAct: 'grooming',
+              _seedDesc: 'Cosmética dermatológica y cuchillas de peluquería',
+              paymentStatus: 'Pendiente',
+              paymentMethod: 'Recibo domiciliado (SEPA)',
+            },
+            {
+              ...mkExp('2025-05-10', 'FV-25-0812', sups[0] || 'Distrivet · Covetrus', cat.amort, cents(3800), 21, 0),
+              _seedAct: 'vet',
+              _seedDesc: 'Ecógrafo portátil Doppler veterinario',
+              paymentStatus: 'Pagada',
+              paymentMethod: 'Transferencia',
+              asset: { id: 'ast-ecografo-2025', assetDesc: 'Ecógrafo portátil Doppler veterinario', amort: 12, yearsRE: 4, assetType: 'Maquinaria', notes: 'Sala de imagen y consulta 2', offDate: '' },
+            },
+            ...[
+              ['2025-06-30', 2, 'AMORT-2025-T2-01', 6514, 'Prorrateo alta 10/05/2025 (52/91 días)'],
+              ['2025-09-30', 3, 'AMORT-2025-T3-01', 11400, ''],
+              ['2025-12-31', 4, 'AMORT-2025-T4-01', 11400, ''],
+            ].map(([d, tq, num, amt, note]) => ({
+              date: d, receiptDate: '', docType: 'Asiento de amortización', operationType: 'Nacional',
+              number: num, supplier: 'Amortización inmovilizado',
+              activity: 'vet', activityName: activeActs.find(a => a.id === 'vet')?.name || 'Veterinaria',
+              fy: 2025, fq: tq, paymentStatus: 'No aplica', paymentMethod: '—', cashMovementId: '',
+              isAmortization: true, amortAssetId: 'ast-ecografo-2025',
+              amortAssetKey: '2025-05-10|FV-25-0812|' + (sups[0] || 'Distrivet · Covetrus'),
+              amortOrigin: 'auto', amortOriginalCents: amt, amortNote: note,
+              attachment: null, asset: null, concept: cat.amort,
+              lines: [{ desc: 'Amortización T' + tq + '/2025 · Ecógrafo portátil Doppler veterinario' + (note ? ' · ' + note : ''), source: 'price', qty: 1, price: amt, pvp: amt, base: amt, rate: 0, reRate: 0, vat: 0, re: 0, total: amt }],
+              base: amt, vat: 0, re: 0, ret: 0, total: amt,
+            })),
+          ];
+          for (const x of st.expenses) {
+            x.fy ??= Number(String(x.date || '').slice(0, 4)) || 2026;
+            x.fq ??= qOf(Number(String(x.date || '').slice(5, 7)) || 1);
+            x.docType ??= x.isAmortization ? 'Asiento de amortización' : 'Factura ordinaria';
+            x.operationType ??= 'Nacional';
+            x.receiptDate ??= '';
+            x.paymentStatus ??= x.isAmortization ? 'No aplica' : 'Pagada';
+            if (!x.paymentMethod) {
+              const supObj = (st.suppliers || []).find(s => s.name === x.supplier);
+              x.paymentMethod = x.isAmortization ? '—' : (supObj?.paymentMethod === 'Contado / Efectivo' ? 'Efectivo' : (supObj?.paymentMethod || 'Transferencia'));
+            }
+            if (x.lines) continue;
+            const id = x._seedAct || (['sup7', 'sup8'].some(k => (st.suppliers || []).some(s => s.id === k && s.name === x.supplier)) ? 'common' : (x.supplier === sups[2] ? 'shop' : 'vet'));
+            const act = activeActs.find(a => a.id === id);
+            const cg = commonGroups.find(g => g.id === id);
+            x.activity = act?.id || (cg ? cg.id : '');
+            x.activityName = act?.name || (cg ? cg.name : 'Sin asignar');
+            const reRate = act?.ivaRegime === 'Recargo de equivalencia' ? surcharge(x.rate) : 0;
+            x.re = Math.round(x.base * Math.round(reRate * 10) / 1000);
+            x.total += x.re;
+            x.lines = [{ desc: x._seedDesc || '', qty: 1, price: x.base, base: x.base, rate: x.rate, vat: x.vat, reRate, re: x.re, total: x.total + x.ret }];
+            delete x._seedAct;
+            delete x._seedDesc;
+          }
+        }
+        st.ivaRegularizations ??= [];
+        if (!Array.isArray(st.recurringExpenses)) {
+          st.recurringExpenses = [
+            { id: 'rec-1', name: 'Alquiler local clínica', supplier: 'Patrimonial El Rocho S.L.', activity: commonGroups[0]?.id || 'vet', concept: cat.rent, freq: 'Mensual', day: 1, paymentMethod: 'Transferencia', base: cents(1100), rate: 21, ret: cents(209), active: true, lastGenerated: '' },
+            { id: 'rec-2', name: 'Suministro eléctrico clínica', supplier: sups[6] || 'Iberdrola Energía', activity: commonGroups[0]?.id || 'vet', concept: cat.utilities, freq: 'Mensual', day: 5, paymentMethod: 'Recibo domiciliado (SEPA)', base: cents(95), rate: 21, ret: 0, active: true, lastGenerated: '2026-12' },
+            { id: 'rec-3', name: 'Asesoría fiscal y laboral', supplier: sups[7] || 'Gestoría Fiscal Sur', activity: commonGroups[0]?.id || 'vet', concept: cat.professional, freq: 'Mensual', day: 10, paymentMethod: 'Recibo domiciliado (SEPA)', base: cents(120), rate: 21, ret: cents(18), active: true, lastGenerated: '2026-12' },
+            { id: 'rec-4', name: 'Recogida residuos biosanitarios', supplier: sups[5] || 'Envialia Clínicas', activity: 'vet', concept: cat.external, freq: 'Trimestral', day: 15, paymentMethod: 'Recibo domiciliado (SEPA)', base: cents(78), rate: 21, ret: 0, active: true, lastGenerated: '2026-11' },
+          ];
+        }
       }
 
       function ensureSupplierLinks(st) {

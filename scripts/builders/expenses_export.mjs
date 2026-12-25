@@ -1,4 +1,4 @@
-// Se serializa con la pantalla. Las bibliotecas solo se solicitan al descargar.
+// Se serializa con la pantalla. Las bibliotecas PDF/ZIP solo se solicitan al descargar dossier.
 export async function exportBook(rows,period,sales,cash,attachments){
   function load(key,path){
     if(window[key])return;
@@ -7,25 +7,23 @@ export async function exportBook(rows,period,sales,cash,attachments){
       script.src='https://cdn.jsdelivr.net/npm/'+path;document.head.append(script);
     });
   }
-  await Promise.all([load('ExcelJS','exceljs@4.4.0/dist/exceljs.min.js'),period&&load('JSZip','jszip@3.10.1/dist/jszip.min.js'),period&&load('jspdf','jspdf@3.0.4/dist/jspdf.umd.min.js')]);
-  const book=new ExcelJS.Workbook();
-  function sheet(name,head,lines){
-    const s=book.addWorksheet(name,{views:[{state:'frozen',ySplit:1}]});s.addRows([head,...lines]);
-    s.getRow(1).font={bold:true,color:{argb:'FFFFFFFF'}};s.getRow(1).fill={type:'pattern',pattern:'solid',fgColor:{argb:'FF186763'}};
-    s.columns.forEach(c=>{c.width=Math.min(60,Math.max(14,...c.values.filter(Boolean).map(v=>String(v).length+3)))});
-  }
+  const csvNum=n=>(Math.round((Number(n)||0)*100)/100).toFixed(2).replace('.',',');
+  const csvCell=v=>{const s=String(v??'');const safe=/^[=+@]/.test(s)?"'"+s:s;return /[;"\r\n]/.test(safe)?'"'+safe.replace(/"/g,'""')+'"':safe};
+  const makeCsv=(head,lines)=>'\uFEFF'+[head,...lines].map(r=>r.map(csvCell).join(';')).join('\r\n');
   const columns=['Fecha','Año fiscal','Trimestre fiscal','Tipo doc.','Operación','Factura','Proveedor','Actividad','Concepto IRPF','Pago','Medio'];
   const common=x=>[x.date,x.fy,x.fq,x.docType||'Factura ordinaria',x.operationType||'Nacional',x.number,x.supplier,x.activityName,x.concept,x.paymentStatus||'Pagada',x.paymentMethod||'—'];
-  sheet('Libro de gastos',[...columns,'Bien de inversión','Base','IVA','Recargo','Retención','A pagar'],rows.map(x=>[...common(x),x.asset?'Sí':'No',x.base/100,x.vat/100,x.re/100,x.ret/100,x.total/100]));
-  sheet('Líneas de gasto',[...columns,'Descripción','Cantidad','Bruto sin IVA','PVP con IVA','Base','IVA (%)','IVA','RE (%)','Recargo','Total antes de retención'],rows.flatMap(x=>x.lines.map(l=>[...common(x),l.desc,l.qty,l.price/100,(l.pvp??Math.round(l.price*(100+l.rate))/100)/100,l.base/100,l.rate,l.vat/100,l.reRate,l.re/100,l.total/100])));
-  const assets=rows.filter(x=>x.asset);
-  if(assets.length)sheet('Bienes de inversión',[...columns,'Descripción','Tipo de bien','% Amortización','Años regularización','Observaciones','Baja','Fecha de baja'],assets.map(x=>[...common(x),x.asset.assetDesc,x.asset.assetType,x.asset.amort,x.asset.yearsRE,x.asset.notes,x.asset.offDate?'Sí':'No',x.asset.offDate]));
+  const gastosCsv=makeCsv([...columns,'Bien de inversión','Base','IVA','Recargo','Retención','A pagar'],rows.map(x=>[...common(x),x.asset?'Sí':'No',csvNum(x.base/100),csvNum(x.vat/100),csvNum(x.re/100),csvNum(x.ret/100),csvNum(x.total/100)]));
   function save(blob,name){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000)}
-  if(!period)return save(new Blob([await book.xlsx.writeBuffer()],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}),'Gastos.xlsx');
-  sheet('Facturas',['Fecha','Factura','Base','IVA','Total'],sales.map(x=>[x.date,x.number,x.base/100,x.vat/100,x.total/100]));
-  sheet('Cobros',['Fecha factura','Factura','Medio','Cobrado acumulado'],sales.filter(x=>x.paid).map(x=>[x.date,x.number,x.method,x.paid/100]));
-  sheet('Arqueos de caja',['Fecha','Cierre','Previsto','Contado','Diferencia','Total cobrado'],cash.map(x=>[x.date,x.id,x.expectedCash,x.countedCash,x.diff,x.totalCollected]));
-  const zip=new JSZip();zip.file('Contabilidad.xlsx',await book.xlsx.writeBuffer());
+  if(!period)return save(new Blob([gastosCsv],{type:'text/csv;charset=utf-8;'}),'Gastos.csv');
+  await Promise.all([load('JSZip','jszip@3.10.1/dist/jszip.min.js'),load('jspdf','jspdf@3.0.4/dist/jspdf.umd.min.js')]);
+  const zip=new JSZip();
+  zip.file('CSV/Libro_de_gastos.csv',gastosCsv);
+  zip.file('CSV/Lineas_de_gasto.csv',makeCsv([...columns,'Descripción','Cantidad','Bruto sin IVA','PVP con IVA','Base','IVA (%)','IVA','RE (%)','Recargo','Total antes de retención'],rows.flatMap(x=>(x.lines||[]).map(l=>[...common(x),l.desc,l.qty,csvNum(l.price/100),csvNum((l.pvp??Math.round(l.price*(100+l.rate))/100)/100),csvNum(l.base/100),l.rate,csvNum(l.vat/100),l.reRate,csvNum(l.re/100),csvNum(l.total/100)]))));
+  const assets=rows.filter(x=>x.asset);
+  if(assets.length)zip.file('CSV/Bienes_de_inversion.csv',makeCsv([...columns,'Descripción','Tipo de bien','% Amortización','Años regularización','Observaciones','Baja','Fecha de baja'],assets.map(x=>[...common(x),x.asset.assetDesc,x.asset.assetType,x.asset.amort,x.asset.yearsRE,x.asset.notes,x.asset.offDate?'Sí':'No',x.asset.offDate])));
+  zip.file('CSV/Facturas_emitidas.csv',makeCsv(['Fecha','Factura','Base','IVA','Total'],sales.map(x=>[x.date,x.number,csvNum(x.base/100),csvNum(x.vat/100),csvNum(x.total/100)])));
+  zip.file('CSV/Cobros.csv',makeCsv(['Fecha factura','Factura','Medio','Cobrado acumulado'],sales.filter(x=>x.paid).map(x=>[x.date,x.number,x.method,csvNum(x.paid/100)])));
+  zip.file('CSV/Arqueos_de_caja.csv',makeCsv(['Fecha','Cierre','Previsto','Contado','Diferencia','Total cobrado'],cash.map(x=>[x.date,x.id,csvNum(x.expectedCash),csvNum(x.countedCash),csvNum(x.diff),csvNum(x.totalCollected)])));
   const eur=n=>(n/100).toFixed(2).replace('.',',')+' €',sum=(a,k)=>eur(a.reduce((n,x)=>n+x[k],0));
   function pdf(name,lines){
     const doc=new jspdf.jsPDF();let y=0;
@@ -53,7 +51,7 @@ export async function exportBook(rows,period,sales,cash,attachments){
   save(await zip.generateAsync({type:'blob'}),`Dossier-${period}.zip`);
 }
 
-// Libro anual de gastos en PDF (A4 horizontal) u hoja de cálculo (.xlsx),
+// Libro anual de gastos en PDF (A4 horizontal) o CSV estándar (UTF-8 BOM, ';'),
 // generado según la configuración de facturación de Configuración -> Clínica.
 export async function exportAnnualExpensesBook({ format, year, rows, clinic, suppliers, allActivities, commonGroups }) {
   function load(key, path) {
@@ -343,249 +341,6 @@ export async function exportAnnualExpensesBook({ format, year, rows, clinic, sup
       ].map(csvCell).join(';'));
     }
     saveBlob(new Blob(['\uFEFF' + csvLines.join('\r\n')], { type: 'text/csv;charset=utf-8;' }), `Libro_Gastos_Anual_${year}.csv`);
-    return;
-  }
-
-  // ============================================================================
-  // FORMATO 1: HOJA DE CÁLCULO (.xlsx)
-  // ============================================================================
-  if (format === 'xlsx') {
-    await load('ExcelJS', 'exceljs@4.4.0/dist/exceljs.min.js');
-    const wb = new ExcelJS.Workbook();
-    wb.creator = tradeName || legalName || 'VetElRocho';
-    wb.created = new Date();
-
-    const usedNames = new Set();
-    function safeSheetName(raw) {
-      let base = String(raw || 'Hoja').replace(/[\\/*?:[\]]/g, '-').trim().slice(0, 31) || 'Hoja';
-      let name = base;
-      let idx = 2;
-      while (usedNames.has(name.toLowerCase())) {
-        const suffix = ` (${idx++})`;
-        name = base.slice(0, 31 - suffix.length) + suffix;
-      }
-      usedNames.add(name.toLowerCase());
-      return name;
-    }
-
-    function styleHeaderRow(row, color = 'FF004F88') {
-      row.font = { bold: true, color: { argb: 'FFFFFFFF' } };
-      row.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: color } };
-    }
-    function styleTotalRow(row) {
-      row.font = { bold: true };
-      row.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFEAF2FA' } };
-    }
-    function autoFit(ws, moneyCols = []) {
-      ws.columns.forEach((col, i) => {
-        const maxLen = Math.max(12, ...col.values.filter(v => v !== null && v !== undefined).map(v => String(v).length + 3));
-        col.width = Math.min(48, maxLen);
-        if (moneyCols.includes(i + 1)) col.numFmt = '#,##0.00';
-      });
-    }
-
-    // Hoja 1: Resumen anual y configuración aplicada
-    const wsRes = wb.addWorksheet(safeSheetName('Resumen anual'));
-    wsRes.addRow([bookTitle]);
-    wsRes.getRow(1).font = { bold: true, size: 13, color: { argb: 'FF004F88' } };
-    wsRes.addRow([bookSubtitle]);
-    wsRes.getRow(2).font = { italic: true, color: { argb: 'FF586970' } };
-    wsRes.addRow([]);
-
-    const cfgHead = wsRes.addRow(['CONFIGURACIÓN FISCAL Y DE FACTURACIÓN APLICADA', 'VALOR']);
-    styleHeaderRow(cfgHead);
-    const cfgRows = [
-      ['Titular / Razón social', legalName],
-      ['Nombre comercial', tradeName || '—'],
-      ['NIF / CIF', cif],
-      ['Domicilio fiscal', fullAddress || '—'],
-      ['Ejercicio fiscal', String(year)],
-      ['Fecha de generación', generatedDateStr],
-      ['Forma jurídica', legalForm],
-      ['Organización de series', separateSeries ? 'Series diferenciadas por actividad' : 'Serie única'],
-      ['Periodicidad de series', periodicity === 'monthly' ? 'Mensual (reinicio por mes)' : 'Anual (continua por ejercicio)'],
-      ['Sectores diferenciados de IVA', differentiatedSectors ? 'Sí (Art. 9.1º.c y 101 LIVA)' : 'No'],
-    ];
-    if (differentiatedSectors) {
-      cfgRows.push(['Criterio de gastos comunes', commonRule]);
-      cfgRows.push(['Prorrata provisional (%)', prorrata + ' %']);
-    }
-    if (fiscalNotes) cfgRows.push(['Notas fiscales / asesoría', fiscalNotes]);
-    cfgRows.forEach(r => wsRes.addRow(r));
-    wsRes.addRow([]);
-
-    const actHead = wsRes.addRow(['ACTIVIDADES ECONÓMICAS ACTIVAS', 'Principal', 'CNAE', 'IAE / Sección', 'Régimen IVA', 'IVA habitual', 'Régimen directo', 'Serie']);
-    styleHeaderRow(actHead);
-    for (const a of activeActivities) {
-      wsRes.addRow([a.name, a.isPrimary ? 'Sí' : 'No', a.cnae || '—', [a.iae, a.iaeSection].filter(Boolean).join(' · ') || '—', a.ivaRegime || '—', a.defaultIva || '—', a.directTaxRegime || '—', separateSeries ? (a.invoicePrefix || '—') : (cfg.invoicePrefix || '—')]);
-    }
-    wsRes.addRow([]);
-
-    // Resumen por trimestres
-    const qHeaders = ['TRIMESTRE FISCAL', 'Facturas', 'Base imponible', 'IVA soportado', ...(showRE ? ['Recargo eq.'] : []), ...(differentiatedSectors ? ['IVA deducible orient.'] : []), 'Retención IRPF', 'Total factura', 'Total a pagar'];
-    const qHeadRow = wsRes.addRow(qHeaders);
-    styleHeaderRow(qHeadRow);
-    for (const qItem of byQuarter) {
-      wsRes.addRow([qItem.label, qItem.count, num(qItem.base), num(qItem.vat), ...(showRE ? [num(qItem.re)] : []), ...(differentiatedSectors ? [num(qItem.vatDed)] : []), num(qItem.ret), num(qItem.grossTotal), num(qItem.total)]);
-    }
-    const qTotRow = wsRes.addRow(['TOTAL ANUAL ' + year, totals.count, num(totals.base), num(totals.vat), ...(showRE ? [num(totals.re)] : []), ...(differentiatedSectors ? [num(totals.vatDed)] : []), num(totals.ret), num(totals.grossTotal), num(totals.total)]);
-    styleTotalRow(qTotRow);
-    wsRes.addRow([]);
-
-    // Resumen mensual cuando la periodicidad es mensual
-    if (periodicity === 'monthly') {
-      const mHeadRow = wsRes.addRow(['RESUMEN MENSUAL (FECHA FACTURA)', 'Facturas', 'Base imponible', 'IVA soportado', ...(showRE ? ['Recargo eq.'] : []), ...(differentiatedSectors ? ['IVA deducible orient.'] : []), 'Retención IRPF', 'Total factura', 'Total a pagar']);
-      styleHeaderRow(mHeadRow, 'FF186763');
-      for (const mItem of byMonth) {
-        wsRes.addRow([mItem.label, mItem.count, num(mItem.base), num(mItem.vat), ...(showRE ? [num(mItem.re)] : []), ...(differentiatedSectors ? [num(mItem.vatDed)] : []), num(mItem.ret), num(mItem.grossTotal), num(mItem.total)]);
-      }
-      wsRes.addRow([]);
-    }
-
-    // Resumen por sector / actividad cuando hay sectores o series diferenciadas
-    if (splitBySector) {
-      const sHeadRow = wsRes.addRow(['ACTIVIDAD / SECTOR', 'Régimen IVA', 'Facturas', 'Base imponible', 'IVA soportado', ...(showRE ? ['Recargo eq.'] : []), ...(differentiatedSectors ? ['IVA deducible orient.'] : []), 'Retención IRPF', 'Total a pagar']);
-      styleHeaderRow(sHeadRow);
-      for (const s of bySector) {
-        wsRes.addRow([s.name, s.ivaRegime, s.count, num(s.base), num(s.vat), ...(showRE ? [num(s.re)] : []), ...(differentiatedSectors ? [num(s.vatDed)] : []), num(s.ret), num(s.total)]);
-      }
-      wsRes.addRow([]);
-    }
-
-    // Resumen por concepto
-    const cHeadRow = wsRes.addRow([conceptColLabel.toUpperCase(), 'Facturas', 'Base imponible', 'IVA soportado', ...(showRE ? ['Recargo eq.'] : []), 'Retención IRPF', 'Total a pagar']);
-    styleHeaderRow(cHeadRow);
-    for (const c of byConcept) {
-      wsRes.addRow([c.concept, c.count, num(c.base), num(c.vat), ...(showRE ? [num(c.re)] : []), num(c.ret), num(c.total)]);
-    }
-    wsRes.addRow([]);
-    wsRes.addRow(['Nota: Documento generado conforme a la configuración de facturación de la clínica. Los importes de prorrata e IVA deducible son orientativos y deben ser validados por asesoría fiscal.']);
-    autoFit(wsRes);
-
-    // Helper para hojas de registro (unificado o por sector)
-    function addRegisterSheet(name, list, includeSectorCols) {
-      const ws = wb.addWorksheet(safeSheetName(name), { views: [{ state: 'frozen', ySplit: 1 }] });
-      const headers = [
-        'N.º orden', 'Ejercicio', 'Trimestre', 'Fecha factura', 'Fecha recepción', 'Tipo documento', 'Operación', 'N.º factura', 'NIF / CIF proveedor', 'Proveedor',
-        ...(includeSectorCols ? ['Actividad / Sector', 'CNAE / IAE', 'Régimen IVA'] : []),
-        conceptColLabel, 'Bien de inversión', 'Pago', 'Medio', 'Base imponible', 'IVA soportado',
-        ...(showRE ? ['Recargo eq.'] : []),
-        ...(differentiatedSectors ? ['% Ded. IVA orient.', 'IVA deducible orient.'] : []),
-        'Retención IRPF', 'Total factura', 'Total a pagar',
-      ];
-      const hRow = ws.addRow(headers);
-      styleHeaderRow(hRow);
-      const moneyIndices = [];
-      headers.forEach((h, i) => {
-        if (/Base|IVA soportado|Recargo|IVA deducible|Retención|Total/.test(h)) moneyIndices.push(i + 1);
-      });
-      list.forEach((r, idx) => {
-        ws.addRow([
-          includeSectorCols ? r.order : idx + 1,
-          r.fy,
-          'T' + r.fq,
-          fmtDate(r.date),
-          fmtDate(r.receiptDate),
-          r.docType,
-          r.operationType,
-          r.number,
-          r.supplierCif,
-          r.supplier,
-          ...(includeSectorCols ? [r.sectorName, r.cnaeIae, r.ivaRegime] : []),
-          r.concept,
-          r.asset ? 'Sí' : 'No',
-          r.paymentStatus,
-          r.paymentMethod,
-          num(r.base),
-          num(r.vat),
-          ...(showRE ? [num(r.re)] : []),
-          ...(differentiatedSectors ? [r.deductPct, num(r.vatDed)] : []),
-          num(r.ret),
-          num(r.grossTotal),
-          num(r.total),
-        ]);
-      });
-      if (list.length) {
-        const blanksBeforeMoney = headers.indexOf('Base imponible') - 1;
-        const totRow = ws.addRow([
-          'TOTAL',
-          ...Array(Math.max(0, blanksBeforeMoney)).fill(''),
-          num(sum(list, 'base')),
-          num(sum(list, 'vat')),
-          ...(showRE ? [num(sum(list, 're'))] : []),
-          ...(differentiatedSectors ? ['', num(sum(list, 'vatDed'))] : []),
-          num(sum(list, 'ret')),
-          num(sum(list, 'grossTotal')),
-          num(sum(list, 'total')),
-        ]);
-        styleTotalRow(totRow);
-      } else {
-        ws.addRow(['Sin facturas registradas en este bloque durante el ejercicio ' + year]);
-      }
-      autoFit(ws, moneyIndices);
-    }
-
-    // Hoja 2: Libro anual completo
-    addRegisterSheet('Libro anual gastos', enriched, true);
-
-    // Hojas por sector / actividad cuando aplica
-    if (splitBySector) {
-      for (const s of bySector) {
-        const prefix = differentiatedSectors && s.ivaRegime !== 'Gasto común' ? 'Sector - ' : '';
-        addRegisterSheet(prefix + s.name, s.rows, false);
-      }
-    }
-
-    // Hoja Desglose por tipos de IVA
-    const wsVat = wb.addWorksheet(safeSheetName('Desglose IVA'), { views: [{ state: 'frozen', ySplit: 1 }] });
-    const vatHeaders = ['Tipo IVA (%)', 'Líneas', 'Base imponible', 'Cuota IVA', ...(showRE ? ['Recargo eq.'] : []), ...(differentiatedSectors ? ['IVA deducible orient.'] : []), 'Total con impuestos'];
-    styleHeaderRow(wsVat.addRow(vatHeaders));
-    for (const v of vatBreakdown) {
-      wsVat.addRow([v.rate + ' %', v.linesCount, num(v.base), num(v.vat), ...(showRE ? [num(v.re)] : []), ...(differentiatedSectors ? [num(v.vatDed)] : []), num(v.total)]);
-    }
-    const vatMoneyCols = [3, 4, ...(showRE ? [5] : []), ...(differentiatedSectors ? [showRE ? 6 : 5] : []), vatHeaders.length];
-    autoFit(wsVat, vatMoneyCols);
-
-    // Hoja Líneas de gasto
-    const wsLines = wb.addWorksheet(safeSheetName('Líneas de gasto'), { views: [{ state: 'frozen', ySplit: 1 }] });
-    const lineHeaders = ['N.º orden', 'Fecha', 'Trimestre', 'N.º factura', 'Proveedor', 'Actividad / Sector', conceptColLabel, 'Descripción', 'Cantidad', 'Bruto sin IVA', 'PVP con IVA', 'Base', 'IVA (%)', 'Cuota IVA', ...(showRE ? ['RE (%)', 'Cuota RE'] : []), 'Total línea'];
-    styleHeaderRow(wsLines.addRow(lineHeaders));
-    for (const r of enriched) {
-      for (const l of r.lines) {
-        wsLines.addRow([
-          r.order, fmtDate(r.date), 'T' + r.fq, r.number, r.supplier, r.sectorName, r.concept,
-          l.desc || '', l.qty, num(l.price), num(l.pvp ?? Math.round(l.price * (100 + l.rate) / 100)),
-          num(l.base), l.rate, num(l.vat), ...(showRE ? [l.reRate || 0, num(l.re)] : []), num(l.total),
-        ]);
-      }
-    }
-    const lineMoneyCols = [10, 11, 12, 14, ...(showRE ? [16, 17] : [15])];
-    autoFit(wsLines, lineMoneyCols);
-
-    // Hoja Bienes de inversión (siempre presente en libro anual)
-    const wsAssets = wb.addWorksheet(safeSheetName('Bienes de inversión'), { views: [{ state: 'frozen', ySplit: 1 }] });
-    const assetHeaders = ['N.º orden', 'Fecha adquisición', 'Trimestre', 'N.º factura', 'NIF / CIF proveedor', 'Proveedor', 'Actividad / Sector', 'Descripción del bien', 'Tipo de bien', 'Base adquisición', 'IVA soportado', '% Amortización', 'Amort. anual orient.', 'Años regularización', 'Estado', 'Fecha de baja', 'Observaciones'];
-    styleHeaderRow(wsAssets.addRow(assetHeaders), 'FF186763');
-    if (assets.length) {
-      assets.forEach((r, idx) => {
-        const annualAmort = Math.round(r.base * (Number(r.asset.amort) || 0) / 100);
-        wsAssets.addRow([
-          idx + 1, fmtDate(r.date), 'T' + r.fq, r.number, r.supplierCif, r.supplier, r.sectorName,
-          r.asset.assetDesc || '', r.asset.assetType || '', num(r.base), num(r.vat),
-          Number(r.asset.amort) || 0, num(annualAmort), Number(r.asset.yearsRE) || 0,
-          r.asset.offDate ? 'Baja' : 'Activo', r.asset.offDate ? fmtDate(r.asset.offDate) : '', r.asset.notes || '',
-        ]);
-      });
-    } else {
-      wsAssets.addRow(['Sin bienes de inversión registrados en el ejercicio ' + year]);
-    }
-    autoFit(wsAssets, [10, 11, 13]);
-
-    const buf = await wb.xlsx.writeBuffer();
-    saveBlob(
-      new Blob([buf], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }),
-      `Libro_Gastos_Anual_${year}.xlsx`
-    );
     return;
   }
 

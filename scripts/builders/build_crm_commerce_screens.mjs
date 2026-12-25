@@ -11,6 +11,7 @@ import {
   renderCoreRuntimeJs,
 } from "./common_v2.mjs";
 import { exportRxBook } from "./rx_book_export.mjs";
+import { buildMedTransactionsData, exportMedRegisterBook } from "./med_books_export.mjs";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const outRoot = path.resolve(__dirname, "../../prototype");
@@ -1715,17 +1716,29 @@ ${renderHeader()}
           <div class="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_380px] gap-gutter-xl items-start">
             <section class="min-w-0 space-y-gutter-lg">
               <!-- Pestañas superiores unificadas con Agenda y Facturación: Medicamentos | Recetas -->
-              <div role="tablist" aria-label="Secciones de medicamentos" class="flex items-center gap-gutter-lg border-b border-light-outline-variant">
-                <button type="button" role="tab" id="tab-btn-meds" data-msection="medicamentos" aria-selected="true" class="med-section-tab pb-gutter-sm border-b-2 border-light-primary text-light-primary font-headline text-title-md inline-flex items-center gap-2 transition-colors">
-                  <span class="material-symbols-outlined text-[18px]">medication</span>
-                  <span>Medicamentos</span>
-                  <span id="section-count-meds" class="px-1.5 py-0.5 rounded-sm bg-light-secondary-container text-light-on-secondary-container text-label-sm font-mono">0</span>
-                </button>
-                <button type="button" role="tab" id="tab-btn-rx" data-msection="recetas" aria-selected="false" class="med-section-tab pb-gutter-sm border-b-2 border-transparent text-light-on-surface-variant hover:text-light-on-surface font-headline text-title-md inline-flex items-center gap-2 transition-colors">
-                  <span class="material-symbols-outlined text-[18px]">prescriptions</span>
-                  <span>Recetas</span>
-                  <span id="section-count-rx" class="px-1.5 py-0.5 rounded-sm bg-light-surface-container text-light-on-surface-variant text-label-sm font-mono">0</span>
-                </button>
+              <div class="flex flex-wrap items-center justify-between gap-gutter-sm border-b border-light-outline-variant">
+                <div role="tablist" aria-label="Secciones de medicamentos" class="flex items-center gap-gutter-lg">
+                  <button type="button" role="tab" id="tab-btn-meds" data-msection="medicamentos" aria-selected="true" class="med-section-tab pb-gutter-sm border-b-2 border-light-primary text-light-primary font-headline text-title-md inline-flex items-center gap-2 transition-colors">
+                    <span class="material-symbols-outlined text-[18px]">medication</span>
+                    <span>Medicamentos</span>
+                    <span id="section-count-meds" class="px-1.5 py-0.5 rounded-sm bg-light-secondary-container text-light-on-secondary-container text-label-sm font-mono">0</span>
+                  </button>
+                  <button type="button" role="tab" id="tab-btn-rx" data-msection="recetas" aria-selected="false" class="med-section-tab pb-gutter-sm border-b-2 border-transparent text-light-on-surface-variant hover:text-light-on-surface font-headline text-title-md inline-flex items-center gap-2 transition-colors">
+                    <span class="material-symbols-outlined text-[18px]">prescriptions</span>
+                    <span>Recetas</span>
+                    <span id="section-count-rx" class="px-1.5 py-0.5 rounded-sm bg-light-surface-container text-light-on-surface-variant text-label-sm font-mono">0</span>
+                  </button>
+                </div>
+                <div class="flex items-center gap-2 pb-1.5">
+                  <button type="button" id="open-controlled-book-btn" title="Registro de medicamentos controlados (Estupefacientes, Psicótropos y Otros controles especiales · PDF/CSV)" class="h-8 px-2.5 rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-primary hover:bg-light-surface-container-low text-label-md inline-flex items-center gap-1 whitespace-nowrap">
+                    <span class="material-symbols-outlined text-[16px]">shield_lock</span>
+                    <span>Controlados</span>
+                  </button>
+                  <button type="button" id="open-tx-book-btn" title="Registro informatizado de transacciones de medicamentos veterinarios (Art. 23 RD 666/2023 · PDF/CSV)" class="h-8 px-2.5 rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-primary hover:bg-light-surface-container-low text-label-md inline-flex items-center gap-1 whitespace-nowrap">
+                    <span class="material-symbols-outlined text-[16px]">fact_check</span>
+                    <span>Transacciones RD 666</span>
+                  </button>
+                </div>
               </div>
 
               <!-- PESTAÑA 1: MEDICAMENTOS -->
@@ -1874,9 +1887,38 @@ ${renderPreviewModalHtml()}
       <div class="flex justify-end"><button type="button" id="cancel-rx-book-btn" class="h-9 px-gutter-lg rounded border border-light-outline-variant text-label-lg">Cerrar</button></div>
     </dialog>
 
+    <!-- Modal: Registros Sanitarios de Medicamentos (Controlados / Transacciones RD 666/2023) -->
+    <dialog id="med-reg-dialog" closedby="any" class="m-auto p-6 bg-white border border-light-outline-variant rounded-md shadow-xl w-[min(94vw,520px)] backdrop:bg-light-on-surface/35" aria-labelledby="med-reg-title">
+      <div class="flex items-start justify-between gap-3 mb-2">
+        <h2 id="med-reg-title" class="font-headline text-headline-md text-light-on-surface">Registro de medicamentos</h2>
+        <button type="button" id="close-med-reg-btn" aria-label="Cerrar" class="w-8 h-8 rounded border border-light-outline-variant flex items-center justify-center hover:bg-light-surface-container-low"><span class="material-symbols-outlined text-[18px]">close</span></button>
+      </div>
+      <p id="med-reg-desc" class="text-body-sm text-light-on-surface-variant mb-3"></p>
+      <div class="grid sm:grid-cols-2 gap-3 mb-3">
+        <label class="block text-label-md text-light-on-surface">Desde
+          <input id="med-reg-from" type="date" class="mt-1 w-full h-9 px-2.5 rounded border border-light-outline-variant font-mono text-body-sm" />
+        </label>
+        <label class="block text-label-md text-light-on-surface">Hasta
+          <input id="med-reg-to" type="date" class="mt-1 w-full h-9 px-2.5 rounded border border-light-outline-variant font-mono text-body-sm" />
+        </label>
+      </div>
+      <label id="med-reg-abx-wrap" class="flex items-center gap-2 text-body-sm text-light-on-surface mb-3 cursor-pointer">
+        <input id="med-reg-abx" type="checkbox" class="rounded border-light-outline-variant" />
+        <span>Incluir también antibióticos (trazabilidad PRESVET)</span>
+      </label>
+      <div id="med-reg-info" class="p-3 rounded bg-light-surface-container-low border border-light-outline-variant text-label-sm mb-4"></div>
+      <div class="grid sm:grid-cols-2 gap-3 mb-4">
+        <button type="button" id="med-reg-pdf-btn" class="p-3 rounded border border-light-outline-variant bg-white hover:bg-light-surface-container-low text-light-primary font-semibold flex flex-col items-center gap-1"><span class="material-symbols-outlined text-[24px]">picture_as_pdf</span><span class="text-label-lg">Descargar PDF</span><span class="text-[11px] font-normal text-light-outline">Documento A4 horizontal</span></button>
+        <button type="button" id="med-reg-csv-btn" class="p-3 rounded bg-light-primary hover:bg-light-primary-container text-light-on-primary font-semibold flex flex-col items-center gap-1"><span class="material-symbols-outlined text-[24px]">table_view</span><span class="text-label-lg">Descargar CSV</span><span class="text-[11px] font-normal text-white/85">Hoja de cálculo estándar (UTF-8 · ;)</span></button>
+      </div>
+      <div class="flex justify-end"><button type="button" id="cancel-med-reg-btn" class="h-9 px-gutter-lg rounded border border-light-outline-variant text-label-lg">Cerrar</button></div>
+    </dialog>
+
     <script>
 ${renderCoreRuntimeJs()}
       const exportRxBook = ${exportRxBook.toString()};
+      const buildMedTransactionsData = ${buildMedTransactionsData.toString()};
+      const exportMedRegisterBook = ${exportMedRegisterBook.toString()};
       initShell();
       initPreviewModal();
 
@@ -2378,6 +2420,64 @@ ${renderCoreRuntimeJs()}
       }
       document.getElementById('rx-book-pdf-btn').addEventListener('click', () => runRxBookExport('pdf'));
       document.getElementById('rx-book-csv-btn').addEventListener('click', () => runRxBookExport('csv'));
+
+      // Registros sanitarios (Medicamentos Controlados y Transacciones RD 666/2023)
+      const medRegDialog = document.getElementById('med-reg-dialog');
+      let medRegKind = 'controlled';
+      function getMedRegPayload() {
+        const dateFrom = document.getElementById('med-reg-from').value;
+        const dateTo = document.getElementById('med-reg-to').value;
+        const includeAntibiotics = document.getElementById('med-reg-abx').checked;
+        const data = buildMedTransactionsData(state, {
+          controlledOnly: medRegKind === 'controlled',
+          includeAntibiotics,
+          dateFrom,
+          dateTo,
+        });
+        const scope = medRegKind === 'controlled'
+          ? ('Estupefacientes, Psicótropos y Otros controles especiales' + (includeAntibiotics ? ' + Antibióticos' : ''))
+          : 'Todas las clasificaciones veterinarias';
+        const period = (dateFrom || dateTo) ? (' · Fechas ' + (dateFrom || 'inicio') + ' a ' + (dateTo || 'hoy')) : ' · Histórico completo';
+        return { ...data, filterSummary: scope + period };
+      }
+      function refreshMedRegDialog() {
+        const { inventoryRows, transactions, filterSummary } = getMedRegPayload();
+        document.getElementById('med-reg-info').innerHTML = \`<strong>\${transactions.length} transacción\${transactions.length === 1 ? '' : 'es'} / movimiento\${transactions.length === 1 ? '' : 's'}</strong> · <strong>\${inventoryRows.length} referencia\${inventoryRows.length === 1 ? '' : 's'}</strong> en botiquín<br><span class="text-light-outline">\${escHtml(filterSummary)}</span>\`;
+      }
+      function openMedRegDialog(kind) {
+        medRegKind = kind;
+        const isCtrl = kind === 'controlled';
+        document.getElementById('med-reg-title').textContent = isCtrl
+          ? 'Registro de Medicamentos Controlados'
+          : 'Registro Informatizado de Transacciones (RD 666/2023)';
+        document.getElementById('med-reg-desc').textContent = isCtrl
+          ? 'Libro de contabilidad y control de estupefacientes (RD 1675/2012), psicótropos (RD 2829/1977) y sustancias de control especial.'
+          : 'Registro informatizado de entradas, salidas, administraciones clínicas y recetas de medicamentos veterinarios (Art. 23 RD 666/2023 · conservación 5 años).';
+        document.getElementById('med-reg-abx-wrap').hidden = !isCtrl;
+        refreshMedRegDialog();
+        medRegDialog.showModal();
+      }
+      document.getElementById('open-controlled-book-btn').addEventListener('click', () => openMedRegDialog('controlled'));
+      document.getElementById('open-tx-book-btn').addEventListener('click', () => openMedRegDialog('transactions'));
+      document.getElementById('close-med-reg-btn').addEventListener('click', () => medRegDialog.close());
+      document.getElementById('cancel-med-reg-btn').addEventListener('click', () => medRegDialog.close());
+      document.getElementById('med-reg-from').addEventListener('change', refreshMedRegDialog);
+      document.getElementById('med-reg-to').addEventListener('change', refreshMedRegDialog);
+      document.getElementById('med-reg-abx').addEventListener('change', refreshMedRegDialog);
+      async function runMedRegExport(format) {
+        const { inventoryRows, transactions, filterSummary } = getMedRegPayload();
+        const btn = document.getElementById(format === 'pdf' ? 'med-reg-pdf-btn' : 'med-reg-csv-btn');
+        const orig = btn.innerHTML;
+        btn.disabled = true; btn.textContent = 'Preparando…';
+        try {
+          await exportMedRegisterBook({ kind: medRegKind, format, inventoryRows, transactions, clinic: state.clinic, filterSummary });
+          if (window.showGlobalToast) window.showGlobalToast((medRegKind === 'controlled' ? 'Registro de Medicamentos Controlados' : 'Registro de Transacciones RD 666/2023') + ' descargado (' + format.toUpperCase() + ')');
+          medRegDialog.close();
+        } catch (e) { console.error(e); alert('No se pudo generar el registro.'); }
+        finally { btn.innerHTML = orig; btn.disabled = false; }
+      }
+      document.getElementById('med-reg-pdf-btn').addEventListener('click', () => runMedRegExport('pdf'));
+      document.getElementById('med-reg-csv-btn').addEventListener('click', () => runMedRegExport('csv'));
 
       renderActiveMedSection();
     </script>

@@ -1,9 +1,9 @@
 // Informe y exportación del Modelo 347 (Declaración anual de operaciones con terceras personas)
-// Compartido entre Almacén -> Gastos (Clave A: compras/adquisiciones) y Facturación (Clave B: ventas/entregas).
-// Las funciones se serializan inline en cada pantalla; no dependen de variables externas del módulo.
+// Soporta Clave A (compras/gastos), Clave B (ventas/ingresos) y modo unificado 'both' (A + B).
+// Las funciones se serializan inline en Informes.html; no dependen de variables externas del módulo.
 
 export function buildModel347Data({
-  mode = 'expenses',
+  mode = 'both',
   year,
   records = [],
   excludeWithheld = true,
@@ -13,10 +13,12 @@ export function buildModel347Data({
   const THRESHOLD = 3005.06;
   const CASH_THRESHOLD = 6000.0;
   const targetYear = Number(year);
-  const keyCode = mode === 'income' ? 'B' : 'A';
+  const keyCodeDefault = mode === 'income' ? 'B' : (mode === 'expenses' ? 'A' : 'AB');
   const keyLabel = mode === 'income'
     ? 'B · Entregas de bienes y prestaciones de servicios'
-    : 'A · Adquisiciones de bienes y servicios';
+    : (mode === 'expenses'
+      ? 'A · Adquisiciones de bienes y servicios'
+      : 'A · Adquisiciones (Compras) y B · Entregas (Ventas)');
 
   const groups = new Map();
   let excludedWithheldCount = 0;
@@ -29,6 +31,10 @@ export function buildModel347Data({
       excludedOtherCount++;
       continue;
     }
+    const recKey = rec.operationKey || (mode === 'income' ? 'B' : 'A');
+    if (mode === 'expenses' && recKey !== 'A') continue;
+    if (mode === 'income' && recKey !== 'B') continue;
+
     if (excludeWithheld && Number(rec.withholding || 0) > 0.004) {
       excludedWithheldCount++;
       continue;
@@ -40,7 +46,7 @@ export function buildModel347Data({
 
     const rawNif = String(rec.nif || '').trim().toUpperCase();
     const rawName = String(rec.name || 'Sin identificar').trim();
-    const groupKey = rawNif ? 'NIF:' + rawNif : 'NAME:' + rawName.toLowerCase();
+    const groupKey = recKey + '|' + (rawNif ? 'NIF:' + rawNif : 'NAME:' + rawName.toLowerCase());
 
     let g = groups.get(groupKey);
     if (!g) {
@@ -57,7 +63,7 @@ export function buildModel347Data({
         postalCode: cp,
         provinceCode: provCode,
         country: country || 'España',
-        operationKey: keyCode,
+        operationKey: recKey,
         q1: 0,
         q2: 0,
         q3: 0,
@@ -72,10 +78,10 @@ export function buildModel347Data({
     }
 
     const qNum = Math.min(4, Math.max(1, Number(rec.quarter) || 1));
-    const amt = Number(rec.grossTotal) || 0; // Importe total IVA incluido (antes de retenciones)
+    const amt = Number(rec.grossTotal) || 0;
     g['q' + qNum] = Math.round((g['q' + qNum] + amt) * 100) / 100;
     g.total = Math.round((g.total + amt) * 100) / 100;
-    if (mode === 'income' && Number(rec.cashPaid || 0) > 0) {
+    if (recKey === 'B' && Number(rec.cashPaid || 0) > 0) {
       g.cashTotal = Math.round((g.cashTotal + Number(rec.cashPaid)) * 100) / 100;
     }
     if (rec.hasRE) g.hasRE = true;
@@ -96,7 +102,7 @@ export function buildModel347Data({
       declarable: Math.abs(g.total) > THRESHOLD,
       cashOver6000: g.cashTotal > CASH_THRESHOLD,
     }))
-    .sort((a, b) => Math.abs(b.total) - Math.abs(a.total) || a.name.localeCompare(b.name, 'es'));
+    .sort((a, b) => a.operationKey.localeCompare(b.operationKey) || Math.abs(b.total) - Math.abs(a.total) || a.name.localeCompare(b.name, 'es'));
 
   const declarable = allParties.filter(p => p.declarable);
   const belowThreshold = allParties.filter(p => !p.declarable);
@@ -108,7 +114,7 @@ export function buildModel347Data({
   return {
     mode,
     year: targetYear,
-    keyCode,
+    keyCode: keyCodeDefault,
     keyLabel,
     threshold: THRESHOLD,
     cashThreshold: CASH_THRESHOLD,
@@ -124,6 +130,10 @@ export function buildModel347Data({
     rows: visibleRows,
     totals: {
       declarableCount: declarable.length,
+      declarableCountA: declarable.filter(p => p.operationKey === 'A').length,
+      declarableCountB: declarable.filter(p => p.operationKey === 'B').length,
+      declarableTotalA: sumField(declarable.filter(p => p.operationKey === 'A'), 'total'),
+      declarableTotalB: sumField(declarable.filter(p => p.operationKey === 'B'), 'total'),
       visibleCount: visibleRows.length,
       q1: sumField(visibleRows, 'q1'),
       q2: sumField(visibleRows, 'q2'),
@@ -150,8 +160,9 @@ export async function exportModel347({ format, report, clinic }) {
   }
 
   const isIncome = report.mode === 'income';
-  const partyLabel = isIncome ? 'Cliente' : 'Proveedor';
-  const scopeLabel = isIncome ? 'Ingresos (Clave B)' : 'Gastos (Clave A)';
+  const isBoth = report.mode === 'both';
+  const partyLabel = isBoth ? 'Tercero (Proveedor / Cliente)' : (isIncome ? 'Cliente' : 'Proveedor');
+  const scopeLabel = isBoth ? 'Completo (Claves A y B)' : (isIncome ? 'Ingresos (Clave B)' : 'Gastos (Clave A)');
   const title = `INFORME MODELO 347 · ${scopeLabel.toUpperCase()} · EJERCICIO ${report.year}`;
   const cfg = clinic || {};
   const legalName = cfg.legalName || cfg.name || 'Clínica veterinaria';
@@ -159,12 +170,6 @@ export async function exportModel347({ format, report, clinic }) {
   const cif = cfg.cif || '—';
   const generatedStr = new Date().toLocaleDateString('es-ES');
   const eur = n => (Number(n) || 0).toLocaleString('es-ES', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €';
-  const fmtDate = d => {
-    if (!d) return '—';
-    if (typeof formatIsoDateEs === 'function') return formatIsoDateEs(d);
-    const m = String(d).match(/^(\d{4})-(\d{2})-(\d{2})/);
-    return m ? `${m[3]}/${m[2]}/${m[1]}` : String(d);
-  };
   const saveBlob = (blob, filename) => {
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
@@ -173,7 +178,8 @@ export async function exportModel347({ format, report, clinic }) {
     setTimeout(() => URL.revokeObjectURL(a.href), 30000);
   };
 
-  const baseFile = `Modelo347_${isIncome ? 'Ingresos' : 'Gastos'}_${report.year}`;
+  const fileTag = isBoth ? 'Completo' : (isIncome ? 'Ingresos' : 'Gastos');
+  const baseFile = `Modelo347_${fileTag}_${report.year}`;
 
   if (format === 'csv') {
     const csvNum = n => (Math.round((Number(n) || 0) * 100) / 100).toFixed(2).replace('.', ',');
@@ -185,7 +191,7 @@ export async function exportModel347({ format, report, clinic }) {
     const headers = [
       'Ejercicio', 'NIF / CIF', `Apellidos / Razón social (${partyLabel})`, 'Cód. Provincia', 'Provincia',
       'Clave', 'Supera 3.005,06 €', 'Facturas', '1T', '2T', '3T', '4T', 'Total anual',
-      ...(isIncome ? ['Cobros efectivo', 'Metálico > 6.000 €'] : ['Recargo eq.']),
+      ...(isBoth ? ['Cobros efectivo', 'Metálico > 6.000 €', 'Recargo eq.'] : (isIncome ? ['Cobros efectivo', 'Metálico > 6.000 €'] : ['Recargo eq.'])),
     ];
     const lines = [headers.map(csvCell).join(';')];
     for (const r of report.rows) {
@@ -193,118 +199,12 @@ export async function exportModel347({ format, report, clinic }) {
         report.year, r.nif === 'Sin NIF' ? '' : r.nif, r.name, r.provinceCode === '—' ? '' : r.provinceCode,
         r.province === '—' ? '' : r.province, r.operationKey, r.declarable ? 'Sí' : 'No', r.invoiceCount,
         csvNum(r.q1), csvNum(r.q2), csvNum(r.q3), csvNum(r.q4), csvNum(r.total),
-        ...(isIncome ? [csvNum(r.cashTotal), r.cashOver6000 ? 'Sí' : 'No'] : [r.hasRE ? 'Sí' : 'No']),
+        ...(isBoth
+          ? [r.operationKey === 'B' ? csvNum(r.cashTotal) : '0,00', r.cashOver6000 ? 'Sí' : 'No', r.hasRE ? 'Sí' : 'No']
+          : (isIncome ? [csvNum(r.cashTotal), r.cashOver6000 ? 'Sí' : 'No'] : [r.hasRE ? 'Sí' : 'No'])),
       ].map(csvCell).join(';'));
     }
     saveBlob(new Blob(['\uFEFF' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8;' }), baseFile + '.csv');
-    return;
-  }
-
-  if (format === 'xlsx') {
-    await load('ExcelJS', 'exceljs@4.4.0/dist/exceljs.min.js');
-    const wb = new ExcelJS.Workbook();
-    wb.creator = tradeName || legalName || 'VetElRocho';
-    wb.created = new Date();
-
-    const styleHead = (row, color = 'FF004F88') => {
-      row.font = { bold: true, color: { argb: 'FFFFFFFF' } };
-      row.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: color } };
-    };
-    const styleTot = row => {
-      row.font = { bold: true };
-      row.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFEAF2FA' } };
-    };
-    const autoFit = (ws, moneyCols = []) => {
-      ws.columns.forEach((c, i) => {
-        const maxLen = Math.max(11, ...c.values.filter(v => v !== null && v !== undefined).map(v => String(v).length + 3));
-        c.width = Math.min(46, maxLen);
-        if (moneyCols.includes(i + 1)) c.numFmt = '#,##0.00';
-      });
-    };
-
-    const ws = wb.addWorksheet('Modelo 347', { views: [{ state: 'frozen', ySplit: 10 }] });
-    ws.addRow([title]);
-    ws.getRow(1).font = { bold: true, size: 13, color: { argb: 'FF004F88' } };
-    ws.addRow([`Declarante: ${legalName} (NIF/CIF ${cif}) · Ejercicio ${report.year} · Generado ${generatedStr}`]);
-    ws.addRow([`Clave de operación: ${report.keyLabel} · Umbral legal: > 3.005,06 € (IVA incluido)`]);
-    ws.addRow([
-      `Criterios aplicados: ${report.excludeWithheld ? 'Excluye facturas con retención IRPF (Mod. 180/190)' : 'Incluye facturas con retención IRPF'}`
-      + (report.excludeIntracommunity && !isIncome ? ' · Excluye intracomunitarias (Mod. 349)' : '')
-      + (report.includeBelowThreshold ? ' · Incluye terceros <= 3.005,06 €' : ' · Solo terceros > 3.005,06 €'),
-    ]);
-    ws.addRow([`Declarables (> 3.005,06 €): ${report.totals.declarableCount} · Importe declarable: ${eur(report.totals.declarableTotal)}`]);
-    ws.addRow([]);
-
-    const headers = [
-      'NIF / CIF',
-      `Apellidos / Razón social (${partyLabel})`,
-      'Cód. Prov.',
-      'Provincia',
-      'Clave',
-      'Supera 3.005,06 €',
-      'Facturas',
-      '1T',
-      '2T',
-      '3T',
-      '4T',
-      'Total anual',
-      ...(isIncome ? ['Cobros efectivo', 'Metálico > 6.000 €'] : ['Recargo eq.']),
-    ];
-    styleHead(ws.addRow(headers));
-    const moneyCols = [8, 9, 10, 11, 12, ...(isIncome ? [13] : [])];
-
-    if (report.rows.length) {
-      for (const r of report.rows) {
-        ws.addRow([
-          r.nif,
-          r.name,
-          r.provinceCode,
-          r.province,
-          r.operationKey,
-          r.declarable ? 'Sí' : 'No',
-          r.invoiceCount,
-          r.q1,
-          r.q2,
-          r.q3,
-          r.q4,
-          r.total,
-          ...(isIncome ? [r.cashTotal, r.cashOver6000 ? 'Sí' : 'No'] : [r.hasRE ? 'Sí (verificar)' : 'No']),
-        ]);
-      }
-      styleTot(ws.addRow([
-        'TOTAL',
-        `${report.rows.length} ${partyLabel.toLowerCase()}${report.rows.length === 1 ? '' : 's'}`,
-        '', '', '', '',
-        report.rows.reduce((s, r) => s + r.invoiceCount, 0),
-        report.totals.q1,
-        report.totals.q2,
-        report.totals.q3,
-        report.totals.q4,
-        report.totals.total,
-        ...(isIncome ? [report.totals.cashTotal, ''] : ['']),
-      ]));
-    } else {
-      ws.addRow([`Sin ${partyLabel.toLowerCase()}s que superen los 3.005,06 € en el ejercicio ${report.year}.`]);
-    }
-    ws.addRow([]);
-    ws.addRow(['Nota orientativa: Revisar con asesoría exclusiones específicas (operaciones en Recargo de equivalencia, arrendamientos con retención, operaciones intracomunitarias o exentas).']);
-    autoFit(ws, moneyCols);
-
-    const wsDet = wb.addWorksheet('Detalle facturas', { views: [{ state: 'frozen', ySplit: 1 }] });
-    const detHeaders = ['NIF / CIF', partyLabel, 'Clave', 'Trimestre', 'Fecha', 'N.º factura', 'Tipo', 'Importe total (IVA incl.)', ...(isIncome ? ['Cobro efectivo'] : [])];
-    styleHead(wsDet.addRow(detHeaders), 'FF186763');
-    for (const r of report.rows) {
-      for (const inv of r.invoices) {
-        wsDet.addRow([
-          r.nif, r.name, r.operationKey, 'T' + inv.quarter, fmtDate(inv.date), inv.number, inv.docType || 'Ordinaria', inv.grossTotal,
-          ...(isIncome ? [inv.cashPaid] : []),
-        ]);
-      }
-    }
-    autoFit(wsDet, isIncome ? [8, 9] : [8]);
-
-    const buf = await wb.xlsx.writeBuffer();
-    saveBlob(new Blob([buf], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }), baseFile + '.xlsx');
     return;
   }
 
@@ -330,121 +230,133 @@ export async function exportModel347({ format, report, clinic }) {
     doc.setTextColor(33, 53, 59);
     y = 23;
   }
+  function ensureSpace(h) { if (y + h > MAX_Y) { doc.addPage(); drawHeader(); } }
 
   drawHeader();
 
-  // Caja resumen criterios
   doc.setFillColor(246, 249, 252);
-  doc.setDrawColor(210, 222, 232);
-  doc.roundedRect(ML, y, W, 17, 1.5, 1.5, 'FD');
-  doc.setFont('helvetica', 'bold').setFontSize(8.5).setTextColor(24, 56, 82);
-  doc.text(`Declarante: ${legalName} (NIF/CIF ${cif})   ·   Ejercicio: ${report.year}   ·   Declarables (> 3.005,06 €): ${report.totals.declarableCount}   ·   Importe declarable: ${eur(report.totals.declarableTotal)}`, ML + 3, y + 5.5);
-  doc.setFont('helvetica', 'normal').setFontSize(7.8).setTextColor(70, 86, 96);
-  const filtersSummary = [
-    report.excludeWithheld ? `Facturas con retención IRPF excluidas (${report.excludedWithheldCount}, Mod. 180/190)` : 'Incluye facturas con retención IRPF',
-    !isIncome && report.excludeIntracommunity ? `Intracomunitarias excluidas (${report.excludedIntraCount}, Mod. 349)` : '',
-    report.includeBelowThreshold ? 'Mostrando todos los terceros (también <= 3.005,06 €)' : 'Mostrando únicamente terceros > 3.005,06 €',
+  doc.setDrawColor(215, 224, 232);
+  doc.roundedRect(ML, y, W, 19, 1.5, 1.5, 'FD');
+  doc.setFont('helvetica', 'bold').setFontSize(8.2).setTextColor(0, 79, 136);
+  doc.text(`Declarante: ${legalName} (${cif})`, ML + 3, y + 5.2);
+  doc.setFont('helvetica', 'normal').setFontSize(7.8).setTextColor(55, 70, 76);
+  const criteria = [
+    report.excludeWithheld ? 'Excluye facturas con retención IRPF (Mod. 180/190)' : 'Incluye facturas con retención IRPF',
+    !isIncome && report.excludeIntracommunity ? 'Excluye intracomunitarias (Mod. 349)' : '',
+    report.includeBelowThreshold ? 'Incluye terceros <= 3.005,06 €' : 'Solo terceros > 3.005,06 €',
   ].filter(Boolean).join(' · ');
-  doc.text(filtersSummary, ML + 3, y + 11.2);
-  doc.text('Uso orientativo para cumplimentación del Modelo 347 (AEAT). Revisar exclusiones de recargo de equivalencia u operaciones exentas con asesoría.', ML + 3, y + 15.2);
-  y += 22;
+  doc.text(`Criterios: ${criteria}`, ML + 3, y + 10.6);
+  const kpiText = isBoth
+    ? `Declarables: ${report.totals.declarableCount} (A: ${report.totals.declarableCountA} · ${eur(report.totals.declarableTotalA)} | B: ${report.totals.declarableCountB} · ${eur(report.totals.declarableTotalB)})`
+    : `Declarables (> 3.005,06 €): ${report.totals.declarableCount}   |   Importe anual declarable: ${eur(report.totals.declarableTotal)}` + (isIncome ? `   |   Cobros efectivo > 6.000 €: ${report.totals.cashOver6000Count}` : '');
+  doc.text(kpiText, ML + 3, y + 15.8);
+  y += 24;
 
-  const cols = isIncome
-    ? [
-        { label: 'NIF / CIF', w: 26 },
-        { label: 'Cliente / Razón social', w: 54 },
-        { label: 'Prov.', w: 12 },
-        { label: 'Cl.', w: 9 },
-        { label: 'Fact.', w: 12, align: 'right' },
-        { label: '1T', w: 26, align: 'right' },
-        { label: '2T', w: 26, align: 'right' },
-        { label: '3T', w: 26, align: 'right' },
-        { label: '4T', w: 26, align: 'right' },
-        { label: 'Total anual', w: 30, align: 'right' },
-        { label: 'Efectivo', w: 26, align: 'right' },
-      ]
-    : [
-        { label: 'NIF / CIF', w: 28 },
-        { label: 'Proveedor / Razón social', w: 68 },
-        { label: 'Prov.', w: 14 },
-        { label: 'Cl.', w: 10 },
-        { label: 'Fact.', w: 13, align: 'right' },
-        { label: '1T', w: 27, align: 'right' },
-        { label: '2T', w: 27, align: 'right' },
-        { label: '3T', w: 27, align: 'right' },
-        { label: '4T', w: 27, align: 'right' },
-        { label: 'Total anual', w: 32, align: 'right' },
-      ];
+  const showCash = isIncome || isBoth;
+  const cols = [
+    { label: 'NIF / CIF', w: 24 },
+    { label: `Apellidos / Razón social (${partyLabel})`, w: showCash ? 68 : 80 },
+    { label: 'Prov.', w: 13 },
+    { label: 'Clave', w: 12 },
+    { label: 'Fact.', w: 11, align: 'right' },
+    { label: '1T', w: 24, align: 'right' },
+    { label: '2T', w: 24, align: 'right' },
+    { label: '3T', w: 24, align: 'right' },
+    { label: '4T', w: 24, align: 'right' },
+    { label: 'Total anual', w: 27, align: 'right' },
+    ...(showCash ? [{ label: 'Efectivo', w: 22, align: 'right' }] : [{ label: 'Nota', w: 22 }]),
+  ];
+  cols[1].w += W - cols.reduce((a, c) => a + c.w, 0);
 
   const drawHead = () => {
-    doc.setFillColor(236, 243, 249);
-    doc.rect(ML, y, W, 6.5, 'F');
-    doc.setFont('helvetica', 'bold').setFontSize(7.6).setTextColor(24, 56, 82);
+    doc.setFillColor(232, 241, 250);
+    doc.rect(ML, y, W, 6.4, 'F');
+    doc.setFont('helvetica', 'bold').setFontSize(7.6).setTextColor(0, 62, 108);
     let x = ML;
     for (const c of cols) {
-      const align = c.align || 'left';
-      doc.text(c.label, align === 'right' ? x + c.w - 1.5 : x + 1.5, y + 4.4, { align });
+      if (c.align === 'right') doc.text(c.label, x + c.w - 1.5, y + 4.3, { align: 'right' });
+      else doc.text(c.label, x + 1.5, y + 4.3);
       x += c.w;
     }
-    doc.setDrawColor(190, 206, 220).setLineWidth(0.25);
-    doc.line(ML, y + 6.5, ML + W, y + 6.5);
-    y += 6.5;
+    doc.setDrawColor(192, 210, 226).setLineWidth(0.25);
+    doc.line(ML, y + 6.4, ML + W, y + 6.4);
+    y += 6.4;
   };
-
   drawHead();
 
-  if (!report.rows.length) {
-    doc.setFont('helvetica', 'italic').setFontSize(8.5).setTextColor(95, 108, 118);
-    doc.text(`No hay ${partyLabel.toLowerCase()}s que superen el umbral de 3.005,06 € en el ejercicio ${report.year} con los criterios seleccionados.`, ML + 2, y + 6);
-  } else {
-    const body = [
-      ...report.rows.map(r => ({
-        _total: false,
-        cells: isIncome
-          ? [r.nif, r.name + (r.declarable ? '' : ' (< umbral)'), r.provinceCode, r.operationKey, String(r.invoiceCount), eur(r.q1), eur(r.q2), eur(r.q3), eur(r.q4), eur(r.total), r.cashTotal > 0 ? eur(r.cashTotal) + (r.cashOver6000 ? ' *' : '') : '—']
-          : [r.nif, r.name + (r.hasRE ? ' [RE]' : '') + (r.declarable ? '' : ' (< umbral)'), r.provinceCode, r.operationKey, String(r.invoiceCount), eur(r.q1), eur(r.q2), eur(r.q3), eur(r.q4), eur(r.total)],
-      })),
-      {
-        _total: true,
-        cells: isIncome
-          ? ['TOTAL', `${report.rows.length} clientes`, '', '', String(report.rows.reduce((s, r) => s + r.invoiceCount, 0)), eur(report.totals.q1), eur(report.totals.q2), eur(report.totals.q3), eur(report.totals.q4), eur(report.totals.total), eur(report.totals.cashTotal)]
-          : ['TOTAL', `${report.rows.length} proveedores`, '', '', String(report.rows.reduce((s, r) => s + r.invoiceCount, 0)), eur(report.totals.q1), eur(report.totals.q2), eur(report.totals.q3), eur(report.totals.q4), eur(report.totals.total)],
-      },
-    ];
-
-    body.forEach((row, idx) => {
-      doc.setFont('helvetica', row._total ? 'bold' : 'normal').setFontSize(7.5);
-      const wrapped = cols.map((c, ci) => doc.splitTextToSize(String(row.cells[ci] ?? ''), Math.max(6, c.w - 3)));
-      const rowH = Math.max(1, ...wrapped.map(w => w.length)) * 3.6 + 3.2;
-      if (y + rowH > MAX_Y) {
-        doc.addPage();
-        drawHeader();
-        drawHead();
-        doc.setFont('helvetica', row._total ? 'bold' : 'normal').setFontSize(7.5);
-      }
-      if (row._total) { doc.setFillColor(232, 242, 252); doc.rect(ML, y, W, rowH, 'F'); }
-      else if (idx % 2 === 1) { doc.setFillColor(248, 250, 252); doc.rect(ML, y, W, rowH, 'F'); }
-      doc.setTextColor(row._total ? 0 : 33, row._total ? 65 : 53, row._total ? 115 : 59);
-      let x = ML;
-      cols.forEach((c, ci) => {
-        const align = c.align || 'left';
-        const tx = align === 'right' ? x + c.w - 1.5 : x + 1.5;
-        wrapped[ci].forEach((part, li) => doc.text(part, tx, y + 1.6 + 3.6 * (li + 0.78), { align }));
-        x += c.w;
+  const printRow = (cells, { bold = false, fill = null } = {}) => {
+    doc.setFont('helvetica', bold ? 'bold' : 'normal').setFontSize(7.6);
+    const wrapped = cells.map((t, i) => doc.splitTextToSize(String(t ?? ''), cols[i].w - 2.6));
+    const maxL = Math.max(1, ...wrapped.map(a => a.length));
+    const rh = Math.max(5.8, maxL * 3.5 + 2.2);
+    if (y + rh > MAX_Y) { doc.addPage(); drawHeader(); drawHead(); }
+    if (fill) { doc.setFillColor(...fill); doc.rect(ML, y, W, rh, 'F'); }
+    doc.setFont('helvetica', bold ? 'bold' : 'normal').setFontSize(7.6).setTextColor(33, 53, 59);
+    let x = ML;
+    cells.forEach((_, i) => {
+      const lines = wrapped[i];
+      const tx = cols[i].align === 'right' ? x + cols[i].w - 1.5 : x + 1.5;
+      lines.forEach((ln, li) => {
+        doc.text(ln, tx, y + 3.8 + li * 3.5, cols[i].align === 'right' ? { align: 'right' } : undefined);
       });
-      doc.setDrawColor(220, 227, 232).setLineWidth(0.18);
-      doc.line(ML, y + rowH, ML + W, y + rowH);
-      y += rowH;
+      x += cols[i].w;
     });
+    doc.setDrawColor(232, 238, 244).setLineWidth(0.15);
+    doc.line(ML, y + rh, ML + W, y + rh);
+    y += rh;
+  };
+
+  if (!report.rows.length) {
+    ensureSpace(10);
+    doc.setFont('helvetica', 'italic').setFontSize(8.5).setTextColor(95, 108, 118);
+    doc.text(`Ningún tercero supera los 3.005,06 € en el ejercicio ${report.year} con los criterios seleccionados.`, ML + 2, y + 6);
+    y += 10;
+  } else {
+    report.rows.forEach((r, idx) => {
+      const note = !r.declarable ? '<= 3.005 €' : (r.hasRE ? 'Con RE' : 'Declarable');
+      const lastCol = showCash
+        ? (r.operationKey === 'B' && r.cashTotal > 0 ? eur(r.cashTotal) + (r.cashOver6000 ? ' *' : '') : (r.hasRE ? 'Con RE' : '—'))
+        : note;
+      printRow([
+        r.nif,
+        r.name + (!r.declarable ? ' (<= 3.005 €)' : ''),
+        r.provinceCode,
+        r.operationKey,
+        String(r.invoiceCount),
+        eur(r.q1),
+        eur(r.q2),
+        eur(r.q3),
+        eur(r.q4),
+        eur(r.total),
+        lastCol,
+      ], { fill: idx % 2 ? [250, 252, 254] : null });
+    });
+    printRow([
+      'TOTAL',
+      `${report.rows.length} tercero${report.rows.length === 1 ? '' : 's'}`,
+      '', report.keyCode,
+      String(report.rows.reduce((s, r) => s + r.invoiceCount, 0)),
+      eur(report.totals.q1),
+      eur(report.totals.q2),
+      eur(report.totals.q3),
+      eur(report.totals.q4),
+      eur(report.totals.total),
+      showCash ? eur(report.totals.cashTotal) : '',
+    ], { bold: true, fill: [234, 242, 250] });
   }
+
+  ensureSpace(12);
+  y += 4;
+  doc.setFont('helvetica', 'normal').setFontSize(7.4).setTextColor(95, 108, 118);
+  doc.text('Documento orientativo para la preparación del Modelo 347 (AEAT). Contrasta con tu asesoría las operaciones en Recargo de equivalencia, arrendamientos con retención (Mod. 180) y entregas intracomunitarias (Mod. 349).', ML, y, { maxWidth: W });
 
   const totalPages = doc.getNumberOfPages();
   for (let p = 1; p <= totalPages; p++) {
     doc.setPage(p);
     doc.setDrawColor(215, 224, 232).setLineWidth(0.2);
     doc.line(ML, PH - 11, PW - MR, PH - 11);
-    doc.setFont('helvetica', 'normal').setFontSize(7.5).setTextColor(95, 108, 118);
-    doc.text(`${legalName} (${cif}) · Informe orientativo Modelo 347 (${scopeLabel}) · Ejercicio ${report.year}`, ML, PH - 6.8);
+    doc.setFont('helvetica', 'normal').setFontSize(7.4).setTextColor(95, 108, 118);
+    doc.text(`${legalName} (${cif}) · Informe Modelo 347 (${report.year}) · Uso orientativo`, ML, PH - 6.8);
     doc.text(`Página ${p} / ${totalPages}`, PW - MR, PH - 6.8, { align: 'right' });
   }
 

@@ -33,6 +33,7 @@ const screens = [
   { file: "screens/configuracion-aplicacion/ConfiguracionAplicacion.html", expectedActive: "Aplicación", expectedRail: "380px" },
   { file: "screens/stock/Stock.html", expectedActive: "Stock", expectedRail: "380px" },
   { file: "screens/gastos/Gastos.html", expectedActive: "Gastos", expectedRail: "380px" },
+  { file: "screens/informes/Informes.html", expectedActive: "Informes", expectedRail: null },
 ];
 
 let errors = 0;
@@ -110,6 +111,7 @@ for (const s of screens) {
     "../configuracion-razas/ConfiguracionRazas.html",
     "../stock/Stock.html",
     "../gastos/Gastos.html",
+    "../informes/Informes.html",
   ];
   for (const h of expectedHrefs) {
     if (!aside.includes(`href="${h}"`)) fail(s.file, `Sidebar missing link ${h}`);
