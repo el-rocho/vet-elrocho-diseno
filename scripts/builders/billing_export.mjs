@@ -9,14 +9,31 @@ export async function exportBillingCsv(rows, clinicName, notice) {
       const safe = /^[=+@]/.test(s) ? "'" + s : s;
       return /[;"\r\n]/.test(safe) ? '"' + safe.replace(/"/g, '""') + '"' : safe;
     };
+    const fmtPct = r => {
+      const n = Math.round((Number(r) || 0) * 100) / 100;
+      return Math.abs(n - Math.round(n)) < 1e-6 ? String(Math.round(n)) : n.toFixed(2).replace(/0$/, '').replace('.', ',');
+    };
+    const rateSet = new Set([0, 10, 21]);
+    for (const r of rows) {
+      for (const b of (r.br?.vatBuckets || [])) rateSet.add(Number(b.rate));
+    }
+    const rates = [...rateSet].sort((a, b) => a - b);
+    const vatHeaders = rates.flatMap(rt => rt === 0 ? ['Base 0%'] : [`Base ${fmtPct(rt)}%`, `IVA ${fmtPct(rt)}%`]);
     const headers = [
       'Documento', 'Tipo', 'Actividad', 'Fecha expedición', 'Fecha operación',
       'Cliente pagador', 'NIF / CIF', 'Paciente / Origen', 'Descuentos (base)',
-      'Base 0%', 'Base 10%', 'IVA 10%', 'Base 21%', 'IVA 21%',
-      'Total', 'Cobrado', 'Pendiente', 'Estado cobro', 'Medio pago', 'Rectifica a',
+      ...vatHeaders,
+      'Base imponible total', 'IVA total', 'Total factura (IVA incl.)',
+      'Retención IRPF (%)', 'Retención IRPF (€)', 'Total a pagar',
+      'Cobrado', 'Pendiente', 'Estado cobro', 'Medio pago', 'Rectifica a',
     ];
     const lines = [headers.map(csvCell).join(';')];
     for (const r of rows) {
+      const bMap = new Map((r.br?.vatBuckets || []).map(b => [Number(b.rate), b]));
+      const vatCells = rates.flatMap(rt => {
+        const b = bMap.get(rt) || { base: 0, vat: 0 };
+        return rt === 0 ? [csvNum(b.base)] : [csvNum(b.base), csvNum(b.vat)];
+      });
       lines.push([
         r.inv.isDraft ? 'Borrador (' + r.inv.id + ')' : r.inv.id,
         r.docTypeLabel,
@@ -27,12 +44,13 @@ export async function exportBillingCsv(rows, clinicName, notice) {
         r.payer?.dni || '',
         r.inv.petLabel || r.inv.origin || '',
         csvNum(r.br.discountBase),
-        csvNum(r.br.base0),
-        csvNum(r.br.base10),
-        csvNum(r.br.iva10),
-        csvNum(r.br.base21),
-        csvNum(r.br.iva21),
+        ...vatCells,
+        csvNum(r.br.base),
+        csvNum(r.br.iva),
         csvNum(r.br.total),
+        r.br.irpfRate ? fmtPct(r.br.irpfRate) : '0',
+        csvNum(r.br.irpfAmount || 0),
+        csvNum(r.br.payableTotal ?? r.br.total),
         csvNum(r.paid),
         csvNum(r.pending),
         r.payLabel,

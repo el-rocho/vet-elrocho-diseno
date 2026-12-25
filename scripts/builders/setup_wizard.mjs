@@ -598,6 +598,7 @@ export function getSetupWizardRuntime() {
             <div class="rounded-md border border-light-outline-variant divide-y divide-light-outline-variant overflow-hidden">
               ${row('meeting_room', 'Salas y zonas', `${cat.rooms.length} salas (${cat.bookableRooms.length} en agenda)`, 'Consulta 1, Quirófano, Sala de Curas, Peluquería... Ajusta los espacios reales de tu local.', '../configuracion-clinica/ConfiguracionClinica.html?tab=salas', 'Ajustar salas')}
               ${row('event_note', 'Tipos de cita y visita', `${cat.activeTypes.length} tipos activos`, 'Consulta general, Vacunación, Revisión, Urgencia, Cirugía... Se usan en la agenda y el historial.', '../configuracion-clinica/ConfiguracionClinica.html?tab=tipos', 'Ver tipos')}
+              ${row('percent', 'Impuestos (IVA, RE e IRPF)', `${(state.taxConfig?.ivaRates || []).filter(r => r.active !== false).length} IVA · ${(state.taxConfig?.reRates || []).filter(r => r.active !== false).length} RE · ${(state.taxConfig?.irpfRates || []).filter(r => r.active !== false).length} IRPF`, 'Tipos impositivos vigentes en España listos para usar y actualizables en el tiempo sin afectar a documentos históricos.', '../configuracion-impuestos/ConfiguracionImpuestos.html', 'Ver impuestos')}
               ${row('medical_services', 'Servicios y precios (PVP)', `${cat.services.length} servicios`, 'Precios habituales de consulta, vacunas, analíticas, cirugía y peluquería con su IVA.', '../servicios/Servicios.html', 'Revisar precios')}
               ${row('sell', 'Tarifas especiales (Protectoras / Convenios)', `${cat.activeTariffs.length} tarifas activas`, 'Opcional: si aplicas descuentos o precios pactados a protectoras, criadores o empleados.', '../tarifas/Tarifas.html', 'Ver tarifas')}
               ${row('local_hospital', 'Jaulas de hospitalización', `${cat.cages.length} jaulas`, 'Solo si hospitalizas animales. Puedes añadir, renombrar o quitar jaulas desde Hospitalización.', '../hospitalizacion/Hospitalizacion.html', 'Ver jaulas')}
@@ -894,6 +895,8 @@ export function getSetupWizardRuntime() {
           if (a.id === 'grooming') next.enabled = groomOn;
           if (companyMode) {
             next.directTaxRegime = 'Impuesto sobre Sociedades (IS)';
+            next.irpfTaxId = 'irpf-0';
+            next.irpfRate = 0;
             next.irpfWithholding = 'No aplica (0 %)';
             if (a.id === 'shop') next.ivaRegime = 'Régimen general';
             if (a.id === 'vet') { next.iae = '945'; next.iaeSection = 'Sección 1ª (Empresarial)'; }
@@ -901,7 +904,10 @@ export function getSetupWizardRuntime() {
             next.directTaxRegime = 'IRPF · Estimación directa simplificada';
             if (a.id === 'shop') next.ivaRegime = 'Recargo de equivalencia';
             if (a.id === 'vet') {
-              next.irpfWithholding = '15 % (Profesional general)';
+              const defSalesIrpf = (typeof getIrpfRates === 'function' ? getIrpfRates({ scope: 'sales', activeOnly: true, includeZero: false, st: state }) : []).find(r => r.isDefaultSales) || { id: 'irpf-prof-15', rate: 15, name: 'Profesional general' };
+              next.irpfTaxId = defSalesIrpf.id;
+              next.irpfRate = Number(defSalesIrpf.rate) || 15;
+              next.irpfWithholding = (typeof fmtTaxRate === 'function' ? fmtTaxRate(next.irpfRate) : next.irpfRate) + ' % (' + defSalesIrpf.name + ')';
               next.iae = '013';
               next.iaeSection = 'Sección 2ª (Profesional)';
             }

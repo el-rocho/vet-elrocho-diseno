@@ -54,6 +54,24 @@ export async function exportIncomeBook({ format, year, rows, clinic }) {
 
   const activeRows = ordered.filter(r => !r.isCancelled);
   const sum = (list, k) => r2(list.reduce((s, x) => s + (Number(x[k]) || 0), 0));
+  const fmtPct = r => {
+    const n = Math.round((Number(r) || 0) * 100) / 100;
+    return Math.abs(n - Math.round(n)) < 1e-6 ? String(Math.round(n)) : n.toFixed(2).replace(/0$/, '').replace('.', ',');
+  };
+  const getBuckets = r => {
+    if (Array.isArray(r.vatBuckets) && r.vatBuckets.length) return r.vatBuckets;
+    const out = [];
+    if (r.base0) out.push({ rate: 0, base: Number(r.base0) || 0, vat: 0 });
+    if (r.base4 || r.iva4) out.push({ rate: 4, base: Number(r.base4) || 0, vat: Number(r.iva4) || 0 });
+    if (r.base10 || r.iva10) out.push({ rate: 10, base: Number(r.base10) || 0, vat: Number(r.iva10) || 0 });
+    if (r.base21 || r.iva21) out.push({ rate: 21, base: Number(r.base21) || 0, vat: Number(r.iva21) || 0 });
+    return out;
+  };
+  const presentRates = [...new Set([0, 10, 21, ...activeRows.flatMap(r => getBuckets(r).map(b => Number(b.rate)))])].sort((a, b) => a - b);
+  const totalIrpf = sum(activeRows, 'irpfAmount');
+  const showIrpf = !isCompany || totalIrpf > 0.004;
+  const rowPayable = r => r.payableTotal !== undefined ? Number(r.payableTotal) : r2((Number(r.total) || 0) - (Number(r.irpfAmount) || 0));
+  const sumPayable = list => r2(list.reduce((s, x) => s + rowPayable(x), 0));
 
   const title = isCompany
     ? `LIBRO REGISTRO ANUAL DE FACTURAS EXPEDIDAS E INGRESOS · ${year}`
@@ -64,23 +82,33 @@ export async function exportIncomeBook({ format, year, rows, clinic }) {
 
   // ---- FORMATO CSV ESTÁNDAR (UTF-8 BOM, separador ';') ----
   if (format === 'csv') {
+    const vatCols = presentRates.flatMap(rt => rt === 0 ? ['Base 0 %'] : [`Base ${fmtPct(rt)} %`, `IVA ${fmtPct(rt)} %`]);
     const headers = [
       'N.º orden', 'Ejercicio', 'Trimestre', 'Fecha expedición', 'Fecha operación', 'N.º factura',
       'Tipo documento', 'Estado', 'Actividad económica', 'Cliente pagador', 'NIF / CIF',
-      'Base 0 %', 'Base 10 %', 'IVA 10 %', 'Base 21 %', 'IVA 21 %',
-      'Base imponible total', 'IVA repercutido total', 'Total factura', 'Cobrado', 'Pendiente', 'Medio de pago', 'Rectifica a',
+      ...vatCols,
+      'Base imponible total', 'IVA repercutido total', 'Total factura (IVA incl.)',
+      'Retención IRPF (%)', 'Retención IRPF (€)', 'Total a pagar',
+      'Cobrado', 'Pendiente', 'Medio de pago', 'Rectifica a',
     ];
     const lines = [headers.map(csvCell).join(';')];
     ordered.forEach((r, i) => {
       const m = r.date ? Number(r.date.slice(5, 7)) : 1;
       const qn = Math.ceil(m / 3);
+      const bMap = new Map(getBuckets(r).map(b => [Number(b.rate), b]));
+      const vatCells = presentRates.flatMap(rt => {
+        const b = bMap.get(rt) || { base: 0, vat: 0 };
+        return rt === 0 ? [csvNum(r.isCancelled ? 0 : b.base)] : [csvNum(r.isCancelled ? 0 : b.base), csvNum(r.isCancelled ? 0 : b.vat)];
+      });
       lines.push([
         i + 1, year, 'T' + qn, fmtDate(r.date), fmtDate(r.opDate || r.date), r.number,
         r.docTypeLabel, r.isCancelled ? 'Anulada' : 'Vigente', r.activityLabel,
         r.payerName, r.payerNif || '',
-        csvNum(r.isCancelled ? 0 : r.base0), csvNum(r.isCancelled ? 0 : r.base10), csvNum(r.isCancelled ? 0 : r.iva10),
-        csvNum(r.isCancelled ? 0 : r.base21), csvNum(r.isCancelled ? 0 : r.iva21),
+        ...vatCells,
         csvNum(r.isCancelled ? 0 : r.base), csvNum(r.isCancelled ? 0 : r.vat), csvNum(r.isCancelled ? 0 : r.total),
+        r.isCancelled ? '0' : (r.irpfRate ? fmtPct(r.irpfRate) : '0'),
+        csvNum(r.isCancelled ? 0 : (r.irpfAmount || 0)),
+        csvNum(r.isCancelled ? 0 : rowPayable(r)),
         csvNum(r.isCancelled ? 0 : r.paid), csvNum(r.isCancelled ? 0 : r.pending), r.method || '', r.corrects || '',
       ].map(csvCell).join(';'));
     });
@@ -174,37 +202,75 @@ export async function exportIncomeBook({ format, year, rows, clinic }) {
   doc.setFont('helvetica', 'normal').setFontSize(8).setTextColor(33, 53, 59);
   doc.text(`Titular / Razón social: ${legalName}   ·   NIF/CIF: ${cif}   ·   Domicilio: ${fullAddress || '—'}`, ML + 3, y + 5.2);
   doc.text(`Forma jurídica: ${legalForm}   ·   Series: ${separateSeries ? 'Diferenciadas por actividad' : 'Serie única'} (${periodicity === 'monthly' ? 'mensual' : 'anual'})   ·   Sectores diferenciados: ${differentiatedSectors ? 'Sí' : 'No'}`, ML + 3, y + 10.2);
-  doc.text(`Facturas expedidas vigentes: ${activeRows.length}   ·   Anuladas: ${ordered.length - activeRows.length}   ·   Total facturado: ${eur(sum(activeRows, 'total'))}`, ML + 3, y + 14.2);
+  doc.text(`Facturas expedidas vigentes: ${activeRows.length}   ·   Anuladas: ${ordered.length - activeRows.length}   ·   Total facturado: ${eur(sum(activeRows, 'total'))}${showIrpf && totalIrpf > 0.004 ? `   ·   Ret. IRPF: ${eur(-totalIrpf)}   ·   A pagar: ${eur(sumPayable(activeRows))}` : ''}`, ML + 3, y + 14.2);
   y += 21;
 
   // 2. Resumen trimestral
   secHead('2. Resumen anual por trimestres fiscales', 'Facturas vigentes (excluye borradores y anuladas)');
-  const qCols = [
-    { label: 'Trimestre', w: 41 },
-    { label: 'Facturas', w: 20, align: 'right' },
-    { label: 'Base 0 %', w: 28, align: 'right' },
-    { label: 'Base 10 %', w: 28, align: 'right' },
-    { label: 'IVA 10 %', w: 25, align: 'right' },
-    { label: 'Base 21 %', w: 28, align: 'right' },
-    { label: 'IVA 21 %', w: 25, align: 'right' },
-    { label: 'Base total', w: 27, align: 'right' },
-    { label: 'IVA total', w: 25, align: 'right' },
-    { label: 'Total', w: 26, align: 'right' },
-  ];
+  const qCols = showIrpf
+    ? [
+        { label: 'Trimestre', w: 41 },
+        { label: 'Facturas', w: 20, align: 'right' },
+        { label: 'Base imponible', w: 36, align: 'right' },
+        { label: 'IVA repercutido', w: 34, align: 'right' },
+        { label: 'Total factura', w: 36, align: 'right' },
+        { label: 'Retención IRPF', w: 34, align: 'right' },
+        { label: 'Total a pagar', w: 36, align: 'right' },
+        { label: 'Cobrado', w: 36, align: 'right' },
+      ]
+    : [
+        { label: 'Trimestre', w: 47 },
+        { label: 'Facturas', w: 24, align: 'right' },
+        { label: 'Base imponible', w: 42, align: 'right' },
+        { label: 'IVA repercutido', w: 40, align: 'right' },
+        { label: 'Total facturado', w: 42, align: 'right' },
+        { label: 'Cobrado', w: 40, align: 'right' },
+        { label: 'Pendiente', w: 38, align: 'right' },
+      ];
+  const makeSummaryRow = (label, list) => showIrpf
+    ? [label, String(list.length), eur(sum(list, 'base')), eur(sum(list, 'vat')), eur(sum(list, 'total')), eur(-sum(list, 'irpfAmount')), eur(sumPayable(list)), eur(sum(list, 'paid'))]
+    : [label, String(list.length), eur(sum(list, 'base')), eur(sum(list, 'vat')), eur(sum(list, 'total')), eur(sum(list, 'paid')), eur(sum(list, 'pending'))];
   const byQ = [1, 2, 3, 4].map(qn => {
     const list = activeRows.filter(r => Math.ceil((Number((r.date || '').slice(5, 7)) || 1) / 3) === qn);
-    return [`${qn}.º trimestre`, String(list.length), eur(sum(list, 'base0')), eur(sum(list, 'base10')), eur(sum(list, 'iva10')), eur(sum(list, 'base21')), eur(sum(list, 'iva21')), eur(sum(list, 'base')), eur(sum(list, 'vat')), eur(sum(list, 'total'))];
+    return makeSummaryRow(`${qn}.º trimestre`, list);
   });
-  byQ.push({ _total: true, cells: [`TOTAL ${year}`, String(activeRows.length), eur(sum(activeRows, 'base0')), eur(sum(activeRows, 'base10')), eur(sum(activeRows, 'iva10')), eur(sum(activeRows, 'base21')), eur(sum(activeRows, 'iva21')), eur(sum(activeRows, 'base')), eur(sum(activeRows, 'vat')), eur(sum(activeRows, 'total'))] });
+  byQ.push({ _total: true, cells: makeSummaryRow(`TOTAL ${year}`, activeRows) });
   drawTable(qCols, byQ);
+
+  // 2b. Desglose dinámico por tipos de IVA vigentes en el ejercicio
+  const vatRateRows = presentRates.map(rt => {
+    let bSum = 0, vSum = 0, cnt = 0;
+    for (const r of activeRows) {
+      const hit = getBuckets(r).find(b => Math.abs(Number(b.rate) - rt) < 1e-6);
+      if (hit && (Math.abs(hit.base) > 0.0005 || Math.abs(hit.vat) > 0.0005)) {
+        bSum += Number(hit.base) || 0;
+        vSum += Number(hit.vat) || 0;
+        cnt++;
+      }
+    }
+    if (!cnt) return null;
+    return [rt === 0 ? 'Exento / No sujeto (0 %)' : `IVA ${fmtPct(rt)} %`, String(cnt), eur(bSum), eur(vSum), eur(bSum + vSum)];
+  }).filter(Boolean);
+  if (vatRateRows.length) {
+    secHead('2b. Desglose anual por tipo de IVA aplicado', 'Tipos presentes en facturas vigentes');
+    const vCols = [
+      { label: 'Tipo de IVA', w: 85 },
+      { label: 'Facturas con este tipo', w: 40, align: 'right' },
+      { label: 'Base imponible', w: 50, align: 'right' },
+      { label: 'Cuota IVA', w: 48, align: 'right' },
+      { label: 'Subtotal (Base + IVA)', w: 50, align: 'right' },
+    ];
+    vatRateRows.push({ _total: true, cells: ['TOTAL IVA', String(activeRows.length), eur(sum(activeRows, 'base')), eur(sum(activeRows, 'vat')), eur(sum(activeRows, 'total'))] });
+    drawTable(vCols, vatRateRows);
+  }
 
   let nextSec = 3;
   if (periodicity === 'monthly') {
-    secHead('2b. Resumen mensual (periodicidad mensual configurada)');
+    secHead('2c. Resumen mensual (periodicidad mensual configurada)');
     const mRows = months.map((mn, i) => {
       const list = activeRows.filter(r => Number((r.date || '').slice(5, 7)) === i + 1);
       if (!list.length) return null;
-      return [mn, String(list.length), eur(sum(list, 'base0')), eur(sum(list, 'base10')), eur(sum(list, 'iva10')), eur(sum(list, 'base21')), eur(sum(list, 'iva21')), eur(sum(list, 'base')), eur(sum(list, 'vat')), eur(sum(list, 'total'))];
+      return makeSummaryRow(mn, list);
     }).filter(Boolean);
     if (mRows.length) drawTable(qCols, mRows);
   }
@@ -220,49 +286,76 @@ export async function exportIncomeBook({ format, year, rows, clinic }) {
     const aCols = [
       { label: 'Actividad económica', w: 69 },
       { label: 'Facturas', w: 22, align: 'right' },
-      { label: 'Base imponible', w: 36, align: 'right' },
-      { label: 'IVA 10 %', w: 30, align: 'right' },
-      { label: 'IVA 21 %', w: 30, align: 'right' },
-      { label: 'Total facturado', w: 34, align: 'right' },
-      { label: 'Cobrado', w: 26, align: 'right' },
-      { label: 'Pendiente', w: 26, align: 'right' },
+      { label: 'Base imponible', w: 34, align: 'right' },
+      { label: 'IVA total', w: 30, align: 'right' },
+      { label: 'Ret. IRPF', w: 28, align: 'right' },
+      { label: 'Total a pagar', w: 34, align: 'right' },
+      { label: 'Cobrado', w: 28, align: 'right' },
+      { label: 'Pendiente', w: 28, align: 'right' },
     ];
     drawTable(aCols, [
-      ...[...actMap.entries()].map(([lbl, list]) => [lbl, String(list.length), eur(sum(list, 'base')), eur(sum(list, 'iva10')), eur(sum(list, 'iva21')), eur(sum(list, 'total')), eur(sum(list, 'paid')), eur(sum(list, 'pending'))]),
-      { _total: true, cells: ['TOTAL', String(activeRows.length), eur(sum(activeRows, 'base')), eur(sum(activeRows, 'iva10')), eur(sum(activeRows, 'iva21')), eur(sum(activeRows, 'total')), eur(sum(activeRows, 'paid')), eur(sum(activeRows, 'pending'))] },
+      ...[...actMap.entries()].map(([lbl, list]) => [lbl, String(list.length), eur(sum(list, 'base')), eur(sum(list, 'vat')), eur(-sum(list, 'irpfAmount')), eur(sumPayable(list)), eur(sum(list, 'paid')), eur(sum(list, 'pending'))]),
+      { _total: true, cells: ['TOTAL', String(activeRows.length), eur(sum(activeRows, 'base')), eur(sum(activeRows, 'vat')), eur(-totalIrpf), eur(sumPayable(activeRows)), eur(sum(activeRows, 'paid')), eur(sum(activeRows, 'pending'))] },
     ]);
   }
 
   // Registro cronológico
   secHead(`${nextSec++}. Registro cronológico de facturas expedidas`, `${ordered.length} documentos`);
-  const regCols = [
-    { label: 'N.º', w: 10, align: 'right' },
-    { label: 'Fecha', w: 21 },
-    { label: 'Factura', w: 28 },
-    { label: 'Tipo', w: 24 },
-    { label: 'Actividad', w: 26 },
-    { label: 'Cliente / NIF', w: 58 },
-    { label: 'Base', w: 24, align: 'right' },
-    { label: 'IVA', w: 22, align: 'right' },
-    { label: 'Total', w: 24, align: 'right' },
-    { label: 'Cobrado', w: 20, align: 'right' },
-    { label: 'Estado', w: 16 },
-  ];
-  const regBody = ordered.map((r, i) => [
-    String(i + 1),
-    fmtDate(r.date),
-    r.number,
-    r.docTypeLabel,
-    r.activityLabel,
-    r.payerNif ? `${r.payerName} (${r.payerNif})` : r.payerName,
-    r.isCancelled ? '0,00 €' : eur(r.base),
-    r.isCancelled ? '0,00 €' : eur(r.vat),
-    r.isCancelled ? '0,00 €' : eur(r.total),
-    r.isCancelled ? '0,00 €' : eur(r.paid),
-    r.isCancelled ? 'Anulada' : r.payLabel,
-  ]);
-  regBody.push({ _total: true, cells: ['TOT', '', `${activeRows.length} vig.`, '', '', '', eur(sum(activeRows, 'base')), eur(sum(activeRows, 'vat')), eur(sum(activeRows, 'total')), eur(sum(activeRows, 'paid')), ''] });
-  drawTable(regCols, regBody, 7.1);
+  const regCols = showIrpf
+    ? [
+        { label: 'N.º', w: 9, align: 'right' },
+        { label: 'Fecha', w: 19 },
+        { label: 'Factura', w: 25 },
+        { label: 'Tipo', w: 22 },
+        { label: 'Actividad', w: 22 },
+        { label: 'Cliente / NIF', w: 50 },
+        { label: 'Base', w: 22, align: 'right' },
+        { label: 'IVA', w: 20, align: 'right' },
+        { label: 'Ret. IRPF', w: 20, align: 'right' },
+        { label: 'A pagar', w: 22, align: 'right' },
+        { label: 'Cobrado', w: 22, align: 'right' },
+        { label: 'Estado', w: 20 },
+      ]
+    : [
+        { label: 'N.º', w: 10, align: 'right' },
+        { label: 'Fecha', w: 21 },
+        { label: 'Factura', w: 28 },
+        { label: 'Tipo', w: 24 },
+        { label: 'Actividad', w: 26 },
+        { label: 'Cliente / NIF', w: 58 },
+        { label: 'Base', w: 24, align: 'right' },
+        { label: 'IVA', w: 22, align: 'right' },
+        { label: 'Total', w: 24, align: 'right' },
+        { label: 'Cobrado', w: 20, align: 'right' },
+        { label: 'Estado', w: 16 },
+      ];
+  const regBody = ordered.map((r, i) => showIrpf
+    ? [
+        String(i + 1), fmtDate(r.date), r.number, r.docTypeLabel, r.activityLabel,
+        r.payerNif ? `${r.payerName} (${r.payerNif})` : r.payerName,
+        r.isCancelled ? '0,00 €' : eur(r.base),
+        r.isCancelled ? '0,00 €' : eur(r.vat),
+        r.isCancelled ? '0,00 €' : (Number(r.irpfAmount) > 0.004 ? eur(-r.irpfAmount) : '0,00 €'),
+        r.isCancelled ? '0,00 €' : eur(rowPayable(r)),
+        r.isCancelled ? '0,00 €' : eur(r.paid),
+        r.isCancelled ? 'Anulada' : r.payLabel,
+      ]
+    : [
+        String(i + 1), fmtDate(r.date), r.number, r.docTypeLabel, r.activityLabel,
+        r.payerNif ? `${r.payerName} (${r.payerNif})` : r.payerName,
+        r.isCancelled ? '0,00 €' : eur(r.base),
+        r.isCancelled ? '0,00 €' : eur(r.vat),
+        r.isCancelled ? '0,00 €' : eur(r.total),
+        r.isCancelled ? '0,00 €' : eur(r.paid),
+        r.isCancelled ? 'Anulada' : r.payLabel,
+      ]);
+  regBody.push({
+    _total: true,
+    cells: showIrpf
+      ? ['TOT', '', `${activeRows.length} vig.`, '', '', '', eur(sum(activeRows, 'base')), eur(sum(activeRows, 'vat')), eur(-totalIrpf), eur(sumPayable(activeRows)), eur(sum(activeRows, 'paid')), '']
+      : ['TOT', '', `${activeRows.length} vig.`, '', '', '', eur(sum(activeRows, 'base')), eur(sum(activeRows, 'vat')), eur(sum(activeRows, 'total')), eur(sum(activeRows, 'paid')), ''],
+  });
+  drawTable(regCols, regBody, 7.0);
 
   const totalPages = doc.getNumberOfPages();
   for (let p = 1; p <= totalPages; p++) {

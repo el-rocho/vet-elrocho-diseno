@@ -324,11 +324,7 @@ ${exportReplenishment.toString()}
       }
 
       function reRateForIva(iva) {
-        const rate = Number(iva) || 0;
-        if (rate === 21) return 5.2;
-        if (rate === 10) return 1.4;
-        if (rate === 4) return 0.5;
-        return 0;
+        return typeof getReForIvaRate === 'function' ? getReForIvaRate(iva, state) : 0;
       }
 
       function inventory() {

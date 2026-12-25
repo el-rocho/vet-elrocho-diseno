@@ -698,7 +698,7 @@ ${exportIncomeBook.toString()}
             const pet = inv.petId ? pets.get(inv.petId) : null;
             const actId = drafts.activityOf(inv, state);
             const actMeta = ACT_META[actId] || ACT_META.vet;
-            const br = calcInvoiceBreakdown(inv.items || []);
+            const br = calcInvoiceBreakdown(inv.items || [], inv);
             const paid = Number(inv.paidAmount) || 0;
             const pending = getInvoicePending(inv);
             const sources = drafts.sources(inv);
@@ -710,7 +710,7 @@ ${exportIncomeBook.toString()}
             const docKind = inv.isDraft ? 'drafts' : inv.status === 'Anulada' ? 'cancelled' : 'numbered';
             const docType = inv.isDraft ? 'Borrador' : inv.status === 'Anulada' ? 'Anulada' : (inv.documentType || 'Ordinaria');
             const docTypeLabel = inv.isDraft ? 'Borrador' : inv.status === 'Anulada' ? 'Factura anulada' : (inv.documentType || 'Ordinaria');
-            const payKind = (docKind === 'cancelled' || br.total <= 0) ? 'none' : pending <= 0.005 ? 'paid' : paid > 0 ? 'partial' : 'unpaid';
+            const payKind = (docKind === 'cancelled' || br.payableTotal <= 0) ? 'none' : pending <= 0.005 ? 'paid' : paid > 0 ? 'partial' : 'unpaid';
             const payLabel = { unpaid: 'Sin cobrar', partial: 'Parcial', paid: 'Pagada', none: '—' }[payKind];
             const date = baseBilling.iso(inv.date);
             const opDate = baseBilling.iso(inv.operationDate || inv.date);
@@ -836,7 +836,7 @@ ${exportIncomeBook.toString()}
             + '<div class="date">' + esc(formatIsoDateEs(date) || inv.date || '—') + (opDate && opDate !== date ? '<small>Op. ' + esc(formatIsoDateEs(opDate)) + '</small>' : '') + '</div>'
             + '<div class="min-w-0 space-y-0.5"><div class="flex items-center gap-1.5 min-w-0"><span class="act-pill ' + actMeta.cls + ' shrink-0">' + icon(actMeta.icon) + '<span>' + esc(actMeta.label) + '</span></span>' + originHtml + '</div><small class="truncate">' + esc([inv.petLabel, conceptPreview].filter(Boolean).join(' · ')) + '</small></div>'
             + '<div class="min-w-0">' + clientHtml + '<small class="truncate font-mono">' + esc(payer?.dni || '—') + (owner && owner.id !== payer?.id ? ' · Tit.: ' + esc(owner.name) : '') + '</small>' + (monthly ? '<span class="monthly-pill" title="Facturación recapitulativa mensual">' + icon('calendar_month') + ' Mensual</span>' : '') + '</div>'
-            + '<div class="price">' + fmtEuro(br.total) + '<small class="font-normal">Base ' + fmtEuro(br.base) + '</small></div>'
+            + '<div class="price">' + fmtEuro(br.payableTotal) + '<small class="font-normal">Base ' + fmtEuro(br.base) + (br.irpfApplies ? ' · <span class="text-amber-800">IRPF −' + fmtTaxRate(br.irpfRate) + '%</span>' : '') + '</small></div>'
             + '<div><span class="inline-flex px-2 py-0.5 rounded-sm text-label-sm ' + payBadgeCls + '">' + esc(payLabel) + '</span>' + (paySub ? '<small class="truncate">' + esc(paySub) + '</small>' : '') + '</div>'
             + '<div class="actions flex justify-end gap-1" data-stop>' + btns + '</div>'
             + '</article>';
@@ -847,7 +847,8 @@ ${exportIncomeBook.toString()}
           const activeRows = chosen.filter(r => r.docKind !== 'cancelled');
           const sumBase = activeRows.reduce((s, r) => s + r.br.base, 0);
           const sumIva = activeRows.reduce((s, r) => s + r.br.iva, 0);
-          const sumTotal = activeRows.reduce((s, r) => s + r.br.total, 0);
+          const sumIrpf = activeRows.reduce((s, r) => s + (r.br.irpfAmount || 0), 0);
+          const sumPayable = activeRows.reduce((s, r) => s + r.br.payableTotal, 0);
           const sumPaid = activeRows.reduce((s, r) => s + r.paid, 0);
           const sumPending = activeRows.reduce((s, r) => s + r.pending, 0);
           $('billing-totals-strip').innerHTML =
@@ -855,7 +856,8 @@ ${exportIncomeBook.toString()}
             + '<div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-light-on-surface-variant">'
             + '<span>Base <strong class="text-light-on-surface">' + fmtEuro(sumBase) + '</strong></span>'
             + '<span>IVA <strong class="text-light-on-surface">' + fmtEuro(sumIva) + '</strong></span>'
-            + '<span>Total <strong class="text-light-primary">' + fmtEuro(sumTotal) + '</strong></span>'
+            + (sumIrpf > 0.005 ? '<span>Ret. IRPF <strong class="text-amber-800">' + fmtEuro(-sumIrpf) + '</strong></span>' : '')
+            + '<span>' + (sumIrpf > 0.005 ? 'Total a pagar ' : 'Total ') + '<strong class="text-light-primary">' + fmtEuro(sumPayable) + '</strong></span>'
             + '<span>Cobrado <strong class="text-status-confirmed-fg">' + fmtEuro(sumPaid) + '</strong></span>'
             + '<span>Por cobrar <strong class="' + (sumPending > 0 ? 'text-status-waiting-fg' : 'text-status-confirmed-fg') + '">' + fmtEuro(sumPending) + '</strong></span>'
             + '</div>';
@@ -1071,16 +1073,27 @@ ${exportIncomeBook.toString()}
               return '<div class="px-3 py-2 flex items-center justify-between gap-2 text-body-sm bg-white"><div class="min-w-0"><p class="text-light-on-surface">' + esc(it.desc || it.name) + '</p><p class="text-label-sm font-mono text-light-outline">' + p.qty + ' × ' + fmtEuro(p.unitPvp) + ' · IVA ' + p.iva + '%' + lineSrcHtml + '</p>' + discLine + '</div><div class="flex items-center gap-1.5 shrink-0">' + amtHtml + (independent && drawerEditLines ? renderDiscountBtnHtml('data-dr-disc="' + idx + '"', p, false) + '<button type="button" data-dr-del="' + idx + '" class="w-7 h-7 rounded text-light-outline hover:text-status-cancelled-fg flex items-center justify-center" aria-label="Eliminar línea">' + icon('delete') + '</button>' : '') + '</div></div>';
             }).join('')
             + '</div>'
-            + (independent ? '<form id="dr-add-line-form" class="grid grid-cols-[minmax(0,1fr)_82px_68px_auto] gap-1.5 pt-1"><input id="dr-desc" type="text" required placeholder="Añadir concepto..." class="h-8 px-2 rounded bg-light-surface-container-low border border-light-outline-variant text-body-sm"><input id="dr-price" type="number" step="0.01" required placeholder="PVP €" class="h-8 px-2 rounded bg-light-surface-container-low border border-light-outline-variant font-mono text-body-sm text-right"><select id="dr-iva" class="h-8 px-1 rounded bg-light-surface-container-low border border-light-outline-variant text-label-sm"><option value="21">21%</option><option value="10">10%</option><option value="0">0%</option></select><button type="submit" class="btn primary" style="min-height:32px;padding:0 10px">+</button></form>' : '')
+            + (independent ? '<form id="dr-add-line-form" class="grid grid-cols-[minmax(0,1fr)_82px_68px_auto] gap-1.5 pt-1"><input id="dr-desc" type="text" required placeholder="Añadir concepto..." class="h-8 px-2 rounded bg-light-surface-container-low border border-light-outline-variant text-body-sm"><input id="dr-price" type="number" step="0.01" required placeholder="PVP €" class="h-8 px-2 rounded bg-light-surface-container-low border border-light-outline-variant font-mono text-body-sm text-right"><select id="dr-iva" class="h-8 px-1 rounded bg-light-surface-container-low border border-light-outline-variant text-label-sm">' + renderIvaOptionsHtml(21, { scope: 'sales', short: true }) + '</select><button type="submit" class="btn primary" style="min-height:32px;padding:0 10px">+</button></form>' : '')
             + '</div>'
+            + (inv.isDraft && !isClinicCompany(state)
+              ? '<div class="p-3 rounded bg-light-surface-container-low/70 border border-light-outline-variant flex flex-wrap items-center justify-between gap-2 text-body-sm">'
+                + '<div class="min-w-0"><span class="block text-label-sm text-light-outline">Retención IRPF en este borrador</span><span class="text-[11px] text-light-on-surface-variant">' + esc(br.irpfIsOverride ? br.irpfReason : (br.irpfApplies ? ('Automático · ' + br.irpfReason) : ('Automático · ' + (br.irpfReason || 'No aplica')))) + '</span></div>'
+                + '<select id="dr-irpf-override" aria-label="Retención IRPF del borrador" class="h-8 px-2 rounded bg-white border border-light-outline-variant text-label-sm max-w-[220px]">'
+                + '<option value="__auto__"' + (!inv.irpfOverride ? ' selected' : '') + '>Automático (cliente / actividad)</option>'
+                + getIrpfRates({ scope: 'sales', activeOnly: true, includeRate: inv.irpfOverride ? Number(inv.irpfOverride.rate) : null, includeZero: true, st: state }).map(ir => {
+                    const sel = inv.irpfOverride && Math.abs(Number(inv.irpfOverride.rate) - Number(ir.rate)) < 1e-6;
+                    const lbl = Number(ir.rate) === 0 ? 'Sin retención (0 %)' : (fmtTaxRate(ir.rate) + ' % · ' + ir.name);
+                    return '<option value="' + esc(String(ir.rate)) + '" data-tax-id="' + esc(ir.id) + '" data-tax-name="' + esc(ir.name) + '"' + (sel ? ' selected' : '') + '>' + esc(lbl) + '</option>';
+                  }).join('')
+                + '</select></div>'
+              : '')
             + '<div class="p-3.5 rounded bg-light-surface-container-low border border-light-outline-variant space-y-1 text-body-sm">'
             + (Math.abs(br.discountBase) > 0.005 ? '<div class="flex justify-between text-status-confirmed-fg"><span>Descuentos (sobre bruto)</span><span class="font-mono">' + fmtEuro(-br.discountBase) + '</span></div>' : '')
-            + (br.base0 ? '<div class="flex justify-between"><span class="text-light-outline">Base exenta (0%)</span><span class="font-mono">' + fmtEuro(br.base0) + '</span></div>' : '')
-            + (br.base10 ? '<div class="flex justify-between"><span class="text-light-outline">Base / IVA 10%</span><span class="font-mono">' + fmtEuro(br.base10) + ' / ' + fmtEuro(br.iva10) + '</span></div>' : '')
-            + (br.base21 ? '<div class="flex justify-between"><span class="text-light-outline">Base / IVA 21%</span><span class="font-mono">' + fmtEuro(br.base21) + ' / ' + fmtEuro(br.iva21) + '</span></div>' : '')
-            + '<div class="flex justify-between items-center pt-1.5 border-t border-light-outline-variant"><span class="text-title-md">Total documento</span><span class="font-mono text-headline-md text-light-on-surface">' + fmtEuro(br.total) + '</span></div>'
+            + renderVatBucketsRowsHtml(br)
+            + (br.irpfApplies ? '<div class="flex justify-between pt-1 border-t border-light-outline-variant/60"><span class="text-light-outline">Total factura (IVA incl.)</span><span class="font-mono">' + fmtEuro(br.total) + '</span></div>' + renderIrpfRowHtml(br) : '')
+            + '<div class="flex justify-between items-center pt-1.5 border-t border-light-outline-variant"><span class="text-title-md">' + (br.irpfApplies ? 'Total a pagar' : 'Total documento') + '</span><span class="font-mono text-headline-md text-light-on-surface">' + fmtEuro(br.payableTotal) + '</span></div>'
             + (docKind !== 'cancelled' ? '<div class="flex justify-between text-label-md pt-1.5 border-t border-light-outline-variant"><span class="text-light-outline">Cobrado: <strong class="font-mono text-status-confirmed-fg">' + fmtEuro(paid) + '</strong>' + (inv.method && inv.method !== '—' ? ' (' + esc(inv.method) + ')' : '') + '</span><span class="text-light-outline">Por cobrar: <strong class="font-mono ' + (pending > 0.005 ? 'text-status-waiting-fg' : 'text-status-confirmed-fg') + '">' + fmtEuro(pending) + '</strong></span></div>' : '')
-            + (inv.isDraft && canIssue ? '<p class="text-label-sm text-light-outline pt-1">Al emitir se numerará en la serie <strong class="font-mono text-light-primary">' + esc(nextSeriesHint) + '</strong>.</p>' : '')
+            + (inv.isDraft && canIssue ? '<p class="text-label-sm text-light-outline pt-1">Al emitir se numerará en la serie <strong class="font-mono text-light-primary">' + esc(nextSeriesHint) + '</strong>' + (br.irpfApplies ? ' con retención IRPF congelada al ' + fmtTaxRate(br.irpfRate) + ' %.' : '.') + '</p>' : '')
             + '</div>';
 
           const canIssuePerm = canAction('issueInvoices');
@@ -1106,6 +1119,29 @@ ${exportIncomeBook.toString()}
           $('dr-payer-select')?.addEventListener('change', e => {
             inv.payerClientId = e.target.value; saveState(state); rebuildInvoiceIndex(); renderBilling(); renderDocDrawer();
           });
+          $('dr-irpf-override')?.addEventListener('change', e => {
+            const val = e.target.value;
+            const prevOverride = inv.irpfOverride ? clone(inv.irpfOverride) : undefined;
+            if (val === '__auto__') {
+              delete inv.irpfOverride;
+            } else {
+              const opt = e.target.selectedOptions?.[0];
+              inv.irpfOverride = {
+                rate: Number(val) || 0,
+                taxId: opt?.dataset?.taxId || '',
+                taxName: opt?.dataset?.taxName || '',
+                forceAllLines: true,
+              };
+            }
+            const nextPayable = calcInvoiceBreakdown(inv.items || [], inv).payableTotal;
+            if (nextPayable + 0.005 < paid) {
+              if (prevOverride) inv.irpfOverride = prevOverride; else delete inv.irpfOverride;
+              notice('No se puede aplicar esa retención porque dejaría el total a pagar por debajo de lo ya cobrado.');
+              renderDocDrawer();
+              return;
+            }
+            saveState(state); rebuildInvoiceIndex(); renderBilling(); renderDocDrawer();
+          });
           $('dr-toggle-edit')?.addEventListener('click', () => { drawerEditLines = !drawerEditLines; renderDocDrawer(); });
           $('dr-global-disc-btn')?.addEventListener('click', () => {
             if (!independent || !(inv.items || []).length) return;
@@ -1125,7 +1161,7 @@ ${exportIncomeBook.toString()}
               const idx = Number(btn.dataset.drDisc);
               const it = inv.items[idx];
               if (!it) return;
-              const otherTotal = calcInvoiceBreakdown(inv.items.filter((_, i) => i !== idx)).total;
+              const otherTotal = calcInvoiceBreakdown(inv.items.filter((_, i) => i !== idx), inv).payableTotal;
               const minAllowedLineNet = Math.max(0, paid - otherTotal);
               openLineDiscountModal({
                 item: it,
@@ -1142,8 +1178,8 @@ ${exportIncomeBook.toString()}
             btn.onclick = () => {
               if (inv.items.length <= 1) return;
               const idx = Number(btn.dataset.drDel);
-              const nextTotal = calcInvoiceBreakdown(inv.items.filter((_, i) => i !== idx)).total;
-              if (nextTotal + 0.005 < paid) { notice('No se puede reducir el total por debajo de lo cobrado.'); return; }
+              const nextTotal = calcInvoiceBreakdown(inv.items.filter((_, i) => i !== idx), inv).payableTotal;
+              if (nextTotal + 0.005 < paid) { notice('No se puede reducir el total a pagar por debajo de lo cobrado.'); return; }
               inv.items.splice(idx, 1);
               saveState(state); rebuildInvoiceIndex(); renderBilling(); renderDocDrawer();
             };
@@ -1234,17 +1270,32 @@ ${exportIncomeBook.toString()}
                 + '<input type="text" data-rfield="desc" data-ridx="' + idx + '" value="' + esc(it.desc) + '" class="h-8 px-2 rounded border border-light-outline-variant text-body-sm">'
                 + '<input type="number" step="1" min="1" data-rfield="qty" data-ridx="' + idx + '" value="' + it.qty + '" class="h-8 px-1.5 rounded border border-light-outline-variant font-mono text-body-sm text-right">'
                 + '<input type="number" step="0.01" data-rfield="unitPrice" data-ridx="' + idx + '" value="' + Number(it.unitPrice).toFixed(2) + '" class="h-8 px-1.5 rounded border border-light-outline-variant font-mono text-body-sm text-right">'
-                + '<select data-rfield="iva" data-ridx="' + idx + '" class="h-8 px-1 rounded border border-light-outline-variant text-label-sm"><option value="21" ' + (it.iva === 21 ? 'selected' : '') + '>21%</option><option value="10" ' + (it.iva === 10 ? 'selected' : '') + '>10%</option><option value="0" ' + (it.iva === 0 ? 'selected' : '') + '>0%</option></select>'
+                + '<select data-rfield="iva" data-ridx="' + idx + '" class="h-8 px-1 rounded border border-light-outline-variant text-label-sm">' + renderIvaOptionsHtml(it.iva, { scope: 'sales', short: true }) + '</select>'
                 + '<button type="button" data-rdel="' + idx + '" class="text-light-outline hover:text-status-cancelled-fg" ' + (rectifyItems.length <= 1 ? 'disabled' : '') + '>' + icon('delete') + '</button></div>'
               : '<div class="px-3 py-2 flex items-center justify-between gap-2 text-body-sm bg-white"><div class="min-w-0"><p class="truncate">' + esc(it.desc) + '</p><small>' + p.qty + ' × ' + fmtEuro(p.unitPvp) + (p.hasDiscount ? ' · Dto. −' + fmtDiscountPct(p.discountPct) : '') + ' · IVA ' + p.iva + '%</small></div><strong class="font-mono">' + fmtEuro(p.netTotal) + '</strong></div>';
           }).join('');
           updateRectifyPreview();
         }
+        function getRectifyIrpfCtx() {
+          const orig = rectifySourceRow.inv;
+          const origBr = calcInvoiceBreakdown(orig.items || [], orig);
+          return {
+            isDraft: false,
+            activityId: rectifySourceRow.actId,
+            payerClientId: orig.payerClientId,
+            irpfRate: origBr.irpfRate || 0,
+            irpfTaxId: origBr.irpfTaxId || 'irpf-0',
+            irpfTaxName: origBr.irpfTaxName || '',
+            irpfSubjectActivities: origBr.irpfSubjectActivities || undefined,
+            irpfFrozen: true,
+          };
+        }
         function updateRectifyPreview() {
-          const br = calcInvoiceBreakdown(rectifyItems);
+          const ctx = getRectifyIrpfCtx();
+          const br = calcInvoiceBreakdown(rectifyItems, ctx);
           const prefix = drafts.seriesPrefix(state, { activityId: rectifySourceRow.actId, docKind: 'rectifying' });
-          $('rect-series-preview').textContent = prefix + '-XXXX';
-          $('rect-total-preview').textContent = fmtEuro(br.total);
+          $('rect-series-preview').textContent = prefix + '-XXXX' + (br.irpfApplies ? (' · IRPF ' + fmtTaxRate(br.irpfRate) + '%') : '');
+          $('rect-total-preview').textContent = fmtEuro(br.payableTotal);
         }
         $('rectify-form').addEventListener('change', e => {
           if (e.target.name === 'rect-mode') resetRectifyLines(e.target.value);
@@ -1271,8 +1322,9 @@ ${exportIncomeBook.toString()}
         $('cancel-rectify-btn').onclick = () => $('rectify-dialog').close();
         $('rectify-form').onsubmit = e => {
           e.preventDefault();
-          const br = calcInvoiceBreakdown(rectifyItems);
-          if (!rectifyItems.length || Math.abs(br.total) < 0.005 || rectifyItems.some(i => !String(i.desc || '').trim())) {
+          const irpfCtx = getRectifyIrpfCtx();
+          const br = calcInvoiceBreakdown(rectifyItems, irpfCtx);
+          if (!rectifyItems.length || Math.abs(br.payableTotal) < 0.005 || rectifyItems.some(i => !String(i.desc || '').trim())) {
             $('rect-error').textContent = 'Indica al menos una línea válida con importe distinto de cero.';
             $('rect-error').hidden = false;
             return;
@@ -1295,9 +1347,16 @@ ${exportIncomeBook.toString()}
             payerClientId: orig.payerClientId,
             petId: orig.petId || null,
             petLabel: orig.petLabel || '—',
-            status: br.total <= 0 ? 'Pagada' : 'Pendiente',
-            method: br.total <= 0 ? (orig.method || '—') : '—',
-            paidAmount: br.total <= 0 ? 0 : 0,
+            status: br.payableTotal <= 0 ? 'Pagada' : 'Pendiente',
+            method: br.payableTotal <= 0 ? (orig.method || '—') : '—',
+            paidAmount: 0,
+            irpfRate: irpfCtx.irpfRate,
+            irpfTaxId: irpfCtx.irpfTaxId,
+            irpfTaxName: irpfCtx.irpfTaxName,
+            irpfBase: br.irpfApplies ? Number(br.irpfBase.toFixed(2)) : 0,
+            irpfAmount: Number((br.irpfAmount || 0).toFixed(2)),
+            ...(irpfCtx.irpfSubjectActivities ? { irpfSubjectActivities: [...irpfCtx.irpfSubjectActivities] } : {}),
+            irpfFrozen: true,
             items: rectifyItems.map(i => {
               const out = { desc: i.desc.trim(), qty: Number(i.qty) || 1, unitPrice: Number(i.unitPrice) || 0, iva: Number(i.iva ?? 21) };
               if (Number(i.discountPct) > 0) {
@@ -1448,7 +1507,7 @@ ${exportIncomeBook.toString()}
             + '<div class="flex items-center gap-2.5 min-w-0"><input type="checkbox" class="recap-item-chk" value="' + esc(r.inv.id) + '" checked>'
             + '<div class="min-w-0"><p class="font-medium truncate">' + esc(r.inv.origin || r.inv.id) + ' · ' + esc(r.inv.petLabel || '—') + '</p>'
             + '<small class="truncate">' + esc(formatIsoDateEs(r.date) || r.inv.date) + ' · ' + r.actMeta.label + ' · ' + r.inv.items.length + ' conceptos' + (r.paid > 0 ? ' · Cobrado: ' + fmtEuro(r.paid) : '') + '</small></div></div>'
-            + '<strong class="font-mono shrink-0">' + fmtEuro(r.br.total) + '</strong></label>'
+            + '<strong class="font-mono shrink-0">' + fmtEuro(r.br.payableTotal) + (r.br.irpfApplies ? ' <span class="text-[10px] font-normal text-amber-800">(IRPF)</span>' : '') + '</strong></label>'
           ).join('') : '<div class="p-5 text-center text-body-sm text-light-outline">' + (currentExistingRecap ? 'No quedan borradores pendientes para este periodo.' : 'No hay borradores emitibles para este cliente, mes y actividad.') + '</div>';
           updateRecapSummary();
         }
@@ -1461,7 +1520,7 @@ ${exportIncomeBook.toString()}
         function updateRecapSummary() {
           const checkedIds = [...$('recap-candidates-list').querySelectorAll('.recap-item-chk:checked')].map(i => i.value);
           const rows = checkedIds.map(id => invLookup.get(id)).filter(Boolean);
-          const total = rows.reduce((s, r) => s + r.br.total, 0);
+          const total = rows.reduce((s, r) => s + r.br.payableTotal, 0);
           const paid = rows.reduce((s, r) => s + r.paid, 0);
           const actId = $('recap-activity').value === 'all' ? 'vet' : $('recap-activity').value;
           const mode = getRecapActionMode();
@@ -1581,6 +1640,8 @@ ${exportIncomeBook.toString()}
               items: combinedItems,
               parties: baseBilling.identities(state, payer),
             };
+            rectDoc.items = combinedItems;
+            snapshotInvoiceIrpf(rectDoc, state);
             rectDoc.status = drafts.settlement(rectDoc);
             state.invoices = [rectDoc, ...state.invoices.filter(d => !consumedDraftIds.has(d.id))];
             targetId = rectId;
@@ -1604,6 +1665,8 @@ ${exportIncomeBook.toString()}
               items: combinedItems,
               parties: baseBilling.identities(state, payer),
             };
+            recapDoc.items = combinedItems;
+            snapshotInvoiceIrpf(recapDoc, state);
             recapDoc.status = drafts.settlement(recapDoc);
             state.invoices = [recapDoc, ...state.invoices.filter(d => !consumedDraftIds.has(d.id))];
             targetId = newId;
@@ -1723,13 +1786,20 @@ ${exportIncomeBook.toString()}
               payerName: r.payer?.name || 'Cliente de mostrador',
               payerNif: r.payer?.dni || '',
               base0: r.br.base0,
+              base4: r.br.base4,
+              iva4: r.br.iva4,
               base10: r.br.base10,
               iva10: r.br.iva10,
               base21: r.br.base21,
               iva21: r.br.iva21,
+              vatBuckets: r.br.vatBuckets,
               base: r.br.base,
-              vat: r.br.iva10 + r.br.iva21,
+              vat: r.br.iva,
+              irpfRate: r.br.irpfRate || 0,
+              irpfBase: r.br.irpfBase || 0,
+              irpfAmount: r.br.irpfAmount || 0,
               total: r.br.total,
+              payableTotal: r.br.payableTotal,
               paid: r.paid,
               pending: r.pending,
               payLabel: r.payLabel,
@@ -1743,9 +1813,11 @@ ${exportIncomeBook.toString()}
           const active = rows.filter(r => !r.isCancelled);
           const totBase = active.reduce((s, r) => s + r.base, 0);
           const totVat = active.reduce((s, r) => s + r.vat, 0);
+          const totIrpf = active.reduce((s, r) => s + (r.irpfAmount || 0), 0);
           const totAll = active.reduce((s, r) => s + r.total, 0);
+          const totPayable = active.reduce((s, r) => s + (r.payableTotal ?? r.total), 0);
           const cfgLabel = state.clinic?.separateSeriesByActivity ? 'series diferenciadas' : 'serie única';
-          $('income-book-info').innerHTML = \`<strong>Ejercicio \${y}:</strong> \${active.length} facturas vigentes (\${rows.length - active.length} anuladas) · Base \${fmtEuro(totBase)} · IVA \${fmtEuro(totVat)} · Total \${fmtEuro(totAll)}<br><span class="text-light-outline">Configuración aplicada: \${escHtml(state.clinic?.legalForm || 'Autónomo (IRPF)')} · \${cfgLabel}.</span>\`;
+          $('income-book-info').innerHTML = \`<strong>Ejercicio \${y}:</strong> \${active.length} facturas vigentes (\${rows.length - active.length} anuladas) · Base \${fmtEuro(totBase)} · IVA \${fmtEuro(totVat)}\${totIrpf > 0.005 ? ' · Ret. IRPF ' + fmtEuro(-totIrpf) + ' · A pagar ' + fmtEuro(totPayable) : ' · Total ' + fmtEuro(totAll)}<br><span class="text-light-outline">Configuración aplicada: \${escHtml(state.clinic?.legalForm || 'Autónomo (IRPF)')} · \${cfgLabel}.</span>\`;
           $('income-book-download-pdf').disabled = $('income-book-download-csv').disabled = !rows.length;
         }
         $('income-book-pdf-btn').onclick = () => {
@@ -1803,7 +1875,7 @@ ${exportIncomeBook.toString()}
           const pendingQ = base.filter(q => q.status === 'Borrador' || q.status === 'Enviado');
           const acceptedQ = base.filter(q => q.status === 'Aceptado');
           const closedQ = base.filter(q => q.status === 'Rechazado' || q.status === 'Caducado');
-          const sumQ = arr => fmtEuro(arr.reduce((s, q) => s + calcInvoiceBreakdown(q.items).total, 0));
+          const sumQ = arr => fmtEuro(arr.reduce((s, q) => s + calcInvoiceBreakdown(q.items, { ...q, isQuote: true }).payableTotal, 0));
 
           $('quotes-summary').innerHTML = [
             ['all', 'Todos los presupuestos', base.length, sumQ(base)],
@@ -1822,7 +1894,8 @@ ${exportIncomeBook.toString()}
 
           $('quotes-list').innerHTML = rows.slice(start, start + PAGE_SIZE).map(qt => {
             const cli = getClientById(qt.payerClientId);
-            const tot = calcInvoiceBreakdown(qt.items).total;
+            const qtBr = calcInvoiceBreakdown(qt.items, { ...qt, isQuote: true });
+            const tot = qtBr.payableTotal;
             const concepts = (qt.items || []).map(i => i.desc).slice(0, 2).join(', ') + ((qt.items || []).length > 2 ? ' (+' + (qt.items.length - 2) + ')' : '');
             const canConvert = qt.status !== 'Rechazado' && qt.status !== 'Caducado';
             return '<article data-quote-id="' + esc(qt.id) + '" class="qt-grid-row clickable hover:bg-light-surface-container-low">'
@@ -1891,7 +1964,7 @@ ${exportIncomeBook.toString()}
           const dlg = $('quote-drawer');
           if (!qt) { if (dlg.open) dlg.close(); return; }
           const cli = getClientById(qt.payerClientId);
-          const br = calcInvoiceBreakdown(qt.items || []);
+          const br = calcInvoiceBreakdown(qt.items || [], { ...qt, isQuote: true });
           const editable = qt.status === 'Borrador' || qt.status === 'Enviado';
           const clientPets = state.pets.filter(p => p.clientId === qt.payerClientId).sort((a, b) => a.name.localeCompare(b.name, 'es'));
           const qtTariff = getClientTariff(qt.payerClientId);
@@ -1947,17 +2020,16 @@ ${exportIncomeBook.toString()}
                 + '<div class="grid grid-cols-[64px_92px_70px_auto] gap-2 items-center">'
                 + '<input id="qd-qty" type="number" min="1" value="1" aria-label="Cantidad" class="h-8 px-2 rounded bg-white border border-light-outline-variant font-mono text-body-sm text-right">'
                 + '<input id="qd-price" type="number" step="0.01" min="0" aria-label="PVP" placeholder="PVP €" class="h-8 px-2 rounded bg-white border border-light-outline-variant font-mono text-body-sm text-right">'
-                + '<select id="qd-iva" aria-label="IVA" class="h-8 px-1 rounded bg-white border border-light-outline-variant text-label-sm"><option value="21">21%</option><option value="10">10%</option><option value="0">0%</option></select>'
+                + '<select id="qd-iva" aria-label="IVA" class="h-8 px-1 rounded bg-white border border-light-outline-variant text-label-sm">' + renderIvaOptionsHtml(21, { scope: 'sales', short: true }) + '</select>'
                 + '<button type="submit" class="btn primary" style="min-height:32px">' + icon('add') + '<span>Añadir</span></button></div></form>'
               : '')
             + '</div>'
             + '<div><label for="qd-notes" class="block text-label-sm text-light-outline mb-1">Observaciones / condiciones</label><textarea id="qd-notes" rows="2" ' + (editable ? '' : 'disabled') + ' class="w-full p-2 rounded bg-light-surface-container-low border border-light-outline-variant text-body-sm">' + esc(qt.notes || '') + '</textarea></div>'
             + '<div class="p-3.5 rounded bg-light-surface-container-low border border-light-outline-variant space-y-1 text-body-sm">'
             + (br.discountBase > 0.005 ? '<div class="flex justify-between text-status-confirmed-fg"><span>Descuentos (sobre bruto)</span><span class="font-mono">−' + fmtEuro(br.discountBase) + '</span></div>' : '')
-            + (br.base0 ? '<div class="flex justify-between"><span class="text-light-outline">Base exenta (0%)</span><span class="font-mono">' + fmtEuro(br.base0) + '</span></div>' : '')
-            + (br.base10 ? '<div class="flex justify-between"><span class="text-light-outline">Base / IVA 10%</span><span class="font-mono">' + fmtEuro(br.base10) + ' / ' + fmtEuro(br.iva10) + '</span></div>' : '')
-            + (br.base21 ? '<div class="flex justify-between"><span class="text-light-outline">Base / IVA 21%</span><span class="font-mono">' + fmtEuro(br.base21) + ' / ' + fmtEuro(br.iva21) + '</span></div>' : '')
-            + '<div class="flex justify-between items-center pt-1.5 border-t border-light-outline-variant"><span class="text-title-md">Total presupuesto</span><span class="font-mono text-headline-md text-light-primary">' + fmtEuro(br.total) + '</span></div>'
+            + renderVatBucketsRowsHtml(br)
+            + (br.irpfApplies ? '<div class="flex justify-between pt-1 border-t border-light-outline-variant/60"><span class="text-light-outline">Total presupuesto (IVA incl.)</span><span class="font-mono">' + fmtEuro(br.total) + '</span></div>' + renderIrpfRowHtml(br) : '')
+            + '<div class="flex justify-between items-center pt-1.5 border-t border-light-outline-variant"><span class="text-title-md">' + (br.irpfApplies ? 'Total estimado a pagar' : 'Total presupuesto') + '</span><span class="font-mono text-headline-md text-light-primary">' + fmtEuro(br.payableTotal) + '</span></div>'
             + '</div>';
 
           $('quote-drawer-footer').innerHTML = ''

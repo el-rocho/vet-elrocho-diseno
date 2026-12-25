@@ -582,12 +582,32 @@ ${typeRuntime(true)}
         'Régimen general',
         'Exento / No sujeto',
       ];
-      const DEFAULT_IVA_OPTIONS = [
-        '21 % (General)',
-        '10 % (Reducido)',
-        'Mixto (10 % / 21 %)',
-        '0 % (Exento)',
-      ];
+      function getClinicIvaDefaultOptions(currentVal) {
+        const rates = getIvaRates({ scope: 'sales', activeOnly: true, st: state });
+        const opts = rates.map(r => fmtTaxRate(r.rate) + ' % (' + r.name + ')');
+        if (rates.length >= 2) {
+          const top2 = rates.filter(r => Number(r.rate) > 0).slice(0, 2).reverse().map(r => fmtTaxRate(r.rate) + ' %').join(' / ');
+          if (top2) opts.push('Mixto (' + top2 + ')');
+        }
+        if (currentVal && !opts.includes(currentVal)) opts.push(currentVal);
+        return opts;
+      }
+
+      function getClinicIrpfOptions(act, companyMode) {
+        if (companyMode) {
+          return [{ id: 'irpf-0', rate: 0, label: 'No aplica (0 %)' }];
+        }
+        const curRate = act?.irpfRate !== undefined ? Number(act.irpfRate) : parseIrpfPctFromText(act?.irpfWithholding);
+        const list = getIrpfRates({ scope: 'sales', activeOnly: true, includeRate: curRate, includeId: act?.irpfTaxId || null, includeZero: true, st: state });
+        return list.map(r => ({
+          id: r.id,
+          rate: Number(r.rate) || 0,
+          label: Number(r.rate) === 0
+            ? 'No aplica (0 %)'
+            : (fmtTaxRate(r.rate) + ' % (' + r.name + ')' + ((r.active === false || r._historical) ? ' [Inactivo]' : '')),
+        }));
+      }
+
       const DIRECT_TAX_COMPANY = [
         'Impuesto sobre Sociedades (IS)',
       ];
@@ -595,11 +615,6 @@ ${typeRuntime(true)}
         'IRPF · Estimación directa simplificada',
         'IRPF · Estimación directa normal',
         'IRPF · Estimación objetiva (Módulos)',
-      ];
-      const IRPF_WITHHOLDINGS = [
-        'No aplica (0 %)',
-        '15 % (Profesional general)',
-        '7 % (Nuevo autónomo profesional)',
       ];
 
 
@@ -615,9 +630,9 @@ ${typeRuntime(true)}
             provisionalProrrata: 100,
             separateSeriesByActivity: false,
             activities: [
-              { id: 'vet', name: 'Veterinaria', icon: 'stethoscope', enabled: true, isPrimary: true, cnae: '7500', cnaeLabel: 'Actividades veterinarias', iae: '945', iaeSection: 'Sección 1ª (Empresarial)', ivaRegime: 'Régimen general', defaultIva: '21 % (General)', directTaxRegime: 'Impuesto sobre Sociedades (IS)', irpfWithholding: 'No aplica (0 %)', invoicePrefix: 'FV2026', startDate: '2020-03-01' },
-              { id: 'shop', name: 'Tienda de mascotas', icon: 'shopping_bag', enabled: true, isPrimary: false, cnae: '4776', cnaeLabel: 'Comercio al por menor de animales de compañía y artículos', iae: '659.7', iaeSection: 'Sección 1ª (Empresarial)', ivaRegime: 'Régimen general', defaultIva: 'Mixto (10 % / 21 %)', directTaxRegime: 'Impuesto sobre Sociedades (IS)', irpfWithholding: 'No aplica (0 %)', invoicePrefix: 'FT2026', startDate: '2020-03-01' },
-              { id: 'grooming', name: 'Peluquería de mascotas', icon: 'content_cut', enabled: true, isPrimary: false, cnae: '9699', cnaeLabel: 'Otros servicios personales n.c.o.p.', iae: '979.4', iaeSection: 'Sección 1ª (Empresarial)', ivaRegime: 'Régimen general', defaultIva: '21 % (General)', directTaxRegime: 'Impuesto sobre Sociedades (IS)', irpfWithholding: 'No aplica (0 %)', invoicePrefix: 'FP2026', startDate: '2021-06-01' },
+              { id: 'vet', name: 'Veterinaria', icon: 'stethoscope', enabled: true, isPrimary: true, cnae: '7500', cnaeLabel: 'Actividades veterinarias', iae: '945', iaeSection: 'Sección 1ª (Empresarial)', ivaRegime: 'Régimen general', defaultIva: '21 % (IVA General)', directTaxRegime: 'Impuesto sobre Sociedades (IS)', irpfTaxId: 'irpf-0', irpfRate: 0, irpfWithholding: 'No aplica (0 %)', invoicePrefix: 'FV2026', startDate: '2020-03-01' },
+              { id: 'shop', name: 'Tienda de mascotas', icon: 'shopping_bag', enabled: true, isPrimary: false, cnae: '4776', cnaeLabel: 'Comercio al por menor de animales de compañía y artículos', iae: '659.7', iaeSection: 'Sección 1ª (Empresarial)', ivaRegime: 'Régimen general', defaultIva: 'Mixto (10 % / 21 %)', directTaxRegime: 'Impuesto sobre Sociedades (IS)', irpfTaxId: 'irpf-0', irpfRate: 0, irpfWithholding: 'No aplica (0 %)', invoicePrefix: 'FT2026', startDate: '2020-03-01' },
+              { id: 'grooming', name: 'Peluquería de mascotas', icon: 'content_cut', enabled: true, isPrimary: false, cnae: '9699', cnaeLabel: 'Otros servicios personales n.c.o.p.', iae: '979.4', iaeSection: 'Sección 1ª (Empresarial)', ivaRegime: 'Régimen general', defaultIva: '21 % (IVA General)', directTaxRegime: 'Impuesto sobre Sociedades (IS)', irpfTaxId: 'irpf-0', irpfRate: 0, irpfWithholding: 'No aplica (0 %)', invoicePrefix: 'FP2026', startDate: '2021-06-01' },
             ],
           };
         }
@@ -692,7 +707,13 @@ ${typeRuntime(true)}
           const meta = ACTIVITY_META[act.id] || { name: act.name, icon: 'work', subtitle: '' };
           const on = act.enabled !== false;
           const irpfDisabled = companyMode;
-          const irpfVal = companyMode ? 'No aplica (0 %)' : (act.irpfWithholding || IRPF_WITHHOLDINGS[0]);
+          const ivaDefaultList = getClinicIvaDefaultOptions(act.defaultIva);
+          const irpfOpts = getClinicIrpfOptions(act, companyMode);
+          const curIrpfRate = companyMode ? 0 : (act.irpfRate !== undefined ? Number(act.irpfRate) : parseIrpfPctFromText(act.irpfWithholding));
+          const selectedIrpfOpt = irpfOpts.find(o => act.irpfTaxId && o.id === act.irpfTaxId)
+            || irpfOpts.find(o => Math.abs(o.rate - curIrpfRate) < 1e-6)
+            || irpfOpts[0];
+          const irpfOptionsHtml = irpfOpts.map(o => \`<option value="\${escHtml(o.id)}" data-rate="\${o.rate}"\${o.id === selectedIrpfOpt?.id ? ' selected' : ''}>\${escHtml(o.label)}</option>\`).join('');
           return \`
             <div data-act-card="\${act.id}" class="rounded-md border transition-colors \${on ? 'border-light-outline-variant bg-light-surface-container-lowest' : 'border-light-outline-variant/70 bg-light-surface-container-low/50'}">
               <div class="px-gutter-md py-gutter-sm flex flex-wrap items-center justify-between gap-gutter-sm \${on ? 'border-b border-light-outline-variant bg-light-surface-container-low/40' : ''}">
@@ -740,7 +761,7 @@ ${typeRuntime(true)}
                 <div>
                   <label for="act-\${act.id}-default-iva" class="block text-label-sm text-light-on-surface mb-1">IVA habitual aplicable</label>
                   <select id="act-\${act.id}-default-iva" class="w-full h-9 px-gutter-sm rounded bg-light-surface-container-low border border-light-outline-variant text-body-sm text-light-on-surface">
-                    \${renderOptions(DEFAULT_IVA_OPTIONS, act.defaultIva || DEFAULT_IVA_OPTIONS[0])}
+                    \${renderOptions(ivaDefaultList, act.defaultIva || ivaDefaultList[0])}
                   </select>
                 </div>
                 <div>
@@ -750,9 +771,12 @@ ${typeRuntime(true)}
                   </select>
                 </div>
                 <div>
-                  <label for="act-\${act.id}-irpf" class="block text-label-sm text-light-on-surface mb-1" title="Solo aplica en facturas de actividades profesionales emitidas a empresas, profesionales o entidades (nunca a particulares).">Retención IRPF (solo empresas / ent.)</label>
+                  <div class="flex items-center justify-between gap-1 mb-1">
+                    <label for="act-\${act.id}-irpf" class="block text-label-sm text-light-on-surface" title="Solo aplica en facturas de actividades profesionales emitidas a empresas, profesionales o entidades (nunca a particulares).">Retención IRPF (solo empresas / ent.)</label>
+                    <a href="../configuracion-impuestos/ConfiguracionImpuestos.html?tab=irpf" class="text-[11px] text-light-primary hover:underline shrink-0">Impuestos</a>
+                  </div>
                   <select id="act-\${act.id}-irpf" \${irpfDisabled ? 'disabled title="Las sociedades mercantiles no aplican retención de IRPF en sus facturas emitidas"' : ''} class="w-full h-9 px-gutter-sm rounded bg-light-surface-container-low border border-light-outline-variant text-body-sm text-light-on-surface disabled:opacity-70 disabled:cursor-not-allowed">
-                    \${renderOptions(IRPF_WITHHOLDINGS, irpfVal)}
+                    \${irpfOptionsHtml}
                   </select>
                 </div>
                 <div>
@@ -828,6 +852,11 @@ ${typeRuntime(true)}
           const meta = ACTIVITY_META[id];
           const enabled = !!document.getElementById('act-' + id + '-enabled')?.checked;
           const seedAct = SEED_DATA.clinic.economicActivities.find(x => x.id === id) || {};
+          const irpfSel = document.getElementById('act-' + id + '-irpf');
+          const irpfOpt = irpfSel?.selectedOptions?.[0];
+          const irpfTaxId = companyMode ? 'irpf-0' : (irpfSel?.value || 'irpf-0');
+          const irpfRate = companyMode ? 0 : (Number(irpfOpt?.dataset?.rate) || 0);
+          const irpfWithholding = companyMode ? 'No aplica (0 %)' : (irpfOpt?.textContent || 'No aplica (0 %)');
           return {
             id,
             name: meta.name,
@@ -839,9 +868,11 @@ ${typeRuntime(true)}
             iae: (document.getElementById('act-' + id + '-iae')?.value || '').trim().toUpperCase(),
             iaeSection: document.getElementById('act-' + id + '-iae-section')?.value || IAE_SECTIONS[0],
             ivaRegime: document.getElementById('act-' + id + '-iva-regime')?.value || IVA_REGIMES_ALL[0],
-            defaultIva: document.getElementById('act-' + id + '-default-iva')?.value || DEFAULT_IVA_OPTIONS[0],
+            defaultIva: document.getElementById('act-' + id + '-default-iva')?.value || '21 % (IVA General)',
             directTaxRegime: document.getElementById('act-' + id + '-direct-tax')?.value || (companyMode ? DIRECT_TAX_COMPANY[0] : DIRECT_TAX_IRPF[0]),
-            irpfWithholding: companyMode ? 'No aplica (0 %)' : (document.getElementById('act-' + id + '-irpf')?.value || IRPF_WITHHOLDINGS[0]),
+            irpfTaxId,
+            irpfRate,
+            irpfWithholding,
             invoicePrefix: (document.getElementById('cl-series-' + id)?.value || seedAct.invoicePrefix || '').trim().toUpperCase(),
             rectifyingPrefix: (document.getElementById('cl-rectifying-' + id)?.value || defaultActivityPrefix('rectifying', id)).trim().toUpperCase(),
             recapPrefix: (document.getElementById('cl-recap-' + id)?.value || defaultActivityPrefix('recap', id)).trim().toUpperCase(),

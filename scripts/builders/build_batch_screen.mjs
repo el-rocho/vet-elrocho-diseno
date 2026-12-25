@@ -688,9 +688,11 @@ ${exportBatchReport.toString()}
         const srv = getVetServices().find(s => s.id === srvId);
         if (!srv) return false;
         const pr = resolveServicePrice(srv);
+        const ivaSel = document.getElementById('bt-iva');
+        if (ivaSel) ivaSel.innerHTML = renderIvaOptionsHtml(pr.iva, { scope: 'sales', short: true });
         document.getElementById('bt-label').value = srv.name;
         document.getElementById('bt-pvp').value = pr.pvp.toFixed(2);
-        document.getElementById('bt-iva').value = String(pr.iva);
+        if (ivaSel) ivaSel.value = String(pr.iva);
         document.getElementById('bt-tariff-hint').textContent = pr.usedShelterPvp
           ? ('Tarifa «' + pr.tariffName + '» aplicada (' + fmtEuro(pr.pvp) + ' frente a ' + fmtEuro(srv.pvp) + ' PVP general).')
           : 'Solo servicios y actos veterinarios (serie Veterinaria).';
@@ -1728,7 +1730,15 @@ ${exportBatchReport.toString()}
             virtualItems.push(item);
           });
         });
-        return { taskCounts, virtualItems, breakdown: calcInvoiceBreakdown(virtualItems) };
+        return {
+          taskCounts,
+          virtualItems,
+          breakdown: calcInvoiceBreakdown(virtualItems, {
+            isDraft: true,
+            activityId: 'vet',
+            payerClientId: batchPayerId || batchClientId,
+          }),
+        };
       }
 
       function updateSummary() {
@@ -1765,13 +1775,12 @@ ${exportBatchReport.toString()}
         const totalsBox = document.getElementById('sum-totals-box');
         totalsBox.innerHTML = \`
           \${br.discountBase > 0.005 ? \`<div class="flex justify-between text-status-confirmed-fg"><span>Descuentos (sobre bruto)</span><span class="font-mono">−\${fmtEuro(br.discountBase)}</span></div>\` : ''}
-          \${br.base0 > 0 ? \`<div class="flex justify-between"><span class="text-light-outline">Base exenta (0%)</span><span class="font-mono">\${fmtEuro(br.base0)}</span></div>\` : ''}
-          \${br.base10 > 0 ? \`<div class="flex justify-between"><span class="text-light-outline">Base / IVA 10%</span><span class="font-mono">\${fmtEuro(br.base10)} / \${fmtEuro(br.iva10)}</span></div>\` : ''}
-          \${br.base21 > 0 ? \`<div class="flex justify-between"><span class="text-light-outline">Base / IVA 21%</span><span class="font-mono">\${fmtEuro(br.base21)} / \${fmtEuro(br.iva21)}</span></div>\` : ''}
+          \${renderVatBucketsRowsHtml(br)}
           \${br.total === 0 ? '<div class="flex justify-between"><span class="text-light-outline">Base imponible</span><span class="font-mono">0,00 €</span></div>' : ''}
+          \${br.irpfApplies ? \`<div class="flex justify-between pt-1 border-t border-light-outline-variant/60"><span class="text-light-outline">Total factura (IVA incl.)</span><span class="font-mono">\${fmtEuro(br.total)}</span></div>\${renderIrpfRowHtml(br)}\` : ''}
           <div class="flex justify-between items-center pt-1 border-t border-light-outline-variant">
-            <span class="text-title-md">Total lote</span>
-            <span id="sum-total" class="font-mono text-headline-md text-light-primary">\${fmtEuro(br.total)}</span>
+            <span class="text-title-md">\${br.irpfApplies ? 'Total a pagar' : 'Total lote'}</span>
+            <span id="sum-total" class="font-mono text-headline-md text-light-primary">\${fmtEuro(br.payableTotal)}</span>
           </div>
           <p class="text-[11px] text-light-outline flex items-center justify-between pt-0.5"><span>Actividad: Veterinaria</span><span class="font-mono">Serie \${escHtml(seriesHint)}</span></p>
         \`;
@@ -2108,7 +2117,7 @@ ${exportBatchReport.toString()}
             petLinesForDoc.push(billLine);
           });
 
-          const petTotal = Number(calcInvoiceBreakdown(petConcepts).total.toFixed(2));
+          const petTotal = Number(calcInvoiceBreakdown(petConcepts, { isDraft: true, activityId: 'vet', payerClientId: batchPayerId }).payableTotal.toFixed(2));
           const visitId = nextClinicalId('visits', 'V-' + dateIso.slice(0, 4) + '-L', 100);
           const visitStatus = r.leaveOpen ? 'En consulta' : 'Finalizada';
           const examText = [commonExam, r.note ? r.note.trim() : ''].filter(Boolean).join(' · ');

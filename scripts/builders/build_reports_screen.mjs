@@ -527,7 +527,7 @@ ${buildAnalyticsModule.toString()}
         function getIndexedInvoices() {
           const cliMap = new Map((state.clients || []).map(c => [c.id, c]));
           return (state.invoices || []).map(inv => {
-            const br = calcInvoiceBreakdown(inv.items || []);
+            const br = calcInvoiceBreakdown(inv.items || [], inv);
             const actId = inv.activityId || (inv.saleId ? 'shop' : (inv.groomingId ? 'grooming' : 'vet'));
             const act = actById.get(actId);
             const payer = cliMap.get(inv.payerClientId || inv.ownerClientId) || null;
@@ -535,7 +535,7 @@ ${buildAnalyticsModule.toString()}
             const y = dateIso ? Number(dateIso.slice(0, 4)) : curY;
             const m = dateIso ? Number(dateIso.slice(5, 7)) : curM;
             const paid = r2(inv.paidAmount || 0);
-            const pending = inv.status === 'Anulada' ? 0 : Math.max(0, r2(br.total - paid));
+            const pending = inv.status === 'Anulada' ? 0 : Math.max(0, r2(br.payableTotal - paid));
             const isDraft = !!inv.isDraft || inv.status === 'Borrador';
             const isCancelled = inv.status === 'Anulada';
             const docTypeLabel = isDraft ? 'Borrador' : (inv.documentType || 'Ordinaria');
@@ -653,12 +653,14 @@ ${buildAnalyticsModule.toString()}
             const reTot = expPeriod.reduce((s, x) => s + (Number(x.re) || 0), 0);
             const intraTot = expPeriod.filter(x => x.operationType === 'Intracomunitaria (ISP)').reduce((s, x) => s + (Number(x.base) || 0), 0);
 
-            const rateSums = [21, 10, 4, 0].map(r => {
-              const b = expPeriod.reduce((s, x) => s + (x.lines || []).filter(l => Number(l.rate) === r).reduce((ls, l) => ls + (Number(l.base) || 0), 0), 0);
-              return b ? \`\${r}%: \${moneyCents(b)}\` : '';
+            const expRates = [...new Set(expPeriod.flatMap(x => (x.lines || []).map(l => Number(l.rate ?? 0))))].sort((a, b) => b - a);
+            const rateSums = expRates.map(r => {
+              const b = expPeriod.reduce((s, x) => s + (x.lines || []).filter(l => Math.abs(Number(l.rate ?? 0) - r) < 1e-6).reduce((ls, l) => ls + (Number(l.base) || 0), 0), 0);
+              return b ? \`\${fmtTaxRate(r)}%: \${moneyCents(b)}\` : '';
             }).filter(Boolean);
 
             const ytdIncome = incYtd.reduce((s, i) => s + cents(i.br.base), 0);
+            const ytdIrpfRet = incYtd.reduce((s, i) => s + cents(i.br.irpfAmount || 0), 0);
             const ytdDedExpense = expYtd.reduce((s, x) => {
               if (/no deducible/i.test(x.concept || '')) return s;
               const dedVat = Math.round((Number(x.vat) || 0) * getExpenseDeductPct(x) / 100);
@@ -666,7 +668,8 @@ ${buildAnalyticsModule.toString()}
               return s + (Number(x.base) || 0) + nonDedTaxes;
             }, 0);
             const ytdNet = ytdIncome - ytdDedExpense;
-            const est130 = ytdNet > 0 ? Math.round(ytdNet * 0.2) : 0;
+            const est130Bruto = ytdNet > 0 ? Math.round(ytdNet * 0.2) : 0;
+            const est130 = Math.max(0, est130Bruto - ytdIrpfRet);
 
             const isRent = x => /arrendamientos/i.test(x.concept || '');
             const ret115Rows = expPeriod.filter(x => (Number(x.ret) || 0) > 0 && isRent(x));
@@ -701,7 +704,8 @@ ${buildAnalyticsModule.toString()}
                   <div class="bar"><span>Ingresos acumulados (sin IVA)</span><b>\${moneyCents(ytdIncome)}</b></div>
                   <div class="bar"><span>Gastos deducibles acumulados</span><b>\${moneyCents(ytdDedExpense)}</b></div>
                   <div class="bar pt-1 border-t border-light-outline-variant"><span>Rendimiento neto orientativo</span><b class="\${ytdNet < 0 ? 'text-red-700' : 'text-emerald-700'}">\${moneyCents(ytdNet)}</b></div>
-                  <p class="pt-1 text-[11px] text-light-outline">\${isCompany ? 'El Impuesto sobre Sociedades se liquida desde la contabilidad mercantil de la asesoría.' : \`Pago fraccionado orientativo (20 %): \${moneyCents(est130)}\`}</p>
+                  \${!isCompany && ytdIrpfRet > 0 ? \`<div class="bar text-amber-800"><span>Retenciones IRPF soportadas (Cas. 06)</span><b>\${moneyCents(-ytdIrpfRet)}</b></div>\` : ''}
+                  <p class="pt-1 text-[11px] text-light-outline">\${isCompany ? 'El Impuesto sobre Sociedades se liquida desde la contabilidad mercantil de la asesoría.' : (ytdIrpfRet > 0 ? \`Pago fraccionado orientativo (20 % − retenciones): \${moneyCents(est130)}\` : \`Pago fraccionado orientativo (20 %): \${moneyCents(est130)}\`)}</p>
                 </div>
               </div>
               <div class="tax-card">
@@ -793,9 +797,8 @@ ${buildAnalyticsModule.toString()}
               hasRE: (Number(x.re) || 0) > 0,
             });
           }
-          // Clave B: ventas/ingresos
+          // Clave B: ventas/ingresos (usa el IRPF real congelado/calculado en cada factura)
           for (const r of getIndexedInvoices()) {
-            const hasRet = !isCompany && !!r.payer?.applyIrpf && r.actId === 'vet' && r.br.base > 0;
             out.push({
               operationKey: 'B',
               year: r.year,
@@ -810,7 +813,7 @@ ${buildAnalyticsModule.toString()}
               country: r.payer?.country || 'España',
               grossTotal: r.br.total,
               cashPaid: r.inv.method === 'Efectivo' ? r.paid : 0,
-              withholding: hasRet ? r2(r.br.base * 0.15) : 0,
+              withholding: r2(r.br.irpfAmount || 0),
               isDraft: r.isDraft,
               isCancelled: r.isCancelled,
             });
@@ -1153,8 +1156,10 @@ ${buildAnalyticsModule.toString()}
             const rows = getIndexedInvoices().filter(r => !r.isDraft && r.year === y);
             const activeRows = rows.filter(r => !r.isCancelled);
             const base = activeRows.reduce((s, r) => s + r.br.base, 0);
-            const vat = activeRows.reduce((s, r) => s + (r.br.total - r.br.base), 0);
+            const vat = activeRows.reduce((s, r) => s + r.br.iva, 0);
+            const irpf = activeRows.reduce((s, r) => s + (r.br.irpfAmount || 0), 0);
             const tot = activeRows.reduce((s, r) => s + r.br.total, 0);
+            const payable = activeRows.reduce((s, r) => s + r.br.payableTotal, 0);
             return {
               title: 'Libro de Ingresos', badge: 'Libro Oficial · AEAT',
               desc: 'Libro registro anual de ventas, ingresos y facturas expedidas adaptado a Configuración → Clínica.',
@@ -1163,10 +1168,10 @@ ${buildAnalyticsModule.toString()}
                 { label: 'Facturas emitidas', value: String(rows.length) },
                 { label: 'Base imponible', value: eur(base) },
                 { label: 'IVA repercutido', value: eur(vat) },
-                { label: 'Total facturado', value: eur(tot) },
+                ...(irpf > 0.005 ? [{ label: 'Ret. IRPF soportadas', value: eur(-irpf) }, { label: 'Total a pagar', value: eur(payable) }] : [{ label: 'Total facturado', value: eur(tot) }]),
               ],
-              previewHeaders: ['Fecha', 'N.º Factura', 'Tipo', 'Actividad', 'Cliente pagador', 'Base', 'IVA', 'Total'],
-              previewRows: rows.slice(0, 40).map(r => [fmtDateEs(r.dateIso), r.inv.id, r.docTypeLabel, r.activityLabel, r.payerName, eur(r.isCancelled ? 0 : r.br.base), eur(r.isCancelled ? 0 : r.br.total - r.br.base), eur(r.isCancelled ? 0 : r.br.total)]),
+              previewHeaders: ['Fecha', 'N.º Factura', 'Tipo', 'Actividad', 'Cliente pagador', 'Base', 'IVA', ...(irpf > 0.005 ? ['Ret. IRPF', 'A pagar'] : ['Total'])],
+              previewRows: rows.slice(0, 40).map(r => [fmtDateEs(r.dateIso), r.inv.id, r.docTypeLabel, r.activityLabel, r.payerName, eur(r.isCancelled ? 0 : r.br.base), eur(r.isCancelled ? 0 : r.br.iva), ...(irpf > 0.005 ? [eur(r.isCancelled ? 0 : -(r.br.irpfAmount || 0)), eur(r.isCancelled ? 0 : r.br.payableTotal)] : [eur(r.isCancelled ? 0 : r.br.total)])]),
               footNote: \`Mostrando \${Math.min(40, rows.length)} de \${rows.length} facturas del ejercicio \${y}. La descarga incluye el ejercicio completo.\`,
               canDownload: rows.length > 0,
               exportFn: async (format) => {
@@ -1174,8 +1179,10 @@ ${buildAnalyticsModule.toString()}
                   isDraft: false, isCancelled: r.isCancelled, date: r.dateIso, opDate: r.opDateIso,
                   number: r.inv.id, docTypeLabel: r.docTypeLabel, activityLabel: r.activityLabel,
                   payerName: r.payerName, payerNif: r.payerNif,
-                  base0: r.br.base0, base10: r.br.base10, iva10: r.br.iva10, base21: r.br.base21, iva21: r.br.iva21,
-                  base: r.br.base, vat: r.br.total - r.br.base, total: r.br.total,
+                  base0: r.br.base0, base4: r.br.base4, iva4: r.br.iva4, base10: r.br.base10, iva10: r.br.iva10, base21: r.br.base21, iva21: r.br.iva21,
+                  vatBuckets: r.br.vatBuckets,
+                  base: r.br.base, vat: r.br.iva, irpfRate: r.br.irpfRate || 0, irpfBase: r.br.irpfBase || 0, irpfAmount: r.br.irpfAmount || 0,
+                  total: r.br.total, payableTotal: r.br.payableTotal,
                   paid: r.paid, pending: r.pending, method: r.inv.method || '', corrects: r.inv.corrects || '',
                 }));
                 await exportIncomeBook({ format, year: y, rows: payload, clinic: clinicCfg });
@@ -1433,45 +1440,56 @@ ${buildAnalyticsModule.toString()}
           if (id === 'mgmt-income-summary') {
             const y = Number(fval('year', curY));
             const invs = getIndexedInvoices().filter(r => !r.isDraft && !r.isCancelled && r.year === y);
+            const presentRates = [...new Set(invs.flatMap(r => (r.br.vatBuckets || []).map(b => Number(b.rate))))].sort((a, b) => a - b);
             const qRows = [1, 2, 3, 4].map(qn => {
               const list = invs.filter(r => r.quarter === qn);
-              const b0 = r2(list.reduce((s, r) => s + r.br.base0, 0));
-              const b10 = r2(list.reduce((s, r) => s + r.br.base10, 0));
-              const i10 = r2(list.reduce((s, r) => s + r.br.iva10, 0));
-              const b21 = r2(list.reduce((s, r) => s + r.br.base21, 0));
-              const i21 = r2(list.reduce((s, r) => s + r.br.iva21, 0));
               const base = r2(list.reduce((s, r) => s + r.br.base, 0));
-              const vat = r2(i10 + i21);
+              const vat = r2(list.reduce((s, r) => s + r.br.iva, 0));
+              const irpf = r2(list.reduce((s, r) => s + (r.br.irpfAmount || 0), 0));
               const tot = r2(list.reduce((s, r) => s + r.br.total, 0));
-              return { qn, count: list.length, b0, b10, i10, b21, i21, base, vat, tot };
+              const payable = r2(list.reduce((s, r) => s + r.br.payableTotal, 0));
+              return { qn, count: list.length, base, vat, irpf, tot, payable };
             });
+            const rateRows = presentRates.map(rt => {
+              let cnt = 0, bSum = 0, vSum = 0;
+              for (const r of invs) {
+                const b = (r.br.vatBuckets || []).find(x => Math.abs(Number(x.rate) - rt) < 1e-6);
+                if (b && (Math.abs(b.base) > 0.0005 || Math.abs(b.vat) > 0.0005)) { cnt++; bSum += b.base; vSum += b.vat; }
+              }
+              return { rate: rt, count: cnt, base: r2(bSum), vat: r2(vSum), tot: r2(bSum + vSum) };
+            }).filter(x => x.count > 0);
             const actRows = activeActivities.map(a => {
               const list = invs.filter(r => r.actId === a.id);
               const base = r2(list.reduce((s, r) => s + r.br.base, 0));
-              const vat = r2(list.reduce((s, r) => s + (r.br.total - r.br.base), 0));
+              const vat = r2(list.reduce((s, r) => s + r.br.iva, 0));
+              const irpf = r2(list.reduce((s, r) => s + (r.br.irpfAmount || 0), 0));
               const tot = r2(list.reduce((s, r) => s + r.br.total, 0));
-              return { name: a.name, regime: a.ivaRegime, count: list.length, base, vat, tot };
+              const payable = r2(list.reduce((s, r) => s + r.br.payableTotal, 0));
+              return { name: a.name, regime: a.ivaRegime, count: list.length, base, vat, irpf, tot, payable };
             });
             const totBase = r2(invs.reduce((s, r) => s + r.br.base, 0));
-            const totVat = r2(invs.reduce((s, r) => s + (r.br.total - r.br.base), 0));
+            const totVat = r2(invs.reduce((s, r) => s + r.br.iva, 0));
+            const totIrpf = r2(invs.reduce((s, r) => s + (r.br.irpfAmount || 0), 0));
             const totAll = r2(invs.reduce((s, r) => s + r.br.total, 0));
+            const totPayable = r2(invs.reduce((s, r) => s + r.br.payableTotal, 0));
             const totPaid = r2(invs.reduce((s, r) => s + r.paid, 0));
             return {
               title: 'Resumen anual de ingresos', badge: 'Apoyo modelos fiscales',
-              desc: 'Desglose trimestral, por actividad y por tipos de IVA (0 %, 10 %, 21 %) listo para modelos 303, 390, 130 y 100.',
+              desc: 'Desglose trimestral, por actividad, por tipos de IVA configurados y retenciones IRPF soportadas listo para modelos 303, 390, 130 y 100.',
               filtersHtml: \`<label class="field">Ejercicio fiscal<select id="rr-f-year">\${yrs.map(n => \`<option value="\${n}" \${n === y ? 'selected' : ''}>\${n}</option>\`).join('')}</select></label>\`,
               summary: [
                 { label: 'Facturas vigentes', value: String(invs.length) },
                 { label: 'Base imponible total', value: eur(totBase) },
                 { label: 'IVA repercutido total', value: eur(totVat) },
-                { label: 'Total facturado (cobrado ' + eur(totPaid) + ')', value: eur(totAll) },
+                ...(totIrpf > 0.005 ? [{ label: 'Ret. IRPF soportadas', value: eur(-totIrpf) }] : []),
+                { label: (totIrpf > 0.005 ? 'Total a pagar' : 'Total facturado') + ' (cobrado ' + eur(totPaid) + ')', value: eur(totIrpf > 0.005 ? totPayable : totAll) },
               ],
-              previewHeaders: ['Trimestre', 'Facturas', 'Base 0 %', 'Base 10 %', 'IVA 10 %', 'Base 21 %', 'IVA 21 %', 'Base total', 'Total'],
+              previewHeaders: ['Trimestre', 'Facturas', 'Base imponible', 'IVA repercutido', 'Total factura', 'Ret. IRPF', 'A pagar'],
               previewRows: [
-                ...qRows.map(q => [\`\${q.qn}.º Trimestre \${y}\`, String(q.count), eur(q.b0), eur(q.b10), eur(q.i10), eur(q.b21), eur(q.i21), eur(q.base), eur(q.tot)]),
-                [\`TOTAL \${y}\`, String(invs.length), eur(qRows.reduce((s, q) => s + q.b0, 0)), eur(qRows.reduce((s, q) => s + q.b10, 0)), eur(qRows.reduce((s, q) => s + q.i10, 0)), eur(qRows.reduce((s, q) => s + q.b21, 0)), eur(qRows.reduce((s, q) => s + q.i21, 0)), eur(totBase), eur(totAll)],
+                ...qRows.map(q => [\`\${q.qn}.º Trimestre \${y}\`, String(q.count), eur(q.base), eur(q.vat), eur(q.tot), eur(-q.irpf), eur(q.payable)]),
+                [\`TOTAL \${y}\`, String(invs.length), eur(totBase), eur(totVat), eur(totAll), eur(-totIrpf), eur(totPayable)],
               ],
-              footNote: 'Excluye borradores y facturas anuladas; incluye ordinarias, simplificadas, recapitulativas y rectificativas.',
+              footNote: 'Excluye borradores y facturas anuladas; incluye desglose dinámico por cada tipo de IVA vigente en el ejercicio.',
               canDownload: invs.length > 0,
               exportFn: async (format) => {
                 await exportGenericReport({
@@ -1483,39 +1501,51 @@ ${buildAnalyticsModule.toString()}
                     { label: 'Facturas vigentes', value: String(invs.length) },
                     { label: 'Base imponible', value: eur(totBase) },
                     { label: 'IVA repercutido', value: eur(totVat) },
-                    { label: 'Total facturado', value: eur(totAll) },
+                    ...(totIrpf > 0.005 ? [{ label: 'Retenciones IRPF', value: eur(-totIrpf) }] : []),
+                    { label: totIrpf > 0.005 ? 'Total a pagar' : 'Total facturado', value: eur(totIrpf > 0.005 ? totPayable : totAll) },
                   ],
                   sections: [
                     {
-                      heading: '1. Resumen trimestral por tipos de IVA (Mod. 303 / 390 / 130)',
+                      heading: '1. Resumen trimestral (Mod. 303 / 390 / 130)',
                       columns: [
-                        { label: 'Trimestre', w: 34 }, { label: 'Fact.', w: 14, align: 'right' },
-                        { label: 'Base 0 %', w: 26, align: 'right' }, { label: 'Base 10 %', w: 28, align: 'right' }, { label: 'IVA 10 %', w: 24, align: 'right' },
-                        { label: 'Base 21 %', w: 28, align: 'right' }, { label: 'IVA 21 %', w: 24, align: 'right' },
-                        { label: 'Base total', w: 32, align: 'right' }, { label: 'IVA total', w: 28, align: 'right' }, { label: 'Total', w: 35, align: 'right' },
+                        { label: 'Trimestre', w: 45 }, { label: 'Fact.', w: 20, align: 'right' },
+                        { label: 'Base imponible', w: 42, align: 'right' }, { label: 'IVA total', w: 38, align: 'right' },
+                        { label: 'Total factura', w: 42, align: 'right' }, { label: 'Ret. IRPF', w: 40, align: 'right' }, { label: 'Total a pagar', w: 46, align: 'right' },
                       ],
                       rows: [
-                        ...qRows.map(q => [\`T\${q.qn} · \${y}\`, String(q.count), eur(q.b0), eur(q.b10), eur(q.i10), eur(q.b21), eur(q.i21), eur(q.base), eur(q.vat), eur(q.tot)]),
-                        { _total: true, cells: [\`TOTAL \${y}\`, String(invs.length), eur(qRows.reduce((s, q) => s + q.b0, 0)), eur(qRows.reduce((s, q) => s + q.b10, 0)), eur(qRows.reduce((s, q) => s + q.i10, 0)), eur(qRows.reduce((s, q) => s + q.b21, 0)), eur(qRows.reduce((s, q) => s + q.i21, 0)), eur(totBase), eur(totVat), eur(totAll)] },
+                        ...qRows.map(q => [\`T\${q.qn} · \${y}\`, String(q.count), eur(q.base), eur(q.vat), eur(q.tot), eur(-q.irpf), eur(q.payable)]),
+                        { _total: true, cells: [\`TOTAL \${y}\`, String(invs.length), eur(totBase), eur(totVat), eur(totAll), eur(-totIrpf), eur(totPayable)] },
                       ],
                     },
                     {
-                      heading: '2. Desglose anual por actividad económica',
+                      heading: '2. Desglose anual por tipo de IVA aplicado',
                       columns: [
-                        { label: 'Actividad económica', w: 72 }, { label: 'Régimen IVA', w: 58 },
-                        { label: 'Facturas', w: 22, align: 'right' }, { label: 'Base imponible', w: 40, align: 'right' },
-                        { label: 'IVA repercutido', w: 40, align: 'right' }, { label: 'Total facturado', w: 41, align: 'right' },
+                        { label: 'Tipo de IVA', w: 85 }, { label: 'Facturas', w: 32, align: 'right' },
+                        { label: 'Base imponible', w: 52, align: 'right' }, { label: 'Cuota IVA', w: 52, align: 'right' }, { label: 'Subtotal', w: 52, align: 'right' },
                       ],
                       rows: [
-                        ...actRows.map(a => [a.name, a.regime || '—', String(a.count), eur(a.base), eur(a.vat), eur(a.tot)]),
-                        { _total: true, cells: ['TOTAL ACTIVIDADES', '', String(invs.length), eur(totBase), eur(totVat), eur(totAll)] },
+                        ...rateRows.map(r => [r.rate === 0 ? 'Exento / No sujeto (0 %)' : \`IVA \${fmtTaxRate(r.rate)} %\`, String(r.count), eur(r.base), eur(r.vat), eur(r.tot)]),
+                        { _total: true, cells: ['TOTAL IVA', String(invs.length), eur(totBase), eur(totVat), eur(totAll)] },
+                      ],
+                    },
+                    {
+                      heading: '3. Desglose anual por actividad económica',
+                      columns: [
+                        { label: 'Actividad económica', w: 62 }, { label: 'Régimen IVA', w: 50 },
+                        { label: 'Fact.', w: 18, align: 'right' }, { label: 'Base', w: 36, align: 'right' },
+                        { label: 'IVA', w: 34, align: 'right' }, { label: 'Ret. IRPF', w: 34, align: 'right' }, { label: 'A pagar', w: 39, align: 'right' },
+                      ],
+                      rows: [
+                        ...actRows.map(a => [a.name, a.regime || '—', String(a.count), eur(a.base), eur(a.vat), eur(-a.irpf), eur(a.payable)]),
+                        { _total: true, cells: ['TOTAL ACTIVIDADES', '', String(invs.length), eur(totBase), eur(totVat), eur(-totIrpf), eur(totPayable)] },
                       ],
                     },
                   ],
-                  csvHeaders: ['Bloque', 'Concepto', 'Facturas', 'Base 0 %', 'Base 10 %', 'IVA 10 %', 'Base 21 %', 'IVA 21 %', 'Base total', 'IVA total', 'Total'],
+                  csvHeaders: ['Bloque', 'Concepto', 'Facturas', 'Base imponible', 'IVA total', 'Total factura', 'Retención IRPF', 'Total a pagar'],
                   csvRows: [
-                    ...qRows.map(q => ['Trimestre', \`T\${q.qn}/\${y}\`, q.count, csvNum(q.b0), csvNum(q.b10), csvNum(q.i10), csvNum(q.b21), csvNum(q.i21), csvNum(q.base), csvNum(q.vat), csvNum(q.tot)]),
-                    ...actRows.map(a => ['Actividad', a.name, a.count, '', '', '', '', '', csvNum(a.base), csvNum(a.vat), csvNum(a.tot)]),
+                    ...qRows.map(q => ['Trimestre', \`T\${q.qn}/\${y}\`, q.count, csvNum(q.base), csvNum(q.vat), csvNum(q.tot), csvNum(q.irpf), csvNum(q.payable)]),
+                    ...rateRows.map(r => ['Tipo IVA', r.rate === 0 ? '0 %' : \`\${fmtTaxRate(r.rate)} %\`, r.count, csvNum(r.base), csvNum(r.vat), csvNum(r.tot), '', '']),
+                    ...actRows.map(a => ['Actividad', a.name, a.count, csvNum(a.base), csvNum(a.vat), csvNum(a.tot), csvNum(a.irpf), csvNum(a.payable)]),
                   ],
                 });
               },

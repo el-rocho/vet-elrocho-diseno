@@ -14,9 +14,14 @@ export function addInvoiceExamples(st, now = new Date()) {
   const total = lines => Math.round(lines.reduce((sum,l) => sum+l.qty*l.unitPrice,0)*100)/100;
   function record(doc, rows = []) {
     if (existing.has(doc.id) || rows.some(v => existing.has(v.id))) return;
-    const amount = total(doc.items);
     doc.exampleSet = exampleSet;
     doc.isDraft = doc.status === 'Borrador';
+    if (!doc.isDraft && typeof snapshotInvoiceIrpf === 'function') {
+      snapshotInvoiceIrpf(doc, st);
+    }
+    const amount = typeof calcInvoiceBreakdown === 'function'
+      ? calcInvoiceBreakdown(doc.items, doc, st).payableTotal
+      : total(doc.items);
     doc.paidAmount = doc.status === 'Pagada' ? amount : doc.status === 'Parcial' ? Math.round(amount*50)/100 : 0;
     if (!doc.paidAmount) doc.method = '—';
     docs.push(doc); visits.push(...rows);

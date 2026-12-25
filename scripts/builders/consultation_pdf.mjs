@@ -77,15 +77,26 @@ export function consultationPdf(billing, notice) {
       fields([desc.shift()||'',p.qty,fmtEuro(p.unitBase),dtoTxt,p.iva+' %',fmtEuro(p.netBase)]);
       for(const line of desc){space(6);doc.text(line,15,y);y+=6;}y+=1;
     }
-    space(48);y+=4;
-    const br=calcInvoiceBreakdown(inv.items);
+    space(56);y+=4;
+    const br=calcInvoiceBreakdown(inv.items, inv);
+    const fmtPct = r => typeof fmtTaxRate==='function' ? fmtTaxRate(r) : String(r);
     if(Math.abs(br.discountBase||0)>0.005){
       text(`Importe bruto (sin IVA): ${fmtEuro(br.grossBase)}`,90,105);
       text(`Descuentos aplicados (sobre bruto): ${fmtEuro(-br.discountBase)}`,90,105);
     }
-    if(br.base0) text(`Base exenta (0 %): ${fmtEuro(br.base0)}`,90,105);
-    for(const rate of [10,21]) if(br['base'+rate]) text(`Base ${rate} %: ${fmtEuro(br['base'+rate])}     /     IVA: ${fmtEuro(br['iva'+rate])}`,90,105);
-    y+=5; doc.setFont('helvetica','bold').setFontSize(13).text((inv.isQuote?'Total estimado   ':'Total   ')+fmtEuro(br.total),195,y,{align:'right'});
+    for(const b of (br.vatBuckets || [])){
+      if(Math.abs(b.base)<=0.0005 && Math.abs(b.vat)<=0.0005) continue;
+      if(b.rate===0) text(`Base exenta (0 %): ${fmtEuro(b.base)}`,90,105);
+      else text(`Base ${fmtPct(b.rate)} %: ${fmtEuro(b.base)}     /     IVA ${fmtPct(b.rate)} %: ${fmtEuro(b.vat)}`,90,105);
+    }
+    if(br.irpfApplies && Math.abs(br.irpfAmount)>0.004){
+      text(`Total factura (IVA incl.): ${fmtEuro(br.total)}`,90,105);
+      const baseNote = Math.abs(br.irpfBase - br.base) > 0.01 ? ` s/ ${fmtEuro(br.irpfBase)}` : '';
+      text(`Retención IRPF (-${fmtPct(br.irpfRate)} %${baseNote}): ${fmtEuro(-br.irpfAmount)}`,90,105);
+      y+=5; doc.setFont('helvetica','bold').setFontSize(13).text((inv.isQuote?'Total estimado a pagar   ':'Total a pagar   ')+fmtEuro(br.payableTotal),195,y,{align:'right'});
+    } else {
+      y+=5; doc.setFont('helvetica','bold').setFontSize(13).text((inv.isQuote?'Total estimado   ':'Total   ')+fmtEuro(br.total),195,y,{align:'right'});
+    }
     y+=6; doc.setFont('helvetica','normal').setFontSize(9).setTextColor(65,78,92);
     if(!inv.isQuote && inv.status!=='Anulada'){
       const pendingAmt=getInvoicePending(inv);

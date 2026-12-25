@@ -3045,7 +3045,7 @@ ${consultationPdf.toString()}
               : (b.kind === 'grooming' ? '../peluqueria/Peluqueria.html?groomingId=' + encodeURIComponent(b.record.id) : '');
             const linkLabel = b.kind === 'sale' ? ('Venta ' + b.record.id) : (b.kind === 'grooming' ? ('Peluquería ' + b.record.id) : '');
             const paidInfo = b.paid > 0 ? ('Cobrado: ' + fmtEuro(b.paid)) : '';
-            const blockBr = calcInvoiceBreakdown(b.items || []);
+            const blockBr = calcInvoiceBreakdown(b.items || [], b.doc || { isDraft: true, activityId: b.activityId, payerClientId: visit.payerClientId || visit.clientId });
             const blockDiscBtn = (!b.locked && (b.items || []).length > 0)
               ? renderGlobalDiscountBtnHtml('data-global-disc="' + b.activityId + '"', b.items, b.locked, 'Dto. bloque')
               : '';
@@ -3067,7 +3067,7 @@ ${consultationPdf.toString()}
                   \${paidInfo ? \`<span class="text-label-sm text-status-confirmed-fg font-mono">\${escHtml(paidInfo)}</span>\` : ''}
                 </div>
                 <div class="flex items-center gap-1.5 shrink-0">
-                  \${blocks.length > 1 ? \`<span class="font-mono text-label-md text-light-on-surface font-semibold mr-1">\${fmtEuro(blockBr.total)}</span>\` : ''}
+                  \${blocks.length > 1 ? \`<span class="font-mono text-label-md text-light-on-surface font-semibold mr-1">\${fmtEuro(blockBr.payableTotal)}\${blockBr.irpfApplies ? ' <span class="text-[10px] font-normal text-amber-800">(IRPF)</span>' : ''}</span>\` : ''}
                   \${blockDiscBtn}
                   \${blockActions}
                 </div>
@@ -3140,7 +3140,7 @@ ${consultationPdf.toString()}
             if (!line) return;
             const doc = drafts.docFor(visit);
             const paidAmt = drafts.paid(doc);
-            const otherTotal = calcInvoiceBreakdown(visit.concepts.filter((_, i) => i !== idx)).total;
+            const otherTotal = calcInvoiceBreakdown(visit.concepts.filter((_, i) => i !== idx), doc || { isDraft: true, activityId: 'vet', payerClientId: visit.payerClientId || visit.clientId }).payableTotal;
             const minAllowedLineNet = Math.max(0, paidAmt - otherTotal);
             openLineDiscountModal({
               item: line,
@@ -3190,8 +3190,8 @@ ${consultationPdf.toString()}
             if (drafts.locked(visit) || !drafts.fresh()) return;
             const idx = Number(btn.dataset.delCon), line = visit.concepts[idx];
             if (!line) return;
-            const nextTotal = calcInvoiceBreakdown(visit.concepts.filter((_, i) => i !== idx)).total;
-            if (nextTotal + 0.005 < drafts.paid(drafts.docFor(visit))) return window.showGlobalToast('No se puede reducir el total por debajo de lo cobrado.');
+            const nextTotal = calcInvoiceBreakdown(visit.concepts.filter((_, i) => i !== idx), drafts.docFor(visit) || { isDraft: true, activityId: 'vet', payerClientId: visit.payerClientId || visit.clientId }).payableTotal;
+            if (nextTotal + 0.005 < drafts.paid(drafts.docFor(visit))) return window.showGlobalToast('No se puede reducir el total a pagar por debajo de lo cobrado.');
             const product = (line.kind === 'Medicamento' ? state.medications : state.products).find(p => p.id === line.refId);
             if (product && line.stockTaken) { product.stock += line.stockTaken; if (line.kind === 'Medicamento') product.status = computeMedStatus(product); }
             visit.concepts.splice(idx, 1);
@@ -3285,18 +3285,44 @@ ${consultationPdf.toString()}
           });
         });
 
-        const vetBr = calcInvoiceBreakdown(visit.concepts || []);
-        if (!drafts.locked(visit)) visit.total = Number(vetBr.total.toFixed(2));
-        const allItems = blocks.flatMap(b => (b.items || []).map(it => ({ qty: it.qty, unitPrice: b.kind === 'visit' ? it.unitPrice : it.pvp, iva: it.iva, discountPct: it.discountPct })));
-        const br = calcInvoiceBreakdown(allItems);
+        const vetDoc = drafts.docFor(visit);
+        const vetCtx = vetDoc || { isDraft: true, activityId: 'vet', payerClientId: visit.payerClientId || visit.clientId };
+        const vetBr = calcInvoiceBreakdown(visit.concepts || [], vetCtx);
+        if (!drafts.locked(visit)) visit.total = Number(vetBr.payableTotal.toFixed(2));
+        const allItems = blocks.flatMap(b => (b.items || []).map(it => ({
+          qty: it.qty,
+          unitPrice: b.kind === 'visit' ? it.unitPrice : it.pvp,
+          iva: it.iva,
+          discountPct: it.discountPct,
+          activityId: it.activityId || b.activityId,
+          kind: it.kind,
+          prodId: it.prodId,
+          serviceId: it.serviceId,
+        })));
+        const br = blocks.length > 1
+          ? (() => {
+              const baseBr = calcInvoiceBreakdown(allItems);
+              const blockBrs = blocks.map(b => calcInvoiceBreakdown(b.items || [], b.doc || { isDraft: true, activityId: b.activityId, payerClientId: visit.payerClientId || visit.clientId }));
+              const irpfAmount = Math.round(blockBrs.reduce((s, x) => s + (x.irpfAmount || 0), 0) * 100) / 100;
+              const irpfBase = blockBrs.reduce((s, x) => s + (x.irpfBase || 0), 0);
+              const firstIrpf = blockBrs.find(x => x.irpfApplies);
+              return {
+                ...baseBr,
+                irpfApplies: irpfAmount > 0.004,
+                irpfRate: firstIrpf ? firstIrpf.irpfRate : 0,
+                irpfBase,
+                irpfAmount,
+                payableTotal: Math.round((baseBr.total - irpfAmount) * 100) / 100,
+              };
+            })()
+          : calcInvoiceBreakdown(allItems, blocks[0]?.doc || { isDraft: true, activityId: blocks[0]?.activityId || 'vet', payerClientId: visit.payerClientId || visit.clientId });
         updateEconomy();
-        document.getElementById('side-total').textContent = fmtEuro(br.total);
+        document.getElementById('side-total').textContent = fmtEuro(br.payableTotal);
         document.getElementById('visit-tax-breakdown').innerHTML = \`
           \${br.discountBase > 0.005 ? \`<p class="text-status-confirmed-fg">Descuentos aplicados (sobre bruto): <strong class="font-mono">−\${fmtEuro(br.discountBase)}</strong> <span class="text-light-outline">(ahorro PVP: −\${fmtEuro(br.discountTotal)})</span></p>\` : ''}
-          \${br.base0 > 0 ? \`<p>Base exenta (0%): <strong class="font-mono">\${fmtEuro(br.base0)}</strong></p>\` : ''}
-          \${br.base10 > 0 ? \`<p>Base 10%: <strong class="font-mono">\${fmtEuro(br.base10)}</strong> · IVA 10%: <strong class="font-mono">\${fmtEuro(br.iva10)}</strong></p>\` : ''}
-          \${br.base21 > 0 ? \`<p>Base 21%: <strong class="font-mono">\${fmtEuro(br.base21)}</strong> · IVA 21%: <strong class="font-mono">\${fmtEuro(br.iva21)}</strong></p>\` : ''}
-          <p class="text-title-md text-light-on-surface">Total IVA incluido: <strong class="font-mono text-light-primary">\${fmtEuro(br.total)}</strong></p>
+          \${renderVatBucketsRowsHtml(br, { compact: true })}
+          \${br.irpfApplies ? \`<p>Total factura (IVA incl.): <strong class="font-mono">\${fmtEuro(br.total)}</strong></p>\${renderIrpfRowHtml(br, { compact: true })}\` : ''}
+          <p class="text-title-md text-light-on-surface">\${br.irpfApplies ? 'Total a pagar' : 'Total IVA incluido'}: <strong class="font-mono text-light-primary">\${fmtEuro(br.payableTotal)}</strong></p>
         \`;
       }
 
@@ -3435,7 +3461,12 @@ ${consultationPdf.toString()}
         }
         const stockItem = (kind === 'Medicamento' ? state.medications : kind === 'Venta' ? state.products : []).find(p => p.id === refId);
         const lineKind = kind === 'Peluqueria' ? 'Peluquería' : kind;
-        visit.concepts.push({ id: 'con-' + Date.now(), kind: lineKind, name: opt.dataset.name || 'Concepto', qty, unitPrice: price, iva, refId, stockTaken: Math.min(qty, stockItem?.stock || 0), ...tariffMeta });
+        const lineActivityId = kind === 'Peluqueria'
+          ? 'grooming'
+          : (kind === 'Venta'
+            ? (stockItem && /material cl[ií]nico/i.test(String(stockItem.category || '')) ? 'vet' : 'shop')
+            : 'vet');
+        visit.concepts.push({ id: 'con-' + Date.now(), kind: lineKind, activityId: lineActivityId, name: opt.dataset.name || 'Concepto', qty, unitPrice: price, iva, refId, stockTaken: Math.min(qty, stockItem?.stock || 0), ...tariffMeta });
         drafts.sync(visit);
 
         if (kind === 'Medicamento' && refId) {

@@ -275,7 +275,7 @@ const html = `${renderHead('Almacén · Gastos').replace('</head>', '<link rel="
       </div>
       <div id="lineGrid"><div class="lineHead" aria-hidden="true"><span>Descripción</span><span>Cant.</span><span>Bruto sin IVA (€)</span><span>PVP con IVA (€)</span><span>IVA</span><span>Recargo</span><span>Total (€)</span><span></span></div><div id="lines"></div></div>
       <small class="my-2 whitespace-pre-wrap">Importes por unidad  ·  Utiliza Bruto (sin IVA) o PVP (con IVA)  ·  Si modificas el IVA se recalcula con el importe resaltado  ·  RE se suma aparte.</small>
-      <div class="bar strip mt-3 rounded"><label style="width:155px;margin:0">Retención IRPF (€)<input type="number" step="0.01" id="ret" required value="0"></label><div id="amount" aria-live="polite"></div></div>
+      <div class="bar strip mt-3 rounded"><div class="flex flex-wrap items-center gap-3"><label style="width:190px;margin:0">Tipo IRPF (%)<select id="retRate"></select></label><label style="width:155px;margin:0">Retención IRPF (€)<input type="number" step="0.01" id="ret" required value="0"></label></div><div id="amount" aria-live="polite"></div></div>
 
       <label class="my-3 py-2 flex items-center cursor-pointer"><input type="checkbox" id="asset" class="text-light-primary"><span class="text-sm text-light-on-surface">Bien de inversión</span></label>
       <fieldset id="assetFields" hidden disabled class="bg-light-surface-container-low grid grid-cols-2 md:grid-cols-6 gap-3">
@@ -1200,13 +1200,35 @@ function expenses(){
   const hasRE=()=>activity()?.ivaRegime==='Recargo de equivalencia';
   const isRectDoc=()=>val('docType')==='Factura rectificativa / abono';
   const lines=()=>Array.from(el('lines').children);
-  function surcharge(rate){return {21:5.2,10:1.4,4:0.5}[rate]||0}
-  function updateRE(row){
+  function surcharge(rate){return typeof getReForIvaRate==='function' ? getReForIvaRate(rate, state) : ({21:5.2,10:1.4,4:0.5}[rate]||0)}
+  function populateExpenseIrpfSelect(selectedVal) {
+    const sel = el('retRate');
+    if (!sel) return;
+    const rates = typeof getIrpfRates === 'function'
+      ? getIrpfRates({ scope: 'purchases', activeOnly: true, includeRate: selectedVal !== 'manual' ? Number(selectedVal) : null, includeZero: true, st: state })
+      : [{ rate: 19, name: 'Arrendamientos' }, { rate: 15, name: 'Profesional' }, { rate: 7, name: 'Nuevo prof.' }, { rate: 0, name: 'Sin retención' }];
+    sel.innerHTML = rates.map(r => opt(String(r.rate), Number(r.rate) === 0 ? 'Sin retención (0 %)' : ((typeof fmtTaxRate === 'function' ? fmtTaxRate(r.rate) : r.rate) + ' % · ' + r.name))).join('')
+      + opt('manual', 'Importe manual (€)');
+    sel.value = selectedVal === 'manual' ? 'manual' : String(Number(selectedVal) || 0);
+  }
+  function updateRE(row, preferredRe){
     const rate=+row.querySelector('.rate').value,field=row.querySelector('.re');
-    const pct=hasRE()?surcharge(rate):0;
-    field.disabled=!pct;
-    field.innerHTML=(pct?opt(pct,String(pct).replace('.',',')+' %'):'')+opt(0,'Sin RE');
-    if(row.dataset.exempt==='yes')field.value='0';
+    const suggested=hasRE()?surcharge(rate):0;
+    const activeRes = typeof getReRates === 'function'
+      ? getReRates({ activeOnly: true, includeRate: preferredRe != null ? Number(preferredRe) : (suggested || null), st: state }).filter(r => Number(r.rate) > 0)
+      : (suggested ? [{ rate: suggested }] : []);
+    const showRe = hasRE() && (suggested > 0 || (preferredRe != null && Number(preferredRe) > 0));
+    field.disabled=!hasRE() || (!activeRes.length && !suggested);
+    const opts = [];
+    if (suggested > 0 && !activeRes.some(r => Math.abs(Number(r.rate) - suggested) < 1e-6)) {
+      opts.push(opt(suggested, String(suggested).replace('.', ',') + ' %'));
+    }
+    activeRes.forEach(r => opts.push(opt(r.rate, (typeof fmtTaxRate === 'function' ? fmtTaxRate(r.rate) : String(r.rate).replace('.', ',')) + ' %')));
+    opts.push(opt(0, 'Sin RE'));
+    field.innerHTML = opts.join('');
+    if (!hasRE() || row.dataset.exempt === 'yes') field.value = '0';
+    else if (preferredRe !== undefined && preferredRe !== null) field.value = String(preferredRe);
+    else field.value = String(suggested || 0);
   }
   function syncLineConstraints(){
     const rect = isRectDoc();
@@ -1246,16 +1268,20 @@ function expenses(){
   function addLine(l={}){
     const last=el('lines').lastElementChild,row=document.createElement('div');row.className='line';
     const minAttr = isRectDoc() ? '-9999999' : '0.0001';
+    const initRate = l.rate ?? (last ? +last.querySelector('.rate').value : 21);
+    const rateOptsHtml = typeof renderIvaOptionsHtml === 'function'
+      ? renderIvaOptionsHtml(initRate, { scope: 'purchases', short: true })
+      : [21,10,4,0].map(n=>opt(n,n+' %')).join('');
     row.innerHTML=`<input aria-label="Descripción" class="desc" maxlength="120" placeholder="Artículo o servicio" value="${esc(l.desc)}">
       <input aria-label="Cantidad" class="qty" type="number" min="0.001" max="100000" step="0.001" required value="${l.qty??1}">
       <input aria-label="Bruto sin IVA (€)" class="price" type="number" min="${minAttr}" max="9999999" step="0.0001" required value="${l.price?Number((l.price/100).toFixed(4)):''}">
       <input aria-label="PVP con IVA (€)" class="pvp" type="number" min="${minAttr}" max="12099999" step="0.0001" required value="${l.pvp?Number((l.pvp/100).toFixed(4)):''}">
-      <select aria-label="IVA" class="rate">${[21,10,4,0].map(n=>opt(n,n+' %')).join('')}</select>
+      <select aria-label="IVA" class="rate">${rateOptsHtml}</select>
       <select aria-label="Recargo" class="re"></select><output aria-label="Total de línea"></output>${iconBtn('','delete','Eliminar línea','danger')}`;
     row.dataset.source=l.source||'price';
-    row.querySelector('.rate').value=l.rate??last?.querySelector('.rate').value??21;
+    row.querySelector('.rate').value=String(initRate);
     if(l.reRate===0&&hasRE()&&l.rate)row.dataset.exempt='yes';
-    el('lines').append(row);updateRE(row);return row;
+    el('lines').append(row);updateRE(row, l.reRate);return row;
   }
   function read(){
     const items=lines().map(row=>{
@@ -1297,7 +1323,21 @@ function expenses(){
       total:sum(items,'total')-ret
     };
   }
-  function calculate(){
+  function calculate(opts={}){
+    const baseItems = lines().map(row => {
+      const get=k=>row.querySelector('.'+k).value;
+      const qty=+get('qty'),rate=+get('rate'),source=row.dataset.source;
+      const fromPvp=source==='pvp',units=Math.round(+get(source)*10000);
+      const line=Math.round(Math.round(qty*1000)*units/100000);
+      return fromPvp?Math.round(line*100/(100+rate)):line;
+    });
+    const retRateVal = el('retRate')?.value;
+    if (!opts.skipRetSync && retRateVal && retRateVal !== 'manual') {
+      const pct = Number(retRateVal) || 0;
+      const sumBase = baseItems.reduce((a, b) => a + b, 0);
+      const calcRetCents = Math.round(sumBase * pct / 100);
+      el('ret').value = (calcRetCents / 100).toFixed(2);
+    }
     const x=read();lines().forEach((row,i)=>{for(const k of ['price','pvp']){
       const input=row.querySelector('.'+k),l=x.lines[i];input.classList.toggle('amount-source',l.source===k&&!!l[k]);
       if(l.source!==k)input.value=l[k]?Number((l[k]/100).toFixed(4)):'';
@@ -1366,7 +1406,16 @@ function expenses(){
     if(x){
       el('number').value = opts.isDuplicate ? '' : (x.number || '');
       el('supplier').value = x.supplier || '';
-      el('ret').value = (x.ret || 0) / 100;
+      const inferredRate = x.retRate !== undefined
+        ? x.retRate
+        : ((x.ret || 0) > 0 && (x.base || 0) > 0 ? Math.round((x.ret / x.base) * 10000) / 100 : 0);
+      const knownRates = typeof getIrpfRates === 'function' ? getIrpfRates({ scope: 'purchases', activeOnly: false, st: state }) : [];
+      const exactMatch = knownRates.find(r => Math.abs(Number(r.rate) - Number(inferredRate)) < 0.05);
+      populateExpenseIrpfSelect(exactMatch ? exactMatch.rate : ((x.ret || 0) > 0 ? 'manual' : 0));
+      el('ret').value = ((x.ret || 0) / 100).toFixed(2);
+    } else {
+      populateExpenseIrpfSelect(0);
+      el('ret').value = '0';
     }
     el('lineGrid').scrollTo(0,0);el('lines').replaceChildren();
     (x?.lines||[{}]).forEach(addLine);
@@ -1392,6 +1441,13 @@ function expenses(){
     calculate();
   };
   el('lines').onclick=({target})=>{if(target.closest('button')&&lines().length>1){target.closest('.line').remove();calculate()}};
+  el('retRate').addEventListener('change', () => {
+    calculate();
+  });
+  el('ret').addEventListener('input', () => {
+    if (el('retRate')) el('retRate').value = 'manual';
+    calculate({ skipRetSync: true });
+  });
   el('supplier').addEventListener('change', () => {
     if (editing) return;
     const sup = state.suppliers.find(s => s.name.toLowerCase() === val('supplier').trim().toLowerCase());
@@ -1401,6 +1457,10 @@ function expenses(){
         el('paymentMethod').value = m;
         syncCashWrap(true);
       }
+    }
+    if (sup) {
+      populateExpenseIrpfSelect(sup.applyIrpf && Number(sup.irpfRate) > 0 ? Number(sup.irpfRate) : 0);
+      calculate();
     }
   });
   el('invoice').oninput=({target})=>{
@@ -2772,6 +2832,10 @@ function expenses(){
     el('recForm').reset();
     el('recTitle').textContent = editingRec ? 'Editar plantilla de gasto recurrente' : 'Nueva plantilla de gasto recurrente';
     el('recActivity').innerHTML = opt('', 'Seleccionar actividad') + active.map(a => opt(a.id, a.name)).join('') + commonGroups.map(g => opt(g.id, g.name)).join('');
+    const initRecRate = editingRec ? (editingRec.rate ?? 21) : 21;
+    if (typeof renderIvaOptionsHtml === 'function') {
+      el('recRate').innerHTML = renderIvaOptionsHtml(initRecRate, { scope: 'purchases', short: false });
+    }
     if (editingRec) {
       el('recName').value = editingRec.name;
       el('recSupplier').value = editingRec.supplier;
@@ -2780,7 +2844,7 @@ function expenses(){
       el('recFreq').value = editingRec.freq;
       el('recDay').value = editingRec.day || 1;
       el('recPayMethod').value = editingRec.paymentMethod || 'Transferencia';
-      el('recRate').value = String(editingRec.rate ?? 21);
+      el('recRate').value = String(initRecRate);
       el('recBase').value = (editingRec.base / 100).toFixed(2);
       el('recRet').value = ((editingRec.ret || 0) / 100).toFixed(2);
       el('recActive').checked = editingRec.active !== false;

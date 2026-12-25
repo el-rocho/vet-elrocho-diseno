@@ -553,7 +553,9 @@ ${renderCoreRuntimeJs()}
         svCodeInp.value = (srv && !asDuplicate) ? srv.code : nextCodeForType(svTypeSel.value);
         document.getElementById('sv-name').value = srv ? (asDuplicate ? (srv.name + ' (variante)') : srv.name) : '';
         svPvpInp.value = srv ? Number(srv.pvp || 0).toFixed(2) : '';
-        svIvaSel.value = srv ? String(srv.iva ?? 21) : '21';
+        const srvIva = srv ? Number(srv.iva ?? 21) : 21;
+        svIvaSel.innerHTML = renderIvaOptionsHtml(srvIva, { scope: 'sales' });
+        svIvaSel.value = String(srvIva);
         document.getElementById('sv-duration').value = srv ? String(srv.duration ?? 30) : (defaultType === 'Hospitalización' ? '0' : '30');
         document.getElementById('sv-req-vet').checked = srv ? !!srv.requiresVet : !['Curas y procedimientos', 'Peluquería y bienestar'].includes(defaultType);
         document.getElementById('sv-req-consent').checked = srv ? !!srv.requiresConsent : ['Cirugía y anestesia', 'Hospitalización'].includes(defaultType);

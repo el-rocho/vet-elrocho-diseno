@@ -96,6 +96,10 @@ export function economicDrafts(st) {
     const lines=isLineItems?r.items:r.concepts;
     const items=(lines||[]).map(i=>{
       const out={desc:i.name||i.desc,qty:i.qty,unitPrice:i.unitPrice??i.pvp,iva:i.iva};
+      if(i.activityId) out.activityId=i.activityId;
+      else if(i.kind) out.kind=i.kind;
+      if(i.prodId) out.prodId=i.prodId;
+      if(i.serviceId) out.serviceId=i.serviceId;
       const dp=typeof clampDiscountPct==='function'?clampDiscountPct(i.discountPct):Math.max(0,Math.min(100,Number(i.discountPct)||0));
       if(dp>0){out.discountPct=dp;if(i.discountMode)out.discountMode=i.discountMode;if(i.discountReason)out.discountReason=i.discountReason;}
       if(i.tariffId) out.tariffId=i.tariffId;
@@ -103,8 +107,9 @@ export function economicDrafts(st) {
       if(i.catalogPvp!=null) out.catalogPvp=i.catalogPvp;
       return out;
     });
-    const total=Number(calcInvoiceBreakdown(items).total.toFixed(2));
-    if(total<paid(doc))throw new Error('El total no puede ser inferior al importe ya cobrado.');
+    const draftCtx = { ...(doc || {}), isDraft: true, activityId, payerClientId: r.payerClientId || r.clientId, ownerClientId: r.clientId };
+    const total=Number(calcInvoiceBreakdown(items, draftCtx).payableTotal.toFixed(2));
+    if(total<paid(doc)-0.005)throw new Error('El total a pagar no puede ser inferior al importe ya cobrado.');
     if(!isLineItems){r.billingStatus='Borrador';r.total=total;}
     if(!items.length){
       if(doc)st.invoices.splice(st.invoices.indexOf(doc),1);
@@ -191,19 +196,19 @@ export function economicDrafts(st) {
     if((visit.concepts||[]).length || vDoc || (!sale && !gr)){
       const items=visit.concepts||[];
       out.push({activityId:'vet',kind:'visit',record:visit,doc:vDoc,items,locked:locked(visit),shared:shared(vDoc),
-        canIssue:canIssue(vDoc),paid:paid(vDoc),total:vDoc?getInvoiceTotal(vDoc):calcInvoiceBreakdown(items).total,
+        canIssue:canIssue(vDoc),paid:paid(vDoc),total:vDoc?getInvoiceTotal(vDoc):calcInvoiceBreakdown(items,{isDraft:true,activityId:'vet',payerClientId:visit.payerClientId||visit.clientId}).payableTotal,
         pending:vDoc?getInvoicePending(vDoc):0});
     }
     if(sale){
       const sDoc=docFor(sale), items=sale.items||[];
       out.push({activityId:'shop',kind:'sale',record:sale,doc:sDoc,items,locked:locked(sale),shared:shared(sDoc),
-        canIssue:canIssue(sDoc),paid:paid(sDoc),total:sDoc?getInvoiceTotal(sDoc):calcInvoiceBreakdown(items).total,
+        canIssue:canIssue(sDoc),paid:paid(sDoc),total:sDoc?getInvoiceTotal(sDoc):calcInvoiceBreakdown(items,{isDraft:true,activityId:'shop',payerClientId:sale.payerClientId||sale.clientId}).payableTotal,
         pending:sDoc?getInvoicePending(sDoc):0});
     }
     if(gr){
       const gDoc=docFor(gr), items=gr.items||[];
       out.push({activityId:'grooming',kind:'grooming',record:gr,doc:gDoc,items,locked:locked(gr),shared:shared(gDoc),
-        canIssue:canIssue(gDoc),paid:paid(gDoc),total:gDoc?getInvoiceTotal(gDoc):calcInvoiceBreakdown(items).total,
+        canIssue:canIssue(gDoc),paid:paid(gDoc),total:gDoc?getInvoiceTotal(gDoc):calcInvoiceBreakdown(items,{isDraft:true,activityId:'grooming',payerClientId:gr.payerClientId||gr.clientId}).payableTotal,
         pending:gDoc?getInvoicePending(gDoc):0});
     }
     return out;
@@ -313,6 +318,8 @@ export function economicDrafts(st) {
     if(!Number.isSafeInteger(data.nextInvoiceSeq))throw new Error('Numeración no disponible');
     const previous=doc.id;
     const actId=opts.activityId||activityOf(doc,data);
+    doc.activityId=actId;
+    if(typeof snapshotInvoiceIrpf==='function') snapshotInvoiceIrpf(doc,data);
     const id=nextNumber(data,{activityId:actId,docKind:opts.docKind||'ordinary',dateIso:date});
     Object.assign(doc,{id,date,operationDate:operationDate||doc.operationDate||doc.date,activityId:actId,isDraft:false,
       documentType:opts.documentType||'Ordinaria',status:settlement(doc),draftRef:previous});

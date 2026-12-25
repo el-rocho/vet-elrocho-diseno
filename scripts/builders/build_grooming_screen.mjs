@@ -326,7 +326,8 @@ ${groomingRow.toString()}
           sel.value = target.id;
           if (!preserveSelection) {
             document.getElementById('ge-pvp').value = effectiveServicePrice(target).toFixed(2);
-            document.getElementById('ge-iva').value = String(target.iva ?? 21);
+            const geIvaEl = document.getElementById('ge-iva');
+          if (geIvaEl) { geIvaEl.innerHTML = renderIvaOptionsHtml(target.iva ?? 21, { scope: 'sales', short: true }); geIvaEl.value = String(target.iva ?? 21); }
           }
         } else if (!preserveSelection) {
           document.getElementById('ge-pvp').value = '';
@@ -514,7 +515,8 @@ ${groomingRow.toString()}
         }
 
         const totalUnits = editingGrooming.items.reduce((s, it) => s + it.qty, 0);
-        const br = calcInvoiceBreakdown(editingGrooming.items);
+        const grDocCtx = drafts.docFor(editingGrooming) || { isDraft: true, activityId: 'grooming', payerClientId: editingGrooming.payerClientId || editingGrooming.clientId };
+        const br = calcInvoiceBreakdown(editingGrooming.items, grDocCtx);
         document.getElementById('ge-sum-client').textContent = cli.name;
         document.getElementById('ge-sum-payer').textContent = payer.name;
         const payerTariff = getClientTariff(editingGrooming.payerClientId || editingGrooming.clientId);
@@ -541,12 +543,11 @@ ${groomingRow.toString()}
         document.getElementById('ge-sum-units').textContent = totalUnits + ' / ' + totalMinutes + ' min';
         document.getElementById('ge-tax-breakdown').innerHTML = \`
           \${br.discountBase > 0.005 ? \`<div class="flex justify-between text-status-confirmed-fg"><span>Descuentos (bruto)</span><span class="font-mono">−\${fmtEuro(br.discountBase)}</span></div>\` : ''}
-          \${br.base0 > 0 ? \`<div class="flex justify-between"><span class="text-light-outline">Base exenta (0%)</span><span class="font-mono">\${fmtEuro(br.base0)}</span></div>\` : ''}
-          \${br.base10 > 0 ? \`<div class="flex justify-between"><span class="text-light-outline">Base / IVA 10%</span><span class="font-mono">\${fmtEuro(br.base10)} / \${fmtEuro(br.iva10)}</span></div>\` : ''}
-          \${br.base21 > 0 ? \`<div class="flex justify-between"><span class="text-light-outline">Base / IVA 21%</span><span class="font-mono">\${fmtEuro(br.base21)} / \${fmtEuro(br.iva21)}</span></div>\` : ''}
+          \${renderVatBucketsRowsHtml(br)}
+          \${br.irpfApplies ? \`<div class="flex justify-between pt-1 border-t border-light-outline-variant/60"><span class="text-light-outline">Total factura (IVA incl.)</span><span class="font-mono">\${fmtEuro(br.total)}</span></div>\${renderIrpfRowHtml(br)}\` : ''}
           <div class="flex justify-between items-center pt-1 border-t border-light-outline-variant">
-            <span class="text-title-md">Total IVA incluido</span>
-            <span class="font-mono text-headline-md text-light-primary">\${fmtEuro(br.total)}</span>
+            <span class="text-title-md">\${br.irpfApplies ? 'Total a pagar' : 'Total IVA incluido'}</span>
+            <span class="font-mono text-headline-md text-light-primary">\${fmtEuro(br.payableTotal)}</span>
           </div>
         \`;
 
@@ -577,7 +578,10 @@ ${groomingRow.toString()}
         const opt = document.getElementById('ge-srv-select').selectedOptions[0];
         if (opt) {
           document.getElementById('ge-pvp').value = Number(opt.dataset.pvp || 0).toFixed(2);
-          document.getElementById('ge-iva').value = String(opt.dataset.iva || 21);
+          const geIvaEl = document.getElementById('ge-iva');
+          const optIva = opt.dataset.iva !== undefined ? Number(opt.dataset.iva) : 21;
+          geIvaEl.innerHTML = renderIvaOptionsHtml(optIva, { scope: 'sales', short: true });
+          geIvaEl.value = String(optIva);
         }
       });
       document.getElementById('ge-pet-select').addEventListener('change', (e) => {
@@ -597,7 +601,7 @@ ${groomingRow.toString()}
         const pvp = Math.max(0, parseFloat(document.getElementById('ge-pvp').value));
         const finalPvp = Number.isFinite(pvp) ? pvp : tp.price;
         const ivaVal = Number(document.getElementById('ge-iva').value);
-        const iva = [0, 10, 21].includes(ivaVal) ? ivaVal : 21;
+        const iva = Number.isFinite(ivaVal) && ivaVal >= 0 ? Math.round(ivaVal * 100) / 100 : 21;
         const applyTariffMeta = tp.applied && Math.abs(finalPvp - tp.price) < 0.005;
         const existing = editingGrooming.items.find(i => i.srvId === srv.id && Math.abs(i.pvp - finalPvp) < 0.005 && i.iva === iva && !(Number(i.discountPct) > 0) && (i.tariffId || '') === (applyTariffMeta ? tp.tariffId : ''));
         if (existing) existing.qty += qty;

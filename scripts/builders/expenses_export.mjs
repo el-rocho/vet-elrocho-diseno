@@ -267,14 +267,14 @@ export async function exportAnnualExpensesBook({ format, year, rows, clinic, sup
   }
   const byConcept = [...conceptMap.values()].sort((a, b) => b.base - a.base);
 
-  // Desglose por tipo de IVA (y sector si differentiatedSectors)
-  const vatRates = [21, 10, 4, 0];
+  // Desglose dinámico por todos los tipos de IVA presentes en el periodo
+  const vatRates = [...new Set(enriched.flatMap(r => (r.lines || []).map(l => Number(l.rate ?? 0))))].sort((a, b) => b - a);
   const vatBreakdown = [];
   for (const rate of vatRates) {
     const matched = [];
     for (const r of enriched) {
       for (const l of r.lines) {
-        if (Number(l.rate) === rate) matched.push({ r, l });
+        if (Math.abs(Number(l.rate ?? 0) - rate) < 1e-6) matched.push({ r, l });
       }
     }
     if (!matched.length) continue;

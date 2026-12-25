@@ -1287,6 +1287,7 @@ function applicationView() {
         _hospitalMixedCagesMigrated: true,
         _petExitFieldsMigrated: true,
         _cashOtherCheckV1Migrated: true,
+        _taxConfigV1Migrated: true,
         _groomingServicesV1Migrated: true,
         _groomingSeedV1Migrated: true,
         _supplierMultiTypesV1Migrated: true,

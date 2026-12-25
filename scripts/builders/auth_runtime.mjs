@@ -88,7 +88,7 @@ export function renderAuthRuntimeJs() {
           id: 'config',
           title: 'Configuración',
           items: [
-            { key: 'config_clinica', label: 'Clínica, Servicios, Tarifas y Razas', icon: 'storefront', href: '../configuracion-clinica/ConfiguracionClinica.html' },
+            { key: 'config_clinica', label: 'Clínica, Impuestos, Servicios, Tarifas y Razas', icon: 'storefront', href: '../configuracion-clinica/ConfiguracionClinica.html' },
             { key: 'config_avisos', label: 'Avisos (canales, reglas y registro)', icon: 'notifications_active', href: '../configuracion-avisos/ConfiguracionAvisos.html' },
             { key: 'config_sistema', label: 'Usuarios y Aplicación (técnico)', icon: 'settings_applications', href: '../configuracion-aplicacion/ConfiguracionAplicacion.html' },
           ],
@@ -167,6 +167,7 @@ export function renderAuthRuntimeJs() {
         razas: 'config_clinica',
         usuarios: 'config_sistema',
         avisos: 'config_avisos',
+        impuestos: 'config_clinica',
         aplicacion: 'config_sistema',
       };
 
@@ -198,6 +199,7 @@ export function renderAuthRuntimeJs() {
         'Tarifas.html': { module: 'config_clinica' },
         'ConfiguracionRazas.html': { module: 'config_clinica' },
         'ConfiguracionAvisos.html': { module: 'config_avisos' },
+        'ConfiguracionImpuestos.html': { module: 'config_clinica' },
         'ConfiguracionUsuarios.html': { selfAllowed: true },
         'ConfiguracionAplicacion.html': { module: 'config_sistema', legalBypass: true },
       };

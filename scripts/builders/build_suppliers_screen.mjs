@@ -741,7 +741,10 @@ ${renderCoreRuntimeJs()}
         document.getElementById('sp-min-order').value = (s && s.minOrder > 0) ? Number(s.minOrder).toFixed(2) : '';
         document.getElementById('sp-delivery').value = s ? (s.deliveryDays || '') : '';
         spApplyIrpfCb.checked = s ? !!s.applyIrpf : false;
-        document.getElementById('sp-irpf-rate').value = s && s.irpfRate ? String(s.irpfRate) : '15';
+        const supIrpfSel = document.getElementById('sp-irpf-rate');
+        const supIrpfVal = s && s.irpfRate ? Number(s.irpfRate) : 15;
+        supIrpfSel.innerHTML = renderIrpfOptionsHtml(supIrpfVal, { scope: 'purchases', includeZero: false, short: false });
+        supIrpfSel.value = String(supIrpfVal);
         document.getElementById('sp-active').checked = s ? (s.active !== false) : true;
         syncIrpfUi();
         setSupplierModalTab('general');

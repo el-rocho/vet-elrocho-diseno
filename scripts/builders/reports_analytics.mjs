@@ -38,7 +38,7 @@ export function buildAnalyticsModule() {
 
     // 1. Facturas emitidas vigentes
     const invAll = (state.invoices || []).map(inv => {
-      const br = calcInvoiceBreakdown(inv.items || []);
+      const br = calcInvoiceBreakdown(inv.items || [], inv);
       const actId = inv.activityId || (inv.saleId ? 'shop' : (inv.groomingId ? 'grooming' : 'vet'));
       const dateIso = normIso(inv.date);
       const y = dateIso ? Number(dateIso.slice(0, 4)) : targetYear;
@@ -46,7 +46,7 @@ export function buildAnalyticsModule() {
       const isDraft = !!inv.isDraft || inv.status === 'Borrador';
       const isCancelled = inv.status === 'Anulada';
       const paid = r2(inv.paidAmount || 0);
-      const pending = isCancelled ? 0 : Math.max(0, r2(br.total - paid));
+      const pending = isCancelled ? 0 : Math.max(0, r2(br.payableTotal - paid));
       return { inv, br, actId, dateIso, y, m, isDraft, isCancelled, paid, pending };
     });
 

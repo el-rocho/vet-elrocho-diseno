@@ -62,6 +62,8 @@ export const CANONICAL_SEED = {
         ivaRegime: "Régimen general",
         defaultIva: "21 % (General)",
         directTaxRegime: "IRPF · Estimación directa simplificada",
+        irpfTaxId: "irpf-prof-15",
+        irpfRate: 15,
         irpfWithholding: "15 % (Profesional general)",
         invoicePrefix: "FV2026",
         rectifyingPrefix: "RV2026",
@@ -81,6 +83,8 @@ export const CANONICAL_SEED = {
         ivaRegime: "Recargo de equivalencia",
         defaultIva: "Mixto (10 % / 21 %)",
         directTaxRegime: "IRPF · Estimación directa simplificada",
+        irpfTaxId: "irpf-0",
+        irpfRate: 0,
         irpfWithholding: "No aplica (0 %)",
         invoicePrefix: "FT2026",
         rectifyingPrefix: "RT2026",
@@ -100,6 +104,8 @@ export const CANONICAL_SEED = {
         ivaRegime: "Régimen general",
         defaultIva: "21 % (General)",
         directTaxRegime: "IRPF · Estimación directa simplificada",
+        irpfTaxId: "irpf-0",
+        irpfRate: 0,
         irpfWithholding: "No aplica (0 %)",
         invoicePrefix: "FP2026",
         rectifyingPrefix: "RP2026",
@@ -113,6 +119,29 @@ export const CANONICAL_SEED = {
       name: "Dra. Marta Gómez",
       role: "Traumatología / General · Consulta 1",
     },
+  },
+  taxConfig: {
+    ivaRates: [
+      { id: "iva-21", code: "IVA21", name: "IVA General", rate: 21, scope: "both", isDefaultSales: true, isDefaultPurchases: true, active: true, validFrom: "2012-09-01", notes: "Tipo general aplicable a servicios veterinarios, peluquería y accesorios." },
+      { id: "iva-10", code: "IVA10", name: "IVA Reducido", rate: 10, scope: "both", isDefaultSales: false, isDefaultPurchases: false, active: true, validFrom: "2012-09-01", notes: "Medicamentos veterinarios, alimentación animal y servicios de ganadería." },
+      { id: "iva-4", code: "IVA4", name: "IVA Superreducido", rate: 4, scope: "both", isDefaultSales: false, isDefaultPurchases: false, active: true, validFrom: "2012-09-01", notes: "Tipo superreducido (determinados artículos y gastos sujetos al 4 %)." },
+      { id: "iva-0", code: "IVA0", name: "Exento / No sujeto", rate: 0, scope: "both", isDefaultSales: false, isDefaultPurchases: false, active: true, validFrom: "2012-09-01", notes: "Operaciones exentas o no sujetas a IVA (seguros, tasas, amortizaciones)." },
+    ],
+    reRates: [
+      { id: "re-52", code: "RE52", name: "RE General (IVA 21 %)", rate: 5.2, linkedIvaId: "iva-21", linkedIvaRate: 21, active: true, validFrom: "2012-09-01", notes: "Art. 161 LIVA · Comercio minorista en recargo de equivalencia." },
+      { id: "re-14", code: "RE14", name: "RE Reducido (IVA 10 %)", rate: 1.4, linkedIvaId: "iva-10", linkedIvaRate: 10, active: true, validFrom: "2012-09-01", notes: "Art. 161 LIVA · Asociado al IVA reducido." },
+      { id: "re-05", code: "RE05", name: "RE Superreducido (IVA 4 %)", rate: 0.5, linkedIvaId: "iva-4", linkedIvaRate: 4, active: true, validFrom: "2012-09-01", notes: "Art. 161 LIVA · Asociado al IVA superreducido." },
+      { id: "re-175", code: "RE175", name: "RE Especial (1,75 %)", rate: 1.75, linkedIvaId: "", linkedIvaRate: null, active: false, validFrom: "2012-09-01", notes: "Tipo especial de recargo de equivalencia (desactivado por defecto en clínicas)." },
+      { id: "re-0", code: "RE0", name: "Sin recargo (0 %)", rate: 0, linkedIvaId: "iva-0", linkedIvaRate: 0, active: true, validFrom: "2012-09-01", notes: "Operaciones exentas o sin recargo de equivalencia." },
+    ],
+    irpfRates: [
+      { id: "irpf-prof-15", code: "IRPF15", name: "Profesional general", rate: 15, scope: "both", aeatModel: "111", isDefaultSales: true, isDefaultPurchases: true, active: true, validFrom: "2015-07-12", notes: "Retención general de actividades profesionales (Sección 2ª IAE)." },
+      { id: "irpf-prof-7", code: "IRPF7", name: "Nuevo autónomo profesional", rate: 7, scope: "both", aeatModel: "111", isDefaultSales: false, isDefaultPurchases: false, active: true, validFrom: "2015-07-12", notes: "Año de inicio de la actividad profesional y los dos ejercicios siguientes." },
+      { id: "irpf-rent-19", code: "IRPF19", name: "Arrendamientos de inmuebles", rate: 19, scope: "purchases", aeatModel: "115", isDefaultSales: false, isDefaultPurchases: false, active: true, validFrom: "2016-01-01", notes: "Retención en alquiler de local comercial o clínica (Modelo 115 / 180)." },
+      { id: "irpf-agr-2", code: "IRPF2", name: "Actividades agrícolas / ganaderas", rate: 2, scope: "purchases", aeatModel: "111", isDefaultSales: false, isDefaultPurchases: false, active: true, validFrom: "2015-07-12", notes: "Retención reducida en determinados proveedores agrarios o ganaderos." },
+      { id: "irpf-mod-1", code: "IRPF1", name: "Actividades en módulos", rate: 1, scope: "purchases", aeatModel: "111", isDefaultSales: false, isDefaultPurchases: false, active: true, validFrom: "2015-07-12", notes: "Determinadas actividades empresariales en estimación objetiva." },
+      { id: "irpf-0", code: "IRPF0", name: "Sin retención (0 %)", rate: 0, scope: "both", aeatModel: "none", isDefaultSales: false, isDefaultPurchases: false, active: true, validFrom: "2015-07-12", notes: "Actividades empresariales (Sección 1ª IAE), sociedades o facturas sin retención." },
+    ],
   },
   roomTypes: [
     { id: "rt-con", name: "Consulta" },
@@ -2570,6 +2599,7 @@ export const CANONICAL_SEED = {
     {
       id: "F-2026-1038",
       isDraft: false,
+      activityId: "vet",
       date: "15 dic 2026",
       origin: "Consulta / Visita · Lote",
       ownerClientId: "cli-shelter",
@@ -2579,6 +2609,10 @@ export const CANONICAL_SEED = {
       status: "Pendiente",
       method: "Transferencia",
       paidAmount: 0,
+      irpfRate: 15,
+      irpfTaxId: "irpf-prof-15",
+      irpfTaxName: "Profesional general",
+      irpfFrozen: true,
       items: [
         { desc: "Vacunación trivalente felina (lote 6 gatos)", qty: 6, unitPrice: 28.0, iva: 21 },
         { desc: "Test rápido FeLV/FIV (lote 6)", qty: 6, unitPrice: 24.0, iva: 21 },
@@ -2604,6 +2638,7 @@ export const CANONICAL_SEED = {
     {
       id: "F-2026-1036",
       isDraft: false,
+      activityId: "vet",
       date: "11 dic 2026",
       origin: "Consulta / Visita · Lote",
       ownerClientId: "cli-shelter",
@@ -2613,6 +2648,10 @@ export const CANONICAL_SEED = {
       status: "Pendiente",
       method: "—",
       paidAmount: 0,
+      irpfRate: 15,
+      irpfTaxId: "irpf-prof-15",
+      irpfTaxName: "Profesional general",
+      irpfFrozen: true,
       items: [
         { desc: "Hospitalización 24 h + fluidoterapia", qty: 1, unitPrice: 118.5, iva: 21 },
         { desc: "Amoxicilina + Clavulánico (aplicación)", qty: 1, unitPrice: 28.0, iva: 10 },
@@ -3275,7 +3314,7 @@ ${indent}</a>`;
 
   const isEquipoOpen = activeKey === "personal" || activeKey === "horario" || activeKey === "descanso";
   const isAlmacenOpen = activeKey === "proveedores" || activeKey === "medicamentos" || activeKey === "productos" || activeKey === "stock" || activeKey === "gastos";
-  const isConfigOpen = activeKey === "clinica" || activeKey === "servicios" || activeKey === "tarifas" || activeKey === "razas" || activeKey === "usuarios" || activeKey === "avisos" || activeKey === "aplicacion";
+  const isConfigOpen = activeKey === "clinica" || activeKey === "servicios" || activeKey === "tarifas" || activeKey === "razas" || activeKey === "usuarios" || activeKey === "avisos" || activeKey === "impuestos" || activeKey === "aplicacion";
   const isMoreOpen = activeKey === "informes" || activeKey === "lote" || isEquipoOpen || isAlmacenOpen || isConfigOpen;
 
   const renderSubmenuAccordion = ({ idPrefix, label, icon, items: subItems, open = false, muted = false }) => {
@@ -3319,6 +3358,7 @@ ${subHtml}
     { divider: true },
     { key: "usuarios", label: "Usuarios", icon: "manage_accounts", href: "../configuracion-usuarios/ConfiguracionUsuarios.html" },
     { key: "avisos", label: "Avisos", icon: "notifications_active", href: "../configuracion-avisos/ConfiguracionAvisos.html" },
+    { key: "impuestos", label: "Impuestos", icon: "percent", href: "../configuracion-impuestos/ConfiguracionImpuestos.html" },
     { key: "aplicacion", label: "Aplicación", icon: "settings_applications", href: "../configuracion-aplicacion/ConfiguracionAplicacion.html" },
   ];
 
@@ -4699,6 +4739,7 @@ export function renderCoreRuntimeJs() {
                 parsed._staffRec2V1Migrated = true;
                 dirty = true;
               }
+              if (ensureTaxConfig(parsed)) dirty = true;
               if (ensureAuthState(parsed)) dirty = true;
               if (!parsed._seedRebasedTo && !parsed._emptyDatabase) {
                 const hasLegacyRef = (parsed.appointments || []).some(a => a && a.id === 'C-2026-1142' && a.date === SEED_REF_ISO);
@@ -4721,10 +4762,12 @@ export function renderCoreRuntimeJs() {
         ensureExpensesSeed(fresh);
         ensureTariffsSeed(fresh);
         ensureNotificationsSeed(fresh);
+        ensureTaxConfig(fresh);
         ensureAuthState(fresh);
         fresh._expensesSeedV1Migrated = true;
         fresh._tariffsV1Migrated = true;
         fresh._notificationsV1Migrated = true;
+        fresh._taxConfigV1Migrated = true;
         fresh._staffRec2V1Migrated = true;
         rebaseSeedDates(fresh);
         normalizeCashStateInPlace(fresh);
@@ -5911,11 +5954,353 @@ ${renderAuthRuntimeJs()}
           + '</svg>';
       }
 
+      function fmtTaxRate(rate) {
+        const n = Math.round((Number(rate) || 0) * 100) / 100;
+        if (Math.abs(n - Math.round(n)) < 1e-6) return String(Math.round(n));
+        return n.toFixed(2).replace(/0$/, '').replace('.', ',');
+      }
+
+      function parseIrpfPctFromText(txt) {
+        if (typeof txt === 'number' && Number.isFinite(txt)) return Math.max(0, Math.round(txt * 100) / 100);
+        const s = String(txt || '').trim();
+        if (!s || /no aplica/i.test(s)) return 0;
+        const m = s.match(/(\\d+(?:[.,]\\d+)?)\\s*%/);
+        return m ? Math.max(0, Math.round(parseFloat(m[1].replace(',', '.')) * 100) / 100) : 0;
+      }
+
+      function isClinicCompany(st) {
+        const target = st || (typeof state !== 'undefined' ? state : null);
+        return /Sociedad mercantil|Impuesto sobre Sociedades/i.test(String(target?.clinic?.legalForm || ''));
+      }
+
+      function ensureTaxConfig(st) {
+        if (!st || typeof st !== 'object') return false;
+        let dirty = false;
+        if (!st.taxConfig || typeof st.taxConfig !== 'object') {
+          st.taxConfig = clone(SEED_DATA.taxConfig);
+          dirty = true;
+        }
+        if (!Array.isArray(st.taxConfig.ivaRates) || !st.taxConfig.ivaRates.length) {
+          st.taxConfig.ivaRates = clone(SEED_DATA.taxConfig.ivaRates);
+          dirty = true;
+        }
+        if (!Array.isArray(st.taxConfig.reRates) || !st.taxConfig.reRates.length) {
+          st.taxConfig.reRates = clone(SEED_DATA.taxConfig.reRates);
+          dirty = true;
+        }
+        if (!Array.isArray(st.taxConfig.irpfRates) || !st.taxConfig.irpfRates.length) {
+          st.taxConfig.irpfRates = clone(SEED_DATA.taxConfig.irpfRates);
+          dirty = true;
+        }
+        // Sincronizar irpfTaxId e irpfRate en economicActivities
+        const acts = st.clinic?.economicActivities;
+        if (Array.isArray(acts)) {
+          const isComp = isClinicCompany(st);
+          acts.forEach(a => {
+            if (!a) return;
+            if (a.irpfRate === undefined || a.irpfTaxId === undefined) {
+              const rate = isComp ? 0 : parseIrpfPctFromText(a.irpfWithholding);
+              const match = st.taxConfig.irpfRates.find(r => Number(r.rate) === rate && (r.scope === 'sales' || r.scope === 'both'))
+                || st.taxConfig.irpfRates.find(r => Number(r.rate) === rate);
+              a.irpfRate = rate;
+              a.irpfTaxId = match ? match.id : (rate === 0 ? 'irpf-0' : '');
+              dirty = true;
+            }
+          });
+        }
+        // Migración única de facturas semilla emitidas a entidad con IRPF
+        if (!st._taxConfigV1Migrated) {
+          const isComp = isClinicCompany(st);
+          const cliMap = new Map((st.clients || []).map(c => [c.id, c]));
+          (st.invoices || []).forEach(inv => {
+            if (!inv || inv.isDraft || inv.irpfFrozen) return;
+            if (inv.id === 'F-2026-1038' || inv.id === 'F-2026-1036') {
+              const payer = cliMap.get(inv.payerClientId);
+              if (!isComp && payer?.applyIrpf) {
+                inv.activityId = inv.activityId || 'vet';
+                inv.irpfRate = 15;
+                inv.irpfTaxId = 'irpf-prof-15';
+                inv.irpfTaxName = 'Profesional general';
+                inv.irpfFrozen = true;
+                dirty = true;
+              }
+            }
+          });
+          st._taxConfigV1Migrated = true;
+          dirty = true;
+        }
+        return dirty;
+      }
+
+      function getTaxConfig(st) {
+        const target = st || (typeof state !== 'undefined' ? state : null);
+        if (target && (!target.taxConfig || !Array.isArray(target.taxConfig.ivaRates))) {
+          ensureTaxConfig(target);
+        }
+        return (target && target.taxConfig) || SEED_DATA.taxConfig;
+      }
+
+      function getIvaRates({ scope = 'both', activeOnly = true, includeRate = null, st = null } = {}) {
+        const cfg = getTaxConfig(st);
+        const all = Array.isArray(cfg.ivaRates) ? cfg.ivaRates : SEED_DATA.taxConfig.ivaRates;
+        const matchScope = r => scope === 'both' || r.scope === 'both' || r.scope === scope;
+        const list = all.filter(r => (!activeOnly || r.active !== false) && matchScope(r)).map(r => ({ ...r }));
+        if (includeRate !== null && includeRate !== undefined && includeRate !== '') {
+          const num = Math.round(Number(includeRate) * 100) / 100;
+          if (Number.isFinite(num) && !list.some(r => Math.abs(Number(r.rate) - num) < 1e-6)) {
+            const existing = all.find(r => Math.abs(Number(r.rate) - num) < 1e-6);
+            list.push(existing
+              ? { ...existing, _historical: true }
+              : { id: 'iva-hist-' + num, code: 'IVA' + num, name: 'Tipo histórico (' + fmtTaxRate(num) + ' %)', rate: num, active: false, _historical: true });
+          }
+        }
+        return list.sort((a, b) => Number(b.rate) - Number(a.rate));
+      }
+
+      function getReRates({ activeOnly = true, includeRate = null, st = null } = {}) {
+        const cfg = getTaxConfig(st);
+        const all = Array.isArray(cfg.reRates) ? cfg.reRates : SEED_DATA.taxConfig.reRates;
+        const list = all.filter(r => !activeOnly || r.active !== false).map(r => ({ ...r }));
+        if (includeRate !== null && includeRate !== undefined && includeRate !== '') {
+          const num = Math.round(Number(includeRate) * 100) / 100;
+          if (Number.isFinite(num) && !list.some(r => Math.abs(Number(r.rate) - num) < 1e-6)) {
+            const existing = all.find(r => Math.abs(Number(r.rate) - num) < 1e-6);
+            list.push(existing
+              ? { ...existing, _historical: true }
+              : { id: 're-hist-' + num, code: 'RE' + num, name: 'RE histórico (' + fmtTaxRate(num) + ' %)', rate: num, active: false, _historical: true });
+          }
+        }
+        return list.sort((a, b) => Number(b.rate) - Number(a.rate));
+      }
+
+      function getReForIvaRate(ivaRate, st = null) {
+        const num = Math.round((Number(ivaRate) || 0) * 100) / 100;
+        if (num <= 0) return 0;
+        const cfg = getTaxConfig(st);
+        const ivaList = Array.isArray(cfg.ivaRates) ? cfg.ivaRates : SEED_DATA.taxConfig.ivaRates;
+        const reList = (Array.isArray(cfg.reRates) ? cfg.reRates : SEED_DATA.taxConfig.reRates).filter(r => r.active !== false);
+        const ivaMatch = ivaList.find(v => Math.abs(Number(v.rate) - num) < 1e-6);
+        if (ivaMatch) {
+          const byId = reList.find(r => r.linkedIvaId === ivaMatch.id);
+          if (byId) return Number(byId.rate) || 0;
+        }
+        const byRate = reList.find(r => r.linkedIvaRate !== null && r.linkedIvaRate !== undefined && Math.abs(Number(r.linkedIvaRate) - num) < 1e-6);
+        if (byRate) return Number(byRate.rate) || 0;
+        return 0;
+      }
+
+      function getIrpfRates({ scope = 'both', activeOnly = true, includeRate = null, includeId = null, includeZero = true, st = null } = {}) {
+        const cfg = getTaxConfig(st);
+        const all = Array.isArray(cfg.irpfRates) ? cfg.irpfRates : SEED_DATA.taxConfig.irpfRates;
+        const matchScope = r => scope === 'both' || r.scope === 'both' || r.scope === scope;
+        const list = all.filter(r => (!activeOnly || r.active !== false) && matchScope(r) && (includeZero || Number(r.rate) > 0)).map(r => ({ ...r }));
+        if (includeId) {
+          const byId = all.find(r => r.id === includeId);
+          if (byId && !list.some(r => r.id === byId.id)) list.push({ ...byId, _historical: true });
+        }
+        if (includeRate !== null && includeRate !== undefined && includeRate !== '') {
+          const num = Math.round(Number(includeRate) * 100) / 100;
+          if (Number.isFinite(num) && (includeZero || num > 0) && !list.some(r => Math.abs(Number(r.rate) - num) < 1e-6)) {
+            const existing = all.find(r => Math.abs(Number(r.rate) - num) < 1e-6);
+            list.push(existing
+              ? { ...existing, _historical: true }
+              : { id: 'irpf-hist-' + num, code: 'IRPF' + num, name: 'Retención ' + fmtTaxRate(num) + ' %', rate: num, scope: 'both', active: false, _historical: true });
+          }
+        }
+        return list.sort((a, b) => Number(b.rate) - Number(a.rate));
+      }
+
+      function renderIvaOptionsHtml(selectedRate = 21, { scope = 'both', short = false, st = null } = {}) {
+        const selNum = Number.isFinite(Number(selectedRate)) ? Math.round(Number(selectedRate) * 100) / 100 : 21;
+        const rates = getIvaRates({ scope, activeOnly: true, includeRate: selNum, st });
+        return rates.map(r => {
+          const isSel = Math.abs(Number(r.rate) - selNum) < 1e-6;
+          const pctStr = fmtTaxRate(r.rate) + (short ? '%' : ' %');
+          const inactiveTag = (r.active === false || r._historical) ? ' (Inactivo)' : '';
+          const label = short ? (pctStr + inactiveTag) : (pctStr + ' · ' + r.name + inactiveTag);
+          return '<option value="' + escHtml(String(r.rate)) + '"' + (isSel ? ' selected' : '') + '>' + escHtml(label) + '</option>';
+        }).join('');
+      }
+
+      function renderIrpfOptionsHtml(selectedVal = 0, { scope = 'both', valueMode = 'rate', includeZero = true, short = false, st = null } = {}) {
+        const isId = valueMode === 'id';
+        const selRate = isId ? null : (Number.isFinite(Number(selectedVal)) ? Math.round(Number(selectedVal) * 100) / 100 : 0);
+        const selId = isId ? String(selectedVal || '') : null;
+        const rates = getIrpfRates({ scope, activeOnly: true, includeRate: selRate, includeId: selId, includeZero, st });
+        return rates.map(r => {
+          const isSel = isId ? (r.id === selId) : (Math.abs(Number(r.rate) - selRate) < 1e-6);
+          const pctStr = fmtTaxRate(r.rate) + ' %';
+          const inactiveTag = (r.active === false || r._historical) ? ' (Inactivo)' : '';
+          const label = short ? (pctStr + inactiveTag) : (Number(r.rate) === 0 ? (r.name + inactiveTag) : (pctStr + ' · ' + r.name + inactiveTag));
+          const val = isId ? r.id : String(r.rate);
+          return '<option value="' + escHtml(val) + '"' + (isSel ? ' selected' : '') + '>' + escHtml(label) + '</option>';
+        }).join('');
+      }
+
+      function getActivityIrpfConfig(activityId = 'vet', st = null) {
+        const target = st || (typeof state !== 'undefined' ? state : null);
+        if (isClinicCompany(target)) return { rate: 0, taxId: 'irpf-0', taxName: 'Sin retención (0 %)' };
+        const acts = target?.clinic?.economicActivities || SEED_DATA.clinic.economicActivities || [];
+        const act = acts.find(a => a.id === activityId);
+        if (!act) return { rate: 0, taxId: 'irpf-0', taxName: 'Sin retención (0 %)' };
+        const cfg = getTaxConfig(target);
+        const allIrpf = Array.isArray(cfg.irpfRates) ? cfg.irpfRates : SEED_DATA.taxConfig.irpfRates;
+        let rate = act.irpfRate !== undefined ? Number(act.irpfRate) : parseIrpfPctFromText(act.irpfWithholding);
+        let taxObj = act.irpfTaxId ? allIrpf.find(r => r.id === act.irpfTaxId) : null;
+        if (taxObj && act.irpfRate === undefined) rate = Number(taxObj.rate) || 0;
+        if (!taxObj) taxObj = allIrpf.find(r => Math.abs(Number(r.rate) - rate) < 1e-6) || null;
+        rate = Number.isFinite(rate) && rate > 0 ? Math.round(rate * 100) / 100 : 0;
+        return {
+          rate,
+          taxId: taxObj?.id || act.irpfTaxId || (rate === 0 ? 'irpf-0' : ''),
+          taxName: taxObj?.name || (rate > 0 ? ('IRPF ' + fmtTaxRate(rate) + ' %') : 'Sin retención (0 %)'),
+        };
+      }
+
+      function getActivityIrpfRate(activityId = 'vet', st = null) {
+        return getActivityIrpfConfig(activityId, st).rate;
+      }
+
+      function getItemActivityId(item, fallbackActId = 'vet', st = null) {
+        if (!item) return fallbackActId || 'vet';
+        if (['vet', 'shop', 'grooming'].includes(item.activityId)) return item.activityId;
+        if (item.saleId) return 'shop';
+        if (item.groomingId) return 'grooming';
+        if (item.visitId) return 'vet';
+        const target = st || (typeof state !== 'undefined' ? state : null);
+        if (item.kind === 'Producto' || item.prodId) {
+          const prod = item.prodId ? (target?.products || []).find(p => p.id === item.prodId) : null;
+          return prod && /material cl[ií]nico/i.test(String(prod.category || '')) ? 'vet' : 'shop';
+        }
+        if (item.serviceId) {
+          const srv = (target?.services || []).find(s => s.id === item.serviceId);
+          if (srv) {
+            const stype = (target?.serviceTypes || []).find(t => t.name === srv.type);
+            if (stype?.activityId === 'grooming' || /peluquer/i.test(String(srv.type || ''))) return 'grooming';
+            return 'vet';
+          }
+        }
+        return fallbackActId || 'vet';
+      }
+
+      function resolveInvoiceIrpf(doc, st = null) {
+        const empty = { applies: false, rate: 0, taxId: 'irpf-0', taxName: 'Sin retención (0 %)', reason: '', isSnapshot: false, isOverride: false, forceAllLines: false, subjectActivityIds: null };
+        if (!doc || typeof doc !== 'object') return empty;
+        const target = st || (typeof state !== 'undefined' ? state : null);
+
+        // Opción directa para pruebas/previews sin documento completo
+        if (doc._directIrpf && Number(doc.irpfRate) >= 0) {
+          const r = Math.round(Number(doc.irpfRate) * 100) / 100;
+          return { applies: r > 0, rate: r, taxId: doc.irpfTaxId || '', taxName: doc.irpfTaxName || ('IRPF ' + fmtTaxRate(r) + ' %'), reason: 'Previsualización', isSnapshot: false, isOverride: true, forceAllLines: true, subjectActivityIds: null };
+        }
+
+        // Factura emitida con instantánea congelada (VERI*FACTU / inmutabilidad histórica)
+        if (!doc.isDraft && !doc.isQuote && (doc.irpfFrozen || doc.irpfRate !== undefined)) {
+          const r = Math.max(0, Math.round((Number(doc.irpfRate) || 0) * 100) / 100);
+          return {
+            applies: r > 0,
+            rate: r,
+            taxId: doc.irpfTaxId || (r === 0 ? 'irpf-0' : ''),
+            taxName: doc.irpfTaxName || (r > 0 ? ('IRPF ' + fmtTaxRate(r) + ' %') : 'Sin retención (0 %)'),
+            reason: r > 0 ? 'Aplicado en emisión' : 'Sin retención en emisión',
+            isSnapshot: true,
+            isOverride: !!doc.irpfOverride,
+            forceAllLines: !Array.isArray(doc.irpfSubjectActivities),
+            subjectActivityIds: Array.isArray(doc.irpfSubjectActivities) ? doc.irpfSubjectActivities : null,
+          };
+        }
+
+        // Factura simplificada o clínica Sociedad Mercantil nunca retienen IRPF
+        if (doc.documentType === 'Simplificada') return { ...empty, reason: 'Factura simplificada' };
+        if (isClinicCompany(target)) return { ...empty, reason: 'Sociedad mercantil (IS)' };
+
+        // Ajuste manual explícito en borrador / presupuesto
+        if (doc.irpfOverride && typeof doc.irpfOverride === 'object') {
+          const r = Math.max(0, Math.round((Number(doc.irpfOverride.rate) || 0) * 100) / 100);
+          const allIrpf = getTaxConfig(target).irpfRates || [];
+          const match = (doc.irpfOverride.taxId && allIrpf.find(x => x.id === doc.irpfOverride.taxId))
+            || allIrpf.find(x => Math.abs(Number(x.rate) - r) < 1e-6);
+          return {
+            applies: r > 0,
+            rate: r,
+            taxId: match?.id || doc.irpfOverride.taxId || (r === 0 ? 'irpf-0' : ''),
+            taxName: match?.name || doc.irpfOverride.taxName || (r > 0 ? ('IRPF ' + fmtTaxRate(r) + ' %') : 'Sin retención'),
+            reason: r > 0 ? 'Ajuste manual en documento' : 'Desactivado manualmente',
+            isSnapshot: false,
+            isOverride: true,
+            forceAllLines: doc.irpfOverride.forceAllLines !== false,
+            subjectActivityIds: Array.isArray(doc.irpfOverride.subjectActivityIds) ? doc.irpfOverride.subjectActivityIds : null,
+          };
+        }
+
+        // Resolución automática: pagador con applyIrpf + actividad(es) con IRPF > 0
+        const payerId = doc.payerClientId || doc.ownerClientId;
+        const payer = (target?.clients || []).find(c => c.id === payerId) || null;
+        if (!payer || !payer.applyIrpf) return { ...empty, reason: 'Cliente sin retención IRPF' };
+
+        const docActId = doc.activityId || (doc.saleId ? 'shop' : (doc.groomingId ? 'grooming' : 'vet'));
+        const separateSeries = !!target?.clinic?.separateSeriesByActivity;
+
+        // Determinar actividades sujetas a retención
+        const acts = target?.clinic?.economicActivities || SEED_DATA.clinic.economicActivities || [];
+        const subjectActs = acts.filter(a => a && a.enabled !== false && getActivityIrpfRate(a.id, target) > 0);
+        if (!subjectActs.length) return { ...empty, reason: 'Sin actividades con IRPF configurado' };
+
+        if (separateSeries && !doc.isQuote) {
+          const actCfg = getActivityIrpfConfig(docActId, target);
+          if (actCfg.rate <= 0) return { ...empty, reason: 'Actividad sin retención IRPF' };
+          return {
+            applies: true,
+            rate: actCfg.rate,
+            taxId: actCfg.taxId,
+            taxName: actCfg.taxName,
+            reason: actCfg.taxName + ' · ' + (payer.type || 'Entidad'),
+            isSnapshot: false,
+            isOverride: false,
+            forceAllLines: true,
+            subjectActivityIds: [docActId],
+          };
+        }
+
+        // Serie única o presupuestos mixtos: retener solo sobre las líneas cuya actividad tiene IRPF > 0
+        const primaryCfg = getActivityIrpfConfig(docActId, target);
+        const effCfg = primaryCfg.rate > 0 ? primaryCfg : getActivityIrpfConfig(subjectActs[0].id, target);
+        return {
+          applies: effCfg.rate > 0,
+          rate: effCfg.rate,
+          taxId: effCfg.taxId,
+          taxName: effCfg.taxName,
+          reason: effCfg.taxName + ' · ' + (payer.type || 'Entidad'),
+          isSnapshot: false,
+          isOverride: false,
+          forceAllLines: false,
+          subjectActivityIds: subjectActs.map(a => a.id),
+        };
+      }
+
+      function snapshotInvoiceIrpf(doc, st = null) {
+        if (!doc) return doc;
+        const target = st || (typeof state !== 'undefined' ? state : null);
+        const br = calcInvoiceBreakdown(doc.items || [], doc, target);
+        doc.irpfRate = br.irpfAmount > 0 ? br.irpfRate : 0;
+        doc.irpfTaxId = br.irpfAmount > 0 ? (br.irpfTaxId || '') : 'irpf-0';
+        doc.irpfTaxName = br.irpfAmount > 0 ? (br.irpfTaxName || ('IRPF ' + fmtTaxRate(br.irpfRate) + ' %')) : 'Sin retención (0 %)';
+        doc.irpfBase = br.irpfAmount > 0 ? Number(br.irpfBase.toFixed(2)) : 0;
+        doc.irpfAmount = Number(br.irpfAmount.toFixed(2));
+        if (br.irpfSubjectActivities && br.irpfSubjectActivities.length) {
+          doc.irpfSubjectActivities = [...br.irpfSubjectActivities];
+        } else {
+          delete doc.irpfSubjectActivities;
+        }
+        doc.irpfFrozen = true;
+        return doc;
+      }
+
       function calcLinePricing(item) {
         const qty = Number(item?.qty) || 1;
         const unitPvp = Number(item?.unitPrice ?? item?.pvp ?? item?.total) || 0;
         const rawRate = Number(item?.iva);
-        const iva = rawRate === 0 ? 0 : rawRate === 10 ? 10 : 21;
+        const iva = Number.isFinite(rawRate) && rawRate >= 0 ? Math.round(rawRate * 100) / 100 : 21;
         const factor = 1 + iva / 100;
         const discountPct = clampDiscountPct(item?.discountPct ?? item?.discount ?? 0);
         const unitBase = unitPvp / factor;
@@ -5947,10 +6332,17 @@ ${renderAuthRuntimeJs()}
         };
       }
 
-      function calcInvoiceBreakdown(items) {
+      function calcInvoiceBreakdown(items, docOrIrpf = null, st = null) {
+        const target = st || (typeof state !== 'undefined' ? state : null);
         let total = 0, grossTotal = 0, discountTotal = 0;
         let grossBase = 0, discountBase = 0;
-        let base0 = 0, base10 = 0, iva10 = 0, base21 = 0, iva21 = 0;
+        let totalBase = 0, totalIva = 0;
+        const bucketMap = new Map();
+        const irpfInfo = docOrIrpf ? resolveInvoiceIrpf(docOrIrpf, target) : null;
+        const fallbackActId = docOrIrpf?.activityId || (docOrIrpf?.saleId ? 'shop' : (docOrIrpf?.groomingId ? 'grooming' : 'vet'));
+        const subjectSet = irpfInfo?.subjectActivityIds ? new Set(irpfInfo.subjectActivityIds) : null;
+        let irpfBase = 0;
+
         (items || []).forEach(it => {
           const p = calcLinePricing(it);
           grossTotal += p.grossTotal;
@@ -5958,11 +6350,84 @@ ${renderAuthRuntimeJs()}
           total += p.netTotal;
           grossBase += p.grossBase;
           discountBase += p.discountBase;
-          if (p.iva === 0) { base0 += p.netBase; }
-          else if (p.iva === 10) { base10 += p.netBase; iva10 += p.ivaAmount; }
-          else { base21 += p.netBase; iva21 += p.ivaAmount; }
+          totalBase += p.netBase;
+          totalIva += p.ivaAmount;
+          const b = bucketMap.get(p.iva) || { rate: p.iva, base: 0, vat: 0 };
+          b.base += p.netBase;
+          b.vat += p.ivaAmount;
+          bucketMap.set(p.iva, b);
+
+          if (irpfInfo && irpfInfo.applies && irpfInfo.rate > 0) {
+            if (irpfInfo.forceAllLines || !subjectSet) {
+              irpfBase += p.netBase;
+            } else {
+              const lineAct = getItemActivityId(it, fallbackActId, target);
+              if (subjectSet.has(lineAct)) irpfBase += p.netBase;
+            }
+          }
         });
-        return { total, grossTotal, discountTotal, grossBase, discountBase, base: base0 + base10 + base21, iva: iva10 + iva21, base0, base10, iva10, base21, iva21 };
+
+        const vatBuckets = [...bucketMap.values()].sort((a, b) => a.rate - b.rate);
+        const getB = r => bucketMap.get(r) || { base: 0, vat: 0 };
+        const base0 = getB(0).base;
+        const base4 = getB(4).base;
+        const iva4 = getB(4).vat;
+        const base10 = getB(10).base;
+        const iva10 = getB(10).vat;
+        const base21 = getB(21).base;
+        const iva21 = getB(21).vat;
+
+        const irpfRate = (irpfInfo && irpfInfo.applies && Math.abs(irpfBase) > 0.0005) ? irpfInfo.rate : 0;
+        const irpfAmount = irpfRate > 0 ? Math.round(irpfBase * irpfRate) / 100 : 0;
+        const payableTotal = Math.round((total - irpfAmount) * 100) / 100;
+
+        return {
+          total,
+          grossTotal,
+          discountTotal,
+          grossBase,
+          discountBase,
+          base: totalBase,
+          iva: totalIva,
+          vatBuckets,
+          base0, base4, iva4, base10, iva10, base21, iva21,
+          irpfApplies: irpfRate > 0 && Math.abs(irpfAmount) > 0.0005,
+          irpfRate,
+          irpfBase: irpfRate > 0 ? irpfBase : 0,
+          irpfAmount,
+          irpfTaxId: irpfInfo?.taxId || 'irpf-0',
+          irpfTaxName: irpfInfo?.taxName || '',
+          irpfReason: irpfInfo?.reason || '',
+          irpfIsOverride: !!irpfInfo?.isOverride,
+          irpfIsSnapshot: !!irpfInfo?.isSnapshot,
+          irpfSubjectActivities: irpfInfo?.subjectActivityIds || null,
+          payableTotal,
+        };
+      }
+
+      function renderVatBucketsRowsHtml(br, { compact = false } = {}) {
+        const buckets = Array.isArray(br?.vatBuckets) ? br.vatBuckets : [];
+        return buckets.filter(b => Math.abs(b.base) > 0.0005 || Math.abs(b.vat) > 0.0005).map(b => {
+          const rStr = fmtTaxRate(b.rate);
+          if (b.rate === 0) {
+            return compact
+              ? '<p>Base exenta (0%): <strong class="font-mono">' + fmtEuro(b.base) + '</strong></p>'
+              : '<div class="flex justify-between"><span class="text-light-outline">Base exenta (0%)</span><span class="font-mono">' + fmtEuro(b.base) + '</span></div>';
+          }
+          return compact
+            ? '<p>Base ' + rStr + '%: <strong class="font-mono">' + fmtEuro(b.base) + '</strong> · IVA ' + rStr + '%: <strong class="font-mono">' + fmtEuro(b.vat) + '</strong></p>'
+            : '<div class="flex justify-between"><span class="text-light-outline">Base / IVA ' + rStr + '%</span><span class="font-mono">' + fmtEuro(b.base) + ' / ' + fmtEuro(b.vat) + '</span></div>';
+        }).join('');
+      }
+
+      function renderIrpfRowHtml(br, { compact = false } = {}) {
+        if (!br || !br.irpfApplies || Math.abs(br.irpfAmount) <= 0.004) return '';
+        const rStr = fmtTaxRate(br.irpfRate);
+        const partialNote = Math.abs(br.irpfBase - br.base) > 0.01 ? (' s/ ' + fmtEuro(br.irpfBase)) : '';
+        if (compact) {
+          return '<p class="text-amber-800">Retención IRPF (−' + rStr + '%' + partialNote + '): <strong class="font-mono">' + fmtEuro(-br.irpfAmount) + '</strong></p>';
+        }
+        return '<div class="flex justify-between text-amber-800"><span>Retención IRPF (−' + rStr + '%' + partialNote + ')</span><span class="font-mono font-medium">' + fmtEuro(-br.irpfAmount) + '</span></div>';
       }
 
       function applyDiscountToLine(line, res) {
@@ -6600,13 +7065,21 @@ ${renderAuthRuntimeJs()}
         });
       }
 
+      function getInvoiceBreakdown(inv) {
+        return calcInvoiceBreakdown(inv?.items || [], inv);
+      }
+
+      function getInvoicePayable(inv) {
+        return calcInvoiceBreakdown(inv?.items || [], inv).payableTotal;
+      }
+
       function getInvoiceTotal(inv) {
-        return calcInvoiceBreakdown(inv.items).total;
+        return getInvoicePayable(inv);
       }
 
       function getInvoicePending(inv) {
-        if (inv.status === 'Pagada' || inv.status === 'Anulada') return 0;
-        return Math.max(0, Number((getInvoiceTotal(inv) - (Number(inv.paidAmount) || 0)).toFixed(2)));
+        if (!inv || inv.status === 'Pagada' || inv.status === 'Anulada') return 0;
+        return Math.max(0, Number((getInvoicePayable(inv) - (Number(inv.paidAmount) || 0)).toFixed(2)));
       }
 
       function getClientPendingDebt(clientId) {
@@ -7711,6 +8184,11 @@ ${renderAuthRuntimeJs()}
             const resText = r.alloc >= r.pending - 0.009 ? 'Saldada' : (r.alloc > 0 ? 'Parcial' : 'Pendiente');
             const resCls = resText === 'Saldada' ? 'bg-status-confirmed-bg text-status-confirmed-fg' : (resText === 'Parcial' ? 'bg-status-waiting-bg text-status-waiting-fg' : 'bg-status-scheduled-bg text-status-scheduled-fg');
             const actMeta = getActivityBadgeMeta(r.activityId);
+            const invObj = state.invoices.find(x => x.id === r.id);
+            const rowBr = invObj ? calcInvoiceBreakdown(invObj.items || [], invObj) : null;
+            const irpfChip = (rowBr && rowBr.irpfApplies && Math.abs(rowBr.irpfAmount) > 0.005)
+              ? '<span class="px-1.5 py-0.5 rounded-sm text-[10px] font-mono font-medium shrink-0 bg-amber-100 text-amber-900" title="Importe ya descontado de retención IRPF (' + fmtTaxRate(rowBr.irpfRate) + ' %)">IRPF −' + fmtTaxRate(rowBr.irpfRate) + '%</span>'
+              : '';
             return \`<div class="px-gutter-md py-gutter-sm grid grid-cols-[24px_110px_minmax(0,1fr)_84px_100px_92px] gap-gutter-sm items-center text-body-sm \${r.isCurrent ? 'bg-light-surface-container-low/60' : ''}">
               <input type="checkbox" data-idx="\${idx}" class="co-row-check rounded border-light-outline-variant text-light-primary focus:ring-light-primary" \${r.checked ? 'checked' : ''} />
               <div class="min-w-0">
@@ -7720,6 +8198,7 @@ ${renderAuthRuntimeJs()}
               <div class="min-w-0 flex items-center gap-1.5">
                 <span class="px-1.5 py-0.5 rounded-sm text-[10px] font-medium shrink-0 \${actMeta.cls}">\${escHtml(actMeta.label)}</span>
                 <p class="text-body-sm text-light-on-surface truncate">\${escHtml(r.label)}</p>
+                \${irpfChip}
               </div>
               <span class="font-mono text-label-md text-light-on-surface text-right">\${fmtEuro(r.pending)}</span>
               <input type="number" step="0.01" min="0" max="\${r.pending}" data-idx="\${idx}" value="\${r.alloc.toFixed(2)}" \${isManual ? '' : 'readonly'} class="co-row-alloc w-full h-8 px-2 rounded border border-light-outline-variant text-right font-mono text-label-md \${isManual ? 'bg-light-surface-container-lowest text-light-on-surface' : 'bg-light-surface-container-low text-light-on-surface-variant'}" />

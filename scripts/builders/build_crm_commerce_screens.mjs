@@ -1663,7 +1663,8 @@ ${saleRow.toString()}
           if (!preserveSelection) {
             const opt = sel.selectedOptions[0];
             document.getElementById('se-pvp').value = Number(opt?.dataset.pvp ?? target.pvp).toFixed(2);
-            document.getElementById('se-iva').value = String(target.iva);
+            const seIvaEl = document.getElementById('se-iva');
+          if (seIvaEl) { seIvaEl.innerHTML = renderIvaOptionsHtml(target.iva ?? 21, { scope: 'sales', short: true }); seIvaEl.value = String(target.iva ?? 21); }
           }
         }
       }
@@ -1855,7 +1856,8 @@ ${saleRow.toString()}
 
         // Summary & Multi-IVA
         const totalUnits = editingSale.items.reduce((s, it) => s + it.qty, 0);
-        const br = calcInvoiceBreakdown(editingSale.items);
+        const saleDocCtx = drafts.docFor(editingSale) || { isDraft: true, activityId: 'shop', payerClientId: editingSale.payerClientId || editingSale.clientId };
+        const br = calcInvoiceBreakdown(editingSale.items, saleDocCtx);
         document.getElementById('se-sum-client').textContent = cli.name;
         document.getElementById('se-sum-payer').textContent = payer.name;
         const payerTariff = getClientTariff(editingSale.payerClientId || editingSale.clientId);
@@ -1882,11 +1884,11 @@ ${saleRow.toString()}
         document.getElementById('se-sum-units').textContent = editingSale.items.length + ' / ' + totalUnits;
         document.getElementById('se-tax-breakdown').innerHTML = \`
           \${br.discountBase > 0.005 ? \`<div class="flex justify-between text-status-confirmed-fg"><span>Descuentos (bruto)</span><span class="font-mono">−\${fmtEuro(br.discountBase)}</span></div>\` : ''}
-          \${br.base10 > 0 ? \`<div class="flex justify-between"><span class="text-light-outline">Base / IVA 10%</span><span class="font-mono">\${fmtEuro(br.base10)} / \${fmtEuro(br.iva10)}</span></div>\` : ''}
-          \${br.base21 > 0 ? \`<div class="flex justify-between"><span class="text-light-outline">Base / IVA 21%</span><span class="font-mono">\${fmtEuro(br.base21)} / \${fmtEuro(br.iva21)}</span></div>\` : ''}
+          \${renderVatBucketsRowsHtml(br)}
+          \${br.irpfApplies ? \`<div class="flex justify-between pt-1 border-t border-light-outline-variant/60"><span class="text-light-outline">Total factura (IVA incl.)</span><span class="font-mono">\${fmtEuro(br.total)}</span></div>\${renderIrpfRowHtml(br)}\` : ''}
           <div class="flex justify-between items-center pt-1 border-t border-light-outline-variant">
-            <span class="text-title-md">Total IVA incluido</span>
-            <span class="font-mono text-headline-md text-light-primary">\${fmtEuro(br.total)}</span>
+            <span class="text-title-md">\${br.irpfApplies ? 'Total a pagar' : 'Total IVA incluido'}</span>
+            <span class="font-mono text-headline-md text-light-primary">\${fmtEuro(br.payableTotal)}</span>
           </div>
         \`;
 
@@ -1914,7 +1916,10 @@ ${saleRow.toString()}
         const opt = document.getElementById('se-prod-select').selectedOptions[0];
         if (opt) {
           document.getElementById('se-pvp').value = Number(opt.dataset.pvp || 0).toFixed(2);
-          document.getElementById('se-iva').value = String(opt.dataset.iva || 21);
+          const seIvaEl = document.getElementById('se-iva');
+          const optIva = opt.dataset.iva !== undefined ? Number(opt.dataset.iva) : 21;
+          seIvaEl.innerHTML = renderIvaOptionsHtml(optIva, { scope: 'sales', short: true });
+          seIvaEl.value = String(optIva);
         }
       });
       document.getElementById('se-pet-select').addEventListener('change', (e) => {
@@ -1933,7 +1938,8 @@ ${saleRow.toString()}
         const payerId = editingSale.payerClientId || editingSale.clientId;
         const tp = resolveClientItemPrice(payerId, { kind: 'prod', itemId: prod.id, area: 'prod', catalogPvp: prod.pvp });
         const pvp = Math.max(0, parseFloat(document.getElementById('se-pvp').value) || tp.price);
-        const iva = Number(document.getElementById('se-iva').value) === 10 ? 10 : 21;
+        const rawIva = Number(document.getElementById('se-iva').value);
+        const iva = Number.isFinite(rawIva) && rawIva >= 0 ? Math.round(rawIva * 100) / 100 : 21;
         const applyTariffMeta = tp.applied && Math.abs(pvp - tp.price) < 0.005;
         const existing = editingSale.items.find(i => i.prodId === prod.id && Math.abs(i.pvp - pvp) < 0.005 && i.iva === iva && !(Number(i.discountPct) > 0) && (i.tariffId || '') === (applyTariffMeta ? tp.tariffId : ''));
         if (existing) existing.qty += qty;
@@ -2409,7 +2415,10 @@ ${renderCoreRuntimeJs()}
         document.getElementById('mm-expiry').value = med ? med.expiry : '';
         document.getElementById('mm-cost').value = med ? med.cost : '';
         document.getElementById('mm-pvp').value = med ? med.pvp : '';
-        document.getElementById('mm-iva').value = med ? String(med.iva || 10) : '10';
+        const mmIvaVal = med && med.iva !== undefined ? Number(med.iva) : 10;
+        const mmIvaSel = document.getElementById('mm-iva');
+        mmIvaSel.innerHTML = renderIvaOptionsHtml(mmIvaVal, { scope: 'sales', short: true });
+        mmIvaSel.value = String(mmIvaVal);
         document.getElementById('mm-stock').value = med ? med.stock : 5;
         document.getElementById('mm-min').value = med ? med.minStock : 3;
         document.getElementById('cimavet-search').value = '';
@@ -2459,7 +2468,7 @@ ${renderCoreRuntimeJs()}
           expiry: document.getElementById('mm-expiry').value.trim() || '30 nov 2027',
           cost: parseFloat(document.getElementById('mm-cost').value) || 0,
           pvp: parseFloat(document.getElementById('mm-pvp').value) || 0,
-          iva: Number(document.getElementById('mm-iva').value) || 10,
+          iva: Number.isFinite(Number(document.getElementById('mm-iva').value)) ? Number(document.getElementById('mm-iva').value) : 10,
           stock: parseInt(document.getElementById('mm-stock').value, 10) || 0,
           minStock: parseInt(document.getElementById('mm-min').value, 10) || 3,
         };
@@ -3054,7 +3063,10 @@ ${renderCoreRuntimeJs()}
         document.getElementById('prm-supplier').innerHTML = buildSupplierOptionsHtml(prod ? (prod.supplierId || '') : '');
         document.getElementById('prm-cost').value = prod ? prod.cost : '';
         document.getElementById('prm-pvp').value = prod ? prod.pvp : '';
-        document.getElementById('prm-iva').value = prod ? String(prod.iva) : '21';
+        const prmIvaVal = prod && prod.iva !== undefined ? Number(prod.iva) : 21;
+        const prmIvaSel = document.getElementById('prm-iva');
+        prmIvaSel.innerHTML = renderIvaOptionsHtml(prmIvaVal, { scope: 'sales', short: true });
+        prmIvaSel.value = String(prmIvaVal);
         document.getElementById('prm-stock').value = prod ? prod.stock : 5;
         document.getElementById('prm-min').value = prod ? prod.minStock : 3;
         document.getElementById('prod-modal').hidden = false;
@@ -3078,7 +3090,7 @@ ${renderCoreRuntimeJs()}
           supplierId: document.getElementById('prm-supplier').value || '',
           cost: parseFloat(document.getElementById('prm-cost').value) || 0,
           pvp: parseFloat(document.getElementById('prm-pvp').value) || 0,
-          iva: Number(document.getElementById('prm-iva').value) || 21,
+          iva: Number.isFinite(Number(document.getElementById('prm-iva').value)) ? Number(document.getElementById('prm-iva').value) : 21,
           stock: parseInt(document.getElementById('prm-stock').value, 10) || 0,
           minStock: parseInt(document.getElementById('prm-min').value, 10) || 3,
         };
