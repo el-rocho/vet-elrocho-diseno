@@ -7172,7 +7172,7 @@ const createSetupWizard = (function getSetupWizardRuntime() {
 
     const LEGAL_FORM_FREELANCER = 'Autónomo / Persona física (IRPF)';
     const LEGAL_FORM_COMPANY = 'Sociedad mercantil / S.L. / S.L.P. (Impuesto sobre Sociedades)';
-    const LEGAL_FORM_CB = 'Comunidad de bienes / Sociedad civil (Atribución de rentas)';
+    const normalizeLegalForm = (lf) => (/Sociedad mercantil|Impuesto sobre Sociedades/i.test(String(lf || '')) ? LEGAL_FORM_COMPANY : LEGAL_FORM_FREELANCER);
 
     function getClinicActivities() {
       const list = Array.isArray(state.clinic?.economicActivities) && state.clinic.economicActivities.length
@@ -7488,12 +7488,9 @@ const createSetupWizard = (function getSetupWizardRuntime() {
 
     function legalFormExplanation(legalForm) {
       if (legalForm === LEGAL_FORM_COMPANY) {
-        return 'Sociedad (S.L. / S.L.P.): tributa por Impuesto sobre Sociedades, sin retención de IRPF en tus facturas y sin recargo de equivalencia en Tienda.';
+        return 'Sociedad (S.L. / S.L.P.): tributa por Impuesto sobre Sociedades, sin retención de IRPF en tus facturas ni recargo de equivalencia en Tienda. VetElRocho genera tu facturación VERI*FACTU y los libros oficiales listos para entregar a tu asesoría (la contabilidad PGC y el Modelo 200 se tramitan con ella).';
       }
-      if (legalForm === LEGAL_FORM_CB) {
-        return 'Comunidad de bienes / Sociedad civil: los socios tributan en IRPF; si activas Tienda, suele aplicarse recargo de equivalencia.';
-      }
-      return 'Autónomo / Persona física (IRPF): si activas Tienda de mascotas, entra por defecto en Recargo de equivalencia (sectores diferenciados de IVA).';
+      return 'Autónomo / Persona física (IRPF): si activas Tienda de mascotas, entra por defecto en Recargo de equivalencia (sectores diferenciados de IVA). VetElRocho incluye libros oficiales de ingresos, gastos, bienes e informes orientativos de IVA e IRPF.';
     }
 
     function renderStepBody(stepId, snap) {
@@ -7557,7 +7554,7 @@ const createSetupWizard = (function getSetupWizardRuntime() {
         const acts = getClinicActivities();
         const shopOn = acts.find((a) => a.id === 'shop')?.enabled !== false;
         const groomOn = acts.find((a) => a.id === 'grooming')?.enabled !== false;
-        const legalForm = c.legalForm || LEGAL_FORM_FREELANCER;
+        const legalForm = normalizeLegalForm(c.legalForm);
         const sepSeries = c.separateSeriesByActivity !== false;
 
         return `
@@ -7595,7 +7592,6 @@ const createSetupWizard = (function getSetupWizardRuntime() {
               ${field('2. ¿Cuál es la forma jurídica de la clínica?', `<select id="wiz-legal-form" name="legalForm" class="${box}">
                 <option value="${escHtml(LEGAL_FORM_FREELANCER)}" ${legalForm === LEGAL_FORM_FREELANCER ? 'selected' : ''}>Autónomo / Persona física (IRPF)</option>
                 <option value="${escHtml(LEGAL_FORM_COMPANY)}" ${legalForm === LEGAL_FORM_COMPANY ? 'selected' : ''}>Sociedad mercantil / S.L. / S.L.P. (Impuesto sobre Sociedades)</option>
-                <option value="${escHtml(LEGAL_FORM_CB)}" ${legalForm === LEGAL_FORM_CB ? 'selected' : ''}>Comunidad de bienes / Sociedad civil (Atribución de rentas)</option>
               </select>`, '', 'wiz-legal-form')}
               <p id="wiz-legal-hint" class="rounded bg-light-surface-container-low border border-light-outline-variant px-3 py-2 text-label-sm text-light-on-surface-variant leading-snug">${escHtml(legalFormExplanation(legalForm))}</p>
             </div>
@@ -8014,9 +8010,9 @@ const createSetupWizard = (function getSetupWizardRuntime() {
             next.directTaxRegime = 'IRPF · Estimación directa simplificada';
             if (a.id === 'shop') next.ivaRegime = 'Recargo de equivalencia';
             if (a.id === 'vet') {
-              next.irpfWithholding = legalForm === LEGAL_FORM_FREELANCER ? '15 % (Profesional general)' : 'No aplica (0 %)';
-              next.iae = legalForm === LEGAL_FORM_FREELANCER ? '013' : '945';
-              next.iaeSection = legalForm === LEGAL_FORM_FREELANCER ? 'Sección 2ª (Profesional)' : 'Sección 1ª (Empresarial)';
+              next.irpfWithholding = '15 % (Profesional general)';
+              next.iae = '013';
+              next.iaeSection = 'Sección 2ª (Profesional)';
             }
           }
           return next;

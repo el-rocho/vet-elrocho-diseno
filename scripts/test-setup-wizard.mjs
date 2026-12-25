@@ -49,12 +49,15 @@ try {
   await page.fill('#wiz-cl-phone', '911 222 333');
   await page.click('#wiz-next-btn');
 
-  // 3. Paso 2: Áreas y facturación -> desactivar Peluquería y cambiar a Sociedad + Serie única -> sincroniza sidebar
+  // 3. Paso 2: Áreas y facturación -> solo 2 formas jurídicas (Autónomo / Sociedad), desactivar Peluquería y cambiar a Sociedad + Serie única
   assert.match(await page.innerText('#wiz-step-heading'), /2\.\s*Qué ofrece tu clínica/);
   assert.match(await page.innerText('#app-sidebar'), /El Roble/, 'Nombre comercial sincronizado en menú lateral');
+  const legalOpts = await page.locator('#wiz-legal-form option').allInnerTexts();
+  assert.equal(legalOpts.length, 2, 'Solo ofrece Autónomo o Sociedad mercantil en Paso 2');
+  assert.ok(!legalOpts.some((t) => /Comunidad de bienes/i.test(t)), 'No incluye Comunidad de bienes en el asistente');
   await page.uncheck('#wiz-act-groom');
   await page.selectOption('#wiz-legal-form', 'Sociedad mercantil / S.L. / S.L.P. (Impuesto sobre Sociedades)');
-  assert.match(await page.innerText('#wiz-legal-hint'), /Impuesto sobre Sociedades/, 'Actualiza explicación de forma jurídica');
+  assert.match(await page.innerText('#wiz-legal-hint'), /Impuesto sobre Sociedades.*asesoría/, 'Actualiza explicación de forma jurídica aclarando alcance con asesoría');
   assert.equal(await page.isChecked('input[name="seriesMode"][value="single"]'), true, 'Sugiere serie única al elegir Sociedad');
   await page.click('#wiz-next-btn');
 
@@ -141,6 +144,27 @@ try {
   await page.waitForSelector('#setup-wizard-dialog[open]');
   await page.click('#wiz-finish-agenda-btn');
   await page.waitForURL(/AgendaPrincipal\.html/);
+
+  // 11. Coherencia Sociedad mercantil (Opción 1) en Configuración -> Clínica, Informes -> AEAT y Clientes
+  await page.goto(base + 'screens/configuracion-clinica/ConfiguracionClinica.html?tab=actividades');
+  const clinicLegalOpts = await page.locator('#cl-legal-form option').allInnerTexts();
+  assert.equal(clinicLegalOpts.length, 2, 'Clínica ofrece solo Autónomo o Sociedad mercantil');
+  assert.equal(await page.inputValue('#cl-legal-form'), 'Sociedad mercantil / S.L. / S.L.P. (Impuesto sobre Sociedades)');
+
+  await page.goto(base + 'screens/informes/Informes.html?tab=aeat');
+  assert.equal(await page.isVisible('#aeat-company-note'), true, 'Aviso Sociedad mercantil visible en Informes -> AEAT');
+  assert.equal(await page.locator('[data-report-card="aeat-130"]').count(), 0, 'Modelo 130 oculto en Sociedad mercantil');
+  assert.equal(await page.locator('[data-report-card="aeat-100"]').count(), 0, 'Modelo 100 oculto en Sociedad mercantil');
+  assert.equal(await page.locator('[data-report-card="aeat-303"]').count(), 1, 'Modelo 303 sigue visible en Sociedad mercantil');
+  await page.fill('#reports-search-input', 'Modelo 130');
+  assert.equal(await page.locator('#reports-search-grid [data-report-card="aeat-130"]').count(), 0, 'Buscador global tampoco muestra Modelo 130 en Sociedad');
+
+  await page.goto(base + 'screens/clientes/Clientes.html?clientId=cli-shelter');
+  assert.ok(!(await page.innerText('#client-detail-panel')).includes('IRPF aplicable'), 'Oculta badge IRPF aplicable en ficha de cliente cuando la clínica es S.L.');
+  await page.click('#edit-client-btn');
+  await page.waitForSelector('#client-modal:not([hidden])');
+  assert.equal(await page.isVisible('#cm-apply-irpf-wrap'), false, 'Oculta casilla Aplicar IRPF en modal de cliente cuando la clínica es S.L.');
+  assert.equal(await page.isVisible('#cm-monthly-billing'), true, 'Mantiene Facturación recapitulativa mensual visible');
 
   assert.deepEqual(errors, [], `Errores de consola detectados: ${errors.join('; ')}`);
   console.log('ALL SETUP WIZARD E2E CHECKS PASSED!');

@@ -186,7 +186,7 @@ ${renderHeader()}
                     </div>
                   </div>
                   <div id="taxModelsGrid" class="tax-grid"></div>
-                  <p class="text-label-sm text-light-outline">Importes orientativos para revisión con asesoría fiscal. El Modelo 130 muestra el acumulado desde el 1 de enero hasta el trimestre seleccionado; la casilla 43 (regularización bienes de inversión) se incorpora en el 4.º trimestre y en el ejercicio completo.</p>
+                  <p id="taxModelsFootnote" class="text-label-sm text-light-outline">Importes orientativos para revisión con asesoría fiscal. El Modelo 130 muestra el acumulado desde el 1 de enero hasta el trimestre seleccionado; la casilla 43 (regularización bienes de inversión) se incorpora en el 4.º trimestre y en el ejercicio completo.</p>
                 </section>
 
                 <div id="aeat-company-note" hidden class="p-3.5 rounded-lg border border-blue-200 bg-blue-50/70 text-body-sm text-blue-950 flex items-start gap-2.5">
@@ -199,7 +199,7 @@ ${renderHeader()}
                 <section class="space-y-2.5">
                   <div>
                     <h2 class="font-headline text-title-md text-light-on-surface">Declaraciones trimestrales / periódicas</h2>
-                    <p class="text-label-sm text-light-outline">Autoliquidaciones periódicas de IVA, IRPF, retenciones y operaciones intracomunitarias.</p>
+                    <p id="aeat-quarterly-subtitle" class="text-label-sm text-light-outline">Autoliquidaciones periódicas de IVA, IRPF, retenciones y operaciones intracomunitarias.</p>
                   </div>
                   <div id="aeat-quarterly-grid" class="report-grid"></div>
                 </section>
@@ -679,6 +679,10 @@ ${buildAnalyticsModule.toString()}
             const periodLabel = isFull ? \`Ejercicio \${y}\` : \`\${selQ}.º trimestre \${y}\`;
             $('taxModelsSubtitle').textContent = \`\${periodLabel} · \${expPeriod.length} gastos y \${incPeriod.length} facturas emitidas\`;
             $('aeat-company-note').hidden = !isCompany;
+            if (isCompany) {
+              if ($('taxModelsFootnote')) $('taxModelsFootnote').textContent = 'Importes orientativos para revisión con asesoría fiscal. La casilla 43 (regularización bienes de inversión) se incorpora en el 4.º trimestre y en el ejercicio completo; el Impuesto sobre Sociedades se tramita desde la contabilidad mercantil (PGC) en asesoría.';
+              if ($('aeat-quarterly-subtitle')) $('aeat-quarterly-subtitle').textContent = 'Autoliquidaciones periódicas de IVA, retenciones y operaciones intracomunitarias (modelos de IRPF del titular ocultos para Sociedad Mercantil).';
+            }
 
             $('taxModelsGrid').innerHTML = \`
               <div class="tax-card">
@@ -948,7 +952,7 @@ ${buildAnalyticsModule.toString()}
 
           // --- AEAT: TRIMESTRALES / PERIÓDICOS (5) ---
           { id: 'aeat-303', tab: 'aeat', group: 'aeat-quarterly-grid', status: 'upcoming', icon: 'calculate', tone: 'slate', category: 'AEAT · Trimestral', title: 'Modelo 303 · Autoliquidación de IVA', desc: 'IVA repercutido, IVA soportado deducible por sectores/prorrata y regularización de bienes de inversión (4T).', formats: ['Próxima versión'], tags: 'aeat modelo 303 iva trimestral' },
-          { id: 'aeat-130', tab: 'aeat', group: 'aeat-quarterly-grid', status: 'upcoming', icon: 'payments', tone: 'slate', category: 'AEAT · Trimestral', title: 'Modelo 130 · Pago fraccionado IRPF', desc: 'Estimación directa acumulada desde el 1 de enero: ingresos, gastos deducibles, rendimiento neto y pago a cuenta.', formats: ['Próxima versión'], tags: 'aeat modelo 130 irpf autonomo trimestral' },
+          { id: 'aeat-130', tab: 'aeat', group: 'aeat-quarterly-grid', status: 'upcoming', hideForCompany: true, icon: 'payments', tone: 'slate', category: 'AEAT · Trimestral', title: 'Modelo 130 · Pago fraccionado IRPF', desc: 'Estimación directa acumulada desde el 1 de enero: ingresos, gastos deducibles, rendimiento neto y pago a cuenta.', formats: ['Próxima versión'], tags: 'aeat modelo 130 irpf autonomo trimestral' },
           { id: 'aeat-111', tab: 'aeat', group: 'aeat-quarterly-grid', status: 'upcoming', icon: 'badge', tone: 'slate', category: 'AEAT · Trimestral', title: 'Modelo 111 · Retenciones IRPF', desc: 'Retenciones e ingresos a cuenta practicados a trabajadores y a profesionales independientes.', formats: ['Próxima versión'], tags: 'aeat modelo 111 retenciones profesionales nominas trimestral' },
           { id: 'aeat-115', tab: 'aeat', group: 'aeat-quarterly-grid', status: 'upcoming', icon: 'storefront', tone: 'slate', category: 'AEAT · Trimestral', title: 'Modelo 115 · Retenciones de alquileres', desc: 'Retenciones de IRPF practicadas sobre el arrendamiento del local o inmuebles urbanos de la clínica.', formats: ['Próxima versión'], tags: 'aeat modelo 115 alquiler arrendamiento retenciones trimestral' },
           { id: 'aeat-349', tab: 'aeat', group: 'aeat-quarterly-grid', status: 'upcoming', icon: 'public', tone: 'slate', category: 'AEAT · Periódico', title: 'Modelo 349 · Operaciones intracomunitarias', desc: 'Declaración recapitulativa de adquisiciones y entregas intracomunitarias de bienes y servicios (UE / ROI).', formats: ['Próxima versión'], tags: 'aeat modelo 349 intracomunitarias isp ue europa' },
@@ -965,7 +969,7 @@ ${buildAnalyticsModule.toString()}
           { id: 'aeat-390', tab: 'aeat', group: 'aeat-annual-grid', status: 'upcoming', icon: 'fact_check', tone: 'slate', category: 'AEAT · Anual', title: 'Modelo 390 · Resumen anual de IVA', desc: 'Consolidación anual de bases, tipos impositivos, prorrata definitiva y operaciones declaradas en los 303.', formats: ['Próxima versión'], tags: 'aeat modelo 390 resumen anual iva' },
           { id: 'aeat-190', tab: 'aeat', group: 'aeat-annual-grid', status: 'upcoming', icon: 'assignment_ind', tone: 'slate', category: 'AEAT · Anual', title: 'Modelo 190 · Resumen anual retenciones', desc: 'Relación anual nominativa de perceptores (trabajadores y profesionales) correspondiente al Modelo 111.', formats: ['Próxima versión'], tags: 'aeat modelo 190 resumen anual retenciones' },
           { id: 'aeat-180', tab: 'aeat', group: 'aeat-annual-grid', status: 'upcoming', icon: 'domain', tone: 'slate', category: 'AEAT · Anual', title: 'Modelo 180 · Resumen anual alquileres', desc: 'Resumen anual nominativo de arrendadores e inmuebles correspondiente a las retenciones del Modelo 115.', formats: ['Próxima versión'], tags: 'aeat modelo 180 resumen anual alquileres' },
-          { id: 'aeat-100', tab: 'aeat', group: 'aeat-annual-grid', status: 'upcoming', icon: 'description', tone: 'slate', category: 'AEAT · Anual', title: 'Modelo 100 · Declaración de la Renta (IRPF)', desc: 'Resumen de rendimientos de actividades económicas (ingresos, gastos por casilla IRPF y amortizaciones) para la Renta.', formats: ['Próxima versión'], tags: 'aeat modelo 100 renta irpf declaracion anual' },
+          { id: 'aeat-100', tab: 'aeat', group: 'aeat-annual-grid', status: 'upcoming', hideForCompany: true, icon: 'description', tone: 'slate', category: 'AEAT · Anual', title: 'Modelo 100 · Declaración de la Renta (IRPF)', desc: 'Resumen de rendimientos de actividades económicas (ingresos, gastos por casilla IRPF y amortizaciones) para la Renta.', formats: ['Próxima versión'], tags: 'aeat modelo 100 renta irpf declaracion anual' },
 
           // --- GESTIÓN Y ECONOMÍA: RESÚMENES Y CUADROS (4) ---
           {
@@ -1113,9 +1117,14 @@ ${buildAnalyticsModule.toString()}
           </article>\`;
         }
 
+        function isReportVisible(item) {
+          return !(item.hideForCompany && isCompany);
+        }
+
         function renderAllCatalogGrids() {
           const byGroup = new Map();
           for (const item of CATALOG) {
+            if (!isReportVisible(item)) continue;
             if (!byGroup.has(item.group)) byGroup.set(item.group, []);
             byGroup.get(item.group).push(item);
           }
@@ -3185,6 +3194,7 @@ ${buildAnalyticsModule.toString()}
           const terms = q.split(/\\s+/).filter(Boolean);
           const seen = new Set();
           const matches = CATALOG.filter(it => {
+            if (!isReportVisible(it)) return false;
             const canonical = it.aliasOf || it.id;
             if (seen.has(canonical)) return false;
             const hay = normTxt([it.title, it.desc, it.category, it.tags, ...(it.formats || [])].join(' '));

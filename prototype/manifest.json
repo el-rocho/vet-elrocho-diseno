@@ -3,7 +3,7 @@
     "id": "16590354596508879268",
     "title": "Gestión Clínica Veterinaria"
   },
-  "syncedAt": "2026-12-25T21:13:00.164Z",
+  "syncedAt": "2026-12-25T21:55:38.012Z",
   "screens": [
     {
       "index": 1,
@@ -19,9 +19,9 @@
       "title": "Clientes — VetElRocho",
       "id": "node_4933572550528546891",
       "file": "screens/clientes/Clientes.html",
-      "etag": "\"55f6035c9281f00b94cb42aa020f170acd1ae384b28fe207cdbc783c3d1f03ce\"",
-      "updateTime": "2026-12-25T20:53:47.175870Z",
-      "sizeBytes": 728057
+      "etag": "\"4c782578bcda66e8d3efa84bc8bf9a25d979ccd97eb28776310e0ceddc23694f\"",
+      "updateTime": "2026-12-25T21:55:26.988818Z",
+      "sizeBytes": 729212
     },
     {
       "index": 3,
@@ -163,9 +163,9 @@
       "title": "Configuración · Clínica — VetElRocho",
       "id": "node_11728400458871861483",
       "file": "screens/configuracion-clinica/ConfiguracionClinica.html",
-      "etag": "\"6ee91d93d8e23a2823ce6ffbea34860b1dad4e00e138931290b004a025025111\"",
-      "updateTime": "2026-12-25T20:54:43.256983Z",
-      "sizeBytes": 706998
+      "etag": "\"4458c381ff493f90e3676edf5fdaf95519a0fc9b4d664e293d4fc99a11ff0aa5\"",
+      "updateTime": "2026-12-25T21:55:19.358864Z",
+      "sizeBytes": 704895
     },
     {
       "index": 19,
@@ -206,9 +206,9 @@
       "index": 23,
       "id": "node_5982450920076698960",
       "file": "screens/configuracion-aplicacion/ConfiguracionAplicacion.html",
-      "etag": "\"3003b66bcb418146ab8927271c4c654de38229257e1ffe22b0cbcde0e9d1fc73\"",
-      "updateTime": "2026-12-25T21:12:36.834332Z",
-      "sizeBytes": 744945
+      "etag": "\"cf1987578382364ded508cb7970f913e914150ed658dd30552a2b1e90a752cc0\"",
+      "updateTime": "2026-12-25T21:55:16.421636Z",
+      "sizeBytes": 744728
     },
     {
       "index": 24,
@@ -240,9 +240,9 @@
       "title": "Informes",
       "id": "node_8834742574558923629",
       "file": "screens/informes/Informes.html",
-      "etag": "\"db2d1d8367801638d0f4d65fa5c0822d5feec2a5c776e4d0bece9b5706ccd8c0\"",
-      "updateTime": "2026-12-25T20:55:11.751165Z",
-      "sizeBytes": 949073
+      "etag": "\"7fa646da77c63b7fdaf2ea80a9c1bc3d1d825b8efda29f9607ebfc62c605f36b\"",
+      "updateTime": "2026-12-25T21:55:23.906052Z",
+      "sizeBytes": 950007
     },
     {
       "index": 28,

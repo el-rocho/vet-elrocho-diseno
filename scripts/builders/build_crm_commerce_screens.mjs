@@ -151,7 +151,7 @@ ${renderHeader()}
                 </div>
                 <div class="sm:col-span-2 p-gutter-sm rounded border border-light-outline-variant bg-light-surface-container-low/60 space-y-1.5">
                   <div class="flex flex-wrap items-center gap-x-gutter-xl gap-y-1.5">
-                    <label for="cm-apply-irpf" class="inline-flex items-center gap-2 text-body-sm text-light-on-surface cursor-pointer select-none">
+                    <label id="cm-apply-irpf-wrap" for="cm-apply-irpf" class="inline-flex items-center gap-2 text-body-sm text-light-on-surface cursor-pointer select-none">
                       <input id="cm-apply-irpf" name="applyIrpf" type="checkbox" class="rounded border-light-outline-variant text-light-primary focus:ring-light-primary/30" />
                       <span>Aplicar IRPF</span>
                     </label>
@@ -519,7 +519,7 @@ ${renderCoreRuntimeJs()}
               })()}
               \${c.acceptsDocs ? '<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-sm text-[11px] font-medium bg-status-consulting-bg text-status-consulting-fg"><span class="material-symbols-outlined text-[13px]">description</span><span>Docs. PDF</span></span>' : ''}
               \${c.acceptsMarketing ? '<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-sm text-[11px] font-medium bg-status-waiting-bg text-status-waiting-fg"><span class="material-symbols-outlined text-[13px]">campaign</span><span>Comercial</span></span>' : ''}
-              \${c.applyIrpf ? '<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-sm text-[11px] font-medium bg-light-secondary-container text-light-on-secondary-container"><span class="material-symbols-outlined text-[13px]">percent</span><span>IRPF aplicable</span></span>' : ''}
+              \${(!isCompanyClinic() && c.applyIrpf) ? '<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-sm text-[11px] font-medium bg-light-secondary-container text-light-on-secondary-container"><span class="material-symbols-outlined text-[13px]">percent</span><span>IRPF aplicable</span></span>' : ''}
               \${c.monthlyRecapBilling ? '<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-sm text-[11px] font-medium bg-light-secondary-container text-light-on-secondary-container"><span class="material-symbols-outlined text-[13px]">calendar_month</span><span>Facturación mensual</span></span>' : ''}
             </div>
           </div>
@@ -793,11 +793,20 @@ ${renderCoreRuntimeJs()}
         }
       });
 
+      function isCompanyClinic() {
+        return /Sociedad mercantil|Impuesto sobre Sociedades/i.test((state.clinic && state.clinic.legalForm) || '');
+      }
+
       document.getElementById('cm-type').addEventListener('change', (e) => {
         const isEntity = e.target.value !== 'Particular';
-        document.getElementById('cm-apply-irpf').checked = isEntity;
+        const company = isCompanyClinic();
+        if (!company) document.getElementById('cm-apply-irpf').checked = isEntity;
         document.getElementById('cm-monthly-billing').checked = isEntity;
-        document.getElementById('cm-fiscal-auto-note').hidden = !isEntity;
+        const autoNote = document.getElementById('cm-fiscal-auto-note');
+        autoNote.textContent = company
+          ? 'Activada automáticamente al no ser Particular; puedes desactivarla manualmente si es necesario.'
+          : 'Activadas automáticamente al no ser Particular; puedes desactivarlas manualmente si es necesario.';
+        autoNote.hidden = !isEntity;
       });
 
       function openClientModal(client) {
@@ -824,9 +833,16 @@ ${renderCoreRuntimeJs()}
         tariffSel.value = visibleTariffs.some(t => t.id === currentTariffId) ? currentTariffId : TARIFF_GENERAL_ID;
         document.getElementById('cm-dni').value = client ? (client.dni || '') : '';
         document.getElementById('cm-foreign-id').checked = client ? !!client.foreignId : false;
-        document.getElementById('cm-apply-irpf').checked = client ? (client.applyIrpf !== undefined ? !!client.applyIrpf : isEntity) : false;
+        const company = isCompanyClinic();
+        const irpfWrap = document.getElementById('cm-apply-irpf-wrap');
+        if (irpfWrap) irpfWrap.hidden = company;
+        document.getElementById('cm-apply-irpf').checked = client ? (client.applyIrpf !== undefined ? !!client.applyIrpf : (!company && isEntity)) : false;
         document.getElementById('cm-monthly-billing').checked = client ? (client.monthlyRecapBilling !== undefined ? !!client.monthlyRecapBilling : isEntity) : false;
-        document.getElementById('cm-fiscal-auto-note').hidden = !isEntity;
+        const autoNote = document.getElementById('cm-fiscal-auto-note');
+        autoNote.textContent = company
+          ? 'Activada automáticamente al no ser Particular; puedes desactivarla manualmente si es necesario.'
+          : 'Activadas automáticamente al no ser Particular; puedes desactivarlas manualmente si es necesario.';
+        autoNote.hidden = !isEntity;
         document.getElementById('cm-dni').placeholder = (client && client.foreignId) ? 'Pasaporte o ID fiscal extranjero' : '51903421B';
         document.getElementById('cm-dob').value = client ? (client.dob || '') : '';
         document.getElementById('cm-sex').value = client ? (client.sex || 'Sin especificar') : 'Sin especificar';
@@ -1045,7 +1061,9 @@ ${renderCoreRuntimeJs()}
           telegramLinked: !!draftTelegramState.linked,
           telegramHandle: draftTelegramState.linked ? draftTelegramState.handle : '',
           telegramLinkedAt: draftTelegramState.linked ? (draftTelegramState.linkedAt || getTodayIso()) : '',
-          applyIrpf: document.getElementById('cm-apply-irpf').checked,
+          applyIrpf: isCompanyClinic()
+            ? (id ? !!(state.clients.find(x => x.id === id)?.applyIrpf) : false)
+            : document.getElementById('cm-apply-irpf').checked,
           monthlyRecapBilling: document.getElementById('cm-monthly-billing').checked,
         };
         if (id) {

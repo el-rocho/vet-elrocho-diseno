@@ -563,7 +563,6 @@
                         <select id="cl-legal-form" class="w-full h-9 px-gutter-md rounded bg-light-surface-container-low border border-light-outline-variant text-body-sm text-light-on-surface">
                           <option value="Autónomo / Persona física (IRPF)">Autónomo / Persona física (IRPF)</option>
                           <option value="Sociedad mercantil / S.L. / S.L.P. (Impuesto sobre Sociedades)">Sociedad mercantil / S.L. / S.L.P. (Impuesto sobre Sociedades)</option>
-                          <option value="Comunidad de bienes / Sociedad civil (Atribución de rentas)">Comunidad de bienes / Sociedad civil (Atribución de rentas)</option>
                         </select>
                       </div>
                       <div id="cl-legal-form-hint" class="p-gutter-sm rounded border border-light-outline-variant bg-light-surface-container-low/50 text-[12px] leading-[17px] font-normal text-light-on-surface-variant flex items-start gap-2"></div>
@@ -7622,7 +7621,7 @@ function typeShortcut(select,record) {
 
       const LEGAL_FORM_FREELANCER = 'Autónomo / Persona física (IRPF)';
       const LEGAL_FORM_COMPANY = 'Sociedad mercantil / S.L. / S.L.P. (Impuesto sobre Sociedades)';
-      const LEGAL_FORM_CB = 'Comunidad de bienes / Sociedad civil (Atribución de rentas)';
+      const normalizeLegalForm = (lf) => (/Sociedad mercantil|Impuesto sobre Sociedades/i.test(String(lf || '')) ? LEGAL_FORM_COMPANY : LEGAL_FORM_FREELANCER);
 
       const ACTIVITY_META = {
         vet: { name: 'Veterinaria', icon: 'stethoscope', subtitle: 'Consultas, cirugía, diagnóstico por imagen, hospitalización y medicina preventiva' },
@@ -7683,19 +7682,6 @@ function typeShortcut(select,record) {
             ],
           };
         }
-        if (legalForm === LEGAL_FORM_CB) {
-          return {
-            differentiatedSectors: true,
-            commonExpensesRule: 'Imputación directa por sector + prorrata general en comunes',
-            provisionalProrrata: 100,
-            separateSeriesByActivity: true,
-            activities: [
-              { id: 'vet', name: 'Veterinaria', icon: 'stethoscope', enabled: true, isPrimary: true, cnae: '7500', cnaeLabel: 'Actividades veterinarias', iae: '945', iaeSection: 'Sección 1ª (Empresarial)', ivaRegime: 'Régimen general', defaultIva: '21 % (General)', directTaxRegime: 'IRPF · Estimación directa simplificada', irpfWithholding: 'No aplica (0 %)', invoicePrefix: 'FV2026', startDate: '2020-03-01' },
-              { id: 'shop', name: 'Tienda de mascotas', icon: 'shopping_bag', enabled: true, isPrimary: false, cnae: '4776', cnaeLabel: 'Comercio al por menor de animales de compañía y artículos', iae: '659.7', iaeSection: 'Sección 1ª (Empresarial)', ivaRegime: 'Recargo de equivalencia', defaultIva: 'Mixto (10 % / 21 %)', directTaxRegime: 'IRPF · Estimación directa simplificada', irpfWithholding: 'No aplica (0 %)', invoicePrefix: 'FT2026', startDate: '2020-03-01' },
-              { id: 'grooming', name: 'Peluquería de mascotas', icon: 'content_cut', enabled: true, isPrimary: false, cnae: '9699', cnaeLabel: 'Otros servicios personales n.c.o.p.', iae: '979.4', iaeSection: 'Sección 1ª (Empresarial)', ivaRegime: 'Régimen general', defaultIva: '21 % (General)', directTaxRegime: 'IRPF · Estimación directa simplificada', irpfWithholding: 'No aplica (0 %)', invoicePrefix: 'FP2026', startDate: '2021-06-01' },
-            ],
-          };
-        }
         return {
           differentiatedSectors: true,
           commonExpensesRule: 'Imputación directa por sector + prorrata general en comunes',
@@ -7724,11 +7710,9 @@ function typeShortcut(select,record) {
         const el = document.getElementById('cl-legal-form-hint');
         if (!el) return;
         if (legalForm === LEGAL_FORM_COMPANY) {
-          el.innerHTML = '<span class="material-symbols-outlined text-[18px] text-light-primary shrink-0 mt-0.5">business</span><span><strong>Sociedad mercantil (S.L. / S.L.P.):</strong> tributa por <strong>Impuesto sobre Sociedades (IS)</strong>, no aplica retención de IRPF en facturas emitidas y queda <strong>excluida del recargo de equivalencia</strong> (Art. 148 LIVA), por lo que <em>Tienda de mascotas</em> tributa en Régimen general.</span>';
-        } else if (legalForm === LEGAL_FORM_FREELANCER) {
-          el.innerHTML = '<span class="material-symbols-outlined text-[18px] text-light-primary shrink-0 mt-0.5">person</span><span><strong>Autónomo / Persona física (IRPF):</strong> <em>Tienda de mascotas</em> entra por defecto en <strong>Recargo de equivalencia</strong> (obligatorio Art. 148 LIVA), activando sectores diferenciados si convive con Veterinaria o Peluquería. La retención IRPF profesional (15 % / 7 %) aplica únicamente en facturas a empresas, profesionales o entidades, nunca a particulares.</span>';
+          el.innerHTML = '<span class="material-symbols-outlined text-[18px] text-light-primary shrink-0 mt-0.5">business</span><span><strong>Sociedad mercantil (S.L. / S.L.P.):</strong> tributa por <strong>Impuesto sobre Sociedades (IS)</strong>, no aplica retención de IRPF en facturas emitidas y queda <strong>excluida del recargo de equivalencia</strong> (Art. 148 LIVA), por lo que <em>Tienda de mascotas</em> tributa en Régimen general. VetElRocho genera los libros de facturas expedidas, recibidas y bienes listos para entregar a tu asesoría (la contabilidad PGC y el Modelo 200 se tramitan con ella).</span>';
         } else {
-          el.innerHTML = '<span class="material-symbols-outlined text-[18px] text-light-primary shrink-0 mt-0.5">groups</span><span><strong>Comunidad de bienes / Sociedad civil:</strong> atribución de rentas en <strong>IRPF</strong> cuando todos los socios son personas físicas. En ese caso, <em>Tienda de mascotas</em> tributa por defecto en <strong>Recargo de equivalencia</strong> (Art. 148 LIVA).</span>';
+          el.innerHTML = '<span class="material-symbols-outlined text-[18px] text-light-primary shrink-0 mt-0.5">person</span><span><strong>Autónomo / Persona física (IRPF):</strong> <em>Tienda de mascotas</em> entra por defecto en <strong>Recargo de equivalencia</strong> (obligatorio Art. 148 LIVA), activando sectores diferenciados si convive con Veterinaria o Peluquería. La retención IRPF profesional (15 % / 7 %) aplica únicamente en facturas a empresas, profesionales o entidades, nunca a particulares.</span>';
         }
       }
 
@@ -8129,7 +8113,7 @@ function typeShortcut(select,record) {
         document.getElementById('cl-recap-prefix').value = c.recapPrefix || 'REC2026';
         document.getElementById('cl-quote-prefix').value = c.quotePrefix || 'P2026';
         document.getElementById('cl-footer').value = c.invoiceFooter || '';
-        const legalForm = c.legalForm || LEGAL_FORM_FREELANCER;
+        const legalForm = normalizeLegalForm(c.legalForm);
         document.getElementById('cl-legal-form').value = legalForm;
         document.getElementById('cl-diff-sectors').checked = c.differentiatedSectors !== undefined ? !!c.differentiatedSectors : true;
         document.getElementById('cl-common-expenses').value = c.commonExpensesRule || 'Imputación directa por sector + prorrata general en comunes';
