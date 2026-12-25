@@ -10,7 +10,7 @@ Esta guía explica, paso a paso y en lenguaje sencillo, cómo preparar el acceso
 
 Cuando instalas **VetElRocho** por primera vez y todavía no existe ningún usuario configurado, la aplicación te recibe automáticamente con la pantalla **Configurar administrador principal**.
 
-![Pantalla de primer arranque para crear la cuenta del Administrador principal](imagenes/usuarios-y-inicio-sesion/01-primer-arranque-admin.png)
+![Pantalla de primer arranque para crear la cuenta del Administrador principal](Anexos/guia-usuarios-inicio-sesion-01-primer-arranque-admin.png)
 
 ### Paso a paso
 1. **Usuario del administrador principal:** viene relleno con `administrador`, pero puedes cambiarlo por el nombre que prefieras.
@@ -25,7 +25,7 @@ Cuando instalas **VetElRocho** por primera vez y todavía no existe ningún usua
 ### Si dejaste activado el doble factor (2FA)
 El doble factor funciona igual que en la aplicación de tu banco: además de la contraseña, pide un código temporal de 6 números que cambia cada 30 segundos en tu móvil.
 
-![Configuración del doble factor escaneando el código QR con el móvil](imagenes/usuarios-y-inicio-sesion/02-primer-arranque-2fa-qr.png)
+![Configuración del doble factor escaneando el código QR con el móvil](Anexos/guia-usuarios-inicio-sesion-02-primer-arranque-2fa-qr.png)
 
 1. Abre en tu móvil una aplicación autenticadora gratuita (como *Google Authenticator*, *Microsoft Authenticator* o *Aegis*).
 2. Pulsa **Añadir cuenta → Escanear código QR** y apunta la cámara al código que aparece en pantalla.
@@ -33,7 +33,7 @@ El doble factor funciona igual que en la aplicación de tu banco: además de la 
 
 A continuación aparecerán tus **códigos de recuperación**:
 
-![Códigos de recuperación de un solo uso para emergencias](imagenes/usuarios-y-inicio-sesion/03-codigos-recuperacion.png)
+![Códigos de recuperación de un solo uso para emergencias](Anexos/guia-usuarios-inicio-sesion-03-codigos-recuperacion.png)
 
 - **Guárdalos en un lugar seguro** (por ejemplo, impresos en la carpeta de dirección o en un gestor de contraseñas).
 - Son tu «llave de repuesto» por si algún día pierdes o cambias el móvil. Cada código sirve una sola vez y solo se muestran en este momento.
@@ -47,7 +47,7 @@ Para que un compañero pueda entrar en VetElRocho, primero debe estar dado de al
 
 Después, entra en **Más opciones → Configuración → Usuarios**:
 
-![Listado de usuarios y ficha de configuración de acceso](imagenes/usuarios-y-inicio-sesion/04-panel-usuarios-y-ficha.png)
+![Listado de usuarios y ficha de configuración de acceso](Anexos/guia-usuarios-inicio-sesion-04-panel-usuarios-y-ficha.png)
 
 ### Los 6 niveles de acceso listos para usar
 
@@ -72,7 +72,7 @@ No hace falta configurar pantalla por pantalla para cada persona. VetElRocho inc
 ### El código de primer acceso (para empleados nuevos)
 Como ese empleado todavía no tiene contraseña creada, al pulsar **Guardar acceso** aparecerá automáticamente una ventana con un **Código de primer acceso** de un solo uso (por ejemplo, `ACT-7K4M-9P2Q`):
 
-![Ventana con el código temporal de primer acceso para entregar al empleado](imagenes/usuarios-y-inicio-sesion/05-codigo-primer-acceso.png)
+![Ventana con el código temporal de primer acceso para entregar al empleado](Anexos/guia-usuarios-inicio-sesion-05-codigo-primer-acceso.png)
 
 - Pulsa **Copiar** o anótalo para entregárselo en mano a tu compañero.
 - En la lista de usuarios verás que su estado pasa a **Pendiente activar** hasta que entre por primera vez.
@@ -92,7 +92,7 @@ Imagina que tu peluquera (*Paula Serrano*) también cobra sus propios servicios 
 3. Se abrirá una ventana en dos columnas: a la izquierda los **Menús y pantallas visibles** y a la derecha las **Acciones sensibles** (cobrar, aplicar descuentos, emitir facturas, cerrar caja, eliminar registros, etc.).
 4. Marca o desmarca solo las casillas que necesites (las que cambies aparecerán señaladas como **Ajustado**) y pulsa **Guardar permisos**.
 
-![Ventana para personalizar permisos concretos de un empleado](imagenes/usuarios-y-inicio-sesion/06-permisos-por-usuario.png)
+![Ventana para personalizar permisos concretos de un empleado](Anexos/guia-usuarios-inicio-sesion-06-permisos-por-usuario.png)
 
 > **¿Quieres deshacer los cambios?** En la tabla verás una etiqueta **Personalizado** junto al nivel de ese empleado. Si algún día quieres que vuelva a tener exactamente los permisos de su nivel, entra de nuevo y pulsa **Restaurar plantilla**.
 
@@ -103,7 +103,7 @@ Si quieres que **todos** los usuarios de un mismo nivel trabajen con unas reglas
 2. Selecciona a la izquierda el nivel que quieres editar (por ejemplo, **Recepción**).
 3. Marca o desmarca los menús y acciones que desees y pulsa **Guardar plantilla**.
 
-![Editor de plantillas de los 6 niveles de acceso](imagenes/usuarios-y-inicio-sesion/07-niveles-y-permisos.png)
+![Editor de plantillas de los 6 niveles de acceso](Anexos/guia-usuarios-inicio-sesion-07-niveles-y-permisos.png)
 
 Los cambios se aplican automáticamente a todos los empleados de ese nivel que no tengan permisos personalizados. Si alguna vez te lías, el botón **Restaurar recomendados** devuelve ese nivel a su configuración original en un clic.
 
@@ -118,7 +118,7 @@ Para resolverlo de forma cómoda y segura, VetElRocho combina el **bloqueo rápi
 ### Paso 1 — Activar o desactivar el PIN en la clínica (Administrador)
 En **Configuración → Usuarios**, pulsa el botón **Puesto compartido** (arriba a la derecha). Desde esa ventana puedes activar o desactivar el uso de PIN rápido en toda la clínica:
 
-![Ventana de política de acceso y puesto compartido](imagenes/usuarios-y-inicio-sesion/08-politica-puesto-compartido.png)
+![Ventana de política de acceso y puesto compartido](Anexos/guia-usuarios-inicio-sesion-08-politica-puesto-compartido.png)
 
 ### Paso 2 — Cada empleado configura su propio PIN en «Mi seguridad»
 Cada persona elige su propio PIN secreto (ni siquiera el administrador puede verlo):
@@ -127,7 +127,7 @@ Cada persona elige su propio PIN secreto (ni siquiera el administrador puede ver
 2. En la línea **PIN puesto compartido**, pulsa **Configurar** (o **Cambiar**).
 3. Escribe un número de **4 a 6 dígitos** que no sea obvio *(el programa rechaza combinaciones demasiado fáciles como `0000`, `1111` o `1234`)*, confírmalo y pulsa **Guardar PIN**.
 
-![Tarjeta Mi seguridad configurando el PIN personal de puesto compartido](imagenes/usuarios-y-inicio-sesion/09-mi-seguridad-y-pin.png)
+![Tarjeta Mi seguridad configurando el PIN personal de puesto compartido](Anexos/guia-usuarios-inicio-sesion-09-mi-seguridad-y-pin.png)
 
 Desde esa misma tarjeta **Mi seguridad**, cualquier persona del equipo puede también cambiar su contraseña o activar/desactivar su doble factor (2FA).
 
@@ -138,7 +138,7 @@ Cuando te levantes del ordenador del mostrador o la consulta:
 - La pantalla queda protegida al instante conservando el trabajo donde estabas.
 - Al volver tú (o cuando se siente otro compañero), selecciona la cuenta en **Cuentas en este equipo** —las que tienen PIN muestran la etiqueta verde **`PIN`**—, introduce los 4–6 dígitos y pulsa **Desbloquear con PIN**:
 
-![Pantalla bloqueada mostrando el conmutador de PIN rápido y Cuentas en este equipo](imagenes/usuarios-y-inicio-sesion/10-inicio-sesion-y-bloqueo-pin.png)
+![Pantalla bloqueada mostrando el conmutador de PIN rápido y Cuentas en este equipo](Anexos/guia-usuarios-inicio-sesion-10-inicio-sesion-y-bloqueo-pin.png)
 
 > **Reglas de seguridad del PIN rápido (sin riesgos):**
 > - Si alguien falla el PIN **3 veces seguidas**, el PIN se bloquea automáticamente y el programa exige la **contraseña completa**.
@@ -150,7 +150,7 @@ Cuando te levantes del ordenador del mostrador o la consulta:
 
 Cada persona entra directamente en su pantalla de inicio y solo ve en el menú izquierdo las secciones que tiene permitidas. Por ejemplo, aquí ves cómo trabaja la peluquera: un menú muy limpio con solo 4 opciones, sin pantallas médicas ni contables que estorben, y arriba a la derecha su **menú de cuenta** para ir a **Mi seguridad**, **Bloquear pantalla** o **Cerrar sesión**.
 
-![Vista adaptada del perfil Peluquero con el menú de cuenta abierto en la cabecera](imagenes/usuarios-y-inicio-sesion/11-menu-cuenta-y-vista-filtrada.png)
+![Vista adaptada del perfil Peluquero con el menú de cuenta abierto en la cabecera](Anexos/guia-usuarios-inicio-sesion-11-menu-cuenta-y-vista-filtrada.png)
 
 ---
 

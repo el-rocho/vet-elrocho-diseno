@@ -23,7 +23,7 @@ Puedes abrir **Consultas en Lote** desde cuatro sitios distintos, según dónde 
 1. **Menú lateral izquierdo:** entra en **Más opciones → Consultas en Lote**.
 2. **Desde la ficha de un cliente:** en **Clientes**, si el cliente es una protectora, un núcleo zoológico o tiene varias mascotas, verás el botón **Consultas en Lote** junto a sus mascotas asociadas (ya te abre el lote con ese cliente seleccionado).
 
-![Acceso directo a Consultas en Lote desde la ficha del cliente](imagenes/consultas-en-lote/07-acceso-desde-clientes.png)
+![Acceso directo a Consultas en Lote desde la ficha del cliente](Anexos/guia-consultas-en-lote-07-acceso-desde-clientes.png)
 
 3. **Desde una cita:** si abres una **Cita** de un cliente con varias mascotas o de una protectora, verás el botón **Consultas en Lote** arriba a la derecha. Al confirmar el lote, esa cita pasará automáticamente a *Finalizada*.
 4. **Desde Consultas:** en la esquina superior derecha del listado de **Consultas** tienes el acceso directo **Consultas en Lote**.
@@ -32,7 +32,7 @@ Al entrar verás **dos pestañas superiores**:
 - **Nuevo lote:** donde preparas y registras el lote actual.
 - **Historial de lotes:** donde aparecen tanto los **lotes en curso** (guardados a medias por ti o por otros compañeros para terminarlos más tarde) como los **lotes ya confirmados**, desde donde puedes retomarlo, descargar sus partes PDF/CSV, repetirlo o editar uno que siga en borrador.
 
-![Vista general de Consultas en Lote](imagenes/consultas-en-lote/01-vista-general.png)
+![Vista general de Consultas en Lote](Anexos/guia-consultas-en-lote-01-vista-general.png)
 
 ---
 
@@ -40,7 +40,7 @@ Al entrar verás **dos pestañas superiores**:
 
 En la columna izquierda tienes los dos primeros bloques, que definen **qué se va a hacer** y **qué quedará registrado en la consulta de cada mascota**:
 
-![Datos comunes de la consulta, protocolos rápidos y actuaciones veterinarias](imagenes/consultas-en-lote/02-datos-comunes-y-actuaciones.png)
+![Datos comunes de la consulta, protocolos rápidos y actuaciones veterinarias](Anexos/guia-consultas-en-lote-02-datos-comunes-y-actuaciones.png)
 
 ### Bloque 1 · Datos comunes de la consulta
 - **Cliente / Entidad:** busca por nombre o NIF/CIF. Si es una protectora, VetElRocho muestra automáticamente las insignias **Tarifa convenio protectora** y **Mensual** (si tiene activada la facturación recapitulativa mensual).
@@ -65,7 +65,7 @@ En la columna izquierda tienes los dos primeros bloques, que definen **qué se v
 
 En el bloque **3. Selección de mascotas** puedes añadir pacientes de tres formas muy rápidas:
 
-![Selección de mascotas, pasaportes correlativos, excepciones y consulta abierta](imagenes/consultas-en-lote/03-seleccion-mascotas.png)
+![Selección de mascotas, pasaportes correlativos, excepciones y consulta abierta](Anexos/guia-consultas-en-lote-03-seleccion-mascotas.png)
 
 1. **Escáner o buscador rápido:** pasa el lector de microchips o escribe el nombre de la mascota y pulsa `Enter` o **Añadir a la lista**.
 2. **Barra de filtro unificada (selector + mascotas ya seleccionadas):** filtra por **nombre, chip o pasaporte**, por **especie** o marcando **Sin chip** / **Sin pasaporte**. Este filtro actúa **a la vez** sobre el selector de mascotas disponibles y sobre la lista de fichas ya añadidas debajo, y **sigue visible aunque ocultes el selector**. Es muy útil en lotes grandes cuando quieres localizar una mascota concreta para personalizarle el peso, una observación, su chip o su pasaporte *(las demás mascotas no se borran ni salen del lote: arriba verás el aviso de filtro activo y el botón **Mostrar todas / Limpiar filtro**)*.
@@ -85,7 +85,7 @@ En el bloque **3. Selección de mascotas** puedes añadir pacientes de tres form
 
 En el panel derecho (**Resumen del lote**) tienes todo bajo control antes de confirmar:
 
-![Panel derecho de resumen del lote y organización en Facturación](imagenes/consultas-en-lote/04-resumen-y-facturacion.png)
+![Panel derecho de resumen del lote y organización en Facturación](Anexos/guia-consultas-en-lote-04-resumen-y-facturacion.png)
 
 - **Cliente pagador:** por defecto es el propietario de las mascotas, pero puedes elegir otro pagador (por ejemplo, un ayuntamiento o asociación que paga la campaña).
 - **Organización en Facturación** *(VetElRocho preselecciona automáticamente la opción más lógica según el pagador)*:
@@ -97,7 +97,7 @@ En el panel derecho (**Resumen del lote**) tienes todo bajo control antes de con
 ### Al pulsar «Confirmar y registrar lote»
 En cuanto confirmas, aparece el cuadro verde de resumen con todas las acciones listas:
 
-![Resultado tras confirmar el lote con descarga de Parte PDF y CSV y acceso a consulta abierta](imagenes/consultas-en-lote/05-lote-confirmado.png)
+![Resultado tras confirmar el lote con descarga de Parte PDF y CSV y acceso a consulta abierta](Anexos/guia-consultas-en-lote-05-lote-confirmado.png)
 
 - **Parte PDF y Parte CSV:** descarga al momento una tabla limpia con todas las mascotas del lote, sus microchips, pasaportes, vacunas/lotes, pesos y observaciones (con hueco de firma para entregar a la protectora y volcar al RIAC).
 - **Ver en Facturación** y **Cobrar ahora** (si generaste un borrador conjunto o factura única).
@@ -109,7 +109,7 @@ En cuanto confirmas, aparece el cuadro verde de resumen con todas las acciones l
 
 Pulsa la pestaña superior **Historial de lotes** (o el botón ámbar **`X en curso`** de la esquina superior derecha) siempre que quieras retomar un lote pendiente o revisar lotes anteriores:
 
-![Pestaña Historial de lotes mostrando lotes en curso y lotes confirmados](imagenes/consultas-en-lote/06-historial-lotes.png)
+![Pestaña Historial de lotes mostrando lotes en curso y lotes confirmados](Anexos/guia-consultas-en-lote-06-historial-lotes.png)
 
 Los **lotes en curso** aparecen siempre destacados arriba en color ámbar, y puedes filtrar el listado por **estado** (*Todos*, *En curso* o *Confirmados*), por **cliente**, por **profesional** o buscando por nombre de mascota, microchip o pasaporte.
 

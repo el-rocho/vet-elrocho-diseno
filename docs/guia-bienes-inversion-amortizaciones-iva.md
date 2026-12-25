@@ -20,7 +20,7 @@ Esta guía explica, paso a paso y sin tecnicismos, cómo llevar al día tus equi
 
 Entra en el menú lateral izquierdo en **Más opciones → Almacén → Gastos** y pulsa la pestaña superior **Bienes de inversión**.
 
-![Vista principal de Bienes de inversión](imagenes/bienes-inversion/01-inventario-bienes.png)
+![Vista principal de Bienes de inversión](Anexos/guia-bienes-inversion-01-inventario-bienes.png)
 
 En esta pantalla verás:
 
@@ -37,7 +37,7 @@ En esta pantalla verás:
 
 Cuando compres un equipo nuevo, regístralo como cualquier otra factura de gasto pulsando **+ Registrar nuevo bien** (o desde **+ Registrar factura** marcando la casilla **Bien de inversión** en la parte inferior).
 
-![Formulario de alta de un bien de inversión](imagenes/bienes-inversion/02-alta-bien-inversion.png)
+![Formulario de alta de un bien de inversión](Anexos/guia-bienes-inversion-02-alta-bien-inversion.png)
 
 Al marcar **Bien de inversión** aparecen estos campos sencillos:
 
@@ -56,7 +56,7 @@ Al marcar **Bien de inversión** aparecen estos campos sencillos:
 
 Al terminar cada trimestre, no tienes que calcular nada a mano. Pulsa el botón azul **Generar amortizaciones trimestrales**.
 
-![Asistente para generar amortizaciones trimestrales](imagenes/bienes-inversion/03-generar-amortizaciones.png)
+![Asistente para generar amortizaciones trimestrales](Anexos/guia-bienes-inversion-03-generar-amortizaciones.png)
 
 1. Elige el **Año fiscal** y el **Trimestre fiscal** (1.º, 2.º, 3.º o 4.º).
 2. VetElRocho calcula automáticamente la cuota de cada equipo activo:
@@ -76,7 +76,7 @@ Puedes revisar tus amortizaciones de **dos maneras**, según lo que te resulte m
 ### A. Ver todas las amortizaciones juntas (por trimestre o año)
 Pulsa el conmutador **Amortizaciones registradas**. Es ideal antes de cerrar un trimestre o enviar datos a tu gestoría:
 
-![Listado global de amortizaciones registradas](imagenes/bienes-inversion/04-amortizaciones-registradas.png)
+![Listado global de amortizaciones registradas](Anexos/guia-bienes-inversion-04-amortizaciones-registradas.png)
 
 - Filtra por **Año fiscal**, **Trimestre**, **Bien de inversión** u **Origen** (*Automática*, *Ajustada* o *Manual*).
 - En la barra inferior verás siempre el **Total amortizado** de lo que tienes en pantalla.
@@ -85,14 +85,14 @@ Pulsa el conmutador **Amortizaciones registradas**. Es ideal antes de cerrar un 
 ### B. Ver el historial completo de un equipo concreto
 En **Inventario de bienes**, haz clic sobre el enlace **X asientos registrados** o sobre el icono de listado en la fila del equipo:
 
-![Cuadro de seguimiento de un bien con dos pestañas](imagenes/bienes-inversion/05-cuadro-bien-pestanas.png)
+![Cuadro de seguimiento de un bien con dos pestañas](Anexos/guia-bienes-inversion-05-cuadro-bien-pestanas.png)
 
 Se abrirá la ficha de seguimiento de ese equipo con **dos pestañas**: **Amortizaciones** y **Regularizaciones IVA**.
 
 ### C. Crear una amortización manual o ajustar una existente
 Si necesitas anotar una cuota especial (por ejemplo, amortización acelerada, libertad de amortización en equipos de escaso valor, ajuste de cierre de año o amortizaciones de años anteriores antes de usar VetElRocho), pulsa **Nueva amortización manual**:
 
-![Formulario de nueva amortización manual](imagenes/bienes-inversion/06-amortizacion-manual.png)
+![Formulario de nueva amortización manual](Anexos/guia-bienes-inversion-06-amortizacion-manual.png)
 
 - **Siempre vinculada a un bien:** elige el equipo en el desplegable (si todavía no lo has dado de alta, tienes el enlace *«¿Falta el bien? Registrar nuevo bien»* justo encima).
 - **Botones rápidos en un clic:** debajo del importe verás botones para rellenar automáticamente la **Cuota trimestral**, la **Cuota anual** o el **Resto pendiente** (y si estás corrigiendo una cuota automática, también **Restaurar calculada**).
@@ -110,7 +110,7 @@ Si necesitas anotar una cuota especial (por ejemplo, amortización acelerada, li
 ### A. Calcular la regularización anual automáticamente
 En el 4.º trimestre, entra en el conmutador **Regularizaciones de IVA** y pulsa **Calcular regularización anual**:
 
-![Asistente de cálculo de regularización anual de IVA](imagenes/bienes-inversion/07-calcular-regularizacion-iva.png)
+![Asistente de cálculo de regularización anual de IVA](Anexos/guia-bienes-inversion-07-calcular-regularizacion-iva.png)
 
 1. Elige el **Ejercicio fiscal** e introduce la **Prorrata definitiva del ejercicio (%)** que te haya calculado tu asesoría.
 2. VetElRocho revisa tus bienes automáticamente:
@@ -123,7 +123,7 @@ En el 4.º trimestre, entra en el conmutador **Regularizaciones de IVA** y pulsa
 ### B. Entender el signo del ajuste (+ o −)
 En el listado de **Regularizaciones de IVA** verás claramente el efecto de cada ajuste:
 
-![Listado de regularizaciones de IVA registradas](imagenes/bienes-inversion/08-regularizaciones-iva-listado.png)
+![Listado de regularizaciones de IVA registradas](Anexos/guia-bienes-inversion-08-regularizaciones-iva-listado.png)
 
 - **Importe en verde con signo `+` (A deducir):** tu prorrata ha subido; Hacienda te permite deducir **más IVA** a tu favor.
 - **Importe en rojo con signo `−` (A ingresar):** tu prorrata ha bajado (como en el ejemplo de `-31,92 €`); debes devolver esa parte de IVA en la declaración.
@@ -133,7 +133,7 @@ También puedes crear una regularización a mano con **Nueva regularización man
 ### C. Dónde se refleja automáticamente (Modelo 303 · Casilla 43)
 Las regularizaciones de IVA **no ensucian tu listado de Facturas de gasto**, porque no son facturas nuevas. En su lugar, se suman automáticamente en la tarjeta **Modelo 303 · IVA** cuando revisas el **4.º trimestre** o el **Ejercicio completo**:
 
-![Reflejo de la Casilla 43 en la tarjeta del Modelo 303](imagenes/bienes-inversion/09-modelo-303-casilla-43.png)
+![Reflejo de la Casilla 43 en la tarjeta del Modelo 303](Anexos/guia-bienes-inversion-09-modelo-303-casilla-43.png)
 
 ---
 
