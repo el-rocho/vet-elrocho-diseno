@@ -12,8 +12,12 @@ function loginView() {
   const $ = id => document.getElementById(id);
   const params = new URLSearchParams(location.search);
   const isLocked = params.get('locked') === '1';
+  const forceSetup = params.get('setup') === '1';
+  const hasConfiguredAdmin = !!(state.principalAccount && state.principalAccount.security && state.principalAccount.security.passwordConfigured);
+  const needsInitialSetup = forceSetup || !hasConfiguredAdmin;
   const nextRaw = params.get('next') || '';
   const safeNext = /^\.\.\/[a-z0-9-]+\/[A-Za-z0-9_-]+\.html(\?[^#]*)?$/i.test(nextRaw) && !/IniciarSesion\.html/i.test(nextRaw) ? nextRaw : '';
+  let postSetupTarget = '';
 
   const clinicName = (state.clinic && state.clinic.name) || 'Clínica veterinaria El Rocho';
   const clinicNameEl = $('login-clinic-name');
@@ -94,6 +98,7 @@ function loginView() {
         subtitle: s.email || s.role || s.category || '',
         twoFactor: !!sec.twoFactorEnabled,
         pendingReset: !!sec.passwordReset,
+        activationPending: !!sec.activationPending || !sec.passwordConfigured,
       });
     });
     return list;
@@ -115,10 +120,31 @@ function loginView() {
   }
 
   function showStep(stepId) {
-    ['login-step-credentials', 'login-step-reset-password', 'login-step-setup-2fa', 'login-step-verify-2fa', 'login-step-recovery-codes'].forEach(id => {
+    ['login-step-first-setup', 'login-step-credentials', 'login-step-reset-password', 'login-step-setup-2fa', 'login-step-verify-2fa', 'login-step-recovery-codes'].forEach(id => {
       const el = $(id);
       if (el) el.hidden = id !== stepId;
     });
+    const isSetupView = stepId === 'login-step-first-setup';
+    const aside = $('login-accounts-aside');
+    const card = $('login-main-card');
+    const wrap = $('login-card-wrap');
+    if (aside) aside.hidden = isSetupView;
+    if (card) {
+      card.classList.toggle('lg:grid-cols-[minmax(0,1fr)_350px]', !isSetupView);
+      card.classList.toggle('grid-cols-1', true);
+    }
+    if (wrap) {
+      wrap.classList.toggle('max-w-4xl', !isSetupView);
+      wrap.classList.toggle('max-w-xl', isSetupView);
+    }
+  }
+
+  function syncPasswordFieldHint(acc) {
+    const lbl = $('login-password-label');
+    const inp = $('login-password');
+    const isAct = !!(acc && acc.activationPending);
+    if (lbl) lbl.textContent = isAct ? 'Código de primer acceso' : 'Contraseña';
+    if (inp) inp.placeholder = isAct ? 'Introduce el código temporal facilitado por administración' : 'Introduce tu contraseña';
   }
 
   function renderAccountList() {
@@ -137,7 +163,11 @@ function loginView() {
           </div>
           <div class="flex items-center justify-between gap-1.5 mt-0.5">
             <span class="text-[11px] text-light-outline truncate">${escHtml(acc.subtitle)}</span>
-            ${acc.twoFactor ? '<span title="Doble factor activado" class="inline-flex items-center gap-0.5 text-[10px] text-light-primary font-medium shrink-0"><span class="material-symbols-outlined text-[13px]">verified_user</span>2FA</span>' : ''}
+            ${acc.activationPending
+              ? '<span class="px-1.5 py-0.5 rounded-sm bg-amber-50 text-amber-800 text-[10px] font-semibold shrink-0">Primer acceso</span>'
+              : (acc.pendingReset
+                ? '<span class="px-1.5 py-0.5 rounded-sm bg-amber-50 text-amber-800 text-[10px] font-semibold shrink-0">Renovar clave</span>'
+                : (acc.twoFactor ? '<span title="Doble factor activado" class="inline-flex items-center gap-0.5 text-[10px] text-light-primary font-medium shrink-0"><span class="material-symbols-outlined text-[13px]">verified_user</span>2FA</span>' : ''))}
           </div>
         </div>
       </button>`;
@@ -151,6 +181,7 @@ function loginView() {
         selectedAccountId = acc.id;
         $('login-user').value = acc.identifier;
         $('login-error').hidden = true;
+        syncPasswordFieldHint(acc);
         showStep('login-step-credentials');
         renderAccountList();
         const pass = $('login-password');
@@ -162,6 +193,10 @@ function loginView() {
 
   function finishSignIn(accountId) {
     completeLoginSession(accountId, { keepSignedIn: pendingKeep });
+    if (postSetupTarget) {
+      location.replace(postSetupTarget);
+      return;
+    }
     if (safeNext) {
       const targetFile = (safeNext.split('?')[0].split('/').pop() || '');
       const rule = AUTH_FILE_PERMISSION_MAP[targetFile];
@@ -180,7 +215,12 @@ function loginView() {
     const sec = rec.security || {};
     const label = getAuthAccountName(accountId);
 
-    if (sec.passwordReset) {
+    if (sec.passwordReset || sec.activationPending || !sec.passwordConfigured) {
+      const isFirst = !!(sec.activationPending || !sec.passwordConfigured);
+      $('reset-heading').textContent = isFirst ? 'Activar cuenta · Crear contraseña' : 'Renovar contraseña';
+      $('reset-desc').textContent = isFirst
+        ? 'Es tu primer inicio de sesión. Crea tu contraseña personal de al menos 12 caracteres para activar tu cuenta.'
+        : 'Se ha solicitado el restablecimiento de tu contraseña. Crea una nueva de al menos 12 caracteres para continuar.';
       $('reset-who').textContent = label + ' · ' + getAuthAccountLevel(accountId);
       $('reset-error').hidden = true;
       $('reset-form').reset();
@@ -267,7 +307,7 @@ function loginView() {
       return;
     }
     const rec = getAuthAccountRecord(pendingAccountId);
-    const nextSec = { ...(rec.security || {}), passwordConfigured: true, passwordReset: false };
+    const nextSec = { ...(rec.security || {}), passwordConfigured: true, passwordReset: false, activationPending: false };
     if (pendingAccountId === AUTH_PRINCIPAL_ID) {
       state.principalAccount = { ...rec, security: nextSec };
     } else {
@@ -275,6 +315,70 @@ function loginView() {
     }
     saveState(state);
     advancePostPasswordChecks(pendingAccountId);
+  });
+
+  // Step 0: Primer arranque (configurar cuenta del Administrador principal)
+  $('setup-show-pass')?.addEventListener('change', e => {
+    const t = e.target.checked ? 'text' : 'password';
+    $('setup-pass').type = t;
+    $('setup-confirm').type = t;
+  });
+
+  $('first-setup-form')?.addEventListener('submit', e => {
+    e.preventDefault();
+    const err = $('setup-error');
+    err.hidden = true;
+    const adminName = $('setup-username').value.trim();
+    const p1 = $('setup-pass').value;
+    const p2 = $('setup-confirm').value;
+    if (!adminName) {
+      err.textContent = 'Introduce un nombre de usuario para el administrador principal.';
+      err.hidden = false;
+      return;
+    }
+    if (p1.length < 12) {
+      err.textContent = 'La contraseña inicial debe tener al menos 12 caracteres.';
+      err.hidden = false;
+      return;
+    }
+    if (p1 !== p2) {
+      err.textContent = 'Las contraseñas no coinciden.';
+      err.hidden = false;
+      return;
+    }
+    const want2fa = $('setup-enable-2fa').checked;
+    const prevSec = (state.principalAccount && state.principalAccount.security) || {};
+    state.principalAccount = {
+      ...(state.principalAccount || {}),
+      name: adminName,
+      security: {
+        ...prevSec,
+        passwordConfigured: true,
+        passwordReset: false,
+        activationPending: false,
+        twoFactorEnabled: want2fa ? false : !!prevSec.twoFactorEnabled,
+      },
+    };
+    saveState(state);
+    pendingKeep = true;
+    postSetupTarget = '../configuracion-aplicacion/ConfiguracionAplicacion.html?section=setup';
+    if (want2fa) {
+      pendingAccountId = AUTH_PRINCIPAL_ID;
+      $('setup2fa-who').textContent = adminName + ' · Administrador principal';
+      $('setup2fa-error').hidden = true;
+      $('setup2fa-form').reset();
+      drawQR($('setup2fa-qr'), adminName);
+      showStep('login-step-setup-2fa');
+      $('setup2fa-code').focus();
+      return;
+    }
+    finishSignIn(AUTH_PRINCIPAL_ID);
+  });
+
+  $('setup-back-login-btn')?.addEventListener('click', () => {
+    showStep('login-step-credentials');
+    renderAccountList();
+    $('login-user').focus();
   });
 
   // Step 2B: mandatory 2FA setup
@@ -349,25 +453,37 @@ function loginView() {
 
   $('login-dialog-close').addEventListener('click', () => infoDialog.close());
 
-  // Preselect remembered account if locked or stored
-  const remId = (state.authSession && state.authSession.rememberedAccountId) || '';
-  if (remId && isAuthAccountAllowed(remId)) {
-    selectedAccountId = remId;
-    const accs = getAuthorizedAccounts();
-    const found = accs.find(x => x.id === remId);
-    if (found) $('login-user').value = found.identifier;
+  // Preselect remembered account or launch initial setup
+  if (needsInitialSetup) {
+    $('setup-username').value = getAuthAccountName(AUTH_PRINCIPAL_ID) || 'administrador';
+    const backBtn = $('setup-back-login-btn');
+    if (backBtn) backBtn.hidden = !hasConfiguredAdmin;
+    showStep('login-step-first-setup');
+    setTimeout(() => $('setup-pass').focus(), 30);
+  } else {
+    const remId = (state.authSession && state.authSession.rememberedAccountId) || '';
+    if (remId && isAuthAccountAllowed(remId)) {
+      selectedAccountId = remId;
+      const accs = getAuthorizedAccounts();
+      const found = accs.find(x => x.id === remId);
+      if (found) {
+        $('login-user').value = found.identifier;
+        syncPasswordFieldHint(found);
+      }
+    }
+    showStep('login-step-credentials');
+    renderAccountList();
+    setTimeout(() => {
+      if ($('login-user').value) $('login-password').focus();
+      else $('login-user').focus();
+    }, 30);
   }
-  renderAccountList();
-  setTimeout(() => {
-    if ($('login-user').value) $('login-password').focus();
-    else $('login-user').focus();
-  }, 30);
 }
 
 const loginHtml = `${renderHead('Iniciar sesión')}
   <body class="bg-light-surface text-light-on-surface font-body antialiased min-h-screen flex flex-col justify-between p-gutter-xl">
-    <div class="w-full max-w-4xl mx-auto my-auto">
-      <div class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md overflow-hidden grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_350px] shadow-sm">
+    <div id="login-card-wrap" class="w-full max-w-4xl mx-auto my-auto">
+      <div id="login-main-card" class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md overflow-hidden grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_350px] shadow-sm">
         <!-- Columna izquierda: formulario de inicio de sesión y pasos 2FA / renovación -->
         <section class="p-gutter-xl lg:p-8 flex flex-col justify-between space-y-6">
           <div class="space-y-5">
@@ -390,6 +506,50 @@ const loginHtml = `${renderHead('Iniciar sesión')}
               <span id="login-lock-text"></span>
             </div>
 
+            <!-- Paso 0: Primer arranque (sin cuentas configuradas todavía) -->
+            <div id="login-step-first-setup" hidden class="space-y-4">
+              <div>
+                <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-sm bg-light-secondary-container text-light-on-secondary-container text-label-sm font-medium mb-1.5">
+                  <span class="material-symbols-outlined text-[14px]">rocket_launch</span>
+                  <span>Primer acceso · Puesta en marcha</span>
+                </span>
+                <h1 class="font-headline text-headline-lg text-light-on-surface">Configurar administrador principal</h1>
+                <p class="text-body-sm text-light-outline mt-1">Todavía no hay credenciales configuradas en esta instalación. Crea la contraseña del administrador principal para comenzar a configurar la clínica y autorizar al equipo.</p>
+              </div>
+              <form id="first-setup-form" class="space-y-3.5" novalidate>
+                <div>
+                  <label for="setup-username" class="block text-label-md text-light-on-surface mb-1">Usuario del administrador principal</label>
+                  <input id="setup-username" type="text" required maxlength="60" value="administrador" class="w-full h-10 px-gutter-md rounded bg-light-surface-container-low border border-light-outline-variant text-body-md text-light-on-surface focus:bg-white focus:border-light-primary focus:ring-2 focus:ring-light-primary/20" />
+                </div>
+                <div>
+                  <label for="setup-pass" class="block text-label-md text-light-on-surface mb-1">Contraseña inicial <span class="font-normal text-light-outline">(mínimo 12 caracteres)</span></label>
+                  <input id="setup-pass" type="password" required minlength="12" autocomplete="new-password" placeholder="Crea una contraseña segura" class="w-full h-10 px-gutter-md rounded bg-light-surface-container-low border border-light-outline-variant text-body-md text-light-on-surface focus:bg-white focus:border-light-primary focus:ring-2 focus:ring-light-primary/20" />
+                </div>
+                <div>
+                  <label for="setup-confirm" class="block text-label-md text-light-on-surface mb-1">Confirmar contraseña</label>
+                  <input id="setup-confirm" type="password" required minlength="12" autocomplete="new-password" placeholder="Repite la contraseña" class="w-full h-10 px-gutter-md rounded bg-light-surface-container-low border border-light-outline-variant text-body-md text-light-on-surface focus:bg-white focus:border-light-primary focus:ring-2 focus:ring-light-primary/20" />
+                </div>
+                <div class="flex flex-wrap items-center justify-between gap-2 text-body-sm text-light-on-surface-variant">
+                  <label class="flex items-center gap-2 cursor-pointer">
+                    <input id="setup-show-pass" type="checkbox" class="rounded border-light-outline-variant text-light-primary" />
+                    <span>Mostrar contraseñas</span>
+                  </label>
+                  <label class="flex items-center gap-2 cursor-pointer">
+                    <input id="setup-enable-2fa" type="checkbox" class="rounded border-light-outline-variant text-light-primary" />
+                    <span>Activar doble factor (2FA) ahora</span>
+                  </label>
+                </div>
+                <p id="setup-error" hidden role="alert" class="p-2.5 rounded bg-status-urgent-bg text-status-urgent-fg text-body-sm"></p>
+                <div class="flex flex-wrap items-center gap-2 pt-1">
+                  <button type="button" id="setup-back-login-btn" hidden class="h-10 px-gutter-md rounded border border-light-outline-variant text-label-lg text-light-on-surface-variant hover:bg-light-surface-container-low">Volver al acceso</button>
+                  <button type="submit" id="setup-submit-btn" class="flex-1 h-10 rounded bg-light-primary text-light-on-primary text-label-lg hover:bg-light-primary-container inline-flex items-center justify-center gap-1.5">
+                    <span class="material-symbols-outlined text-[18px]">verified_user</span>
+                    <span>Crear cuenta y entrar</span>
+                  </button>
+                </div>
+              </form>
+            </div>
+
             <!-- Paso 1: Credenciales -->
             <div id="login-step-credentials" class="space-y-4">
               <div>
@@ -405,7 +565,7 @@ const loginHtml = `${renderHead('Iniciar sesión')}
 
                 <div>
                   <div class="flex items-center justify-between gap-2 mb-1">
-                    <label for="login-password" class="text-label-md text-light-on-surface">Contraseña</label>
+                    <label id="login-password-label" for="login-password" class="text-label-md text-light-on-surface">Contraseña</label>
                     <button type="button" id="login-forgot-btn" class="text-label-sm text-light-primary hover:underline">¿Has olvidado tu contraseña?</button>
                   </div>
                   <div class="relative">
@@ -430,12 +590,12 @@ const loginHtml = `${renderHead('Iniciar sesión')}
               </form>
             </div>
 
-            <!-- Paso 2A: Renovación obligatoria de contraseña -->
+            <!-- Paso 2A: Renovación obligatoria de contraseña / activación inicial -->
             <div id="login-step-reset-password" hidden class="space-y-4">
               <div>
-                <h2 class="font-headline text-headline-md text-light-on-surface">Renovar contraseña</h2>
+                <h2 id="reset-heading" class="font-headline text-headline-md text-light-on-surface">Renovar contraseña</h2>
                 <p id="reset-who" class="text-label-md text-light-primary mt-0.5"></p>
-                <p class="text-body-sm text-light-outline mt-1">Se ha solicitado el restablecimiento de tu contraseña. Crea una nueva de al menos 12 caracteres para continuar.</p>
+                <p id="reset-desc" class="text-body-sm text-light-outline mt-1">Se ha solicitado el restablecimiento de tu contraseña. Crea una nueva de al menos 12 caracteres para continuar.</p>
               </div>
               <form id="reset-form" class="space-y-3" novalidate>
                 <div>
@@ -516,7 +676,7 @@ const loginHtml = `${renderHead('Iniciar sesión')}
         </section>
 
         <!-- Columna derecha: Cuentas en este equipo (Opción A · puesto compartido) -->
-        <aside class="bg-light-surface-container-low border-t lg:border-t-0 lg:border-l border-light-outline-variant p-gutter-xl flex flex-col justify-between gap-4">
+        <aside id="login-accounts-aside" class="bg-light-surface-container-low border-t lg:border-t-0 lg:border-l border-light-outline-variant p-gutter-xl flex flex-col justify-between gap-4">
           <div class="space-y-3">
             <div>
               <h2 class="font-headline text-title-md text-light-on-surface flex items-center gap-1.5">

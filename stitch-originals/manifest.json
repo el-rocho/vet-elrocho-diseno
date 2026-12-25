@@ -3,7 +3,7 @@
     "id": "16590354596508879268",
     "title": "Gestión Clínica Veterinaria"
   },
-  "syncedAt": "2026-12-25T17:51:09.716Z",
+  "syncedAt": "2026-12-25T18:49:54.112Z",
   "screens": [
     {
       "index": 1,
@@ -172,9 +172,9 @@
       "title": "Configuración Usuarios",
       "id": "node_16245524306492870814",
       "file": "screens/configuracion-usuarios/ConfiguracionUsuarios.html",
-      "etag": "\"a1efb01595b2302156b4dcd0076105793a3ee69f55543017d49f9c3baafc5e37\"",
-      "updateTime": "2026-12-25T17:50:24.948090Z",
-      "sizeBytes": 634405
+      "etag": "\"eae115997f644a84cf52e572a51b393f72e32d473ec9f26f077d6354cd936bb9\"",
+      "updateTime": "2026-12-25T18:49:47.018120Z",
+      "sizeBytes": 637140
     },
     {
       "index": 20,
@@ -267,9 +267,9 @@
       "title": "Iniciar sesión",
       "id": "node_12764221024459191665",
       "file": "screens/inicio-sesion/IniciarSesion.html",
-      "etag": "\"9f54a6a975802d0fc52012ea1406a03c262728c4b0c985ee9b7ba28a472087b2\"",
-      "updateTime": "2026-12-25T17:49:08.505899Z",
-      "sizeBytes": 589844
+      "etag": "\"e6ae19e92ed48ced981eb3fb402913093381fa46c8f255b7a8def990f4407a6d\"",
+      "updateTime": "2026-12-25T18:49:43.130443Z",
+      "sizeBytes": 599263
     }
   ],
   "designSystem": [

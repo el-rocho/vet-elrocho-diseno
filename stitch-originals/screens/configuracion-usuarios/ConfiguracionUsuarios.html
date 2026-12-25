@@ -8853,8 +8853,10 @@ var qrcode = function() {
 
   function row(id) {
     const a = record(id), ok = allowed(id), off = !active(id), sec = a.security || {};
+    const pendingAct = ok && (sec.activationPending || !sec.passwordConfigured);
     const factor = !ok ? '—' : sec.twoFactorEnabled ? 'Activado' : a.requireFactor || sec.factorReset ? 'Pendiente' : 'Desactivado';
-    const badge = off ? 'bg-red-50 text-red-800' : ok ? 'bg-emerald-50 text-emerald-800' : 'bg-slate-100 text-slate-700';
+    const badge = off ? 'bg-red-50 text-red-800' : pendingAct ? 'bg-amber-50 text-amber-800' : ok ? 'bg-emerald-50 text-emerald-800' : 'bg-slate-100 text-slate-700';
+    const statusLabel = off ? 'De baja' : pendingAct ? 'Pendiente activar' : ok ? 'Autorizado' : 'Sin acceso';
     const date = String(a.lastLogin || 'Sin registro').split(' ');
     const ov = countPermissionOverrides(id);
     return `<button type="button" ${id === principal ? 'id="principal-admin-row"' : ''} data-user-id="${escHtml(id)}" aria-pressed="${selected === id}" class="w-full text-left grid grid-cols-1 ${grid} py-3 text-body-sm transition-colors ${selected === id ? 'bg-light-secondary-container/35' : 'hover:bg-light-surface-container-low'}">
@@ -8863,7 +8865,7 @@ var qrcode = function() {
         <span class="block text-label-sm text-light-outline truncate">${id === principal ? 'Cuenta permanente' : escHtml(staff(id)?.email || staff(id)?.category || 'Personal')}</span>
       </span>
       <span class="flex flex-wrap items-center gap-1 min-w-0">${levelBadge(level(id))}${ov.total > 0 ? `<span class="px-1.5 py-0.5 rounded-sm bg-amber-50 text-amber-800 text-[10px] font-medium" title="${ov.total} permiso(s) ajustado(s) respecto al nivel">Personalizado</span>` : ''}</span>
-      <span class="justify-self-start text-label-sm rounded-full px-2 py-0.5 ${badge}">${off ? 'De baja' : ok ? 'Autorizado' : 'Sin acceso'}</span>
+      <span class="justify-self-start text-label-sm rounded-full px-2 py-0.5 whitespace-nowrap ${badge}">${statusLabel}</span>
       <span class="text-label-sm ${factor === 'Pendiente' ? 'text-amber-800 font-medium' : 'text-light-on-surface-variant'}"><span class="xl:hidden">Doble factor: </span>${factor}</span>
       <span class="text-label-sm font-mono text-light-on-surface-variant"><span class="xl:hidden">Último acceso: </span>${date.map(escHtml).join(a.lastLogin ? '<br>' : ' ')}</span>
     </button>`;
@@ -9043,8 +9045,10 @@ var qrcode = function() {
         <p class="text-label-sm text-light-outline">El titular configura su contraseña y códigos en «Mi seguridad».</p>
         <div class="flex flex-wrap gap-2">
           ${allowed(id)
-            ? `${sec.passwordReset ? '<p class="text-amber-800 text-label-sm">Contraseña pendiente de renovación en próximo acceso.</p>' : button('reset-password', 'Restablecer contraseña')}${sec.twoFactorEnabled ? button('reset-factor', 'Restablecer doble factor') : (sec.factorReset || a.requireFactor ? '<p class="text-amber-800 text-label-sm">Doble factor pendiente de configurar.</p>' : '')}`
-            : '<p class="text-label-sm text-light-outline">Autoriza primero el acceso para habilitar restablecimientos.</p>'}
+            ? `${(sec.activationPending || !sec.passwordConfigured)
+                ? '<div class="w-full space-y-2"><p class="text-amber-800 text-label-sm">Pendiente de primer acceso: deberá crear su contraseña inicial al entrar.</p>' + button('reissue-activation', 'Generar nuevo código de primer acceso') + '</div>'
+                : (sec.passwordReset ? '<p class="text-amber-800 text-label-sm">Contraseña pendiente de renovación en próximo acceso.</p>' : button('reset-password', 'Restablecer contraseña'))}${sec.twoFactorEnabled ? button('reset-factor', 'Restablecer doble factor') : (sec.factorReset || a.requireFactor ? '<p class="text-amber-800 text-label-sm">Doble factor pendiente de configurar.</p>' : '')}`
+            : '<p class="text-label-sm text-light-outline">Autoriza primero el acceso para habilitar códigos de activación y restablecimientos.</p>'}
         </div>
       </section>`}`;
 
@@ -9064,6 +9068,25 @@ var qrcode = function() {
 
     $('customize-user-perms-btn')?.addEventListener('click', () => openUserPermissionsDialog(id));
 
+    function showActivationCodeModal(targetId) {
+      const code = 'ACT-' + randomText(4) + '-' + randomText(4);
+      const userIdentifier = staff(targetId)?.email || name(targetId);
+      show(
+        'Código de primer acceso',
+        `<p><strong>${escHtml(name(targetId))}</strong> (${escHtml(userIdentifier)})</p>
+         <p>Entrega este código temporal de un solo uso al empleado. Al iniciar sesión por primera vez, el sistema le pedirá crear su contraseña personal de al menos 12 caracteres.</p>
+         <div class="p-3 rounded bg-light-surface-container-low border border-light-outline-variant flex items-center justify-between gap-2">
+           <code id="activation-code-value" class="font-mono text-title-md text-light-primary tracking-wider">${escHtml(code)}</code>
+           <button type="button" id="copy-activation-code-btn" class="h-8 px-2.5 rounded border border-light-outline-variant bg-white text-label-md text-light-on-surface hover:bg-light-surface-container-low inline-flex items-center gap-1"><span class="material-symbols-outlined text-[15px]">content_copy</span>Copiar</button>
+         </div>
+         <p class="text-label-sm text-light-outline">Solo se muestra una vez y no se almacena en el navegador. Si caduca o se pierde, puedes generar uno nuevo.</p>`
+      );
+      $('copy-activation-code-btn')?.addEventListener('click', () => {
+        navigator.clipboard?.writeText(code).catch(() => {});
+        window.showGlobalToast?.('Código copiado al portapapeles.');
+      });
+    }
+
     $('user-access-form').onsubmit = e => {
       e.preventDefault();
       if (!isAdmin() || id === actor || selected !== id) return;
@@ -9074,20 +9097,37 @@ var qrcode = function() {
         return;
       }
       const levelChanged = lvl !== a.level;
+      const needsActivation = enabled && !sec.passwordConfigured;
       const nextRec = {
         ...a,
         level: lvl,
         enabled,
         requireFactor: $('required').checked,
         startPage: $('user-start-page').value || 'auto',
+        security: needsActivation ? { ...sec, activationPending: true, passwordReset: true } : sec,
       };
       if (levelChanged) delete nextRec.customPermissions;
       state.userAccess[id] = nextRec;
       if (persist()) {
         render();
-        window.showGlobalToast?.(levelChanged ? 'Acceso actualizado con la plantilla de ' + lvl + '.' : 'Acceso actualizado.');
+        if (needsActivation) {
+          showActivationCodeModal(id);
+        } else {
+          window.showGlobalToast?.(levelChanged ? 'Acceso actualizado con la plantilla de ' + lvl + '.' : 'Acceso actualizado.');
+        }
       }
     };
+
+    if ($('reissue-activation')) {
+      $('reissue-activation').onclick = () => {
+        if (!isAdmin() || selected !== id || !allowed(id) || !fresh()) return;
+        state.userAccess[id] = { ...a, security: { ...sec, activationPending: true, passwordReset: true } };
+        if (persist()) {
+          render();
+          showActivationCodeModal(id);
+        }
+      };
+    }
 
     function reset(factor) {
       const title = factor ? 'Restablecer doble factor' : 'Restablecer contraseña';

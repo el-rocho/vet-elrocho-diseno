@@ -183,7 +183,17 @@
         </div>
       </section>
 
-      <section class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-lg text-body-sm text-light-on-surface-variant">
+      <section class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-lg space-y-gutter-md text-body-sm text-light-on-surface-variant">
+        <div class="flex flex-wrap items-center justify-between gap-gutter-md pb-gutter-md border-b border-light-outline-variant">
+          <div class="space-y-1 max-w-2xl">
+            <p class="text-title-sm text-light-on-surface font-semibold">Cómo iniciar sesión en el prototipo</p>
+            <p>En <strong>Iniciar sesión</strong> puedes seleccionar cualquiera de las cuentas de prueba en <em>Cuentas en este equipo</em> (los 6 niveles) e introducir <strong>cualquier contraseña no vacía</strong> (por ejemplo <code class="font-mono text-label-md">1234</code>). En cuentas con doble factor activado (Dr. Alejandro Vidal), introduce cualquier código de 6 dígitos (ej. <code class="font-mono text-label-md">123456</code>).</p>
+          </div>
+          <a href="./screens/inicio-sesion/IniciarSesion.html?setup=1" class="h-9 px-gutter-md rounded border border-light-primary text-light-primary text-label-lg hover:bg-light-secondary-container/35 inline-flex items-center gap-1.5 shrink-0">
+            <span class="material-symbols-outlined text-[18px]">rocket_launch</span>
+            <span>Probar primer arranque</span>
+          </a>
+        </div>
         <p><strong class="text-light-on-surface">Estado compartido local:</strong> Todos los cambios que realices en el prototipo (tareas, citas, consultas, cambios de propietario, ventas, presupuestos, facturas, recetas, lotes y cobros) se guardan únicamente en el <code class="font-mono text-label-md">localStorage</code> de tu navegador. Pulsa <strong>Reiniciar datos de prueba</strong> en cualquier momento para restaurar los datos iniciales.</p>
       </section>
     </div>

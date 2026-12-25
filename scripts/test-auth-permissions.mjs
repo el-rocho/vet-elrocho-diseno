@@ -192,6 +192,56 @@ try {
   await p.waitForURL(/AgendaPrincipal\.html/);
   assert.equal(await p.innerText('#header-user-name'), 'Nuria Castro');
 
+  // 8. Autorizar empleado nuevo sin contraseña (Sergio Martín) -> código de primer acceso -> activación inicial
+  await p.keyboard.press('Control+Shift+L');
+  await p.waitForURL(/IniciarSesion\.html/);
+  await p.click('[data-account-id="principal"]');
+  await p.fill('#login-password', 'admin-pass');
+  await p.click('#login-submit-btn');
+  await p.waitForURL(/AgendaPrincipal\.html/);
+
+  await p.goto(url('configuracion-usuarios/ConfiguracionUsuarios.html'));
+  await p.click('[data-user-id="aux1"]');
+  await p.check('#user-enabled');
+  await p.click('#save-access');
+  await p.waitForSelector('#users-modal[open]');
+  const actCode = (await p.innerText('#activation-code-value')).trim();
+  assert.match(actCode, /^ACT-[A-Z2-7]{4}-[A-Z2-7]{4}$/, 'Genera código temporal de primer acceso');
+  await p.click('#modal-close');
+  assert.match(await p.locator('[data-user-id="aux1"]').innerText(), /Pendiente activar/, 'Badge Pendiente activar visible');
+
+  // Cerrar sesión y activar cuenta de Sergio Martín
+  await p.click('#header-account-btn');
+  await p.click('#header-logout-btn');
+  await p.waitForURL(/IniciarSesion\.html/);
+  assert.match(await p.locator('[data-account-id="aux1"]').innerText(), /Primer acceso/, 'Cuenta nueva marcada como Primer acceso en login');
+  await p.click('[data-account-id="aux1"]');
+  assert.equal(await p.innerText('#login-password-label'), 'Código de primer acceso');
+  await p.fill('#login-password', actCode);
+  await p.click('#login-submit-btn');
+  await p.waitForSelector('#login-step-reset-password:not([hidden])');
+  assert.match(await p.innerText('#reset-heading'), /Activar cuenta/, 'Muestra asistente de activación inicial');
+  await p.fill('#reset-new', 'ClaveSergioSegura2026!');
+  await p.fill('#reset-confirm', 'ClaveSergioSegura2026!');
+  await p.click('#reset-form button[type="submit"]');
+  await p.waitForURL(/AgendaPrincipal\.html/);
+  assert.equal(await p.innerText('#header-user-name'), 'Sergio Martín');
+
+  // 9. Flujo de primer arranque (?setup=1): crear contraseña inicial del Administrador principal
+  await p.goto(url('inicio-sesion/IniciarSesion.html?setup=1'));
+  await p.waitForSelector('#login-step-first-setup:not([hidden])');
+  assert.equal(await p.isVisible('#login-accounts-aside'), false, 'Oculta lista de cuentas en primer arranque');
+  await checkNoOverflow('IniciarSesion (Primer arranque)');
+  await p.fill('#setup-pass', 'corta');
+  await p.fill('#setup-confirm', 'corta');
+  await p.click('#setup-submit-btn');
+  assert.equal(await p.isVisible('#setup-error'), true, 'Exige mínimo 12 caracteres en primer arranque');
+  await p.fill('#setup-pass', 'AdminInicialSegura2026!');
+  await p.fill('#setup-confirm', 'AdminInicialSegura2026!');
+  await p.click('#setup-submit-btn');
+  await p.waitForURL(/ConfiguracionAplicacion\.html\?section=setup/);
+  assert.equal(await p.innerText('#header-user-name'), 'administrador');
+
   assert.deepEqual(errors, [], 'Sin errores de consola ni excepciones JS');
   console.log('ALL AUTH & PERMISSIONS E2E CHECKS PASSED!');
 } finally {
