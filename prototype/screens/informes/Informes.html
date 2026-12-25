@@ -107,7 +107,7 @@
       .tax-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
       .tax-card { border: 1px solid var(--rule); border-radius: 8px; padding: 12px 14px; background: #fbfdff; font-variant-numeric: tabular-nums; }
       .tax-card .bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-      .kpi-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+      .kpi-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
       .kpi-card { border: 1px solid var(--rule); background: #fff; border-radius: 10px; padding: 13px 15px; font-variant-numeric: tabular-nums; }
 
       /* Diálogos modales (Modern Web Guidance: overscroll-behavior + backdrop) */
@@ -474,7 +474,7 @@
               <button type="button" role="tab" id="rtab-analisis" data-rtab="analisis" aria-selected="false" class="rtab-btn font-headline text-title-md">
                 <span class="material-symbols-outlined">monitoring</span>
                 <span>Análisis y Gráficos</span>
-                <span class="rtab-count">Fase 2</span>
+                <span class="rtab-count">7</span>
               </button>
             </div>
 
@@ -622,26 +622,43 @@
             <!-- ================= PESTAÑA 5: ANÁLISIS Y GRÁFICOS ================= -->
             <div id="rpanel-analisis" role="tabpanel" aria-labelledby="rtab-analisis" hidden>
               <div class="space-y-5">
-                <div id="analysis-kpi-strip" class="kpi-grid"></div>
-
-                <section class="box p-4 space-y-3">
-                  <div class="flex flex-wrap items-center justify-between gap-2">
+                <!-- Barra de control del cuadro de mando -->
+                <section class="box p-3.5 flex flex-wrap items-center justify-between gap-3" aria-label="Filtros del cuadro de mando">
+                  <div class="flex flex-wrap items-center gap-3">
                     <div>
-                      <h2 class="font-headline text-title-md text-light-on-surface">Cuadro de mando interactivo y gráficos de empresa</h2>
-                      <p class="text-label-sm text-light-outline">Panel visual con filtros de periodo y exportación de resumen ejecutivo (PDF y CSV). Se activará en la siguiente fase de desarrollo.</p>
+                      <h2 class="font-headline text-title-md text-light-on-surface flex items-center gap-1.5">
+                        <span class="material-symbols-outlined text-light-primary">monitoring</span>
+                        <span>Cuadro de mando de empresa</span>
+                      </h2>
+                      <p class="text-[11.5px] text-light-outline">Indicadores financieros, clínicos, equipo, clientes y almacén en tiempo real.</p>
                     </div>
-                    <span class="pill pill-amber">Planificado · Fase 2</span>
                   </div>
-                  <div id="analysis-roadmap-grid" class="report-grid"></div>
+                  <div class="flex flex-wrap items-center gap-2">
+                    <label class="flex items-center gap-1.5 text-xs font-semibold text-light-on-surface-variant">Periodo
+                      <select id="an-year-filter" class="h-8 px-2 rounded border border-light-outline-variant bg-white font-mono text-xs"></select>
+                    </label>
+                    <label class="flex items-center gap-1.5 text-xs font-semibold text-light-on-surface-variant">Actividad
+                      <select id="an-act-filter" class="h-8 px-2 rounded border border-light-outline-variant bg-white text-xs"></select>
+                    </label>
+                    <button type="button" id="an-pdf-btn" class="btn" style="min-height:32px;font-size:12.5px"><span class="material-symbols-outlined" style="font-size:16px">picture_as_pdf</span><span>Resumen PDF</span></button>
+                    <button type="button" id="an-csv-btn" class="btn primary" style="min-height:32px;font-size:12.5px"><span class="material-symbols-outlined" style="font-size:16px">table_view</span><span>Indicadores CSV</span></button>
+                  </div>
                 </section>
 
-                <section class="space-y-2.5">
+                <!-- 6 KPIs ejecutivos -->
+                <div id="analysis-kpi-strip" class="kpi-grid"></div>
+
+                <!-- Gráficos interactivos SVG -->
+                <div id="analysis-charts-container" class="space-y-4"></div>
+
+                <!-- 7 Informes de análisis operativo y seguimiento (activos PDF · CSV) -->
+                <section class="space-y-2.5 pt-2">
                   <div class="flex flex-wrap items-center justify-between gap-2">
                     <div>
                       <h2 class="font-headline text-title-md text-light-on-surface">Informes de análisis operativo y seguimiento</h2>
-                      <p class="text-label-sm text-light-outline">Herramientas de control de morosidad, caja, productividad clínica y reactivación de clientes previstas para la Fase 2.</p>
+                      <p class="text-label-sm text-light-outline">Informes detallados y descargables de morosidad, caja, productividad clínica, presupuestos, descuentos, control preventivo y márgenes.</p>
                     </div>
-                    <span class="pill pill-amber">Planificado · Fase 2</span>
+                    <span class="pill pill-blue">PDF · CSV</span>
                   </div>
                   <div id="mgmt-ops-grid" class="report-grid"></div>
                 </section>
@@ -8302,6 +8319,570 @@ async function exportPriceListDocument({
 
   saveBlob(doc.output('blob'), fileBase + '.pdf');
 }
+function buildAnalyticsModule() {
+  const r2 = n => Math.round((Number(n) || 0) * 100) / 100;
+  const eur = n => r2(n).toLocaleString('es-ES', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €';
+  const eurCompact = n => {
+    const v = Number(n) || 0;
+    if (Math.abs(v) >= 1000) return (v / 1000).toLocaleString('es-ES', { maximumFractionDigits: 1 }) + 'k €';
+    return Math.round(v).toLocaleString('es-ES') + ' €';
+  };
+  const pct = (part, tot) => tot > 0 ? Math.round((part / tot) * 1000) / 10 : 0;
+  const csvNum = n => r2(n).toFixed(2).replace('.', ',');
+  const monthsShort = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'];
+  const monthsLower = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
+
+  function normIso(d) {
+    if (!d) return '';
+    const s = String(d).trim();
+    if (/^\d{4}-\d{2}-\d{2}/.test(s)) return s.slice(0, 10);
+    const m = s.match(/^(\d{2})\/(\d{2})\/(\d{4})/);
+    if (m) return `${m[3]}-${m[2]}-${m[1]}`;
+    const p = s.toLowerCase().split(/\s+/);
+    if (p.length >= 3) {
+      const mi = monthsLower.findIndex(x => p[1].startsWith(x));
+      if (mi >= 0) return `${p[2]}-${String(mi + 1).padStart(2, '0')}-${String(Number(p[0]) || 1).padStart(2, '0')}`;
+    }
+    return '';
+  }
+
+  function computeAnalytics(state, { yearFilter = String(new Date().getFullYear()), activityFilter = 'all' } = {}) {
+    const clinicCfg = state.clinic || {};
+    const allActs = clinicCfg.economicActivities || [];
+    const actById = new Map(allActs.map(a => [a.id, a]));
+    const isAllYears = yearFilter === 'all';
+    const targetYear = isAllYears ? new Date().getFullYear() : Number(yearFilter);
+
+    // 1. Facturas emitidas vigentes
+    const invAll = (state.invoices || []).map(inv => {
+      const br = calcInvoiceBreakdown(inv.items || []);
+      const actId = inv.activityId || (inv.saleId ? 'shop' : (inv.groomingId ? 'grooming' : 'vet'));
+      const dateIso = normIso(inv.date);
+      const y = dateIso ? Number(dateIso.slice(0, 4)) : targetYear;
+      const m = dateIso ? Number(dateIso.slice(5, 7)) : 1;
+      const isDraft = !!inv.isDraft || inv.status === 'Borrador';
+      const isCancelled = inv.status === 'Anulada';
+      const paid = r2(inv.paidAmount || 0);
+      const pending = isCancelled ? 0 : Math.max(0, r2(br.total - paid));
+      return { inv, br, actId, dateIso, y, m, isDraft, isCancelled, paid, pending };
+    });
+
+    const invIssued = invAll.filter(r =>
+      !r.isDraft && !r.isCancelled &&
+      (isAllYears || r.y === targetYear) &&
+      (activityFilter === 'all' || r.actId === activityFilter)
+    );
+
+    // 2. Gastos
+    const expFiltered = (state.expenses || []).map(x => {
+      const iso = normIso(x.date);
+      const fy = Number(x.fy ?? (iso ? Number(iso.slice(0, 4)) : targetYear));
+      const m = iso ? Number(iso.slice(5, 7)) : 1;
+      return { ...x, iso, fy, m, baseEur: (Number(x.base) || 0) / 100, totalEur: (Number(x.total) || 0) / 100 };
+    }).filter(x =>
+      (isAllYears || x.fy === targetYear) &&
+      (activityFilter === 'all' || x.activity === activityFilter || x.activity === 'common')
+    );
+
+    const incomeBase = r2(invIssued.reduce((s, r) => s + r.br.base, 0));
+    const incomeTotal = r2(invIssued.reduce((s, r) => s + r.br.total, 0));
+    const collectedTotal = r2(invIssued.reduce((s, r) => s + r.paid, 0));
+    const pendingTotal = r2(invAll.filter(r => !r.isCancelled && (activityFilter === 'all' || r.actId === activityFilter)).reduce((s, r) => s + r.pending, 0));
+    const expenseBase = r2(expFiltered.reduce((s, x) => s + x.baseEur, 0));
+    const netMargin = r2(incomeBase - expenseBase);
+    const marginPct = incomeBase > 0 ? Math.round((netMargin / incomeBase) * 1000) / 10 : 0;
+    const avgTicket = invIssued.length ? r2(incomeTotal / invIssued.length) : 0;
+
+    // Evolución mensual (12 meses)
+    const monthly = monthsShort.map((label, idx) => {
+      const m = idx + 1;
+      const inc = r2(invIssued.filter(r => r.m === m).reduce((s, r) => s + r.br.base, 0));
+      const exp = r2(expFiltered.filter(x => x.m === m).reduce((s, x) => s + x.baseEur, 0));
+      return { month: m, label, income: inc, expense: exp, net: r2(inc - exp) };
+    });
+
+    // Facturación por actividad económica
+    const actPalette = { vet: '#164f8c', shop: '#0f766e', grooming: '#6d28d9' };
+    const byActivity = ['vet', 'shop', 'grooming'].map(id => {
+      const list = invIssued.filter(r => r.actId === id);
+      const val = r2(list.reduce((s, r) => s + r.br.base, 0));
+      return {
+        id,
+        label: actById.get(id)?.name || (id === 'vet' ? 'Veterinaria' : id === 'shop' ? 'Tienda de mascotas' : 'Peluquería de mascotas'),
+        color: actPalette[id],
+        count: list.length,
+        value: val,
+        share: pct(val, incomeBase),
+      };
+    }).filter(x => x.value > 0 || activityFilter === 'all');
+
+    // Top conceptos de gasto
+    const expMap = new Map();
+    for (const x of expFiltered) {
+      const k = (x.concept || 'Sin clasificar').replace(/\.$/, '');
+      expMap.set(k, r2((expMap.get(k) || 0) + x.baseEur));
+    }
+    const topExpenses = [...expMap.entries()]
+      .map(([label, value]) => ({ label, value, share: pct(value, expenseBase) }))
+      .sort((a, b) => b.value - a.value)
+      .slice(0, 6);
+
+    // Cobros por medio de pago
+    const payMap = new Map();
+    for (const r of invIssued) {
+      if (r.paid <= 0) continue;
+      const m = r.inv.method && r.inv.method !== '—' ? r.inv.method : 'Sin especificar';
+      payMap.set(m, r2((payMap.get(m) || 0) + r.paid));
+    }
+    const payColors = { 'Tarjeta': '#164f8c', 'Efectivo': '#0f766e', 'Transferencia': '#6d28d9', 'Bizum': '#d97706' };
+    const byPaymentMethod = [...payMap.entries()]
+      .map(([label, value]) => ({ label, value, share: pct(value, collectedTotal), color: payColors[label] || '#64748b' }))
+      .sort((a, b) => b.value - a.value);
+
+    // Productividad por profesional (consultas + peluquerías + ventas + hospitalizaciones)
+    const staffStatsMap = new Map();
+    const touchStaff = (name, category = '') => {
+      const k = String(name || '').trim();
+      if (!k || k === '—') return null;
+      if (!staffStatsMap.has(k)) {
+        const stObj = (state.staff || []).find(s => s.name === k);
+        staffStatsMap.set(k, { name: k, category: stObj?.category || category || 'Equipo', acts: 0, visits: 0, groomings: 0, sales: 0, stays: 0, revenue: 0 });
+      }
+      return staffStatsMap.get(k);
+    };
+    const invById = new Map(invAll.map(r => [r.inv.id, r]));
+    for (const v of (state.visits || [])) {
+      const iso = normIso(v.date);
+      if (!isAllYears && iso && Number(iso.slice(0, 4)) !== targetYear) continue;
+      const rec = touchStaff(v.vet, 'Veterinario');
+      if (!rec) continue;
+      rec.visits++;
+      rec.acts++;
+      const linked = v.invoiceId ? invById.get(v.invoiceId) : null;
+      const amt = linked ? linked.br.total : (Number(v.total) || 0);
+      rec.revenue = r2(rec.revenue + amt);
+    }
+    for (const g of (state.groomings || [])) {
+      const iso = normIso(g.date);
+      if (!isAllYears && iso && Number(iso.slice(0, 4)) !== targetYear) continue;
+      const rec = touchStaff(g.staff, 'Peluquería');
+      if (!rec) continue;
+      rec.groomings++;
+      rec.acts++;
+      const amt = calcInvoiceBreakdown(g.items || []).total;
+      rec.revenue = r2(rec.revenue + amt);
+    }
+    for (const sl of (state.sales || [])) {
+      const iso = normIso(sl.date);
+      if (!isAllYears && iso && Number(iso.slice(0, 4)) !== targetYear) continue;
+      const rec = touchStaff(sl.staff, 'Recepción / Tienda');
+      if (!rec) continue;
+      rec.sales++;
+      rec.acts++;
+      const amt = calcInvoiceBreakdown(sl.items || []).total;
+      rec.revenue = r2(rec.revenue + amt);
+    }
+    for (const h of (state.hospitalStays || [])) {
+      const rec = touchStaff(h.vet, 'Veterinario');
+      if (rec) { rec.stays++; rec.acts++; }
+    }
+    const staffRanking = [...staffStatsMap.values()]
+      .map(s => ({ ...s, avgTicket: s.acts ? r2(s.revenue / s.acts) : 0 }))
+      .sort((a, b) => b.revenue - a.revenue || b.acts - a.acts);
+
+    // Agenda y tasa de inasistencias
+    const appts = (state.appointments || []).filter(a => {
+      const iso = normIso(a.date);
+      return isAllYears || !iso || Number(iso.slice(0, 4)) === targetYear;
+    });
+    const apptCounts = {
+      attended: appts.filter(a => ['Finalizada', 'En consulta', 'En espera'].includes(a.status)).length,
+      scheduled: appts.filter(a => ['Confirmada', 'Programada'].includes(a.status)).length,
+      cancelled: appts.filter(a => a.status === 'Cancelada').length,
+      noshow: appts.filter(a => a.status === 'Inasistencia').length,
+    };
+    const closedAppts = apptCounts.attended + apptCounts.cancelled + apptCounts.noshow;
+    const attendanceRate = closedAppts > 0 ? Math.round((apptCounts.attended / closedAppts) * 1000) / 10 : 100;
+    const noshowRate = closedAppts > 0 ? Math.round((apptCounts.noshow / closedAppts) * 1000) / 10 : 0;
+
+    // Hospitalización
+    const cages = state.hospitalCages || [];
+    const activeStays = (state.hospitalStays || []).filter(h => !h.dischargedAt && !/alta médica|alta voluntaria|deriv|fallec|anul/i.test(h.status || ''));
+    const cageOccPct = cages.length ? Math.round((activeStays.length / cages.length) * 100) : 0;
+
+    // Presupuestos y conversión
+    const quotes = (state.quotes || []).filter(q => {
+      const iso = normIso(q.date);
+      return isAllYears || !iso || Number(iso.slice(0, 4)) === targetYear;
+    });
+    const qAccepted = quotes.filter(q => /acept|convert/i.test(q.status || ''));
+    const qDecided = quotes.filter(q => !/borrador/i.test(q.status || ''));
+    const quoteConvRate = qDecided.length ? Math.round((qAccepted.length / qDecided.length) * 1000) / 10 : 0;
+    const quoteTotalEur = r2(quotes.reduce((s, q) => s + calcInvoiceBreakdown(q.items || []).total, 0));
+    const quoteAcceptedEur = r2(qAccepted.reduce((s, q) => s + calcInvoiceBreakdown(q.items || []).total, 0));
+
+    // Captación de clientes por origen
+    const refMap = new Map();
+    for (const c of (state.clients || [])) {
+      const src = (c.referralSource || '').trim() || 'No indicado';
+      refMap.set(src, (refMap.get(src) || 0) + 1);
+    }
+    const referralStats = [...refMap.entries()]
+      .map(([label, count]) => ({ label, count, share: pct(count, (state.clients || []).length) }))
+      .sort((a, b) => b.count - a.count)
+      .slice(0, 6);
+
+    // Demografía de pacientes y estado vacunal
+    const activePets = (state.pets || []).filter(p => p.status !== 'Baja');
+    const spMap = new Map();
+    for (const p of activePets) {
+      const sp = p.species || 'Otra';
+      spMap.set(sp, (spMap.get(sp) || 0) + 1);
+    }
+    const spPalette = ['#164f8c', '#0f766e', '#d97706', '#6d28d9', '#64748b'];
+    const speciesStats = [...spMap.entries()]
+      .sort((a, b) => b[1] - a[1])
+      .slice(0, 5)
+      .map(([label, count], i) => ({ label, count, share: pct(count, activePets.length), color: spPalette[i % spPalette.length] }));
+
+    const vacOk = activePets.filter(p => /al día|vigente/i.test(p.vaccineStatus || '')).length;
+    const vacSoon = activePets.filter(p => /próxim|pendiente/i.test(p.vaccineStatus || '')).length;
+    const vacLate = activePets.filter(p => /vencid|caduc|atras/i.test(p.vaccineStatus || '')).length;
+    const vacOther = Math.max(0, activePets.length - vacOk - vacSoon - vacLate);
+
+    // Salud del almacén y márgenes medios
+    const meds = state.medications || [];
+    const prods = state.products || [];
+    const allStock = [...meds, ...prods];
+    const stockOut = allStock.filter(x => (Number(x.stock) || 0) <= 0).length;
+    const stockLow = allStock.filter(x => (Number(x.stock) || 0) > 0 && (Number(x.stock) || 0) <= (Number(x.minStock) || 0)).length;
+    const stockExp = meds.filter(m => /caduc/i.test(m.status || '')).length;
+    const stockOk = Math.max(0, allStock.length - stockOut - stockLow);
+    const stockCostVal = r2(allStock.reduce((s, x) => s + (Number(x.stock) || 0) * (Number(x.cost) || 0), 0));
+    const stockPvpVal = r2(allStock.reduce((s, x) => s + (Number(x.stock) || 0) * (Number(x.pvp) || 0), 0));
+    const avgMarginPct = stockPvpVal > 0 ? Math.round(((stockPvpVal - stockCostVal) / stockPvpVal) * 1000) / 10 : 0;
+
+    return {
+      yearFilter, activityFilter,
+      periodLabel: isAllYears ? 'Histórico completo' : `Ejercicio ${targetYear}`,
+      activityLabel: activityFilter === 'all' ? 'Todas las actividades' : (actById.get(activityFilter)?.name || activityFilter),
+      kpis: {
+        incomeBase, incomeTotal, invoiceCount: invIssued.length,
+        expenseBase, expenseCount: expFiltered.length,
+        netMargin, marginPct, avgTicket, collectedTotal, pendingTotal,
+        attendanceRate, noshowRate, totalAppts: appts.length,
+        quoteConvRate, quoteCount: quotes.length, quoteAcceptedCount: qAccepted.length, quoteTotalEur, quoteAcceptedEur,
+        activeStaysCount: activeStays.length, totalCages: cages.length, cageOccPct,
+        activeClients: (state.clients || []).filter(c => c.status !== 'Inactivo').length,
+        activePets: activePets.length,
+      },
+      monthly, byActivity, topExpenses, byPaymentMethod,
+      staffRanking, apptCounts, referralStats, speciesStats,
+      vaccines: { ok: vacOk, soon: vacSoon, late: vacLate, other: vacOther, total: activePets.length },
+      stock: { total: allStock.length, ok: stockOk, low: stockLow, out: stockOut, exp: stockExp, costVal: stockCostVal, pvpVal: stockPvpVal, avgMarginPct },
+    };
+  }
+
+  // ---- Generadores de gráficos SVG accesibles y nítidos ----
+  function renderMonthlyBarLineSvg(monthly, esc) {
+    const W = 640, H = 228, ML = 54, MR = 16, MT = 18, MB = 30;
+    const cw = W - ML - MR, ch = H - MT - MB;
+    const maxVal = Math.max(100, ...monthly.map(m => Math.max(m.income, m.expense)));
+    const minVal = Math.min(0, ...monthly.map(m => m.net));
+    const span = maxVal - minVal || 1;
+    const yOf = v => MT + ((maxVal - v) / span) * ch;
+    const zeroY = yOf(0);
+    const step = cw / 12;
+    const bw = Math.max(7, Math.min(14, step * 0.32));
+
+    const gridVals = [maxVal, maxVal * 0.5, 0];
+    if (minVal < -10) gridVals.push(minVal);
+    const gridHtml = gridVals.map(v => {
+      const y = yOf(v);
+      return `<line x1="${ML}" y1="${y.toFixed(1)}" x2="${W - MR}" y2="${y.toFixed(1)}" stroke="${v === 0 ? '#9eb2c4' : '#e6edf4'}" stroke-width="${v === 0 ? 1.2 : 1}"/>
+        <text x="${ML - 6}" y="${(y + 3.5).toFixed(1)}" text-anchor="end" font-size="10" fill="#64748b">${esc(eurCompact(v))}</text>`;
+    }).join('');
+
+    const barsHtml = monthly.map((m, i) => {
+      const cx = ML + step * i + step / 2;
+      const ih = Math.max(0, zeroY - yOf(m.income));
+      const eh = Math.max(0, zeroY - yOf(m.expense));
+      return `<g class="chart-col">
+        <title>${esc(m.label)}: Ingresos ${esc(eur(m.income))} · Gastos ${esc(eur(m.expense))} · Margen ${esc(eur(m.net))}</title>
+        <rect x="${(cx - bw - 1.5).toFixed(1)}" y="${(zeroY - ih).toFixed(1)}" width="${bw}" height="${ih.toFixed(1)}" rx="2" fill="#164f8c" opacity="0.9"/>
+        <rect x="${(cx + 1.5).toFixed(1)}" y="${(zeroY - eh).toFixed(1)}" width="${bw}" height="${eh.toFixed(1)}" rx="2" fill="#d97706" opacity="0.78"/>
+        <text x="${cx.toFixed(1)}" y="${H - 10}" text-anchor="middle" font-size="10.5" fill="#475569">${esc(m.label)}</text>
+      </g>`;
+    }).join('');
+
+    const pts = monthly.map((m, i) => `${(ML + step * i + step / 2).toFixed(1)},${yOf(m.net).toFixed(1)}`).join(' ');
+    const dots = monthly.map((m, i) => {
+      const cx = ML + step * i + step / 2, cy = yOf(m.net);
+      return `<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="3.2" fill="#0f766e" stroke="#fff" stroke-width="1.3"><title>${esc(m.label)} · Resultado neto: ${esc(eur(m.net))}</title></circle>`;
+    }).join('');
+
+    return `<svg viewBox="0 0 ${W} ${H}" class="w-full h-auto" role="img" aria-label="Evolución mensual de ingresos, gastos y resultado neto">
+      ${gridHtml}
+      ${barsHtml}
+      <polyline fill="none" stroke="#0f766e" stroke-width="2" points="${pts}"/>
+      ${dots}
+    </svg>`;
+  }
+
+  function renderDonutSvg(slices, centerTop, centerSub, esc) {
+    const total = slices.reduce((s, x) => s + (Number(x.value ?? x.count) || 0), 0);
+    const R = 52, C = 2 * Math.PI * R;
+    let offset = 0;
+    const arcs = total > 0
+      ? slices.filter(s => (Number(s.value ?? s.count) || 0) > 0).map(s => {
+          const val = Number(s.value ?? s.count) || 0;
+          const len = (val / total) * C;
+          const el = `<circle cx="70" cy="70" r="${R}" fill="none" stroke="${s.color}" stroke-width="18" stroke-dasharray="${len.toFixed(2)} ${(C - len).toFixed(2)}" stroke-dashoffset="${(-offset).toFixed(2)}" transform="rotate(-90 70 70)"><title>${esc(s.label)}: ${esc(s.value != null ? eur(s.value) : String(s.count))} (${s.share} %)</title></circle>`;
+          offset += len;
+          return el;
+        }).join('')
+      : `<circle cx="70" cy="70" r="${R}" fill="none" stroke="#e2e8f0" stroke-width="18"/>`;
+    return `<svg viewBox="0 0 140 140" class="w-[136px] h-[136px] shrink-0" role="img" aria-label="${esc(centerTop)}">
+      ${arcs}
+      <text x="70" y="67" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1b2f40">${esc(centerTop)}</text>
+      <text x="70" y="82" text-anchor="middle" font-size="9.5" fill="#64748b">${esc(centerSub)}</text>
+    </svg>`;
+  }
+
+  function renderHBarList(items, { valueFmt = v => eur(v), color = '#164f8c', emptyText = 'Sin datos en este periodo.' } = {}, esc) {
+    if (!items.length) return `<p class="text-xs text-light-outline py-4 text-center">${esc(emptyText)}</p>`;
+    const max = Math.max(1, ...items.map(i => Number(i.value ?? i.count) || 0));
+    return `<div class="space-y-2.5">${items.map(it => {
+      const raw = Number(it.value ?? it.count) || 0;
+      const w = Math.max(2, Math.round((raw / max) * 100));
+      return `<div class="space-y-1">
+        <div class="flex items-baseline justify-between gap-2 text-xs">
+          <span class="font-medium text-light-on-surface truncate" title="${esc(it.label)}">${esc(it.label)}</span>
+          <span class="font-mono text-[11.5px] font-semibold text-light-on-surface shrink-0">${esc(valueFmt(raw))}${it.sub ? ` <span class="text-light-outline font-normal">${esc(it.sub)}</span>` : (it.share != null ? ` <span class="text-light-outline font-normal">(${it.share}%)</span>` : '')}</span>
+        </div>
+        <div class="h-2 rounded-full bg-slate-100 overflow-hidden"><div class="h-full rounded-full" style="width:${w}%;background:${it.color || color}"></div></div>
+      </div>`;
+    }).join('')}</div>`;
+  }
+
+  function renderAnalyticsView(a, esc) {
+    const k = a.kpis;
+    const kpiHtml = `
+      <div class="kpi-card"><span class="text-label-sm text-light-outline">Facturación sin IVA</span><strong class="block text-xl text-light-primary mt-1">${eur(k.incomeBase)}</strong><span class="text-[11px] text-light-outline">${k.invoiceCount} facturas · Total IVA incl. ${eur(k.incomeTotal)}</span></div>
+      <div class="kpi-card"><span class="text-label-sm text-light-outline">Gastos sin IVA</span><strong class="block text-xl text-light-on-surface mt-1">${eur(k.expenseBase)}</strong><span class="text-[11px] text-light-outline">${k.expenseCount} registros de gasto</span></div>
+      <div class="kpi-card"><span class="text-label-sm text-light-outline">Margen neto orientativo</span><strong class="block text-xl ${k.netMargin >= 0 ? 'text-emerald-700' : 'text-red-700'} mt-1">${eur(k.netMargin)}</strong><span class="text-[11px] text-light-outline">Margen sobre ingresos: ${k.marginPct} %</span></div>
+      <div class="kpi-card"><span class="text-label-sm text-light-outline">Ticket medio (ACT)</span><strong class="block text-xl text-light-primary mt-1">${eur(k.avgTicket)}</strong><span class="text-[11px] text-light-outline">Cartera pendiente: <b class="${k.pendingTotal > 0 ? 'text-amber-800' : 'text-emerald-700'}">${eur(k.pendingTotal)}</b></span></div>
+      <div class="kpi-card"><span class="text-label-sm text-light-outline">Asistencia en agenda</span><strong class="block text-xl text-teal-800 mt-1">${k.attendanceRate} %</strong><span class="text-[11px] text-light-outline">${k.totalAppts} citas · Inasistencias (no-shows): ${k.noshowRate} %</span></div>
+      <div class="kpi-card"><span class="text-label-sm text-light-outline">Presupuestos y hospitalización</span><strong class="block text-xl text-purple-800 mt-1">${k.quoteConvRate} % conv.</strong><span class="text-[11px] text-light-outline">${k.quoteAcceptedCount}/${k.quoteCount} presup. · Jaulas ocupadas: ${k.activeStaysCount}/${k.totalCages} (${k.cageOccPct}%)</span></div>
+    `;
+
+    const actLegend = a.byActivity.map(x => `
+      <div class="flex items-center justify-between gap-2 text-xs">
+        <span class="inline-flex items-center gap-1.5 min-w-0"><span class="w-2.5 h-2.5 rounded-sm shrink-0" style="background:${x.color}"></span><span class="truncate font-medium">${esc(x.label)}</span></span>
+        <span class="font-mono font-semibold shrink-0">${eur(x.value)} <span class="text-light-outline font-normal">(${x.share}%)</span></span>
+      </div>
+    `).join('');
+
+    const spLegend = a.speciesStats.map(x => `
+      <div class="flex items-center justify-between gap-2 text-xs">
+        <span class="inline-flex items-center gap-1.5 min-w-0"><span class="w-2.5 h-2.5 rounded-sm shrink-0" style="background:${x.color}"></span><span class="truncate font-medium">${esc(x.label)}</span></span>
+        <span class="font-mono font-semibold shrink-0">${x.count} <span class="text-light-outline font-normal">(${x.share}%)</span></span>
+      </div>
+    `).join('');
+
+    const apTot = Math.max(1, k.totalAppts);
+    const apBar = [
+      { label: 'Atendidas / en curso', n: a.apptCounts.attended, color: '#0f766e' },
+      { label: 'Programadas / confirmadas', n: a.apptCounts.scheduled, color: '#164f8c' },
+      { label: 'Canceladas', n: a.apptCounts.cancelled, color: '#94a3b8' },
+      { label: 'Inasistencias', n: a.apptCounts.noshow, color: '#dc2626' },
+    ];
+
+    const vacTot = Math.max(1, a.vaccines.total);
+    const vacBars = [
+      { label: 'Al día', n: a.vaccines.ok, color: '#0f766e' },
+      { label: 'Próxima / pendiente', n: a.vaccines.soon, color: '#d97706' },
+      { label: 'Vencida / caducada', n: a.vaccines.late, color: '#dc2626' },
+    ];
+
+    const chartsHtml = `
+      <!-- Fila 1: Evolución mensual (2/3) + Facturación por actividad (1/3) -->
+      <div class="grid grid-cols-1 xl:grid-cols-3 gap-4">
+        <article class="box p-4 xl:col-span-2 min-w-0 space-y-2.5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 class="font-headline text-title-md text-light-on-surface">Evolución mensual: Ingresos vs Gastos y Resultado</h3>
+              <p class="text-[11.5px] text-light-outline">Bases imponibles mensuales (${esc(a.periodLabel)} · ${esc(a.activityLabel)})</p>
+            </div>
+            <div class="flex items-center gap-3 text-[11.5px] text-light-on-surface-variant">
+              <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm inline-block" style="background:#164f8c"></span>Ingresos</span>
+              <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm inline-block" style="background:#d97706"></span>Gastos</span>
+              <span class="inline-flex items-center gap-1"><span class="w-2.5 h-1 inline-block" style="background:#0f766e"></span>Margen neto</span>
+            </div>
+          </div>
+          ${renderMonthlyBarLineSvg(a.monthly, esc)}
+        </article>
+
+        <article class="box p-4 min-w-0 flex flex-col justify-between gap-3">
+          <div>
+            <h3 class="font-headline text-title-md text-light-on-surface">Facturación por actividad</h3>
+            <p class="text-[11.5px] text-light-outline">Distribución de base imponible por sector</p>
+          </div>
+          <div class="flex flex-wrap sm:flex-nowrap items-center gap-3.5">
+            ${renderDonutSvg(a.byActivity, eurCompact(k.incomeBase), `${k.invoiceCount} fact.`, esc)}
+            <div class="flex-1 min-w-0 space-y-2">${actLegend}</div>
+          </div>
+          <div class="pt-2 border-t border-light-outline-variant/70 text-[11.5px] text-light-outline flex flex-wrap justify-between gap-2">
+            <span>Cobrado: <b class="text-emerald-700">${eur(k.collectedTotal)}</b></span>
+            <span>Pendiente: <b class="${k.pendingTotal > 0 ? 'text-amber-800' : 'text-light-on-surface'}">${eur(k.pendingTotal)}</b></span>
+          </div>
+        </article>
+      </div>
+
+      <!-- Fila 2: Top gastos + Cobros por medio de pago + Productividad del equipo -->
+      <div class="grid grid-cols-1 xl:grid-cols-3 gap-4">
+        <article class="box p-4 min-w-0 space-y-3">
+          <div>
+            <h3 class="font-headline text-title-md text-light-on-surface">Distribución de gastos</h3>
+            <p class="text-[11.5px] text-light-outline">Principales partidas por concepto fiscal</p>
+          </div>
+          ${renderHBarList(a.topExpenses, { color: '#d97706', emptyText: 'Sin gastos registrados en el periodo.' }, esc)}
+        </article>
+
+        <article class="box p-4 min-w-0 space-y-3">
+          <div>
+            <h3 class="font-headline text-title-md text-light-on-surface">Cobros por medio de pago</h3>
+            <p class="text-[11.5px] text-light-outline">Importe cobrado en facturas emitidas</p>
+          </div>
+          ${renderHBarList(a.byPaymentMethod, { emptyText: 'Sin cobros registrados en el periodo.' }, esc)}
+        </article>
+
+        <article class="box p-4 min-w-0 space-y-3">
+          <div>
+            <h3 class="font-headline text-title-md text-light-on-surface">Productividad por profesional</h3>
+            <p class="text-[11.5px] text-light-outline">Facturación atribuida y n.º de actos atendidos</p>
+          </div>
+          ${renderHBarList(a.staffRanking.slice(0, 6).map(s => ({ label: s.name, value: s.revenue, sub: `(${s.acts} actos)`, color: '#164f8c' })), { emptyText: 'Sin actividad asignada a profesionales.' }, esc)}
+        </article>
+      </div>
+
+      <!-- Fila 3: Agenda & Hospitalización + Captación de clientes + Pacientes & Almacén -->
+      <div class="grid grid-cols-1 xl:grid-cols-3 gap-4">
+        <article class="box p-4 min-w-0 space-y-3">
+          <div>
+            <h3 class="font-headline text-title-md text-light-on-surface">Agenda, inasistencias y jaulas</h3>
+            <p class="text-[11.5px] text-light-outline">${k.totalAppts} citas registradas · Ocupación hospitalización ${k.cageOccPct}%</p>
+          </div>
+          <div class="h-3 rounded-full bg-slate-100 overflow-hidden flex">
+            ${apBar.map(b => b.n ? `<div style="width:${Math.max(4, Math.round((b.n / apTot) * 100))}%;background:${b.color}" title="${esc(b.label)}: ${b.n}"></div>` : '').join('')}
+          </div>
+          <div class="grid grid-cols-2 gap-2 text-xs">
+            ${apBar.map(b => `<div class="flex items-center justify-between gap-1 p-2 rounded bg-light-surface-container-low min-w-0"><span class="inline-flex items-center gap-1.5 min-w-0 truncate"><span class="w-2 h-2 rounded-full shrink-0" style="background:${b.color}"></span><span class="truncate">${esc(b.label)}</span></span><b class="shrink-0">${b.n}</b></div>`).join('')}
+          </div>
+          <div class="pt-2 border-t border-light-outline-variant/70 flex flex-wrap items-center justify-between gap-2 text-xs">
+            <span class="text-light-outline">Presupuestos aceptados: <b class="text-light-on-surface">${eur(k.quoteAcceptedEur)}</b> de ${eur(k.quoteTotalEur)}</span>
+            <span class="pill pill-blue">${k.quoteConvRate} %</span>
+          </div>
+        </article>
+
+        <article class="box p-4 min-w-0 space-y-3">
+          <div>
+            <h3 class="font-headline text-title-md text-light-on-surface">Captación de clientes</h3>
+            <p class="text-[11.5px] text-light-outline">Origen declarado por los clientes (${k.activeClients} activos)</p>
+          </div>
+          ${renderHBarList(a.referralStats.map(r => ({ label: r.label, count: r.count, share: r.share, color: '#0f766e' })), { valueFmt: v => `${v} cli.`, emptyText: 'Sin canales de captación registrados.' }, esc)}
+        </article>
+
+        <article class="box p-4 min-w-0 space-y-3">
+          <div>
+            <h3 class="font-headline text-title-md text-light-on-surface">Pacientes y salud de almacén</h3>
+            <p class="text-[11.5px] text-light-outline">${k.activePets} pacientes activos · ${a.stock.total} referencias en almacén</p>
+          </div>
+          <div class="flex flex-wrap sm:flex-nowrap items-center gap-3.5">
+            ${renderDonutSvg(a.speciesStats, String(k.activePets), 'pacientes', esc)}
+            <div class="flex-1 min-w-0 space-y-1.5">${spLegend}</div>
+          </div>
+          <div class="space-y-1.5 pt-2 border-t border-light-outline-variant/70 text-xs">
+            <div class="flex justify-between"><span>Vacunación (${a.vaccines.ok} al día · ${a.vaccines.soon} próx. · ${a.vaccines.late} venc.)</span></div>
+            <div class="h-2 rounded-full bg-slate-100 overflow-hidden flex">
+              ${vacBars.map(v => v.n ? `<div style="width:${Math.round((v.n / vacTot) * 100)}%;background:${v.color}" title="${esc(v.label)}: ${v.n}"></div>` : '').join('')}
+            </div>
+            <div class="flex flex-wrap justify-between gap-2 pt-1 text-[11.5px] text-light-outline">
+              <span>Stock: <b class="text-emerald-700">${a.stock.ok} OK</b> · <b class="text-amber-700">${a.stock.low} bajo</b> · <b class="text-red-700">${a.stock.out} agot.</b></span>
+              <span>Margen catálogo: <b class="text-light-primary">${a.stock.avgMarginPct}%</b></span>
+            </div>
+          </div>
+        </article>
+      </div>
+    `;
+
+    return { kpiHtml, chartsHtml };
+  }
+
+  async function exportExecutiveSummary({ format, analytics, clinic, exportGenericReport }) {
+    const k = analytics.kpis;
+    await exportGenericReport({
+      format,
+      filenameBase: `Resumen_Ejecutivo_Analisis_${analytics.yearFilter}`,
+      title: `RESUMEN EJECUTIVO DE ANÁLISIS DE EMPRESA · ${analytics.periodLabel.toUpperCase()}`,
+      subtitle: `${analytics.activityLabel} · Indicadores financieros, clínica, equipo y almacén`,
+      clinic,
+      accentRgb: [22, 79, 140],
+      summaryCards: [
+        { label: 'Facturación sin IVA', value: eur(k.incomeBase) },
+        { label: 'Gastos sin IVA', value: eur(k.expenseBase) },
+        { label: 'Margen neto orient.', value: `${eur(k.netMargin)} (${k.marginPct}%)` },
+        { label: 'Ticket medio (ACT)', value: eur(k.avgTicket) },
+      ],
+      sections: [
+        {
+          heading: '1. Evolución mensual (Ingresos base, Gastos base y Resultado neto)',
+          columns: [
+            { label: 'Mes', w: 30 }, { label: 'Ingresos base', w: 55, align: 'right' },
+            { label: 'Gastos base', w: 55, align: 'right' }, { label: 'Resultado neto', w: 55, align: 'right' },
+          ],
+          rows: [
+            ...analytics.monthly.map(m => [m.label, eur(m.income), eur(m.expense), eur(m.net)]),
+            { _total: true, cells: ['TOTAL PERIODO', eur(k.incomeBase), eur(k.expenseBase), eur(k.netMargin)] },
+          ],
+        },
+        {
+          heading: '2. Facturación por actividad económica y productividad del equipo',
+          columns: [
+            { label: 'Actividad / Profesional', w: 95 }, { label: 'Bloque', w: 45 },
+            { label: 'Actos / Fact.', w: 30, align: 'right' }, { label: 'Importe', w: 50, align: 'right' }, { label: 'Peso / Ticket', w: 53, align: 'right' },
+          ],
+          rows: [
+            ...analytics.byActivity.map(x => [x.label, 'Actividad económica', String(x.count), eur(x.value), x.share + ' %']),
+            ...analytics.staffRanking.map(s => [s.name, s.category, String(s.acts), eur(s.revenue), 'ACT ' + eur(s.avgTicket)]),
+          ],
+        },
+        {
+          heading: '3. Indicadores de agenda, presupuestos, clientes y almacén',
+          columns: [{ label: 'Indicador', w: 120 }, { label: 'Valor', w: 60, align: 'right' }, { label: 'Detalle', w: 93 }],
+          rows: [
+            ['Asistencia en agenda', k.attendanceRate + ' %', `${k.totalAppts} citas · Inasistencias: ${k.noshowRate} %`],
+            ['Conversión de presupuestos', k.quoteConvRate + ' %', `${k.quoteAcceptedCount} aceptados de ${k.quoteCount} (${eur(k.quoteAcceptedEur)})`],
+            ['Hospitalización (ocupación actual)', k.cageOccPct + ' %', `${k.activeStaysCount} de ${k.totalCages} jaulas ocupadas`],
+            ['Cartera activa y vacunación', `${k.activeClients} cli. / ${k.activePets} masc.`, `Vacunas al día: ${analytics.vaccines.ok} · Próximas: ${analytics.vaccines.soon} · Vencidas: ${analytics.vaccines.late}`],
+            ['Salud del almacén', eur(analytics.stock.costVal) + ' coste', `${analytics.stock.total} ref. · ${analytics.stock.low} bajo mín. · ${analytics.stock.out} agotados · Margen medio ${analytics.stock.avgMarginPct}%`],
+          ],
+        },
+      ],
+      csvHeaders: ['Bloque', 'Indicador / Mes', 'Cantidad / Fact.', 'Importe / Base (€)', 'Gastos / Detalle', 'Resultado / %'],
+      csvRows: [
+        ...analytics.monthly.map(m => ['Evolución mensual', m.label, '', csvNum(m.income), csvNum(m.expense), csvNum(m.net)]),
+        ...analytics.byActivity.map(x => ['Actividad', x.label, x.count, csvNum(x.value), '', x.share + '%']),
+        ...analytics.staffRanking.map(s => ['Productividad', s.name, s.acts, csvNum(s.revenue), s.category, csvNum(s.avgTicket)]),
+        ['KPI', 'Asistencia agenda', k.totalAppts, '', `No-shows ${k.noshowRate}%`, k.attendanceRate + '%'],
+        ['KPI', 'Conversión presupuestos', k.quoteCount, csvNum(k.quoteAcceptedEur), `${k.quoteAcceptedCount} aceptados`, k.quoteConvRate + '%'],
+        ['KPI', 'Almacén valoración coste', analytics.stock.total, csvNum(analytics.stock.costVal), `PVP ${csvNum(analytics.stock.pvpVal)}`, analytics.stock.avgMarginPct + '%'],
+      ],
+    });
+  }
+
+  return { computeAnalytics, renderAnalyticsView, exportExecutiveSummary };
+}
 
       // Fallback light-dismiss para navegadores sin HTMLDialogElement.closedBy (Safari)
       if (!('closedBy' in HTMLDialogElement.prototype)) {
@@ -8569,21 +9150,45 @@ async function exportPriceListDocument({
           $('taxModelsPeriod').onchange = render;
         }
 
-        // ================= KPIs RESUMEN EN PESTAÑA ANÁLISIS =================
-        function renderAnalysisKpis() {
-          const invs = getIndexedInvoices().filter(i => !i.isDraft && !i.isCancelled && i.year === curY);
-          const exps = getIndexedExpenses().filter(e => e.fy === curY);
-          const incBase = invs.reduce((s, i) => s + i.br.base, 0);
-          const expBase = exps.reduce((s, e) => s + (Number(e.base) || 0) / 100, 0);
-          const net = incBase - expBase;
-          const activeClients = (state.clients || []).filter(c => c.status !== 'Inactivo').length;
-          const activePets = (state.pets || []).filter(p => p.status !== 'Baja').length;
-          $('analysis-kpi-strip').innerHTML = `
-            <div class="kpi-card"><span class="text-label-sm text-light-outline">Facturación sin IVA (${curY})</span><strong class="block text-xl text-light-primary mt-1">${eur(incBase)}</strong><span class="text-[11px] text-light-outline">${invs.length} facturas emitidas</span></div>
-            <div class="kpi-card"><span class="text-label-sm text-light-outline">Gastos sin IVA (${curY})</span><strong class="block text-xl text-light-on-surface mt-1">${eur(expBase)}</strong><span class="text-[11px] text-light-outline">${exps.length} registros de gasto</span></div>
-            <div class="kpi-card"><span class="text-label-sm text-light-outline">Margen neto orientativo (${curY})</span><strong class="block text-xl ${net >= 0 ? 'text-emerald-700' : 'text-red-700'} mt-1">${eur(net)}</strong><span class="text-[11px] text-light-outline">Ingresos base menos gastos base</span></div>
-            <div class="kpi-card"><span class="text-label-sm text-light-outline">Cartera activa</span><strong class="block text-xl text-light-primary mt-1">${activeClients} clientes</strong><span class="text-[11px] text-light-outline">${activePets} pacientes activos</span></div>
-          `;
+        // ================= CUADRO DE MANDO INTERACTIVO Y GRÁFICOS (FASE 2) =================
+        const analyticsMod = buildAnalyticsModule();
+        let lastAnalytics = null;
+        function initAnalyticsDashboard() {
+          const ys = getAvailableYears();
+          $('an-year-filter').innerHTML = [
+            ...ys.map(y => `<option value="${y}">Ejercicio ${y}</option>`),
+            '<option value="all">Todos los ejercicios</option>',
+          ].join('');
+          $('an-year-filter').value = String(curY);
+          $('an-act-filter').innerHTML = [
+            '<option value="all">Todas las actividades</option>',
+            ...activeActivities.map(a => `<option value="${a.id}">${esc(a.name)}</option>`),
+          ].join('');
+          const renderDash = () => {
+            lastAnalytics = analyticsMod.computeAnalytics(state, {
+              yearFilter: $('an-year-filter').value,
+              activityFilter: $('an-act-filter').value,
+            });
+            const { kpiHtml, chartsHtml } = analyticsMod.renderAnalyticsView(lastAnalytics, esc);
+            $('analysis-kpi-strip').innerHTML = kpiHtml;
+            $('analysis-charts-container').innerHTML = chartsHtml;
+          };
+          renderDash();
+          $('an-year-filter').onchange = renderDash;
+          $('an-act-filter').onchange = renderDash;
+          async function runExecExport(format) {
+            if (!lastAnalytics) return;
+            const btn = $(format === 'pdf' ? 'an-pdf-btn' : 'an-csv-btn');
+            const orig = btn.innerHTML;
+            btn.disabled = true; btn.textContent = 'Preparando…';
+            try {
+              await analyticsMod.exportExecutiveSummary({ format, analytics: lastAnalytics, clinic: clinicCfg, exportGenericReport });
+              if (window.showGlobalToast) window.showGlobalToast(`Resumen ejecutivo descargado (${format.toUpperCase()})`);
+            } catch (e) { console.error(e); alert('No se pudo generar el resumen ejecutivo.'); }
+            finally { btn.innerHTML = orig; btn.disabled = false; }
+          }
+          $('an-pdf-btn').onclick = () => runExecExport('pdf');
+          $('an-csv-btn').onclick = () => runExecExport('csv');
         }
 
         // ================= MODELO 347 UNIFICADO (CLAVE A + CLAVE B) =================
@@ -8873,14 +9478,14 @@ async function exportPriceListDocument({
             tags: 'tarifa protectora convenios precios especiales descuento protectoras',
           },
 
-          // --- ANÁLISIS Y GRÁFICOS: ANÁLISIS OPERATIVO FASE 2 (7) ---
-          { id: 'ops-debt', tab: 'analisis', group: 'mgmt-ops-grid', status: 'upcoming', icon: 'account_balance_wallet', tone: 'slate', category: 'Análisis · Fase 2', title: 'Cartera de cobros y morosidad', desc: 'Clientes con saldo pendiente y antigüedad de deuda (0–30, 31–60 y >60 días).', formats: ['Fase 2'], tags: 'morosidad deudas cobros pendientes impagos' },
-          { id: 'ops-cash', tab: 'analisis', group: 'mgmt-ops-grid', status: 'upcoming', icon: 'point_of_sale', tone: 'slate', category: 'Análisis · Fase 2', title: 'Resumen de cierres y arqueos de caja', desc: 'Histórico de cierres de caja entre fechas, efectivo vs tarjeta/otros y descuadres.', formats: ['Fase 2'], tags: 'caja cierres arqueos efectivo tarjeta descuadre' },
-          { id: 'ops-productivity', tab: 'analisis', group: 'mgmt-ops-grid', status: 'upcoming', icon: 'groups', tone: 'slate', category: 'Análisis · Fase 2', title: 'Actividad clínica y productividad del equipo', desc: 'Consultas, cirugías, lotes, hospitalizaciones y facturación generada por profesional.', formats: ['Fase 2'], tags: 'productividad veterinarios equipo consultas cirugias facturacion' },
-          { id: 'ops-quotes', tab: 'analisis', group: 'mgmt-ops-grid', status: 'upcoming', icon: 'request_page', tone: 'slate', category: 'Análisis · Fase 2', title: 'Presupuestos y tasa de conversión', desc: 'Presupuestos emitidos, aceptados, pendientes o rechazados y porcentaje de conversión.', formats: ['Fase 2'], tags: 'presupuestos conversion aceptacion' },
-          { id: 'ops-discounts', tab: 'analisis', group: 'mgmt-ops-grid', status: 'upcoming', icon: 'percent', tone: 'slate', category: 'Análisis · Fase 2', title: 'Descuentos aplicados y tarifa protectora', desc: 'Control interno de descuentos por línea y globales (con motivo interno) y bonificaciones.', formats: ['Fase 2'], tags: 'descuentos promociones tarifa protectora' },
-          { id: 'ops-preventive', tab: 'analisis', group: 'mgmt-ops-grid', status: 'upcoming', icon: 'vaccines', tone: 'slate', category: 'Análisis · Fase 2', title: 'Control preventivo y reactivación de clientes', desc: 'Mascotas con vacunas vencidas/próximas y clientes inactivos sin visita reciente.', formats: ['Fase 2'], tags: 'vacunas preventivo reactivacion clientes inactivos recordatorios' },
-          { id: 'ops-margins', tab: 'analisis', group: 'mgmt-ops-grid', status: 'upcoming', icon: 'trending_up', tone: 'slate', category: 'Análisis · Fase 2', title: 'Compras por proveedor y márgenes de catálogo', desc: 'Ranking de compras a proveedores y margen PVP frente a coste en productos y fármacos.', formats: ['Fase 2'], tags: 'compras proveedores margenes rentabilidad catalogo' },
+          // --- ANÁLISIS Y GRÁFICOS: 7 INFORMES OPERATIVOS Y DE SEGUIMIENTO (ACTIVOS) ---
+          { id: 'ops-debt', tab: 'analisis', group: 'mgmt-ops-grid', status: 'active', icon: 'account_balance_wallet', tone: 'red', category: 'Análisis · Tesorería', title: 'Cartera de cobros y morosidad', desc: 'Clientes con saldo pendiente y facturas impagadas o parciales agrupadas por antigüedad (0–30, 31–60 y >60 días).', formats: ['PDF', 'CSV'], tags: 'morosidad deudas cobros pendientes impagos antiguedad saldo' },
+          { id: 'ops-cash', tab: 'analisis', group: 'mgmt-ops-grid', status: 'active', icon: 'point_of_sale', tone: 'teal', category: 'Análisis · Caja', title: 'Resumen de cierres y arqueos de caja', desc: 'Histórico de cierres de caja entre fechas con desglose efectivo vs tarjeta/otros y descuadres acumulados.', formats: ['PDF', 'CSV'], tags: 'caja cierres arqueos efectivo tarjeta bizum descuadre' },
+          { id: 'ops-productivity', tab: 'analisis', group: 'mgmt-ops-grid', status: 'active', icon: 'groups', tone: 'blue', category: 'Análisis · Equipo', title: 'Actividad clínica y productividad del equipo', desc: 'Consultas, hospitalizaciones, peluquerías, ventas, facturación atribuida y ticket medio por profesional.', formats: ['PDF', 'CSV'], tags: 'productividad veterinarios equipo consultas cirugias facturacion ticket medio' },
+          { id: 'ops-quotes', tab: 'analisis', group: 'mgmt-ops-grid', status: 'active', icon: 'request_page', tone: 'purple', category: 'Análisis · Comercial', title: 'Presupuestos y tasa de conversión', desc: 'Presupuestos emitidos por estado (aceptados, enviados, borrador, caducados), importe y porcentaje de conversión.', formats: ['PDF', 'CSV'], tags: 'presupuestos conversion aceptacion tasa' },
+          { id: 'ops-discounts', tab: 'analisis', group: 'mgmt-ops-grid', status: 'active', icon: 'percent', tone: 'amber', category: 'Análisis · Rentabilidad', title: 'Descuentos aplicados y tarifa protectora', desc: 'Control interno de descuentos aplicados por línea/globales (con motivo interno) y ahorro por tarifa protectora.', formats: ['PDF', 'CSV'], tags: 'descuentos promociones tarifa protectora ahorro motivo interno' },
+          { id: 'ops-preventive', tab: 'analisis', group: 'mgmt-ops-grid', status: 'active', icon: 'vaccines', tone: 'teal', category: 'Análisis · Fidelización', title: 'Control preventivo y reactivación de clientes', desc: 'Mascotas con vacunación vencida o próxima y clientes inactivos sin visita reciente (con filtro de recordatorios).', formats: ['PDF', 'CSV'], tags: 'vacunas preventivo reactivacion clientes inactivos recordatorios fidelizacion' },
+          { id: 'ops-margins', tab: 'analisis', group: 'mgmt-ops-grid', status: 'active', icon: 'trending_up', tone: 'blue', category: 'Análisis · Compras y catálogo', title: 'Compras por proveedor y márgenes de catálogo', desc: 'Ranking de compras a proveedores del ejercicio y comparativa de coste neto frente a PVP y margen en catálogo.', formats: ['PDF', 'CSV'], tags: 'compras proveedores margenes rentabilidad catalogo coste pvp' },
 
           // --- DIRECTORIOS MAESTROS (4) ---
           {
@@ -8915,11 +9520,6 @@ async function exportPriceListDocument({
             formats: ['PDF', 'CSV'],
             tags: 'listado usuarios personal equipo empleados colegiado accesos permisos',
           },
-
-          // --- ANÁLISIS Y GRÁFICOS: ROADMAP FASE 2 (3 bloques) ---
-          { id: 'chart-fin', tab: 'analisis', group: 'analysis-roadmap-grid', status: 'upcoming', icon: 'bar_chart', tone: 'slate', category: 'Gráficos · Fase 2', title: 'Evolución financiera y rentabilidad', desc: 'Ingresos vs gastos mensuales, margen neto, distribución por actividad económica, servicios, gastos y medios de pago.', formats: ['Fase 2'], tags: 'graficos evolucion ingresos gastos rentabilidad actividad medios pago' },
-          { id: 'chart-clinic', tab: 'analisis', group: 'analysis-roadmap-grid', status: 'upcoming', icon: 'clinical_notes', tone: 'slate', category: 'Gráficos · Fase 2', title: 'Actividad clínica, agenda y equipo', desc: 'Ticket medio (ACT), ocupación de agenda y salas, tasa de inasistencias, productividad por profesional y hospitalización.', formats: ['Fase 2'], tags: 'graficos clinica agenda no-shows ticket medio act productividad hospitalizacion' },
-          { id: 'chart-clients', tab: 'analisis', group: 'analysis-roadmap-grid', status: 'upcoming', icon: 'pie_chart', tone: 'slate', category: 'Gráficos · Fase 2', title: 'Clientes, pacientes y almacén', desc: 'Captación y origen de clientes, retención, demografía por especie/raza, estado vacunal y rotación de inventario.', formats: ['Fase 2'], tags: 'graficos clientes retencion especies razas vacunas almacen stock' },
         ];
 
         function renderCard(item, showCategoryBadge = false) {
@@ -10214,6 +10814,603 @@ async function exportPriceListDocument({
             };
           }
 
+          // 21. CARTERA DE COBROS Y MOROSIDAD
+          if (id === 'ops-debt') {
+            const agingF = fval('aging', 'all');
+            const ctypeF = fval('ctype', 'all');
+            const incDrafts = !!fval('drafts', true);
+            const todayMs = new Date(todayIso + 'T12:00:00').getTime();
+            const rows = getIndexedInvoices()
+              .filter(r => !r.isCancelled && r.pending > 0.005 && (incDrafts || !r.isDraft))
+              .map(r => {
+                const dtMs = r.dateIso ? new Date(r.dateIso + 'T12:00:00').getTime() : todayMs;
+                const days = Math.max(0, Math.round((todayMs - dtMs) / 86400000));
+                const bucket = days <= 30 ? '0-30' : (days <= 60 ? '31-60' : '60+');
+                const bucketLabel = bucket === '0-30' ? '0–30 días' : (bucket === '31-60' ? '31–60 días' : '> 60 días');
+                return { ...r, days, bucket, bucketLabel, clientType: r.payer?.type || 'Particular', phone: r.payer?.phone || '—' };
+              })
+              .filter(r => (agingF === 'all' || r.bucket === agingF) && (ctypeF === 'all' || r.clientType === ctypeF))
+              .sort((a, b) => b.days - a.days || b.pending - a.pending);
+            const totPend = r2(rows.reduce((s, r) => s + r.pending, 0));
+            const b0 = r2(rows.filter(r => r.bucket === '0-30').reduce((s, r) => s + r.pending, 0));
+            const b1 = r2(rows.filter(r => r.bucket === '31-60').reduce((s, r) => s + r.pending, 0));
+            const b2 = r2(rows.filter(r => r.bucket === '60+').reduce((s, r) => s + r.pending, 0));
+            return {
+              title: 'Cartera de cobros y morosidad', badge: 'Análisis · Tesorería',
+              desc: 'Clientes y documentos con importe pendiente de cobro clasificados por tramos de antigüedad.',
+              filtersHtml: `
+                <label class="field">Antigüedad<select id="rr-f-aging">
+                  <option value="all" ${agingF === 'all' ? 'selected' : ''}>Todos los tramos</option>
+                  <option value="0-30" ${agingF === '0-30' ? 'selected' : ''}>0–30 días</option>
+                  <option value="31-60" ${agingF === '31-60' ? 'selected' : ''}>31–60 días</option>
+                  <option value="60+" ${agingF === '60+' ? 'selected' : ''}>Más de 60 días</option>
+                </select></label>
+                <label class="field">Tipo cliente<select id="rr-f-ctype">
+                  <option value="all" ${ctypeF === 'all' ? 'selected' : ''}>Todos</option>
+                  <option value="Particular" ${ctypeF === 'Particular' ? 'selected' : ''}>Particular</option>
+                  <option value="Empresa" ${ctypeF === 'Empresa' ? 'selected' : ''}>Empresa</option>
+                  <option value="Protectora" ${ctypeF === 'Protectora' ? 'selected' : ''}>Protectora</option>
+                </select></label>
+                <label class="flex items-center gap-2 text-xs font-medium self-end pb-2 cursor-pointer sm:col-span-2"><input id="rr-f-drafts" type="checkbox" ${incDrafts ? 'checked' : ''} /><span>Incluir también borradores con saldo pendiente</span></label>
+              `,
+              summary: [
+                { label: 'Saldo pendiente total', value: eur(totPend) },
+                { label: 'Tramo 0–30 días', value: eur(b0) },
+                { label: 'Tramo 31–60 días', value: eur(b1) },
+                { label: 'Más de 60 días', value: eur(b2) },
+              ],
+              previewHeaders: ['Cliente pagador', 'Teléfono', 'Documento', 'Fecha', 'Días', 'Tramo', 'Total', 'Cobrado', 'Pendiente'],
+              previewRows: rows.slice(0, 45).map(r => [r.payerName, r.phone, r.isDraft ? 'Borrador (' + r.inv.id + ')' : r.inv.id, fmtDateEs(r.dateIso), String(r.days), r.bucketLabel, eur(r.br.total), eur(r.paid), eur(r.pending)]),
+              footNote: `${new Set(rows.map(r => r.payerName)).size} clientes con saldo pendiente (${rows.length} documentos).`,
+              canDownload: rows.length > 0,
+              exportFn: async (format) => {
+                await exportGenericReport({
+                  format, filenameBase: `Cartera_Cobros_Morosidad_${todayIso}`,
+                  title: 'INFORME DE CARTERA DE COBROS Y MOROSIDAD',
+                  subtitle: `Corte a ${fmtDateEs(todayIso)} · ${rows.length} documentos · Saldo pendiente ${eur(totPend)}`,
+                  clinic: clinicCfg, accentRgb: [153, 27, 27],
+                  summaryCards: [
+                    { label: 'Saldo pendiente', value: eur(totPend) },
+                    { label: '0–30 días', value: eur(b0) },
+                    { label: '31–60 días', value: eur(b1) },
+                    { label: '> 60 días', value: eur(b2) },
+                  ],
+                  sections: [{
+                    heading: 'Detalle de documentos pendientes de cobro',
+                    columns: [
+                      { label: 'Cliente pagador', w: 54 }, { label: 'Tipo', w: 22 }, { label: 'Teléfono', w: 26 },
+                      { label: 'Documento', w: 32 }, { label: 'Fecha', w: 21 }, { label: 'Antigüedad', w: 22 },
+                      { label: 'Total', w: 24, align: 'right' }, { label: 'Cobrado', w: 24, align: 'right' }, { label: 'Pendiente', w: 26, align: 'right' }, { label: 'Actividad', w: 22 },
+                    ],
+                    rows: [
+                      ...rows.map(r => [r.payerName, r.clientType, r.phone, r.isDraft ? 'Borrador' : r.inv.id, fmtDateEs(r.dateIso), `${r.days} d (${r.bucketLabel})`, eur(r.br.total), eur(r.paid), eur(r.pending), r.activityLabel]),
+                      { _total: true, cells: ['TOTAL PENDIENTE', '', '', `${rows.length} doc.`, '', '', eur(rows.reduce((s, r) => s + r.br.total, 0)), eur(rows.reduce((s, r) => s + r.paid, 0)), eur(totPend), ''] },
+                    ],
+                  }],
+                  csvHeaders: ['Cliente', 'Tipo', 'NIF', 'Teléfono', 'Documento', 'Es borrador', 'Fecha', 'Días antigüedad', 'Tramo', 'Actividad', 'Total', 'Cobrado', 'Pendiente'],
+                  csvRows: rows.map(r => [r.payerName, r.clientType, r.payerNif, r.phone, r.inv.id, r.isDraft ? 'Sí' : 'No', fmtDateEs(r.dateIso), r.days, r.bucketLabel, r.activityLabel, csvNum(r.br.total), csvNum(r.paid), csvNum(r.pending)]),
+                });
+              },
+            };
+          }
+
+          // 22. RESUMEN DE CIERRES Y ARQUEOS DE CAJA
+          if (id === 'ops-cash') {
+            const fromD = fval('from', '');
+            const toD = fval('to', '');
+            const onlyDiff = !!fval('diff', false);
+            const closings = (state.cashClosings || []).map(c => ({ ...c, dateIso: normIso(c.date) })).filter(c => {
+              if (fromD && c.dateIso && c.dateIso < fromD) return false;
+              if (toD && c.dateIso && c.dateIso > toD) return false;
+              if (onlyDiff && Math.abs(Number(c.diff) || 0) < 0.005) return false;
+              return true;
+            }).sort((a, b) => String(b.dateIso).localeCompare(String(a.dateIso)));
+            const totCollected = r2(closings.reduce((s, c) => s + (Number(c.totalCollected) || 0), 0));
+            const totCashIn = r2(closings.reduce((s, c) => s + (Number(c.cashIn) || 0), 0));
+            const totCard = r2(closings.reduce((s, c) => s + (Number(c.cardTotal) || 0), 0));
+            const totDiff = r2(closings.reduce((s, c) => s + (Number(c.diff) || 0), 0));
+            const openMovs = state.cashSession?.movements || [];
+            return {
+              title: 'Resumen de cierres y arqueos de caja', badge: 'Análisis · Caja',
+              desc: 'Histórico de cierres diarios con efectivo previsto vs contado, tarjeta, otros medios y descuadres acumulados.',
+              filtersHtml: `
+                <label class="field">Desde<input id="rr-f-from" type="date" value="${esc(fromD)}" /></label>
+                <label class="field">Hasta<input id="rr-f-to" type="date" value="${esc(toD)}" /></label>
+                <label class="flex items-center gap-2 text-xs font-medium self-end pb-2 cursor-pointer sm:col-span-2"><input id="rr-f-diff" type="checkbox" ${onlyDiff ? 'checked' : ''} /><span>Mostrar solo cierres con descuadre</span></label>
+              `,
+              summary: [
+                { label: 'Cierres incluidos', value: String(closings.length) },
+                { label: 'Total cobrado cierres', value: eur(totCollected) },
+                { label: 'Efectivo / Tarjeta', value: `${eur(totCashIn)} / ${eur(totCard)}` },
+                { label: 'Descuadre acumulado', value: eur(totDiff) },
+              ],
+              previewHeaders: ['Fecha', 'Cierre', 'Responsable', 'Previsto ef.', 'Contado ef.', 'Descuadre', 'Tarjeta', 'Otros', 'Total cobrado'],
+              previewRows: closings.map(c => [fmtDateEs(c.dateIso), c.id, c.closedBy || '—', eur(c.expectedCash), eur(c.countedCash), eur(c.diff), eur(c.cardTotal), eur(c.otherTotal), eur(c.totalCollected)]),
+              footNote: `Sesión actual abierta: ${openMovs.length} movimientos registrados (fondo inicial ${eur(state.cashSession?.openingFloat || 0)}).`,
+              canDownload: closings.length > 0 || openMovs.length > 0,
+              exportFn: async (format) => {
+                await exportGenericReport({
+                  format, filenameBase: `Resumen_Cierres_Caja_${todayIso}`,
+                  title: 'RESUMEN DE CIERRES Y ARQUEOS DE CAJA',
+                  subtitle: `${closings.length} cierres registrados · Total cobrado ${eur(totCollected)} · Descuadre neto ${eur(totDiff)}`,
+                  clinic: clinicCfg, accentRgb: [0, 92, 85],
+                  summaryCards: [
+                    { label: 'Cierres', value: String(closings.length) },
+                    { label: 'Total cobrado', value: eur(totCollected) },
+                    { label: 'Tarjeta', value: eur(totCard) },
+                    { label: 'Descuadre neto', value: eur(totDiff) },
+                  ],
+                  sections: [{
+                    heading: 'Histórico de cierres de caja',
+                    columns: [
+                      { label: 'Fecha', w: 22 }, { label: 'Ref. Cierre', w: 34 }, { label: 'Cerrado por', w: 42 },
+                      { label: 'Fondo', w: 22, align: 'right' }, { label: 'Previsto ef.', w: 25, align: 'right' }, { label: 'Contado ef.', w: 25, align: 'right' },
+                      { label: 'Descuadre', w: 22, align: 'right' }, { label: 'Tarjeta', w: 25, align: 'right' }, { label: 'Otros', w: 22, align: 'right' }, { label: 'Total cobrado', w: 34, align: 'right' },
+                    ],
+                    rows: [
+                      ...closings.map(c => [fmtDateEs(c.dateIso), c.id, c.closedBy || '—', eur(c.openingFloat), eur(c.expectedCash), eur(c.countedCash), eur(c.diff), eur(c.cardTotal), eur(c.otherTotal), eur(c.totalCollected)]),
+                      { _total: true, cells: ['TOTAL', `${closings.length} cierres`, '', '', '', '', eur(totDiff), eur(totCard), eur(closings.reduce((s, c) => s + (Number(c.otherTotal) || 0), 0)), eur(totCollected)] },
+                    ],
+                  }],
+                  csvHeaders: ['Fecha', 'ID Cierre', 'Responsable', 'Fondo inicial', 'Entradas ef.', 'Salidas ef.', 'Previsto ef.', 'Contado ef.', 'Descuadre', 'Tarjeta', 'Otros medios', 'Total cobrado', 'Retirado', 'Queda cajón', 'Notas'],
+                  csvRows: closings.map(c => [fmtDateEs(c.dateIso), c.id, c.closedBy || '', csvNum(c.openingFloat), csvNum(c.cashIn), csvNum(c.cashOut), csvNum(c.expectedCash), csvNum(c.countedCash), csvNum(c.diff), csvNum(c.cardTotal), csvNum(c.otherTotal), csvNum(c.totalCollected), csvNum(c.withdrawn), csvNum(c.leftForNextDay), c.note || '']),
+                });
+              },
+            };
+          }
+
+          // 23. ACTIVIDAD CLÍNICA Y PRODUCTIVIDAD DEL EQUIPO
+          if (id === 'ops-productivity') {
+            const yF = fval('year', String(curY));
+            const catF = fval('cat', 'all');
+            const invById = new Map(getIndexedInvoices().map(r => [r.inv.id, r]));
+            const categories = [...new Set((state.staff || []).map(s => s.category).filter(Boolean))];
+            const calcWeeklyHrs = (idSt) => {
+              const wk = (state.staffSchedules || {})[idSt] || [];
+              let mins = 0;
+              for (const day of wk) {
+                for (const sl of (day || [])) {
+                  const [sh, sm] = String(sl.start || '0:0').split(':').map(Number);
+                  const [eh, em] = String(sl.end || '0:0').split(':').map(Number);
+                  mins += Math.max(0, (eh * 60 + em) - (sh * 60 + sm));
+                }
+              }
+              return Math.round((mins / 60) * 10) / 10;
+            };
+            const rows = (state.staff || []).filter(st => catF === 'all' || st.category === catF).map(st => {
+              const visits = (state.visits || []).filter(v => v.vet === st.name && (yF === 'all' || normIso(v.date).startsWith(yF)));
+              const groomings = (state.groomings || []).filter(g => g.staff === st.name && (yF === 'all' || normIso(g.date).startsWith(yF)));
+              const sales = (state.sales || []).filter(sl => sl.staff === st.name && (yF === 'all' || normIso(sl.date).startsWith(yF)));
+              const stays = (state.hospitalStays || []).filter(h => h.vet === st.name);
+              const batches = (state.batchHistory || []).filter(b => b.vet === st.name && (yF === 'all' || normIso(b.dateIso || b.date).startsWith(yF)));
+              const revVis = visits.reduce((s, v) => s + (v.invoiceId && invById.has(v.invoiceId) ? invById.get(v.invoiceId).br.total : (Number(v.total) || 0)), 0);
+              const revGr = groomings.reduce((s, g) => s + calcInvoiceBreakdown(g.items || []).total, 0);
+              const revSl = sales.reduce((s, sl) => s + calcInvoiceBreakdown(sl.items || []).total, 0);
+              const totalActs = visits.length + groomings.length + sales.length + stays.length;
+              const revenue = r2(revVis + revGr + revSl);
+              const avgTicket = totalActs ? r2(revenue / totalActs) : 0;
+              return { name: st.name, category: st.category || '—', weeklyHrs: calcWeeklyHrs(st.id), visits: visits.length, batches: batches.length, stays: stays.length, groomings: groomings.length, sales: sales.length, totalActs, revenue, avgTicket };
+            }).sort((a, b) => b.revenue - a.revenue || b.totalActs - a.totalActs);
+            const totActs = rows.reduce((s, r) => s + r.totalActs, 0);
+            const totRev = r2(rows.reduce((s, r) => s + r.revenue, 0));
+            return {
+              title: 'Actividad clínica y productividad del equipo', badge: 'Análisis · Equipo',
+              desc: 'Volumen de actos atendidos (consultas, lotes, hospitalizaciones, peluquerías y ventas), facturación atribuida y ticket medio.',
+              filtersHtml: `
+                <label class="field">Ejercicio<select id="rr-f-year"><option value="all" ${yF === 'all' ? 'selected' : ''}>Todos</option>${yrs.map(n => `<option value="${n}" ${yF === String(n) ? 'selected' : ''}>${n}</option>`).join('')}</select></label>
+                <label class="field">Categoría<select id="rr-f-cat"><option value="all" ${catF === 'all' ? 'selected' : ''}>Todas</option>${categories.map(c => `<option value="${esc(c)}" ${catF === c ? 'selected' : ''}>${esc(c)}</option>`).join('')}</select></label>
+              `,
+              summary: [
+                { label: 'Profesionales', value: String(rows.length) },
+                { label: 'Actos totales', value: String(totActs) },
+                { label: 'Facturación atribuida', value: eur(totRev) },
+                { label: 'Ticket medio global', value: eur(totActs ? totRev / totActs : 0) },
+              ],
+              previewHeaders: ['Profesional', 'Categoría', 'H/sem', 'Consultas', 'Hosp.', 'Peluq.', 'Ventas', 'Facturación', 'Ticket medio'],
+              previewRows: rows.map(r => [r.name, r.category, r.weeklyHrs + ' h', String(r.visits), String(r.stays), String(r.groomings), String(r.sales), eur(r.revenue), eur(r.avgTicket)]),
+              footNote: 'Horas semanales calculadas desde Equipo → Horario.',
+              canDownload: rows.length > 0,
+              exportFn: async (format) => {
+                await exportGenericReport({
+                  format, filenameBase: `Productividad_Equipo_${yF}`,
+                  title: `ACTIVIDAD CLÍNICA Y PRODUCTIVIDAD DEL EQUIPO · ${yF === 'all' ? 'HISTÓRICO' : yF}`,
+                  subtitle: `${rows.length} profesionales · ${totActs} actos · Facturación atribuida ${eur(totRev)}`,
+                  clinic: clinicCfg,
+                  summaryCards: [
+                    { label: 'Profesionales', value: String(rows.length) },
+                    { label: 'Actos totales', value: String(totActs) },
+                    { label: 'Facturación atribuida', value: eur(totRev) },
+                    { label: 'Ticket medio', value: eur(totActs ? totRev / totActs : 0) },
+                  ],
+                  sections: [{
+                    heading: 'Rendimiento por profesional',
+                    columns: [
+                      { label: 'Profesional', w: 54 }, { label: 'Categoría', w: 40 }, { label: 'H/sem', w: 18, align: 'right' },
+                      { label: 'Cons.', w: 16, align: 'right' }, { label: 'Lotes', w: 16, align: 'right' }, { label: 'Hosp.', w: 16, align: 'right' },
+                      { label: 'Peluq.', w: 16, align: 'right' }, { label: 'Ventas', w: 17, align: 'right' }, { label: 'Facturación', w: 40, align: 'right' }, { label: 'Ticket medio', w: 40, align: 'right' },
+                    ],
+                    rows: [
+                      ...rows.map(r => [r.name, r.category, r.weeklyHrs + ' h', String(r.visits), String(r.batches), String(r.stays), String(r.groomings), String(r.sales), eur(r.revenue), eur(r.avgTicket)]),
+                      { _total: true, cells: ['TOTAL EQUIPO', '', '', String(rows.reduce((s, r) => s + r.visits, 0)), String(rows.reduce((s, r) => s + r.batches, 0)), String(rows.reduce((s, r) => s + r.stays, 0)), String(rows.reduce((s, r) => s + r.groomings, 0)), String(rows.reduce((s, r) => s + r.sales, 0)), eur(totRev), eur(totActs ? totRev / totActs : 0)] },
+                    ],
+                  }],
+                  csvHeaders: ['Profesional', 'Categoría', 'Horas semanales', 'Consultas', 'Lotes', 'Hospitalizaciones', 'Peluquerías', 'Ventas', 'Actos totales', 'Facturación atribuida', 'Ticket medio'],
+                  csvRows: rows.map(r => [r.name, r.category, r.weeklyHrs, r.visits, r.batches, r.stays, r.groomings, r.sales, r.totalActs, csvNum(r.revenue), csvNum(r.avgTicket)]),
+                });
+              },
+            };
+          }
+
+          // 24. PRESUPUESTOS Y TASA DE CONVERSIÓN
+          if (id === 'ops-quotes') {
+            const yF = fval('year', String(curY));
+            const stF = fval('status', 'all');
+            const cliMap = new Map((state.clients || []).map(c => [c.id, c]));
+            const rows = (state.quotes || []).map(q => {
+              const br = calcInvoiceBreakdown(q.items || []);
+              const dateIso = normIso(q.date);
+              return { ...q, br, dateIso, clientName: cliMap.get(q.payerClientId || q.ownerClientId)?.name || '—' };
+            }).filter(q => {
+              if (yF !== 'all' && q.dateIso && !q.dateIso.startsWith(yF)) return false;
+              if (stF !== 'all' && q.status !== stF) return false;
+              return true;
+            }).sort((a, b) => String(b.dateIso).localeCompare(String(a.dateIso)));
+            const accepted = rows.filter(q => /acept|convert/i.test(q.status || ''));
+            const decided = rows.filter(q => !/borrador/i.test(q.status || ''));
+            const convPct = decided.length ? Math.round((accepted.length / decided.length) * 1000) / 10 : 0;
+            const totAmt = r2(rows.reduce((s, q) => s + q.br.total, 0));
+            const accAmt = r2(accepted.reduce((s, q) => s + q.br.total, 0));
+            return {
+              title: 'Presupuestos y tasa de conversión', badge: 'Análisis · Comercial',
+              desc: 'Seguimiento de presupuestos emitidos, aceptados, enviados, en borrador o caducados con volumen económico y tasa de aceptación.',
+              filtersHtml: `
+                <label class="field">Ejercicio<select id="rr-f-year"><option value="all" ${yF === 'all' ? 'selected' : ''}>Todos</option>${yrs.map(n => `<option value="${n}" ${yF === String(n) ? 'selected' : ''}>${n}</option>`).join('')}</select></label>
+                <label class="field">Estado<select id="rr-f-status">
+                  <option value="all" ${stF === 'all' ? 'selected' : ''}>Todos</option>
+                  ${['Aceptado','Enviado','Borrador','Caducado','Rechazado'].map(s => `<option value="${s}" ${stF === s ? 'selected' : ''}>${s}</option>`).join('')}
+                </select></label>
+              `,
+              summary: [
+                { label: 'Presupuestos', value: String(rows.length) },
+                { label: 'Tasa de conversión', value: convPct + ' %' },
+                { label: 'Importe presupuestado', value: eur(totAmt) },
+                { label: 'Importe aceptado', value: eur(accAmt) },
+              ],
+              previewHeaders: ['Presupuesto', 'Fecha', 'Validez', 'Cliente', 'Paciente', 'Estado', 'Base', 'Total'],
+              previewRows: rows.map(q => [q.id, fmtDateEs(q.dateIso), q.validUntil || '—', q.clientName, q.petLabel || '—', q.status || '—', eur(q.br.base), eur(q.br.total)]),
+              footNote: 'La tasa de conversión se calcula sobre presupuestos entregados/decididos (excluyendo borradores).',
+              canDownload: rows.length > 0,
+              exportFn: async (format) => {
+                await exportGenericReport({
+                  format, filenameBase: `Presupuestos_Conversion_${yF}`,
+                  title: `PRESUPUESTOS Y TASA DE CONVERSIÓN · ${yF === 'all' ? 'HISTÓRICO' : yF}`,
+                  subtitle: `${rows.length} presupuestos · Conversión ${convPct}% · Aceptado ${eur(accAmt)} de ${eur(totAmt)}`,
+                  clinic: clinicCfg, accentRgb: [91, 51, 145],
+                  summaryCards: [
+                    { label: 'Presupuestos', value: String(rows.length) },
+                    { label: 'Tasa conversión', value: convPct + ' %' },
+                    { label: 'Volumen total', value: eur(totAmt) },
+                    { label: 'Volumen aceptado', value: eur(accAmt) },
+                  ],
+                  sections: [{
+                    heading: 'Relación de presupuestos',
+                    columns: [
+                      { label: 'N.º Presup.', w: 30 }, { label: 'Fecha', w: 22 }, { label: 'Validez', w: 24 },
+                      { label: 'Cliente', w: 54 }, { label: 'Paciente', w: 42 }, { label: 'Estado', w: 26 },
+                      { label: 'Base', w: 36, align: 'right' }, { label: 'Total (IVA incl.)', w: 39, align: 'right' },
+                    ],
+                    rows: [
+                      ...rows.map(q => [q.id, fmtDateEs(q.dateIso), q.validUntil || '—', q.clientName, q.petLabel || '—', q.status || '—', eur(q.br.base), eur(q.br.total)]),
+                      { _total: true, cells: ['TOTAL', `${rows.length} presup.`, '', '', '', `Conv. ${convPct}%`, eur(rows.reduce((s, q) => s + q.br.base, 0)), eur(totAmt)] },
+                    ],
+                  }],
+                  csvHeaders: ['Presupuesto', 'Fecha', 'Válido hasta', 'Cliente', 'Paciente', 'Estado', 'Líneas', 'Base', 'Total', 'Notas'],
+                  csvRows: rows.map(q => [q.id, fmtDateEs(q.dateIso), q.validUntil || '', q.clientName, q.petLabel || '', q.status || '', (q.items || []).length, csvNum(q.br.base), csvNum(q.br.total), q.notes || '']),
+                });
+              },
+            };
+          }
+
+          // 25. DESCUENTOS APLICADOS Y TARIFA PROTECTORA
+          if (id === 'ops-discounts') {
+            const yF = fval('year', String(curY));
+            const kindF = fval('kind', 'all');
+            const svcsList = (state.services || []).map(s => ({ ...s, norm: String(s.name || '').toLowerCase() }));
+            const findMatchingService = (desc) => {
+              const clean = String(desc || '').replace(/s*([^)]*)s*/g, ' ').replace(/s+/g, ' ').trim().toLowerCase();
+              if (!clean) return null;
+              return svcsList.find(s => s.norm === clean)
+                || svcsList.find(s => clean.includes(s.norm) || s.norm.includes(clean))
+                || null;
+            };
+            const events = [];
+            for (const r of getIndexedInvoices()) {
+              if (r.isCancelled) continue;
+              if (yF !== 'all' && String(r.year) !== yF) continue;
+              const isShelter = /protectora/i.test(r.payer?.type || '') || /protectora/i.test(r.payerName || '');
+              for (const it of (r.inv.items || [])) {
+                const qty = Number(it.qty) || 1;
+                const pctD = Number(it.discountPct) || 0;
+                if (pctD > 0) {
+                  const pr = calcLinePricing(it);
+                  events.push({
+                    kind: 'Descuento (%↓)', dateIso: r.dateIso, doc: r.isDraft ? 'Borrador (' + r.inv.id + ')' : r.inv.id,
+                    client: r.payerName, activity: r.activityLabel, concept: it.desc || 'Concepto',
+                    pct: r2(pctD), saved: r2(pr.grossTotal - pr.netTotal), reason: it.discountReason || 'Sin motivo registrado',
+                  });
+                } else if (isShelter) {
+                  const matchSvc = findMatchingService(it.desc);
+                  const up = Number(it.unitPrice) || 0;
+                  if (matchSvc && Number(matchSvc.pvp) > up + 0.01) {
+                    const diff = r2((Number(matchSvc.pvp) - up) * qty);
+                    const pctS = Math.round((1 - up / Number(matchSvc.pvp)) * 100);
+                    events.push({
+                      kind: 'Tarifa protectora', dateIso: r.dateIso, doc: r.isDraft ? 'Borrador (' + r.inv.id + ')' : r.inv.id,
+                      client: r.payerName, activity: r.activityLabel, concept: it.desc || 'Servicio',
+                      pct: pctS, saved: diff, reason: 'Convenio / tarifa protectora automática',
+                    });
+                  }
+                }
+              }
+            }
+            const rows = events.filter(ev => {
+              if (kindF === 'disc' && ev.kind !== 'Descuento (%↓)') return false;
+              if (kindF === 'shelter' && ev.kind !== 'Tarifa protectora') return false;
+              return true;
+            }).sort((a, b) => String(b.dateIso).localeCompare(String(a.dateIso)));
+            const totSaved = r2(rows.reduce((s, e) => s + e.saved, 0));
+            const discSaved = r2(rows.filter(e => e.kind === 'Descuento (%↓)').reduce((s, e) => s + e.saved, 0));
+            const shSaved = r2(rows.filter(e => e.kind === 'Tarifa protectora').reduce((s, e) => s + e.saved, 0));
+            return {
+              title: 'Descuentos aplicados y tarifa protectora', badge: 'Control interno',
+              desc: 'Auditoría interna de descuentos aplicados por línea/globales (incluye motivo interno) y bonificaciones por tarifa protectora.',
+              filtersHtml: `
+                <label class="field">Ejercicio<select id="rr-f-year"><option value="all" ${yF === 'all' ? 'selected' : ''}>Todos</option>${yrs.map(n => `<option value="${n}" ${yF === String(n) ? 'selected' : ''}>${n}</option>`).join('')}</select></label>
+                <label class="field">Tipo bonificación<select id="rr-f-kind">
+                  <option value="all" ${kindF === 'all' ? 'selected' : ''}>Todas</option>
+                  <option value="disc" ${kindF === 'disc' ? 'selected' : ''}>Solo descuentos (%↓)</option>
+                  <option value="shelter" ${kindF === 'shelter' ? 'selected' : ''}>Solo tarifa protectora</option>
+                </select></label>
+              `,
+              summary: [
+                { label: 'Líneas bonificadas', value: String(rows.length) },
+                { label: 'Impacto total', value: eur(totSaved) },
+                { label: 'Descuentos (%↓)', value: eur(discSaved) },
+                { label: 'Tarifa protectora', value: eur(shSaved) },
+              ],
+              previewHeaders: ['Fecha', 'Tipo', 'Documento', 'Cliente', 'Concepto', '%', 'Ahorro / Dto.', 'Motivo interno'],
+              previewRows: rows.slice(0, 45).map(e => [fmtDateEs(e.dateIso), e.kind, e.doc, e.client, e.concept, e.pct + ' %', eur(e.saved), e.reason]),
+              footNote: 'El motivo interno de cada descuento nunca aparece en los PDF entregados al cliente, solo en este control interno.',
+              canDownload: rows.length > 0,
+              exportFn: async (format) => {
+                await exportGenericReport({
+                  format, filenameBase: `Descuentos_Tarifa_Protectora_${yF}`,
+                  title: `DESCUENTOS APLICADOS Y TARIFA PROTECTORA · ${yF === 'all' ? 'HISTÓRICO' : yF}`,
+                  subtitle: `${rows.length} líneas bonificadas · Impacto económico total ${eur(totSaved)}`,
+                  clinic: clinicCfg, accentRgb: [154, 84, 0],
+                  summaryCards: [
+                    { label: 'Líneas bonificadas', value: String(rows.length) },
+                    { label: 'Impacto total', value: eur(totSaved) },
+                    { label: 'Descuentos (%↓)', value: eur(discSaved) },
+                    { label: 'Tarifa protectora', value: eur(shSaved) },
+                  ],
+                  sections: [{
+                    heading: 'Detalle de descuentos y bonificaciones',
+                    columns: [
+                      { label: 'Fecha', w: 20 }, { label: 'Tipo', w: 28 }, { label: 'Documento', w: 30 },
+                      { label: 'Cliente', w: 46 }, { label: 'Concepto', w: 54 }, { label: '%', w: 14, align: 'right' },
+                      { label: 'Importe dto.', w: 24, align: 'right' }, { label: 'Motivo interno', w: 57 },
+                    ],
+                    rows: [
+                      ...rows.map(e => [fmtDateEs(e.dateIso), e.kind, e.doc, e.client, e.concept, e.pct + ' %', eur(e.saved), e.reason]),
+                      { _total: true, cells: ['TOTAL', `${rows.length} lín.`, '', '', '', '', eur(totSaved), ''] },
+                    ],
+                  }],
+                  csvHeaders: ['Fecha', 'Tipo', 'Documento', 'Actividad', 'Cliente', 'Concepto', 'Descuento (%)', 'Importe bonificado (€)', 'Motivo interno'],
+                  csvRows: rows.map(e => [fmtDateEs(e.dateIso), e.kind, e.doc, e.activity, e.client, e.concept, e.pct, csvNum(e.saved), e.reason]),
+                });
+              },
+            };
+          }
+
+          // 26. CONTROL PREVENTIVO Y REACTIVACIÓN DE CLIENTES
+          if (id === 'ops-preventive') {
+            const viewF = fval('view', 'both');
+            const monthsInact = Number(fval('months', 6));
+            const onlyRem = !!fval('rem', true);
+            const cliMap = new Map((state.clients || []).map(c => [c.id, c]));
+            const todayMs = new Date(todayIso + 'T12:00:00').getTime();
+
+            const vacAlerts = [];
+            for (const p of (state.pets || [])) {
+              if (p.status === 'Baja') continue;
+              const cli = cliMap.get(p.clientId);
+              if (onlyRem && cli && !cli.acceptsReminders) continue;
+              const st = String(p.vaccineStatus || '');
+              const petVacs = (state.vaccines || []).filter(v => v.petId === p.id && /próxim|vencid|pendiente/i.test(v.status || ''));
+              if (/vencid|caduc|próxim|pendiente/i.test(st) || petVacs.length) {
+                vacAlerts.push({
+                  block: 'Vacunación', subject: `${p.name} (${p.species || 'Mascota'})`,
+                  client: cli?.name || '—', phone: cli?.phone || '—', email: cli?.email || '—',
+                  status: petVacs.length ? petVacs.map(v => `${v.name} (${v.next})`).join('; ') : st,
+                  reminders: cli?.acceptsReminders ? 'Sí' : 'No',
+                });
+              }
+            }
+            const inactAlerts = [];
+            for (const c of (state.clients || [])) {
+              if (c.status === 'Inactivo') continue;
+              if (onlyRem && !c.acceptsReminders) continue;
+              const lastIso = normIso(c.lastVisit);
+              const diffDays = lastIso ? Math.round((todayMs - new Date(lastIso + 'T12:00:00').getTime()) / 86400000) : 999;
+              if (diffDays >= monthsInact * 30) {
+                inactAlerts.push({
+                  block: 'Cliente inactivo', subject: c.type || 'Particular',
+                  client: c.name, phone: c.phone || '—', email: c.email || '—',
+                  status: lastIso ? `Última visita: ${fmtDateEs(lastIso)} (${Math.round(diffDays / 30)} meses)` : 'Sin visita registrada',
+                  reminders: c.acceptsReminders ? 'Sí' : 'No',
+                });
+              }
+            }
+            const rows = viewF === 'vac' ? vacAlerts : (viewF === 'inact' ? inactAlerts : [...vacAlerts, ...inactAlerts]);
+            return {
+              title: 'Control preventivo y reactivación de clientes', badge: 'Fidelización y avisos',
+              desc: 'Mascotas con vacunas vencidas o próximas y clientes sin visita reciente respetando su consentimiento de recordatorios.',
+              filtersHtml: `
+                <label class="field">Alcance<select id="rr-f-view">
+                  <option value="both" ${viewF === 'both' ? 'selected' : ''}>Completo (Vacunas + Inactivos)</option>
+                  <option value="vac" ${viewF === 'vac' ? 'selected' : ''}>Solo vacunación vencida / próxima</option>
+                  <option value="inact" ${viewF === 'inact' ? 'selected' : ''}>Solo clientes inactivos</option>
+                </select></label>
+                <label class="field">Inactividad desde<select id="rr-f-months">
+                  <option value="3" ${monthsInact === 3 ? 'selected' : ''}>3 meses sin visita</option>
+                  <option value="6" ${monthsInact === 6 ? 'selected' : ''}>6 meses sin visita</option>
+                  <option value="12" ${monthsInact === 12 ? 'selected' : ''}>12 meses sin visita</option>
+                </select></label>
+                <label class="flex items-center gap-2 text-xs font-medium self-end pb-2 cursor-pointer sm:col-span-2"><input id="rr-f-rem" type="checkbox" ${onlyRem ? 'checked' : ''} /><span>Solo clientes que aceptan recordatorios (RGPD)</span></label>
+              `,
+              summary: [
+                { label: 'Avisos totales', value: String(rows.length) },
+                { label: 'Alertas vacunación', value: String(vacAlerts.length) },
+                { label: 'Clientes a reactivar', value: String(inactAlerts.length) },
+                { label: 'Filtro RGPD', value: onlyRem ? 'Solo con permiso' : 'Todos' },
+              ],
+              previewHeaders: ['Tipo aviso', 'Paciente / Perfil', 'Cliente', 'Teléfono', 'Detalle / Vencimiento', 'Recordatorios'],
+              previewRows: rows.slice(0, 45).map(r => [r.block, r.subject, r.client, r.phone, r.status, r.reminders]),
+              footNote: 'Listo para exportar en CSV para campañas de aviso telefónico, WhatsApp o correo electrónico.',
+              canDownload: rows.length > 0,
+              exportFn: async (format) => {
+                await exportGenericReport({
+                  format, filenameBase: `Control_Preventivo_Reactivacion_${todayIso}`,
+                  title: 'CONTROL PREVENTIVO Y REACTIVACIÓN DE CLIENTES',
+                  subtitle: `${rows.length} avisos · Vacunación (${vacAlerts.length}) y Clientes inactivos >= ${monthsInact} meses (${inactAlerts.length})`,
+                  clinic: clinicCfg, accentRgb: [0, 92, 85],
+                  summaryCards: [
+                    { label: 'Avisos totales', value: String(rows.length) },
+                    { label: 'Alertas vacunación', value: String(vacAlerts.length) },
+                    { label: 'Clientes inactivos', value: String(inactAlerts.length) },
+                    { label: 'Consentimiento RGPD', value: onlyRem ? 'Verificado' : 'Sin filtrar' },
+                  ],
+                  sections: [{
+                    heading: 'Listado de seguimiento preventivo y reactivación',
+                    columns: [
+                      { label: 'Tipo aviso', w: 30 }, { label: 'Paciente / Perfil', w: 42 }, { label: 'Cliente', w: 50 },
+                      { label: 'Teléfono', w: 28 }, { label: 'Email', w: 44 }, { label: 'Detalle / Estado', w: 61 }, { label: 'Rec.', w: 18 },
+                    ],
+                    rows: rows.map(r => [r.block, r.subject, r.client, r.phone, r.email, r.status, r.reminders]),
+                  }],
+                  csvHeaders: ['Tipo aviso', 'Paciente / Perfil', 'Cliente', 'Teléfono', 'Email', 'Detalle / Estado', 'Acepta recordatorios'],
+                  csvRows: rows.map(r => [r.block, r.subject, r.client, r.phone, r.email, r.status, r.reminders]),
+                });
+              },
+            };
+          }
+
+          // 27. COMPRAS POR PROVEEDOR Y MÁRGENES DE CATÁLOGO
+          if (id === 'ops-margins') {
+            const yF = fval('year', String(curY));
+            const catScope = fval('scope', 'all');
+            const exps = getIndexedExpenses().filter(x => !x.isAmortization && (yF === 'all' || String(x.fy) === yF));
+            const supTotals = new Map();
+            for (const x of exps) {
+              const k = x.supplier || 'Sin proveedor';
+              const cur = supTotals.get(k) || { supplier: k, count: 0, base: 0, total: 0 };
+              cur.count++;
+              cur.base += (Number(x.base) || 0) / 100;
+              cur.total += (Number(x.total) || 0) / 100;
+              supTotals.set(k, cur);
+            }
+            const totBuyBase = r2([...supTotals.values()].reduce((s, r) => s + r.base, 0));
+            const supRows = [...supTotals.values()]
+              .map(s => ({ ...s, base: r2(s.base), total: r2(s.total), share: totBuyBase > 0 ? Math.round((s.base / totBuyBase) * 1000) / 10 : 0 }))
+              .sort((a, b) => b.base - a.base);
+
+            const catalogItems = [];
+            if (catScope === 'all' || catScope === 'med') {
+              for (const m of (state.medications || [])) {
+                const cost = Number(m.cost) || 0, pvp = Number(m.pvp) || 0, iva = Number(m.iva) || 10;
+                const pvpNet = r2(pvp / (1 + iva / 100));
+                const marginEur = r2(pvpNet - cost);
+                const marginPct = pvpNet > 0 ? Math.round((marginEur / pvpNet) * 1000) / 10 : 0;
+                catalogItems.push({ kind: 'Medicamento', name: m.name, cost, pvpNet, pvp, iva, marginEur, marginPct, stock: Number(m.stock) || 0 });
+              }
+            }
+            if (catScope === 'all' || catScope === 'prod') {
+              for (const p of (state.products || [])) {
+                const cost = Number(p.cost) || 0, pvp = Number(p.pvp) || 0, iva = Number(p.iva) || 21;
+                const pvpNet = r2(pvp / (1 + iva / 100));
+                const marginEur = r2(pvpNet - cost);
+                const marginPct = pvpNet > 0 ? Math.round((marginEur / pvpNet) * 1000) / 10 : 0;
+                catalogItems.push({ kind: 'Producto', name: p.name, cost, pvpNet, pvp, iva, marginEur, marginPct, stock: Number(p.stock) || 0 });
+              }
+            }
+            catalogItems.sort((a, b) => b.marginPct - a.marginPct);
+            const avgMargin = catalogItems.length ? Math.round((catalogItems.reduce((s, c) => s + c.marginPct, 0) / catalogItems.length) * 10) / 10 : 0;
+            return {
+              title: 'Compras por proveedor y márgenes de catálogo', badge: 'Compras y rentabilidad',
+              desc: 'Ranking de compras acumuladas por proveedor y margen unitario (PVP sin IVA frente a coste neto) en medicamentos y productos.',
+              filtersHtml: `
+                <label class="field">Ejercicio compras<select id="rr-f-year"><option value="all" ${yF === 'all' ? 'selected' : ''}>Todos</option>${yrs.map(n => `<option value="${n}" ${yF === String(n) ? 'selected' : ''}>${n}</option>`).join('')}</select></label>
+                <label class="field">Catálogo márgenes<select id="rr-f-scope">
+                  <option value="all" ${catScope === 'all' ? 'selected' : ''}>Medicamentos + Productos</option>
+                  <option value="med" ${catScope === 'med' ? 'selected' : ''}>Solo Medicamentos</option>
+                  <option value="prod" ${catScope === 'prod' ? 'selected' : ''}>Solo Productos de tienda</option>
+                </select></label>
+              `,
+              summary: [
+                { label: 'Proveedores con compras', value: String(supRows.length) },
+                { label: 'Compras base imponible', value: eur(totBuyBase) },
+                { label: 'Referencias analizadas', value: String(catalogItems.length) },
+                { label: 'Margen medio sobre venta', value: avgMargin + ' %' },
+              ],
+              previewHeaders: ['Tipo', 'Artículo', 'Coste neto', 'PVP sin IVA', 'PVP c/IVA', 'Margen (€)', 'Margen (%)', 'Stock'],
+              previewRows: catalogItems.slice(0, 45).map(c => [c.kind, c.name, eur(c.cost), eur(c.pvpNet), eur(c.pvp), eur(c.marginEur), c.marginPct + ' %', String(c.stock)]),
+              footNote: 'El PDF y el CSV incluyen tanto el ranking completo de compras por proveedor como la tabla de márgenes del catálogo.',
+              canDownload: supRows.length > 0 || catalogItems.length > 0,
+              exportFn: async (format) => {
+                await exportGenericReport({
+                  format, filenameBase: `Compras_Proveedores_Margenes_${yF}`,
+                  title: `COMPRAS POR PROVEEDOR Y MÁRGENES DE CATÁLOGO · ${yF === 'all' ? 'HISTÓRICO' : yF}`,
+                  subtitle: `${supRows.length} proveedores (${eur(totBuyBase)} base) · Margen medio catálogo ${avgMargin}%`,
+                  clinic: clinicCfg,
+                  summaryCards: [
+                    { label: 'Proveedores', value: String(supRows.length) },
+                    { label: 'Base compras', value: eur(totBuyBase) },
+                    { label: 'Referencias catálogo', value: String(catalogItems.length) },
+                    { label: 'Margen medio', value: avgMargin + ' %' },
+                  ],
+                  sections: [
+                    {
+                      heading: '1. Ranking de compras y gastos por proveedor',
+                      columns: [
+                        { label: 'Proveedor', w: 112 }, { label: 'Facturas', w: 28, align: 'right' },
+                        { label: 'Base imponible', w: 46, align: 'right' }, { label: 'Total a pagar', w: 46, align: 'right' }, { label: 'Peso %', w: 41, align: 'right' },
+                      ],
+                      rows: [
+                        ...supRows.map(s => [s.supplier, String(s.count), eur(s.base), eur(s.total), s.share + ' %']),
+                        { _total: true, cells: ['TOTAL PROVEEDORES', String(exps.length), eur(totBuyBase), eur(supRows.reduce((s, x) => s + x.total, 0)), '100 %'] },
+                      ],
+                    },
+                    {
+                      heading: '2. Márgenes unitarios de catálogo (PVP sin IVA vs coste neto)',
+                      columns: [
+                        { label: 'Tipo', w: 26 }, { label: 'Artículo', w: 86 }, { label: 'Coste neto', w: 28, align: 'right' },
+                        { label: 'PVP s/IVA', w: 28, align: 'right' }, { label: 'IVA', w: 15, align: 'right' }, { label: 'PVP c/IVA', w: 28, align: 'right' },
+                        { label: 'Margen €', w: 26, align: 'right' }, { label: 'Margen %', w: 20, align: 'right' }, { label: 'Stock', w: 16, align: 'right' },
+                      ],
+                      rows: catalogItems.map(c => [c.kind, c.name, eur(c.cost), eur(c.pvpNet), c.iva + '%', eur(c.pvp), eur(c.marginEur), c.marginPct + ' %', String(c.stock)]),
+                    },
+                  ],
+                  csvHeaders: ['Bloque', 'Tipo / Proveedor', 'Artículo / Facturas', 'Coste / Base (€)', 'PVP s/IVA / Total (€)', 'PVP c/IVA (€)', 'Margen (€)', 'Margen / Peso (%)', 'Stock'],
+                  csvRows: [
+                    ...supRows.map(s => ['Compras proveedor', s.supplier, s.count + ' fact.', csvNum(s.base), csvNum(s.total), '', '', s.share + '%', '']),
+                    ...catalogItems.map(c => ['Margen catálogo', c.kind, c.name, csvNum(c.cost), csvNum(c.pvpNet), csvNum(c.pvp), csvNum(c.marginEur), c.marginPct + '%', c.stock]),
+                  ],
+                });
+              },
+            };
+          }
+
           return null;
         }
 
@@ -10327,6 +11524,7 @@ async function exportPriceListDocument({
           const searchView = $('reports-search-view');
           if (!q) {
             searchView.hidden = true;
+            $('reports-search-grid').innerHTML = '';
             selectTab(activeTab);
             return;
           }
@@ -10357,7 +11555,7 @@ async function exportPriceListDocument({
 
         // Inicialización
         renderAllCatalogGrids();
-        renderAnalysisKpis();
+        initAnalyticsDashboard();
         initTaxModelsCard();
         const reqTab = new URLSearchParams(location.search).get('tab');
         selectTab(reqTab || 'aeat');

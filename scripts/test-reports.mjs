@@ -139,11 +139,42 @@ try {
   await p.click('#reports-search-clear');
   await p.waitForSelector('#reports-search-view', { state: 'hidden' });
 
-  // 9. Pestaña 5 · Análisis y Gráficos (KPIs reales + roadmap gráficos + 7 operativos Fase 2 movidos aquí)
+  // 9. Pestaña 5 · Análisis y Gráficos (Fase 2 completa: 6 KPIs, gráficos SVG, resumen ejecutivo PDF/CSV y 7 informes operativos PDF/CSV)
   await p.click('#rtab-analisis');
   await p.waitForSelector('#rpanel-analisis:not([hidden])');
-  assert.match(await p.innerText('#analysis-kpi-strip'), /Facturación sin IVA/);
-  assert.equal(await p.locator('#rpanel-analisis #mgmt-ops-grid [data-report-card]').count(), 7, '7 informes operativos Fase 2 en Análisis y Gráficos');
+  assert.equal(await p.locator('#analysis-kpi-strip .kpi-card').count(), 6, '6 KPIs ejecutivos en Análisis y Gráficos');
+  assert.ok((await p.locator('#analysis-charts-container svg').count()) >= 3, 'Gráficos SVG renderizados');
+  assert.equal(await p.locator('#rpanel-analisis #mgmt-ops-grid [data-report-card]').count(), 7, '7 informes operativos activos en Análisis y Gráficos');
+
+  // Verificar filtros del cuadro de mando y cero desbordamiento en Análisis y Gráficos
+  await p.selectOption('#an-act-filter', 'vet');
+  await p.selectOption('#an-year-filter', 'all');
+  for (const width of [1440, 1280, 1100]) {
+    await p.setViewportSize({ width, height: 900 });
+    await p.waitForTimeout(80);
+    const ok = await p.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth);
+    assert.equal(ok, true, `Sin desbordamiento horizontal en Análisis y Gráficos a ${width}px`);
+  }
+  await p.setViewportSize({ width: 1440, height: 900 });
+  await p.selectOption('#an-act-filter', 'all');
+  await p.selectOption('#an-year-filter', '2026');
+
+  // Descargar Resumen ejecutivo PDF e Indicadores CSV
+  const [dlExecPdf] = await Promise.all([p.waitForEvent('download'), p.click('#an-pdf-btn')]);
+  assert.match(dlExecPdf.suggestedFilename(), /^Resumen_Ejecutivo_Analisis_2026\.pdf$/);
+  assert.equal(readFileSync(await dlExecPdf.path()).subarray(0, 5).toString('utf8'), '%PDF-');
+  const [dlExecCsv] = await Promise.all([p.waitForEvent('download'), p.click('#an-csv-btn')]);
+  assert.match(dlExecCsv.suggestedFilename(), /^Resumen_Ejecutivo_Analisis_2026\.csv$/);
+  assert.match(readFileSync(await dlExecCsv.path(), 'utf8'), /Evolución mensual;Ene/);
+
+  // Probar los 7 informes operativos en PDF y CSV
+  await testRunnerDownload('ops-debt', /^Cartera_Cobros_Morosidad_.*\.pdf$/, /^Cartera_Cobros_Morosidad_.*\.csv$/, /Tramo;Actividad/);
+  await testRunnerDownload('ops-cash', /^Resumen_Cierres_Caja_.*\.pdf$/, /^Resumen_Cierres_Caja_.*\.csv$/, /ID Cierre;Responsable/);
+  await testRunnerDownload('ops-productivity', /^Productividad_Equipo_.*\.pdf$/, /^Productividad_Equipo_.*\.csv$/, /Ticket medio/);
+  await testRunnerDownload('ops-quotes', /^Presupuestos_Conversion_.*\.pdf$/, /^Presupuestos_Conversion_.*\.csv$/, /Presupuesto;Fecha/);
+  await testRunnerDownload('ops-discounts', /^Descuentos_Tarifa_Protectora_.*\.pdf$/, /^Descuentos_Tarifa_Protectora_.*\.csv$/, /Motivo interno/);
+  await testRunnerDownload('ops-preventive', /^Control_Preventivo_Reactivacion_.*\.pdf$/, /^Control_Preventivo_Reactivacion_.*\.csv$/, /Acepta recordatorios/);
+  await testRunnerDownload('ops-margins', /^Compras_Proveedores_Margenes_.*\.pdf$/, /^Compras_Proveedores_Margenes_.*\.csv$/, /Margen catálogo/);
 
   // 9. Verificar accesos sanitarios añadidos en Almacén -> Medicamentos
   await go('medicamentos/Medicamentos.html');
@@ -156,7 +187,7 @@ try {
   assert.match(dlMedTx.suggestedFilename(), /^Registro_Transacciones_Medicamentos_RD666_.*\.csv$/);
 
   assert.deepEqual(errors, [], 'Cero errores de consola');
-  console.log('OK Informes (Fase 1): 5 pestañas, buscador global, 7 libros oficiales, AEAT con 347 unificado y tarjetas fiscales, resúmenes/cuadros/listados, listas de precios separadas, directorios y registros sanitarios en Medicamentos.');
+  console.log('OK Informes (Fase 1 + Fase 2): 5 pestañas, buscador global, AEAT (347 unificado + tarjetas fiscales), 7 libros oficiales, Gestión económica (resúmenes/cuadros/listados/precios), Directorios, Análisis y Gráficos (6 KPIs, gráficos SVG, resumen ejecutivo y 7 informes operativos PDF/CSV) y registros sanitarios en Medicamentos.');
 } finally {
   await browser.close();
 }
