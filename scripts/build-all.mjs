@@ -17,6 +17,7 @@ const scripts = [
   path.join(__dirname, "builders/build_schedule_screen.mjs"),
   path.join(__dirname, "builders/build_rest_screen.mjs"),
   path.join(__dirname, "builders/build_services_screen.mjs"),
+  path.join(__dirname, "builders/build_tariffs_screen.mjs"),
   path.join(__dirname, "builders/build_suppliers_screen.mjs"),
   path.join(__dirname, "builders/build_config_clinic_screen.mjs"),
   path.join(__dirname, "builders/build_config_users_screen.mjs"),

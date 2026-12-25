@@ -98,6 +98,9 @@ export function economicDrafts(st) {
       const out={desc:i.name||i.desc,qty:i.qty,unitPrice:i.unitPrice??i.pvp,iva:i.iva};
       const dp=typeof clampDiscountPct==='function'?clampDiscountPct(i.discountPct):Math.max(0,Math.min(100,Number(i.discountPct)||0));
       if(dp>0){out.discountPct=dp;if(i.discountMode)out.discountMode=i.discountMode;if(i.discountReason)out.discountReason=i.discountReason;}
+      if(i.tariffId) out.tariffId=i.tariffId;
+      if(i.tariffName) out.tariffName=i.tariffName;
+      if(i.catalogPvp!=null) out.catalogPvp=i.catalogPvp;
       return out;
     });
     const total=Number(calcInvoiceBreakdown(items).total.toFixed(2));

@@ -270,7 +270,7 @@ ${renderHeader()}
                   <div class="flex flex-wrap items-center justify-between gap-2">
                     <div>
                       <h2 class="font-headline text-title-md text-light-on-surface">Listas de precios dinámicas imprimibles</h2>
-                      <p class="text-label-sm text-light-outline">Actualizadas automáticamente a partir del catálogo actual de servicios, peluquería, productos y medicamentos. Tarifa al público y convenios de protectoras independientes.</p>
+                      <p class="text-label-sm text-light-outline">Actualizadas automáticamente a partir del catálogo actual de servicios, peluquería, productos y medicamentos. Lista general (PVP) y listas independientes por cada tarifa configurada.</p>
                     </div>
                     <span class="pill pill-blue">PDF vertical · CSV</span>
                   </div>
@@ -1038,11 +1038,11 @@ ${buildAnalyticsModule.toString()}
           },
           {
             id: 'price-shelter', tab: 'gestion', group: 'dir-prices-grid', status: 'active',
-            icon: 'volunteer_activism', tone: 'teal', category: 'Gestión económica · Convenios',
-            title: 'Tarifa para Protectoras y Convenios',
-            desc: 'Lista independiente de precios pactados para protectoras y convenios con comparativa frente a PVP general y ahorro.',
+            icon: 'loyalty', tone: 'teal', category: 'Gestión económica · Tarifas',
+            title: 'Lista de precios por Tarifa',
+            desc: 'Lista independiente de precios para cualquiera de las tarifas configuradas en Configuración → Tarifas, con comparativa frente a PVP general y ahorro.',
             formats: ['PDF', 'CSV'],
-            tags: 'tarifa protectora convenios precios especiales descuento protectoras',
+            tags: 'tarifa tarifas protectora convenios precios especiales descuento protectoras lista precios',
           },
 
           // --- ANÁLISIS Y GRÁFICOS: 7 INFORMES OPERATIVOS Y DE SEGUIMIENTO (ACTIVOS) ---
@@ -1050,7 +1050,7 @@ ${buildAnalyticsModule.toString()}
           { id: 'ops-cash', tab: 'analisis', group: 'mgmt-ops-grid', status: 'active', icon: 'point_of_sale', tone: 'teal', category: 'Análisis · Caja', title: 'Resumen de cierres y arqueos de caja', desc: 'Histórico de cierres de caja entre fechas con desglose efectivo vs tarjeta/otros y descuadres acumulados.', formats: ['PDF', 'CSV'], tags: 'caja cierres arqueos efectivo tarjeta bizum descuadre' },
           { id: 'ops-productivity', tab: 'analisis', group: 'mgmt-ops-grid', status: 'active', icon: 'groups', tone: 'blue', category: 'Análisis · Equipo', title: 'Actividad clínica y productividad del equipo', desc: 'Consultas, hospitalizaciones, peluquerías, ventas, facturación atribuida y ticket medio por profesional.', formats: ['PDF', 'CSV'], tags: 'productividad veterinarios equipo consultas cirugias facturacion ticket medio' },
           { id: 'ops-quotes', tab: 'analisis', group: 'mgmt-ops-grid', status: 'active', icon: 'request_page', tone: 'purple', category: 'Análisis · Comercial', title: 'Presupuestos y tasa de conversión', desc: 'Presupuestos emitidos por estado (aceptados, enviados, borrador, caducados), importe y porcentaje de conversión.', formats: ['PDF', 'CSV'], tags: 'presupuestos conversion aceptacion tasa' },
-          { id: 'ops-discounts', tab: 'analisis', group: 'mgmt-ops-grid', status: 'active', icon: 'percent', tone: 'amber', category: 'Análisis · Rentabilidad', title: 'Descuentos aplicados y tarifa protectora', desc: 'Control interno de descuentos aplicados por línea/globales (con motivo interno) y ahorro por tarifa protectora.', formats: ['PDF', 'CSV'], tags: 'descuentos promociones tarifa protectora ahorro motivo interno' },
+          { id: 'ops-discounts', tab: 'analisis', group: 'mgmt-ops-grid', status: 'active', icon: 'percent', tone: 'amber', category: 'Análisis · Rentabilidad', title: 'Descuentos y tarifas aplicadas', desc: 'Control interno de descuentos aplicados por línea/globales (con motivo interno) y ahorro por tarifas especiales.', formats: ['PDF', 'CSV'], tags: 'descuentos promociones tarifa tarifas protectora ahorro motivo interno' },
           { id: 'ops-preventive', tab: 'analisis', group: 'mgmt-ops-grid', status: 'active', icon: 'vaccines', tone: 'teal', category: 'Análisis · Fidelización', title: 'Control preventivo y reactivación de clientes', desc: 'Mascotas con vacunación vencida o próxima y clientes inactivos sin visita reciente (con filtro de recordatorios).', formats: ['PDF', 'CSV'], tags: 'vacunas preventivo reactivacion clientes inactivos recordatorios fidelizacion' },
           { id: 'ops-margins', tab: 'analisis', group: 'mgmt-ops-grid', status: 'active', icon: 'trending_up', tone: 'blue', category: 'Análisis · Compras y catálogo', title: 'Compras por proveedor y márgenes de catálogo', desc: 'Ranking de compras a proveedores del ejercicio y comparativa de coste neto frente a PVP y margen en catálogo.', formats: ['PDF', 'CSV'], tags: 'compras proveedores margenes rentabilidad catalogo coste pvp' },
 
@@ -2066,49 +2066,90 @@ ${buildAnalyticsModule.toString()}
             };
           }
 
-          // 16. TARIFA INDEPENDIENTE PARA PROTECTORAS Y CONVENIOS
+          // 16. LISTA DE PRECIOS POR TARIFA CONFIGURADA
           if (id === 'price-shelter') {
-            const shelters = (state.clients || []).filter(c => /protectora|empresa/i.test(c.type || ''));
-            const entity = fval('entity', shelters[0]?.name || 'Tarifa general Protectoras / Convenios');
+            const customTariffs = getTariffs().filter(t => !t.isDefault);
+            const selectedId = fval('tariff', customTariffs[0]?.id || '');
+            const selectedTariff = customTariffs.find(t => t.id === selectedId) || customTariffs[0] || null;
+            const incSrv = fval('srv', true) !== false;
+            const incGroom = fval('groom', true) !== false;
+            const incProd = fval('prod', true) !== false;
+            const incMed = fval('med', true) !== false;
             const onlyDiff = !!fval('diff', false);
+            const evalTariff = selectedTariff ? { ...selectedTariff, active: true } : null;
             const byCat = new Map();
-            for (const s of (state.services || [])) {
-              if (s.active === false) continue;
-              const pvp = Number(s.pvp) || 0;
-              const spvp = Number(s.shelterPvp ?? s.pvp) || 0;
-              if (onlyDiff && Math.abs(spvp - pvp) < 0.005) continue;
-              const cat = s.type || 'General';
-              if (!byCat.has(cat)) byCat.set(cat, { block: 'Tarifa Protectora / Convenio', category: cat, items: [] });
-              byCat.get(cat).items.push({ code: s.code || '', name: s.name, iva: Number(s.iva) || 21, pvp, shelterPvp: spvp, note: s.notes || '' });
+            const pushGroupItem = (block, cat, item) => {
+              const key = block + '||' + cat;
+              if (!byCat.has(key)) byCat.set(key, { block, category: cat, items: [] });
+              byCat.get(key).items.push(item);
+            };
+            if (evalTariff) {
+              for (const s of (state.services || [])) {
+                if (s.active === false) continue;
+                const area = resolveServiceArea(s);
+                if (area === 'grooming' && !incGroom) continue;
+                if (area !== 'grooming' && !incSrv) continue;
+                const pvp = Number(s.pvp) || 0;
+                const tp = resolveTariffPrice({ tariff: evalTariff, kind: 'service', itemId: s.id, area, catalogPvp: pvp });
+                if (onlyDiff && Math.abs(tp.price - pvp) < 0.005) continue;
+                pushGroupItem(area === 'grooming' ? 'Peluquería' : 'Servicios veterinarios', s.type || 'General', {
+                  code: s.code || '', name: s.name, iva: Number(s.iva ?? 21), pvp, tariffPrice: tp.price, note: s.notes || '',
+                });
+              }
+              if (incProd) {
+                for (const p of (state.products || [])) {
+                  const pvp = Number(p.pvp) || 0;
+                  const tp = resolveTariffPrice({ tariff: evalTariff, kind: 'prod', itemId: p.id, area: 'prod', catalogPvp: pvp });
+                  if (onlyDiff && Math.abs(tp.price - pvp) < 0.005) continue;
+                  pushGroupItem('Productos de tienda', p.category || 'Tienda', {
+                    code: p.sku || '', name: p.name, iva: Number(p.iva ?? 21), pvp, tariffPrice: tp.price, note: '',
+                  });
+                }
+              }
+              if (incMed) {
+                for (const m of (state.medications || [])) {
+                  const pvp = Number(m.pvp) || 0;
+                  const tp = resolveTariffPrice({ tariff: evalTariff, kind: 'med', itemId: m.id, area: 'med', catalogPvp: pvp });
+                  if (onlyDiff && Math.abs(tp.price - pvp) < 0.005) continue;
+                  pushGroupItem('Medicamentos', m.subtype || 'Medicamentos', {
+                    code: m.cn || '', name: m.name, iva: Number(m.iva ?? 10), pvp, tariffPrice: tp.price, note: '',
+                  });
+                }
+              }
             }
             const groups = [...byCat.values()];
-            const flat = groups.flatMap(g => g.items.map(it => ({ category: g.category, ...it })));
-            const avgDisc = flat.length ? Math.round(flat.reduce((s, x) => s + (x.pvp > 0 ? Math.max(0, (1 - x.shelterPvp / x.pvp) * 100) : 0), 0) / flat.length) : 0;
+            const flat = groups.flatMap(g => g.items.map(it => ({ block: g.block, category: g.category, ...it })));
+            const avgDisc = flat.length ? Math.round(flat.reduce((s, x) => s + (x.pvp > 0 ? Math.max(0, (1 - x.tariffPrice / x.pvp) * 100) : 0), 0) / flat.length) : 0;
             return {
-              title: 'Tarifa para Protectoras y Convenios', badge: 'Tarifa independiente',
-              desc: 'Lista independiente de tarifas pactadas con protectoras o convenios, separada de la tarifa pública de mostrador.',
-              filtersHtml: \`
-                <label class="field sm:col-span-2">Protectora / Convenio destinatario<select id="rr-f-entity">
-                  <option value="Tarifa general Protectoras / Convenios" \${entity === 'Tarifa general Protectoras / Convenios' ? 'selected' : ''}>Tarifa general Protectoras / Convenios</option>
-                  \${shelters.map(c => \`<option value="\${esc(c.name)}" \${entity === c.name ? 'selected' : ''}>\${esc(c.name)} (\${esc(c.type)})</option>\`).join('')}
+              title: 'Lista de precios por Tarifa', badge: 'Tarifa independiente',
+              desc: 'Lista imprimible de precios calculada dinámicamente para cualquier tarifa especial configurada en Configuración → Tarifas.',
+              filtersHtml: customTariffs.length ? \`
+                <label class="field sm:col-span-2">Tarifa configurada<select id="rr-f-tariff">
+                  \${customTariffs.map(t => \`<option value="\${esc(t.id)}" \${selectedTariff && t.id === selectedTariff.id ? 'selected' : ''}>\${esc(t.name)}\${t.active ? '' : ' (Desactivada)'}</option>\`).join('')}
                 </select></label>
-                <label class="flex items-center gap-2 text-xs font-medium self-end pb-2 cursor-pointer sm:col-span-2"><input id="rr-f-diff" type="checkbox" \${onlyDiff ? 'checked' : ''} /><span>Solo servicios con tarifa reducida respecto a PVP</span></label>
-              \`,
+                <div class="sm:col-span-2 flex flex-wrap items-center gap-x-4 gap-y-1.5 pt-1 text-xs font-medium">
+                  <label class="inline-flex items-center gap-1.5 cursor-pointer"><input id="rr-f-srv" type="checkbox" \${incSrv ? 'checked' : ''} /><span>Servicios vet.</span></label>
+                  <label class="inline-flex items-center gap-1.5 cursor-pointer"><input id="rr-f-groom" type="checkbox" \${incGroom ? 'checked' : ''} /><span>Peluquería</span></label>
+                  <label class="inline-flex items-center gap-1.5 cursor-pointer"><input id="rr-f-prod" type="checkbox" \${incProd ? 'checked' : ''} /><span>Productos</span></label>
+                  <label class="inline-flex items-center gap-1.5 cursor-pointer"><input id="rr-f-med" type="checkbox" \${incMed ? 'checked' : ''} /><span>Medicamentos</span></label>
+                </div>
+                <label class="flex items-center gap-2 text-xs font-medium cursor-pointer sm:col-span-4"><input id="rr-f-diff" type="checkbox" \${onlyDiff ? 'checked' : ''} /><span>Solo conceptos con precio distinto a PVP general</span></label>
+              \` : '<p class="sm:col-span-4 text-xs text-light-outline">No hay tarifas especiales configuradas. Crea una en Configuración → Tarifas.</p>',
               summary: [
-                { label: 'Servicios incluidos', value: String(flat.length) },
-                { label: 'Descuento medio', value: avgDisc + ' %' },
-                { label: 'Destinatario', value: entity.length > 26 ? entity.slice(0, 25) + '…' : entity },
-                { label: 'Impuestos', value: 'PVP IVA incluido' },
+                { label: 'Conceptos incluidos', value: String(flat.length) },
+                { label: 'Ahorro medio', value: avgDisc + ' %' },
+                { label: 'Tarifa seleccionada', value: selectedTariff ? (selectedTariff.name.length > 26 ? selectedTariff.name.slice(0, 25) + '…' : selectedTariff.name) : '—' },
+                { label: 'Estado', value: selectedTariff ? (selectedTariff.active ? 'Activada' : 'Desactivada') : '—' },
               ],
-              previewHeaders: ['Categoría', 'Servicio', 'PVP General', 'Tarifa Convenio', 'Ahorro'],
+              previewHeaders: ['Bloque', 'Categoría', 'Concepto', 'PVP General', 'Precio Tarifa', 'Ahorro'],
               previewRows: flat.slice(0, 45).map(r => {
-                const pct = r.pvp > 0 ? Math.max(0, Math.round((1 - r.shelterPvp / r.pvp) * 100)) : 0;
-                return [r.category, r.name, eur(r.pvp), eur(r.shelterPvp), pct ? '-' + pct + ' %' : '—'];
+                const pct = r.pvp > 0 ? Math.max(0, Math.round((1 - r.tariffPrice / r.pvp) * 100)) : 0;
+                return [r.block, r.category, r.name, eur(r.pvp), eur(r.tariffPrice), pct ? '-' + pct + ' %' : '—'];
               }),
-              footNote: 'Documento independiente de la lista de precios al público. Incluye comparativa PVP y tarifa pactada con IVA incluido.',
-              canDownload: flat.length > 0,
+              footNote: selectedTariff && selectedTariff.notes ? 'Notas internas de la tarifa: ' + selectedTariff.notes : 'Documento independiente de la lista de precios al público. Incluye comparativa PVP y precio de tarifa con IVA incluido.',
+              canDownload: Boolean(selectedTariff && flat.length > 0),
               exportFn: async (format) => {
-                await exportPriceListDocument({ format, kind: 'shelter', clinic: clinicCfg, agreementLabel: entity, groups });
+                await exportPriceListDocument({ format, kind: 'tariff', clinic: clinicCfg, agreementLabel: selectedTariff.name, groups });
               },
             };
           }
@@ -2116,28 +2157,44 @@ ${buildAnalyticsModule.toString()}
           // 17. LISTADO DE CLIENTES
           if (id === 'dir-clients') {
             const typeF = fval('type', 'all');
+            const tariffF = fval('tariff', 'all');
             const statusF = fval('status', 'all');
             const remF = fval('rem', 'all');
             const petCountByCli = new Map();
             for (const p of (state.pets || [])) {
               petCountByCli.set(p.clientId, (petCountByCli.get(p.clientId) || 0) + 1);
             }
+            const clientTariffLabel = (c) => {
+              const ct = getClientTariff(c);
+              if (ct.isInactiveAssigned) return ct.assignedTariff.name + ' (inactiva)';
+              return ct.tariff.name;
+            };
             const rows = (state.clients || []).filter(c => {
-              if (typeF !== 'all' && (c.type || 'Particular') !== typeF) return false;
+              if (typeF !== 'all') {
+                const ct = c.type || 'Particular';
+                if (typeF === 'Refugio / Protectora' ? !(ct === 'Refugio / Protectora' || ct === 'Protectora') : ct !== typeF) return false;
+              }
+              if (tariffF !== 'all' && (c.tariffId || TARIFF_GENERAL_ID) !== tariffF) return false;
               if (statusF !== 'all' && (c.status || 'Activo') !== statusF) return false;
               if (remF === 'yes' && !c.acceptsReminders) return false;
               if (remF === 'no' && c.acceptsReminders) return false;
               return true;
             }).sort((a, b) => String(a.name || '').localeCompare(String(b.name || ''), 'es'));
+            const specialTariffCount = rows.filter(c => getClientTariff(c).isSpecial).length;
             return {
               title: 'Listado de clientes', badge: 'Directorio maestro',
-              desc: 'Relación de propietarios, empresas y protectoras con datos fiscales, contacto y número de mascotas.',
+              desc: 'Relación de propietarios, empresas y protectoras con datos fiscales, tarifa asignada, contacto y número de mascotas.',
               filtersHtml: \`
                 <label class="field">Tipo cliente<select id="rr-f-type">
                   <option value="all" \${typeF === 'all' ? 'selected' : ''}>Todos</option>
                   <option value="Particular" \${typeF === 'Particular' ? 'selected' : ''}>Particular</option>
                   <option value="Empresa" \${typeF === 'Empresa' ? 'selected' : ''}>Empresa</option>
-                  <option value="Protectora" \${typeF === 'Protectora' ? 'selected' : ''}>Protectora</option>
+                  <option value="Núcleo zoológico" \${typeF === 'Núcleo zoológico' ? 'selected' : ''}>Núcleo zoológico</option>
+                  <option value="Refugio / Protectora" \${typeF === 'Refugio / Protectora' ? 'selected' : ''}>Refugio / Protectora</option>
+                </select></label>
+                <label class="field">Tarifa asignada<select id="rr-f-tariff">
+                  <option value="all" \${tariffF === 'all' ? 'selected' : ''}>Todas las tarifas</option>
+                  \${getTariffs().map(t => \`<option value="\${esc(t.id)}" \${tariffF === t.id ? 'selected' : ''}>\${esc(t.name)}\${!t.isDefault && !t.active ? ' (Desactivada)' : ''}</option>\`).join('')}
                 </select></label>
                 <label class="field">Estado<select id="rr-f-status">
                   <option value="all" \${statusF === 'all' ? 'selected' : ''}>Todos</option>
@@ -2152,13 +2209,13 @@ ${buildAnalyticsModule.toString()}
               \`,
               summary: [
                 { label: 'Clientes filtrados', value: String(rows.length) },
-                { label: 'Particulares', value: String(rows.filter(c => (c.type || 'Particular') === 'Particular').length) },
+                { label: 'Con tarifa especial', value: String(specialTariffCount) },
                 { label: 'Empresas / Protectoras', value: String(rows.filter(c => (c.type || 'Particular') !== 'Particular').length) },
                 { label: 'Con recordatorios', value: String(rows.filter(c => c.acceptsReminders).length) },
               ],
-              previewHeaders: ['Cliente', 'Tipo', 'NIF / CIF', 'Teléfono', 'Email', 'Localidad', 'Mascotas', 'Estado'],
-              previewRows: rows.slice(0, 40).map(c => [c.name, c.type || 'Particular', c.dni || '—', c.phone || '—', c.email || '—', c.city || '—', String(petCountByCli.get(c.id) || 0), c.status || 'Activo']),
-              footNote: 'Incluye consentimiento RGPD y preferencia de recordatorios en la exportación CSV.',
+              previewHeaders: ['Cliente', 'Tipo', 'Tarifa', 'NIF / CIF', 'Teléfono', 'Localidad', 'Mascotas', 'Estado'],
+              previewRows: rows.slice(0, 40).map(c => [c.name, c.type || 'Particular', clientTariffLabel(c), c.dni || '—', c.phone || '—', c.city || '—', String(petCountByCli.get(c.id) || 0), c.status || 'Activo']),
+              footNote: 'Incluye tarifa asignada, consentimiento RGPD y preferencia de recordatorios en la exportación CSV.',
               canDownload: rows.length > 0,
               exportFn: async (format) => {
                 await exportGenericReport({
@@ -2167,21 +2224,21 @@ ${buildAnalyticsModule.toString()}
                   clinic: clinicCfg,
                   summaryCards: [
                     { label: 'Total clientes', value: String(rows.length) },
-                    { label: 'Particulares', value: String(rows.filter(c => (c.type || 'Particular') === 'Particular').length) },
+                    { label: 'Con tarifa especial', value: String(specialTariffCount) },
                     { label: 'Empresas / Protectoras', value: String(rows.filter(c => (c.type || 'Particular') !== 'Particular').length) },
                     { label: 'Aceptan recordatorios', value: String(rows.filter(c => c.acceptsReminders).length) },
                   ],
                   sections: [{
                     heading: 'Directorio de clientes',
                     columns: [
-                      { label: 'Nombre / Razón social', w: 54 }, { label: 'Tipo', w: 22 }, { label: 'NIF / CIF', w: 26 },
-                      { label: 'Teléfono', w: 28 }, { label: 'Email', w: 52 }, { label: 'Localidad', w: 36 },
-                      { label: 'Masc.', w: 15, align: 'right' }, { label: 'Rec.', w: 16 }, { label: 'Estado', w: 24 },
+                      { label: 'Nombre / Razón social', w: 46 }, { label: 'Tipo', w: 22 }, { label: 'Tarifa', w: 34 },
+                      { label: 'NIF / CIF', w: 24 }, { label: 'Teléfono', w: 26 }, { label: 'Email', w: 46 },
+                      { label: 'Localidad', w: 30 }, { label: 'Masc.', w: 13, align: 'right' }, { label: 'Rec.', w: 12 }, { label: 'Estado', w: 20 },
                     ],
-                    rows: rows.map(c => [c.name, c.type || 'Particular', c.dni || '—', c.phone || '—', c.email || '—', [c.postalCode, c.city].filter(Boolean).join(' ') || '—', String(petCountByCli.get(c.id) || 0), c.acceptsReminders ? 'Sí' : 'No', c.status || 'Activo']),
+                    rows: rows.map(c => [c.name, c.type || 'Particular', clientTariffLabel(c), c.dni || '—', c.phone || '—', c.email || '—', [c.postalCode, c.city].filter(Boolean).join(' ') || '—', String(petCountByCli.get(c.id) || 0), c.acceptsReminders ? 'Sí' : 'No', c.status || 'Activo']),
                   }],
-                  csvHeaders: ['ID', 'Nombre', 'Tipo', 'NIF / CIF', 'Teléfono', 'Teléfono 2', 'Email', 'Dirección', 'CP', 'Localidad', 'Provincia', 'Mascotas', 'RGPD', 'Recordatorios', 'Estado'],
-                  csvRows: rows.map(c => [c.id, c.name, c.type || 'Particular', c.dni || '', c.phone || '', c.phone2 || '', c.email || '', c.address || '', c.postalCode || '', c.city || '', c.province || '', petCountByCli.get(c.id) || 0, c.rgpdInformed ? 'Sí' : 'No', c.acceptsReminders ? 'Sí' : 'No', c.status || 'Activo']),
+                  csvHeaders: ['ID', 'Nombre', 'Tipo', 'Tarifa', 'NIF / CIF', 'Teléfono', 'Teléfono 2', 'Email', 'Dirección', 'CP', 'Localidad', 'Provincia', 'Mascotas', 'RGPD', 'Recordatorios', 'Estado'],
+                  csvRows: rows.map(c => [c.id, c.name, c.type || 'Particular', clientTariffLabel(c), c.dni || '', c.phone || '', c.phone2 || '', c.email || '', c.address || '', c.postalCode || '', c.city || '', c.province || '', petCountByCli.get(c.id) || 0, c.rgpdInformed ? 'Sí' : 'No', c.acceptsReminders ? 'Sí' : 'No', c.status || 'Activo']),
                 });
               },
             };
@@ -2678,7 +2735,7 @@ ${buildAnalyticsModule.toString()}
             };
           }
 
-          // 25. DESCUENTOS APLICADOS Y TARIFA PROTECTORA
+          // 25. DESCUENTOS Y TARIFAS APLICADAS
           if (id === 'ops-discounts') {
             const yF = fval('year', String(curY));
             const kindF = fval('kind', 'all');
@@ -2697,76 +2754,85 @@ ${buildAnalyticsModule.toString()}
               const isShelter = /protectora/i.test(r.payer?.type || '') || /protectora/i.test(r.payerName || '');
               for (const it of (r.inv.items || [])) {
                 const qty = Number(it.qty) || 1;
+                const up = Number(it.unitPrice ?? it.pvp) || 0;
                 const pctD = Number(it.discountPct) || 0;
-                if (pctD > 0) {
-                  const pr = calcLinePricing(it);
+                if (it.tariffName && it.tariffName !== 'Tarifa general (PVP)' && Number(it.catalogPvp) > up + 0.005) {
+                  const diff = r2((Number(it.catalogPvp) - up) * qty);
+                  const pctT = Math.round((1 - up / Number(it.catalogPvp)) * 100);
                   events.push({
-                    kind: 'Descuento (%↓)', dateIso: r.dateIso, doc: r.isDraft ? 'Borrador (' + r.inv.id + ')' : r.inv.id,
-                    client: r.payerName, activity: r.activityLabel, concept: it.desc || 'Concepto',
-                    pct: r2(pctD), saved: r2(pr.grossTotal - pr.netTotal), reason: it.discountReason || 'Sin motivo registrado',
+                    kind: 'Tarifa especial', dateIso: r.dateIso, doc: r.isDraft ? 'Borrador (' + r.inv.id + ')' : r.inv.id,
+                    client: r.payerName, activity: r.activityLabel, concept: it.desc || it.name || 'Concepto',
+                    pct: pctT, saved: diff, reason: 'Tarifa: ' + it.tariffName,
                   });
-                } else if (isShelter) {
-                  const matchSvc = findMatchingService(it.desc);
-                  const up = Number(it.unitPrice) || 0;
+                } else if (!it.tariffName && isShelter) {
+                  const matchSvc = findMatchingService(it.desc || it.name);
                   if (matchSvc && Number(matchSvc.pvp) > up + 0.01) {
                     const diff = r2((Number(matchSvc.pvp) - up) * qty);
                     const pctS = Math.round((1 - up / Number(matchSvc.pvp)) * 100);
                     events.push({
-                      kind: 'Tarifa protectora', dateIso: r.dateIso, doc: r.isDraft ? 'Borrador (' + r.inv.id + ')' : r.inv.id,
-                      client: r.payerName, activity: r.activityLabel, concept: it.desc || 'Servicio',
-                      pct: pctS, saved: diff, reason: 'Convenio / tarifa protectora automática',
+                      kind: 'Tarifa especial', dateIso: r.dateIso, doc: r.isDraft ? 'Borrador (' + r.inv.id + ')' : r.inv.id,
+                      client: r.payerName, activity: r.activityLabel, concept: it.desc || it.name || 'Servicio',
+                      pct: pctS, saved: diff, reason: 'Tarifa: Protectoras y refugios',
                     });
                   }
+                }
+                if (pctD > 0) {
+                  const pr = calcLinePricing(it);
+                  events.push({
+                    kind: 'Descuento (%↓)', dateIso: r.dateIso, doc: r.isDraft ? 'Borrador (' + r.inv.id + ')' : r.inv.id,
+                    client: r.payerName, activity: r.activityLabel, concept: it.desc || it.name || 'Concepto',
+                    pct: r2(pctD), saved: r2(pr.grossTotal - pr.netTotal), reason: it.discountReason || 'Sin motivo registrado',
+                  });
                 }
               }
             }
             const rows = events.filter(ev => {
               if (kindF === 'disc' && ev.kind !== 'Descuento (%↓)') return false;
-              if (kindF === 'shelter' && ev.kind !== 'Tarifa protectora') return false;
+              if ((kindF === 'tariff' || kindF === 'shelter') && ev.kind !== 'Tarifa especial') return false;
               return true;
             }).sort((a, b) => String(b.dateIso).localeCompare(String(a.dateIso)));
             const totSaved = r2(rows.reduce((s, e) => s + e.saved, 0));
             const discSaved = r2(rows.filter(e => e.kind === 'Descuento (%↓)').reduce((s, e) => s + e.saved, 0));
-            const shSaved = r2(rows.filter(e => e.kind === 'Tarifa protectora').reduce((s, e) => s + e.saved, 0));
+            const tarSaved = r2(rows.filter(e => e.kind === 'Tarifa especial').reduce((s, e) => s + e.saved, 0));
             return {
-              title: 'Descuentos aplicados y tarifa protectora', badge: 'Control interno',
-              desc: 'Auditoría interna de descuentos aplicados por línea/globales (incluye motivo interno) y bonificaciones por tarifa protectora.',
+              title: 'Descuentos y tarifas aplicadas', badge: 'Control interno',
+              desc: 'Auditoría interna de descuentos aplicados por línea/globales (incluye motivo interno) y ahorro por tarifas especiales.',
               filtersHtml: \`
                 <label class="field">Ejercicio<select id="rr-f-year"><option value="all" \${yF === 'all' ? 'selected' : ''}>Todos</option>\${yrs.map(n => \`<option value="\${n}" \${yF === String(n) ? 'selected' : ''}>\${n}</option>\`).join('')}</select></label>
                 <label class="field">Tipo bonificación<select id="rr-f-kind">
                   <option value="all" \${kindF === 'all' ? 'selected' : ''}>Todas</option>
                   <option value="disc" \${kindF === 'disc' ? 'selected' : ''}>Solo descuentos (%↓)</option>
-                  <option value="shelter" \${kindF === 'shelter' ? 'selected' : ''}>Solo tarifa protectora</option>
+                  <option value="tariff" \${kindF === 'tariff' || kindF === 'shelter' ? 'selected' : ''}>Solo tarifas especiales</option>
                 </select></label>
               \`,
               summary: [
                 { label: 'Líneas bonificadas', value: String(rows.length) },
                 { label: 'Impacto total', value: eur(totSaved) },
                 { label: 'Descuentos (%↓)', value: eur(discSaved) },
-                { label: 'Tarifa protectora', value: eur(shSaved) },
+                { label: 'Tarifas especiales', value: eur(tarSaved) },
               ],
-              previewHeaders: ['Fecha', 'Tipo', 'Documento', 'Cliente', 'Concepto', '%', 'Ahorro / Dto.', 'Motivo interno'],
+              previewHeaders: ['Fecha', 'Tipo', 'Documento', 'Cliente', 'Concepto', '%', 'Ahorro / Dto.', 'Tarifa / Motivo interno'],
               previewRows: rows.slice(0, 45).map(e => [fmtDateEs(e.dateIso), e.kind, e.doc, e.client, e.concept, e.pct + ' %', eur(e.saved), e.reason]),
               footNote: 'El motivo interno de cada descuento nunca aparece en los PDF entregados al cliente, solo en este control interno.',
               canDownload: rows.length > 0,
               exportFn: async (format) => {
                 await exportGenericReport({
-                  format, filenameBase: \`Descuentos_Tarifa_Protectora_\${yF}\`,
-                  title: \`DESCUENTOS APLICADOS Y TARIFA PROTECTORA · \${yF === 'all' ? 'HISTÓRICO' : yF}\`,
+                  format, filenameBase: \`Descuentos_y_Tarifas_\${yF}\`,
+                  title: \`DESCUENTOS Y TARIFAS APLICADAS · \${yF === 'all' ? 'HISTÓRICO' : yF}\`,
                   subtitle: \`\${rows.length} líneas bonificadas · Impacto económico total \${eur(totSaved)}\`,
                   clinic: clinicCfg, accentRgb: [154, 84, 0],
                   summaryCards: [
                     { label: 'Líneas bonificadas', value: String(rows.length) },
                     { label: 'Impacto total', value: eur(totSaved) },
                     { label: 'Descuentos (%↓)', value: eur(discSaved) },
-                    { label: 'Tarifa protectora', value: eur(shSaved) },
+                    { label: 'Tarifas especiales', value: eur(tarSaved) },
                   ],
                   sections: [{
-                    heading: 'Detalle de descuentos y bonificaciones',
+                    heading: 'Detalle de descuentos y tarifas especiales',
                     columns: [
                       { label: 'Fecha', w: 20 }, { label: 'Tipo', w: 28 }, { label: 'Documento', w: 30 },
                       { label: 'Cliente', w: 46 }, { label: 'Concepto', w: 54 }, { label: '%', w: 14, align: 'right' },
-                      { label: 'Importe dto.', w: 24, align: 'right' }, { label: 'Motivo interno', w: 57 },
+                      { label: 'Importe dto.', w: 24, align: 'right' }, { label: 'Tarifa / Motivo interno', w: 57 },
                     ],
                     rows: [
                       ...rows.map(e => [fmtDateEs(e.dateIso), e.kind, e.doc, e.client, e.concept, e.pct + ' %', eur(e.saved), e.reason]),

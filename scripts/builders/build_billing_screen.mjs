@@ -1021,6 +1021,7 @@ ${exportIncomeBook.toString()}
 
           const diffPayer = payer && owner && payer.id !== owner.id;
           const nextSeriesHint = inv.isDraft ? drafts.seriesPrefix(state, { activityId: r.actId, docKind: 'ordinary' }) : '';
+          const appliedTariffs = getInvoiceAppliedTariffNames(inv);
 
           $('doc-drawer-body').innerHTML = ''
             + (inv.corrects ? '<div class="p-3 rounded bg-blue-50 border border-blue-200 text-body-sm flex items-center justify-between gap-2"><div><strong>Rectifica a la factura ' + esc(inv.corrects) + '</strong>' + (inv.rectificationReason ? '<p class="text-label-sm text-light-on-surface-variant mt-0.5">Motivo: ' + esc(inv.rectificationReason) + '</p>' : '') + '</div><button type="button" data-open-ref="' + esc(inv.corrects) + '" class="btn">Ver original</button></div>' : '')
@@ -1038,6 +1039,7 @@ ${exportIncomeBook.toString()}
             + (originLink ? '<a href="' + originLink.href + '" class="text-light-primary font-medium hover:underline inline-flex items-center gap-1">' + icon('open_in_new') + '<span>' + esc(originLink.label) + '</span></a>' : '')
             + '</span>'
             + '</div>'
+            + (appliedTariffs.length ? '<p class="text-label-sm text-light-primary flex items-center gap-1">' + icon('sell') + '<span><strong>Tarifa aplicada:</strong> ' + esc(appliedTariffs.join(', ')) + '</span></p>' : '')
             + (monthly ? '<p class="text-label-sm text-light-primary flex items-center gap-1">' + icon('calendar_month') + '<span>Cliente configurado con facturación recapitulativa mensual</span></p>' : '')
             + '</div>'
             + '<div class="space-y-2">'
@@ -1207,6 +1209,11 @@ ${exportIncomeBook.toString()}
               out.discountPct = Number(it.discountPct);
               if (it.discountMode) out.discountMode = it.discountMode;
               if (it.discountReason) out.discountReason = it.discountReason;
+            }
+            if (it.tariffId && it.tariffName) {
+              out.tariffId = it.tariffId;
+              out.tariffName = it.tariffName;
+              if (it.catalogPvp != null) out.catalogPvp = Number(it.catalogPvp);
             }
             return out;
           });
@@ -1867,7 +1874,8 @@ ${exportIncomeBook.toString()}
           const br = calcInvoiceBreakdown(qt.items || []);
           const editable = qt.status === 'Borrador' || qt.status === 'Enviado';
           const clientPets = state.pets.filter(p => p.clientId === qt.payerClientId).sort((a, b) => a.name.localeCompare(b.name, 'es'));
-          const isShelter = cli?.type === 'Refugio / Protectora';
+          const qtTariff = getClientTariff(qt.payerClientId);
+          const qtAppliedTariffs = getInvoiceAppliedTariffNames(qt);
 
           $('quote-drawer-badges').innerHTML = '<span class="px-2 py-0.5 rounded-sm text-label-sm ' + badgeClassFor(qt.status) + '">' + esc(qt.status) + '</span>';
           $('quote-drawer-title').textContent = qt.id;
@@ -1892,7 +1900,8 @@ ${exportIncomeBook.toString()}
             + '<option value="">Sin mascota / Lote</option>'
             + clientPets.map(p => '<option value="' + p.id + '" ' + (p.id === qt.petId ? 'selected' : '') + '>' + esc(p.name) + ' (' + esc(p.species) + ')</option>').join('')
             + '</select></div></div>'
-            + (isShelter ? '<p class="text-label-sm text-light-primary">Tarifa convenio protectora aplicada automáticamente al seleccionar servicios.</p>' : '')
+            + (qtTariff.isSpecial ? '<p class="text-label-sm text-light-primary flex items-center gap-1">' + icon('sell') + '<span>Tarifa activa del cliente: <strong>' + esc(qtTariff.tariff.name) + '</strong> (se aplica automáticamente al añadir servicios o productos).</span></p>' : (qtTariff.isInactiveAssigned ? '<p class="text-label-sm text-status-waiting-fg">Tarifa «' + esc(qtTariff.assignedTariff.name) + '» desactivada · aplica Tarifa general (PVP).</p>' : ''))
+            + (qtAppliedTariffs.length && (!qtTariff.isSpecial || qtAppliedTariffs.some(n => n !== qtTariff.tariff.name)) ? '<p class="text-label-sm text-light-on-surface-variant flex items-center gap-1">' + icon('sell') + '<span><strong>Tarifa aplicada en líneas:</strong> ' + esc(qtAppliedTariffs.join(', ')) + '</span></p>' : '')
             + '</div>'
             + '<div class="space-y-2">'
             + '<div class="flex flex-wrap items-center justify-between gap-2"><h2 class="text-title-md text-light-on-surface">Conceptos presupuestados (' + (qt.items || []).length + ')</h2>'
@@ -1997,11 +2006,16 @@ ${exportIncomeBook.toString()}
               customInp.hidden = k !== 'custom';
               if (k === 'service') {
                 catSel.innerHTML = activeServices.map(s => {
-                  const pr = (isShelter && s.shelterPvp != null) ? Number(s.shelterPvp) : Number(s.pvp);
-                  return '<option value="' + esc(s.id) + '" data-pvp="' + pr + '" data-iva="' + (s.iva ?? 21) + '" data-groom="' + (/peluquer/i.test(s.type) ? '1' : '') + '">' + esc(s.name) + ' · ' + fmtEuro(pr) + '</option>';
+                  const tp = resolveClientItemPrice(qt.payerClientId, { kind: 'service', itemId: s.id, area: resolveServiceArea(s), catalogPvp: Number(s.pvp || 0) });
+                  const priceTxt = tp.applied ? fmtEuro(tp.price) + ' (PVP ' + fmtEuro(s.pvp) + ')' : fmtEuro(tp.price);
+                  return '<option value="' + esc(s.id) + '" data-name="' + esc(s.name) + '" data-pvp="' + tp.price + '" data-catalog-pvp="' + s.pvp + '" data-tariff-applied="' + (tp.applied ? '1' : '0') + '" data-tariff-id="' + esc(tp.tariffId || '') + '" data-tariff-name="' + esc(tp.tariffName || '') + '" data-iva="' + (s.iva ?? 21) + '" data-groom="' + (resolveServiceArea(s) === 'grooming' ? '1' : '') + '">' + esc(s.name) + ' · ' + priceTxt + '</option>';
                 }).join('');
               } else if (k === 'product') {
-                catSel.innerHTML = products.map(p => '<option value="' + esc(p.id) + '" data-pvp="' + p.pvp + '" data-iva="' + (p.iva ?? 21) + '">' + esc(p.name) + ' · ' + fmtEuro(p.pvp) + '</option>').join('');
+                catSel.innerHTML = products.map(p => {
+                  const tp = resolveClientItemPrice(qt.payerClientId, { kind: 'prod', itemId: p.id, area: 'prod', catalogPvp: Number(p.pvp || 0) });
+                  const priceTxt = tp.applied ? fmtEuro(tp.price) + ' (PVP ' + fmtEuro(p.pvp) + ')' : fmtEuro(tp.price);
+                  return '<option value="' + esc(p.id) + '" data-name="' + esc(p.name) + '" data-pvp="' + tp.price + '" data-catalog-pvp="' + p.pvp + '" data-tariff-applied="' + (tp.applied ? '1' : '0') + '" data-tariff-id="' + esc(tp.tariffId || '') + '" data-tariff-name="' + esc(tp.tariffName || '') + '" data-iva="' + (p.iva ?? 21) + '">' + esc(p.name) + ' · ' + priceTxt + '</option>';
+                }).join('');
               }
               if (k !== 'custom' && catSel.selectedOptions[0]) {
                 $('qd-price').value = Number(catSel.selectedOptions[0].dataset.pvp || 0).toFixed(2);
@@ -2018,16 +2032,21 @@ ${exportIncomeBook.toString()}
               e.preventDefault();
               const k = kindSel.value;
               let desc = '', sourceKind = k;
+              const enteredPrice = Number($('qd-price').value) || 0;
+              let tariffMeta = {};
               if (k === 'custom') {
                 desc = customInp.value.trim();
               } else {
                 const o = catSel.selectedOptions[0];
                 if (!o) return;
-                desc = o.textContent.split(' · ')[0].trim();
+                desc = o.dataset.name || o.textContent.split(' · ')[0].trim();
                 if (k === 'service' && o.dataset.groom === '1') sourceKind = 'grooming';
+                if (o.dataset.tariffApplied === '1' && Math.abs(enteredPrice - Number(o.dataset.pvp || 0)) < 0.005) {
+                  tariffMeta = { tariffId: o.dataset.tariffId, tariffName: o.dataset.tariffName, catalogPvp: Number(o.dataset.catalogPvp || enteredPrice) };
+                }
               }
               if (!desc) return;
-              qt.items.push({ desc, qty: Math.max(1, Number($('qd-qty').value) || 1), unitPrice: Number($('qd-price').value) || 0, iva: Number($('qd-iva').value), sourceKind });
+              qt.items.push({ desc, qty: Math.max(1, Number($('qd-qty').value) || 1), unitPrice: enteredPrice, iva: Number($('qd-iva').value), sourceKind, ...tariffMeta });
               saveState(state); renderQuotes(); renderQuoteDrawer();
             };
           }

@@ -214,7 +214,7 @@ export async function exportGenericReport({
 // Exportador específico de Lista de Precios dinámica (A4 vertical limpio de mostrador / convenios + CSV)
 export async function exportPriceListDocument({
   format = 'pdf',
-  kind = 'public', // 'public' | 'shelter'
+  kind = 'public', // 'public' | 'tariff' | 'shelter'
   clinic = {},
   agreementLabel = '',
   groups = [],
@@ -231,7 +231,9 @@ export async function exportPriceListDocument({
     });
   }
 
-  const isShelter = kind === 'shelter';
+  const isShelter = kind === 'shelter' || kind === 'tariff';
+  const tariffLabel = (agreementLabel || 'Tarifa especial').trim();
+  const slugify = s => String(s || 'tarifa').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-zA-Z0-9]+/g, '_').replace(/^_+|_+$/g, '').slice(0, 36) || 'tarifa';
   const r2 = n => Math.round((Number(n) || 0) * 100) / 100;
   const eur = n => r2(n).toLocaleString('es-ES', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €';
   const csvNum = n => r2(n).toFixed(2).replace('.', ',');
@@ -256,19 +258,20 @@ export async function exportPriceListDocument({
   const todayIso = new Date().toLocaleDateString('sv-SE');
   const todayEs = new Date().toLocaleDateString('es-ES');
   const fileBase = isShelter
-    ? `Tarifa_Protectoras_Convenios_${todayIso}`
+    ? `Lista_Precios_Tarifa_${slugify(tariffLabel)}_${todayIso}`
     : `Lista_Precios_PVP_${todayIso}`;
 
   if (format === 'csv') {
     const headers = isShelter
-      ? ['Bloque', 'Categoría', 'Código', 'Concepto', 'IVA (%)', 'PVP General (IVA incl.)', 'Tarifa Convenio / Protectora (IVA incl.)', 'Ahorro (%)', 'Observaciones']
+      ? ['Bloque', 'Categoría', 'Código', 'Concepto', 'IVA (%)', 'PVP General (IVA incl.)', `Tarifa ${tariffLabel} (IVA incl.)`, 'Ahorro (%)', 'Observaciones']
       : ['Bloque', 'Categoría', 'Código', 'Concepto', 'Formato / Duración', 'IVA (%)', 'PVP Público (IVA incl.)'];
     const lines = [headers.map(csvCell).join(';')];
     for (const g of groups) {
       for (const it of g.items) {
         if (isShelter) {
-          const discPct = it.pvp > 0 ? Math.max(0, Math.round((1 - (it.shelterPvp / it.pvp)) * 100)) : 0;
-          lines.push([g.block, g.category, it.code || '', it.name, it.iva, csvNum(it.pvp), csvNum(it.shelterPvp), discPct + ' %', it.note || ''].map(csvCell).join(';'));
+          const tpVal = Number(it.tariffPrice ?? it.shelterPvp ?? it.pvp) || 0;
+          const discPct = it.pvp > 0 ? Math.max(0, Math.round((1 - (tpVal / it.pvp)) * 100)) : 0;
+          lines.push([g.block, g.category, it.code || '', it.name, it.iva, csvNum(it.pvp), csvNum(tpVal), discPct + ' %', it.note || ''].map(csvCell).join(';'));
         } else {
           lines.push([g.block, g.category, it.code || '', it.name, it.detail || '', it.iva, csvNum(it.pvp)].map(csvCell).join(';'));
         }
@@ -282,7 +285,7 @@ export async function exportPriceListDocument({
   const doc = new jspdf.jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
   const accent = isShelter ? [0, 92, 85] : [22, 79, 140];
   const docTitle = isShelter
-    ? (agreementLabel ? `TARIFA CONVENIO · ${agreementLabel.toUpperCase()}` : 'TARIFA PROTECTORA Y CONVENIOS')
+    ? `LISTA DE PRECIOS · TARIFA ${tariffLabel.toUpperCase()}`
     : 'LISTA DE PRECIOS AL PÚBLICO (PVP)';
   doc.setProperties({ title: `${docTitle} · ${tradeName}`, creator: tradeName });
 
@@ -324,9 +327,9 @@ export async function exportPriceListDocument({
     // Column header subtle
     doc.setFont('helvetica', 'bold').setFontSize(7.3).setTextColor(92, 106, 118);
     if (isShelter) {
-      doc.text('Servicio / Concepto', ML + 2, y);
+      doc.text('Concepto / Servicio', ML + 2, y);
       doc.text('PVP General', PW - MR - 48, y, { align: 'right' });
-      doc.text('Tarifa Convenio', PW - MR - 18, y, { align: 'right' });
+      doc.text('Precio Tarifa', PW - MR - 18, y, { align: 'right' });
       doc.text('Dto.', PW - MR - 2, y, { align: 'right' });
     } else {
       doc.text('Concepto / Servicio', ML + 2, y);
@@ -348,11 +351,12 @@ export async function exportPriceListDocument({
       doc.setFont('helvetica', 'normal').setFontSize(8.3).setTextColor(28, 44, 54);
       lines.forEach((ln, li) => doc.text(ln, ML + 2, y + li * 3.7));
       if (isShelter) {
-        const discPct = it.pvp > 0 ? Math.max(0, Math.round((1 - (it.shelterPvp / it.pvp)) * 100)) : 0;
+        const tpVal = Number(it.tariffPrice ?? it.shelterPvp ?? it.pvp) || 0;
+        const discPct = it.pvp > 0 ? Math.max(0, Math.round((1 - (tpVal / it.pvp)) * 100)) : 0;
         doc.setFont('helvetica', 'normal').setFontSize(8).setTextColor(110, 122, 132);
         doc.text(eur(it.pvp), PW - MR - 48, y, { align: 'right' });
         doc.setFont('helvetica', 'bold').setFontSize(8.6).setTextColor(...accent);
-        doc.text(eur(it.shelterPvp), PW - MR - 18, y, { align: 'right' });
+        doc.text(eur(tpVal), PW - MR - 18, y, { align: 'right' });
         doc.setFont('helvetica', 'normal').setFontSize(7.6).setTextColor(16, 120, 82);
         doc.text(discPct ? `-${discPct}%` : '—', PW - MR - 2, y, { align: 'right' });
       } else {
@@ -372,7 +376,7 @@ export async function exportPriceListDocument({
   doc.setFont('helvetica', 'italic').setFontSize(7.6).setTextColor(96, 108, 120);
   doc.text(
     footerDisclaimer || (isShelter
-      ? 'Tarifa orientativa para convenios y protectoras de animales con impuestos incluidos. Aplicable a entidades autorizadas; sujeta a valoración clínica individual.'
+      ? `Lista de precios para la tarifa «${tariffLabel}» con impuestos incluidos. Aplicable a los clientes con esta tarifa asignada; sujeta a valoración clínica individual.`
       : 'Todos los precios mostrados son PVP al público con impuestos incluidos. Los procedimientos complejos, urgencias y pruebas adicionales se presupuestan previa valoración clínica.'),
     ML, y + 1, { maxWidth: W }
   );

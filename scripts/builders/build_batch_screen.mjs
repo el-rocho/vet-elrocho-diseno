@@ -201,7 +201,7 @@ ${renderHeader()}
 
                     <!-- Servicio del catálogo (solo actividad Veterinaria) -->
                     <div id="bt-srv-fields" class="pt-1">
-                      <label for="bt-srv-select" class="block text-label-sm text-light-outline mb-1">Servicio veterinario del catálogo (aplica tarifa convenio si es protectora)</label>
+                      <label for="bt-srv-select" class="block text-label-sm text-light-outline mb-1">Servicio veterinario del catálogo (aplica la tarifa del pagador)</label>
                       <select id="bt-srv-select" class="w-full h-9 px-2 rounded bg-light-surface-container-lowest border border-light-outline-variant text-body-sm"></select>
                     </div>
 
@@ -598,18 +598,49 @@ ${exportBatchReport.toString()}
         return getActiveServices().filter(s => getServiceActivityId(s) === 'vet');
       }
 
+      function getCurrentPayerTariff() {
+        return getClientTariff(batchPayerId || batchClientId);
+      }
+
       function isCurrentClientShelter() {
-        const c = getSelectedClient(batchClientId);
-        return Boolean(c && c.type === 'Refugio / Protectora');
+        return getCurrentPayerTariff().isSpecial;
       }
 
       function resolveServicePrice(srv) {
-        if (!srv) return { pvp: 0, iva: 21, usedShelterPvp: false };
-        const applyShelter = isCurrentClientShelter() && useShelterTariff && srv.shelterPvp != null;
+        if (!srv) return { pvp: 0, iva: 21, usedShelterPvp: false, tariffId: null, tariffName: null, catalogPvp: 0 };
+        const tp = resolveClientItemPrice(batchPayerId || batchClientId, {
+          kind: 'service',
+          itemId: srv.id,
+          area: resolveServiceArea(srv),
+          catalogPvp: Number(srv.pvp || 0),
+          ignoreTariff: !useShelterTariff,
+        });
         return {
-          pvp: Number(applyShelter ? srv.shelterPvp : (srv.pvp || 0)),
+          pvp: tp.price,
           iva: Number(srv.iva ?? 21),
-          usedShelterPvp: applyShelter,
+          usedShelterPvp: tp.applied,
+          tariffId: tp.applied ? tp.tariffId : null,
+          tariffName: tp.applied ? tp.tariffName : null,
+          catalogPvp: tp.catalogPvp,
+        };
+      }
+
+      function resolveMedPrice(med) {
+        if (!med) return { pvp: 0, iva: 10, usedShelterPvp: false, tariffId: null, tariffName: null, catalogPvp: 0 };
+        const tp = resolveClientItemPrice(batchPayerId || batchClientId, {
+          kind: 'med',
+          itemId: med.id,
+          area: 'med',
+          catalogPvp: Number(med.pvp || 0),
+          ignoreTariff: !useShelterTariff,
+        });
+        return {
+          pvp: tp.price,
+          iva: Number(med.iva ?? 10),
+          usedShelterPvp: tp.applied,
+          tariffId: tp.applied ? tp.tariffId : null,
+          tariffName: tp.applied ? tp.tariffName : null,
+          catalogPvp: tp.catalogPvp,
         };
       }
 
@@ -617,9 +648,8 @@ ${exportBatchReport.toString()}
         const t = taskType || document.getElementById('bt-type').value;
         const vetSrvs = getVetServices();
         srvSel.innerHTML = '<option value="">Concepto personalizado (sin catálogo)</option>' + vetSrvs.map(s => {
-          const isSh = isCurrentClientShelter() && useShelterTariff && s.shelterPvp != null;
-          const shownPrice = isSh ? s.shelterPvp : s.pvp;
-          return \`<option value="\${s.id}">[\${escHtml(s.code)} · \${escHtml(s.type)}] \${escHtml(s.name)} · \${fmtEuro(shownPrice)}\${isSh ? ' (Protectora)' : (s.shelterPvp != null ? ' · Conv. ' + fmtEuro(s.shelterPvp) : '')}</option>\`;
+          const pr = resolveServicePrice(s);
+          return \`<option value="\${s.id}">[\${escHtml(s.code)} · \${escHtml(s.type)}] \${escHtml(s.name)} · \${fmtEuro(pr.pvp)}\${pr.usedShelterPvp ? ' (' + escHtml(pr.tariffName) + ' · PVP ' + fmtEuro(s.pvp) + ')' : ''}</option>\`;
         }).join('');
 
         // Ordenar medicamentos priorizando vacunas para Vacunación y antiparasitarios para Desparasitación
@@ -632,7 +662,10 @@ ${exportBatchReport.toString()}
           };
           return score(a) - score(b) || a.name.localeCompare(b.name, 'es');
         });
-        medSel.innerHTML = meds.map(m => \`<option value="\${m.id}" data-lot="\${escHtml(m.batch)}" data-pvp="\${m.pvp}" data-iva="\${m.iva}">\${escHtml(m.name)} (Stock: \${m.stock} · Lote \${escHtml(m.batch)})</option>\`).join('');
+        medSel.innerHTML = meds.map(m => {
+          const mp = resolveMedPrice(m);
+          return \`<option value="\${m.id}" data-lot="\${escHtml(m.batch)}" data-pvp="\${mp.pvp}" data-catalog-pvp="\${m.pvp}" data-tariff-applied="\${mp.usedShelterPvp ? '1' : '0'}" data-tariff-id="\${escHtml(mp.tariffId || '')}" data-tariff-name="\${escHtml(mp.tariffName || '')}" data-iva="\${m.iva}">\${escHtml(m.name)} · \${fmtEuro(mp.pvp)} (Stock: \${m.stock} · Lote \${escHtml(m.batch)})\</option>\`;
+        }).join('');
       }
 
       const TASK_PRESETS = {
@@ -659,7 +692,7 @@ ${exportBatchReport.toString()}
         document.getElementById('bt-pvp').value = pr.pvp.toFixed(2);
         document.getElementById('bt-iva').value = String(pr.iva);
         document.getElementById('bt-tariff-hint').textContent = pr.usedShelterPvp
-          ? ('Tarifa convenio protectora aplicada (' + fmtEuro(pr.pvp) + ' frente a ' + fmtEuro(srv.pvp) + ' general).')
+          ? ('Tarifa «' + pr.tariffName + '» aplicada (' + fmtEuro(pr.pvp) + ' frente a ' + fmtEuro(srv.pvp) + ' PVP general).')
           : 'Solo servicios y actos veterinarios (serie Veterinaria).';
         return true;
       }
@@ -742,8 +775,8 @@ ${exportBatchReport.toString()}
             batchTasks = [];
             (tpl.tasks || []).forEach(raw => {
               const srv = raw.srvId ? getVetServices().find(s => s.id === raw.srvId) : null;
-              const pr = srv ? resolveServicePrice(srv) : { pvp: Number(raw.pvp) || 0, iva: Number(raw.iva ?? 21), usedShelterPvp: false };
               const med = raw.medId ? state.medications.find(m => m.id === raw.medId) : null;
+              const pr = srv ? resolveServicePrice(srv) : (med && raw.type === 'Desparasitación' ? resolveMedPrice(med) : { pvp: Number(raw.pvp) || 0, iva: Number(raw.iva ?? 21), usedShelterPvp: false, tariffId: null, tariffName: null, catalogPvp: Number(raw.pvp) || 0 });
               batchTasks.push({
                 id: 'bt-' + (taskSeq++),
                 type: raw.type,
@@ -752,6 +785,9 @@ ${exportBatchReport.toString()}
                 pvp: pr.pvp,
                 iva: pr.iva,
                 usedShelterPvp: pr.usedShelterPvp,
+                tariffId: pr.tariffId,
+                tariffName: pr.tariffName,
+                catalogPvp: pr.catalogPvp,
                 medId: med ? med.id : null,
                 commonLot: med ? (med.batch || raw.commonLot || '') : (raw.commonLot || ''),
                 nextDate: raw.nextDate || ((raw.type === 'Vacunación' || raw.type === 'Desparasitación') ? addMonthsEs(dateInp.value, raw.type === 'Desparasitación' ? 3 : 12) : ''),
@@ -817,24 +853,40 @@ ${exportBatchReport.toString()}
       });
 
       function refreshTariffsForClient() {
-        const isSh = isCurrentClientShelter();
+        const pt = getCurrentPayerTariff();
         const toggleBtn = document.getElementById('toggle-shelter-tariff-btn');
-        if (isSh) {
+        if (pt.isSpecial) {
           toggleBtn.hidden = false;
-          toggleBtn.textContent = useShelterTariff ? 'Cambiar a tarifa general' : 'Aplicar tarifa protectora';
+          toggleBtn.textContent = useShelterTariff ? 'Cambiar a tarifa general' : ('Aplicar ' + pt.tariff.name);
         } else {
           toggleBtn.hidden = true;
         }
         batchTasks.forEach(t => {
-          if (!t.srvId) return;
-          const srv = getVetServices().find(s => s.id === t.srvId);
-          if (!srv) return;
-          const pr = resolveServicePrice(srv);
-          t.pvp = pr.pvp;
-          t.usedShelterPvp = pr.usedShelterPvp;
+          if (t.srvId) {
+            const srv = getVetServices().find(s => s.id === t.srvId);
+            if (!srv) return;
+            const pr = resolveServicePrice(srv);
+            t.pvp = pr.pvp;
+            t.usedShelterPvp = pr.usedShelterPvp;
+            t.tariffId = pr.tariffId;
+            t.tariffName = pr.tariffName;
+            t.catalogPvp = pr.catalogPvp;
+          } else if (t.medId && t.type === 'Desparasitación') {
+            const med = state.medications.find(m => m.id === t.medId);
+            if (!med) return;
+            const pr = resolveMedPrice(med);
+            t.pvp = pr.pvp;
+            t.usedShelterPvp = pr.usedShelterPvp;
+            t.tariffId = pr.tariffId;
+            t.tariffName = pr.tariffName;
+            t.catalogPvp = pr.catalogPvp;
+          }
         });
         populateCatalogSelects();
         if (srvSel.value) applyServiceToTaskForm(srvSel.value);
+        else if (document.getElementById('bt-type').value === 'Desparasitación' && medSel.selectedOptions[0]) {
+          document.getElementById('bt-pvp').value = Number(medSel.selectedOptions[0].dataset.pvp || 0).toFixed(2);
+        }
         renderBatchTasks();
         updateSummary();
       }
@@ -875,6 +927,9 @@ ${exportBatchReport.toString()}
           pvp: Math.max(0, Number(taskObj.pvp) || 0),
           iva: [0, 10, 21].includes(ivaRaw) ? ivaRaw : 21,
           usedShelterPvp: Boolean(taskObj.usedShelterPvp),
+          tariffId: taskObj.tariffId || null,
+          tariffName: taskObj.tariffName || null,
+          catalogPvp: taskObj.catalogPvp != null ? Number(taskObj.catalogPvp) : null,
           medId: taskObj.medId || null,
           commonLot: taskObj.commonLot || '',
           nextDate: taskObj.nextDate || '',
@@ -895,15 +950,29 @@ ${exportBatchReport.toString()}
         const isMed = type === 'Vacunación' || type === 'Desparasitación';
         const selectedSrvId = !document.getElementById('bt-srv-fields').hidden ? (srvSel.value || null) : null;
         const srv = selectedSrvId ? getVetServices().find(s => s.id === selectedSrvId) : null;
-        const usedShelter = Boolean(srv && isCurrentClientShelter() && useShelterTariff && srv.shelterPvp != null && Math.abs((parseFloat(document.getElementById('bt-pvp').value) || 0) - srv.shelterPvp) < 0.01);
+        const enteredPvp = parseFloat(document.getElementById('bt-pvp').value) || 0;
+        let tpMeta = { usedShelterPvp: false, tariffId: null, tariffName: null, catalogPvp: null };
+        if (srv) {
+          const pr = resolveServicePrice(srv);
+          if (pr.usedShelterPvp && Math.abs(enteredPvp - pr.pvp) < 0.01) tpMeta = pr;
+        } else if (isMed && type === 'Desparasitación') {
+          const medObj = state.medications.find(m => m.id === medSel.value);
+          if (medObj) {
+            const pr = resolveMedPrice(medObj);
+            if (pr.usedShelterPvp && Math.abs(enteredPvp - pr.pvp) < 0.01) tpMeta = pr;
+          }
+        }
         const label = document.getElementById('bt-label').value.trim() || type;
         addTaskToBatch({
           type,
           srvId: selectedSrvId,
           label,
-          pvp: parseFloat(document.getElementById('bt-pvp').value) || 0,
+          pvp: enteredPvp,
           iva: Number(document.getElementById('bt-iva').value),
-          usedShelterPvp: usedShelter,
+          usedShelterPvp: tpMeta.usedShelterPvp,
+          tariffId: tpMeta.tariffId,
+          tariffName: tpMeta.tariffName,
+          catalogPvp: tpMeta.catalogPvp,
           medId: isMed ? medSel.value : null,
           commonLot: isMed ? document.getElementById('bt-common-lot').value.trim() : '',
           nextDate: isMed ? document.getElementById('bt-next-date').value.trim() : '',
@@ -951,7 +1020,7 @@ ${exportBatchReport.toString()}
           const med = t.medId ? state.medications.find(m => m.id === t.medId) : null;
           const p = calcLinePricing({ qty: 1, unitPrice: t.pvp, iva: t.iva, discountPct: t.discountPct, discountMode: t.discountMode, discountReason: t.discountReason });
           const metaParts = [];
-          if (t.usedShelterPvp) metaParts.push('Tarifa protectora');
+          if (t.usedShelterPvp) metaParts.push('Tarifa: ' + (t.tariffName || 'Especial'));
           if (med) metaParts.push(med.name + (t.commonLot ? ' · Lote ' + t.commonLot : '') + (t.nextDate ? ' · Próx. ' + t.nextDate : ''));
           else if (t.type === 'Implantación de microchip') metaParts.push('Solicita Nº microchip por mascota');
           else if (t.type === 'Generación de pasaporte') metaParts.push('Solicita Nº pasaporte por mascota');
@@ -991,6 +1060,9 @@ ${exportBatchReport.toString()}
             const idx = Number(inp.dataset.btPvp);
             batchTasks[idx].pvp = Math.max(0, parseFloat(inp.value) || 0);
             batchTasks[idx].usedShelterPvp = false;
+            batchTasks[idx].tariffId = null;
+            batchTasks[idx].tariffName = null;
+            batchTasks[idx].catalogPvp = null;
             updateSummary();
           });
         });
@@ -1098,7 +1170,10 @@ ${exportBatchReport.toString()}
         bClientInput.value = cli ? cli.name : '';
         bPayerInput.value = payer ? payer.name : '';
         document.getElementById('b-payer-diff-note').hidden = !(batchClientId && batchPayerId && batchClientId !== batchPayerId);
-        document.getElementById('batch-shelter-pill').hidden = !(cli && cli.type === 'Refugio / Protectora' && useShelterTariff);
+        const pt = getCurrentPayerTariff();
+        const shPill = document.getElementById('batch-shelter-pill');
+        shPill.hidden = !(pt.isSpecial && useShelterTariff);
+        if (pt.isSpecial && useShelterTariff) shPill.textContent = 'Tarifa: ' + pt.tariff.name;
         document.getElementById('batch-monthly-pill').hidden = !(payer && payer.monthlyRecapBilling);
         const totalPets = batchClientId ? state.pets.filter(p => p.clientId === batchClientId).length : 0;
         document.getElementById('batch-client-pets-pill').textContent = cli ? (totalPets + (totalPets === 1 ? ' mascota' : ' mascotas')) : 'Sin cliente';
@@ -1122,8 +1197,10 @@ ${exportBatchReport.toString()}
 
       bindClientAutocomplete(bPayerInput, document.getElementById('b-payer-results'), () => batchPayerId, (cid) => {
         batchPayerId = cid;
+        useShelterTariff = true;
         billingDestUserTouched = false;
         syncClientAndPayerInputs();
+        refreshTariffsForClient();
         updateSummary();
       });
 
@@ -2005,6 +2082,11 @@ ${exportBatchReport.toString()}
               if (t.discountMode) conceptObj.discountMode = t.discountMode;
               if (t.discountReason) conceptObj.discountReason = t.discountReason;
             }
+            if (t.tariffId && t.tariffName) {
+              conceptObj.tariffId = t.tariffId;
+              conceptObj.tariffName = t.tariffName;
+              if (t.catalogPvp != null) conceptObj.catalogPvp = Number(t.catalogPvp);
+            }
             petConcepts.push(conceptObj);
 
             const billLine = {
@@ -2017,6 +2099,11 @@ ${exportBatchReport.toString()}
               billLine.discountPct = Number(t.discountPct);
               if (t.discountMode) billLine.discountMode = t.discountMode;
               if (t.discountReason) billLine.discountReason = t.discountReason;
+            }
+            if (t.tariffId && t.tariffName) {
+              billLine.tariffId = t.tariffId;
+              billLine.tariffName = t.tariffName;
+              if (t.catalogPvp != null) billLine.catalogPvp = Number(t.catalogPvp);
             }
             petLinesForDoc.push(billLine);
           });

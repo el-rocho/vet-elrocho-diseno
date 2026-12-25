@@ -2824,7 +2824,57 @@ export const CANONICAL_SEED = {
     { id: "srv28", code: "PEL-07", name: "Peluquería felina (cepillado, desenredado e higiene)", type: "Peluquería y bienestar", duration: 60, pvp: 42.0, shelterPvp: 28.0, iva: 21, requiresVet: false, requiresConsent: false, active: true, notes: "Manejo cat-friendly de bajo estrés, desenredado, corte de uñas y limpieza ocular/auricular." },
     { id: "srv29", code: "PEL-08", name: "Corte higiénico parcial (almohadillas, zona perianal y ojos)", type: "Peluquería y bienestar", duration: 25, pvp: 18.0, shelterPvp: 12.0, iva: 21, requiresVet: false, requiresConsent: false, active: true, notes: "Despeje higiénico de almohadillas, ingles, zona perianal y contorno ocular entre baños." },
     { id: "srv30", code: "PEL-09", name: "Corte de uñas y limpieza auricular de peluquería", type: "Peluquería y bienestar", duration: 15, pvp: 14.0, shelterPvp: 9.0, iva: 21, requiresVet: false, requiresConsent: false, active: true, notes: "Recorte y limado de uñas, depilación suave del canal externo si procede y limpiador ótico." },
-    { id: "srv31", code: "PEL-10", name: "Suplemento por nudos / manto muy enredado", type: "Peluquería y bienestar", duration: 30, pvp: 15.0, shelterPvp: 10.0, iva: 21, requiresVet: false, requiresConsent: false, active: true, notes: "Tiempo adicional y mascarilla desenredante intensiva para mantos con nudos severos o apelmazados." },
+    { id: "srv31", code: "PEL-10", name: "Suplemento por nudos / manto muy enredado", type: "Peluquería y bienestar", duration: 30, pvp: 15.0, iva: 21, requiresVet: false, requiresConsent: false, active: true, notes: "Tiempo adicional y mascarilla desenredante intensiva para mantos con nudos severos o apelmazados." },
+  ],
+  tariffs: [
+    {
+      id: "tariff-general",
+      name: "Tarifa general (PVP)",
+      isDefault: true,
+      active: true,
+      notes: "Tarifa estándar al público (PVP con impuestos incluidos). Se aplica por defecto a los clientes sin tarifa especial asignada.",
+      areaRules: [],
+      itemRules: [],
+    },
+    {
+      id: "tariff-protectoras",
+      name: "Protectoras y refugios",
+      isDefault: false,
+      active: true,
+      notes: "Convenio para protectoras, refugios y colonias felinas: 30 % en servicios veterinarios y peluquería, 15 % en medicamentos, 10 % en productos y precios fijos pactados en consultas, vacunas, microchip, esterilización y hospitalización.",
+      areaRules: [
+        { area: "vet", mode: "percent", value: 30 },
+        { area: "grooming", mode: "percent", value: 30 },
+        { area: "med", mode: "percent", value: 15 },
+        { area: "prod", mode: "percent", value: 10 },
+      ],
+      itemRules: [
+        { kind: "service", itemId: "srv1", mode: "fixed_price", value: 24.0 },
+        { kind: "service", itemId: "srv2", mode: "fixed_price", value: 15.0 },
+        { kind: "service", itemId: "srv5", mode: "fixed_price", value: 26.0 },
+        { kind: "service", itemId: "srv6", mode: "fixed_price", value: 18.0 },
+        { kind: "service", itemId: "srv7", mode: "fixed_price", value: 25.0 },
+        { kind: "service", itemId: "srv8", mode: "fixed_price", value: 16.0 },
+        { kind: "service", itemId: "srv15", mode: "fixed_price", value: 85.0 },
+        { kind: "service", itemId: "srv16", mode: "fixed_price", value: 140.0 },
+        { kind: "service", itemId: "srv20", mode: "fixed_price", value: 38.0 },
+        { kind: "service", itemId: "srv21", mode: "fixed_price", value: 68.0 },
+      ],
+    },
+    {
+      id: "tariff-equipo",
+      name: "Familiares y personal",
+      isDefault: false,
+      active: true,
+      notes: "Tarifa interna para personal del centro y familiares directos: 20 % en servicios veterinarios y peluquería, 15 % en medicamentos y tienda.",
+      areaRules: [
+        { area: "vet", mode: "percent", value: 20 },
+        { area: "grooming", mode: "percent", value: 20 },
+        { area: "med", mode: "percent", value: 15 },
+        { area: "prod", mode: "percent", value: 15 },
+      ],
+      itemRules: [],
+    },
   ],
   supplierTypes: [
     { id: "supt-med", name: "Medicamentos / Distribuidor" },
@@ -3183,7 +3233,7 @@ ${indent}</a>`;
 
   const isEquipoOpen = activeKey === "personal" || activeKey === "horario" || activeKey === "descanso";
   const isAlmacenOpen = activeKey === "proveedores" || activeKey === "medicamentos" || activeKey === "productos" || activeKey === "stock" || activeKey === "gastos";
-  const isConfigOpen = activeKey === "clinica" || activeKey === "servicios" || activeKey === "razas" || activeKey === "usuarios" || activeKey === "aplicacion";
+  const isConfigOpen = activeKey === "clinica" || activeKey === "servicios" || activeKey === "tarifas" || activeKey === "razas" || activeKey === "usuarios" || activeKey === "aplicacion";
   const isMoreOpen = activeKey === "informes" || activeKey === "lote" || isEquipoOpen || isAlmacenOpen || isConfigOpen;
 
   const renderSubmenuAccordion = ({ idPrefix, label, icon, items: subItems, open = false, muted = false }) => {
@@ -3222,6 +3272,7 @@ ${subHtml}
   const configItems = [
     { key: "clinica", label: "Clínica", icon: "storefront", href: "../configuracion-clinica/ConfiguracionClinica.html" },
     { key: "servicios", label: "Servicios", icon: "medical_services", href: "../servicios/Servicios.html" },
+    { key: "tarifas", label: "Tarifas", icon: "sell", href: "../tarifas/Tarifas.html" },
     { key: "razas", label: "Razas", icon: "cruelty_free", href: "../configuracion-razas/ConfiguracionRazas.html" },
     { divider: true },
     { key: "usuarios", label: "Usuarios", icon: "manage_accounts", href: "../configuracion-usuarios/ConfiguracionUsuarios.html" },
@@ -4521,6 +4572,11 @@ export function renderCoreRuntimeJs() {
                 parsed._expensesSeedV1Migrated = true;
                 dirty = true;
               }
+              if (!parsed._tariffsV1Migrated) {
+                ensureTariffsSeed(parsed);
+                parsed._tariffsV1Migrated = true;
+                dirty = true;
+              }
               if (!parsed._seedRebasedTo && !parsed._emptyDatabase) {
                 const hasLegacyRef = (parsed.appointments || []).some(a => a && a.id === 'C-2026-1142' && a.date === SEED_REF_ISO);
                 if (hasLegacyRef) {
@@ -4540,10 +4596,156 @@ export function renderCoreRuntimeJs() {
         ensureShelterPets(fresh);
         ensureSupplierLinks(fresh);
         ensureExpensesSeed(fresh);
+        ensureTariffsSeed(fresh);
         fresh._expensesSeedV1Migrated = true;
+        fresh._tariffsV1Migrated = true;
         rebaseSeedDates(fresh);
         saveState(fresh);
         return fresh;
+      }
+
+      const TARIFF_GENERAL_ID = 'tariff-general';
+
+      function ensureTariffsSeed(st) {
+        if (!st) return;
+        const defaultTariff = {
+          id: TARIFF_GENERAL_ID,
+          name: 'Tarifa general (PVP)',
+          isDefault: true,
+          active: true,
+          notes: 'Tarifa estándar al público (PVP con impuestos incluidos). Se aplica por defecto a los clientes sin tarifa especial asignada.',
+          areaRules: [],
+          itemRules: [],
+        };
+        if (!Array.isArray(st.tariffs) || !st.tariffs.length) {
+          st.tariffs = st._emptyDatabase ? [defaultTariff] : clone(SEED_DATA.tariffs || [defaultTariff]);
+        }
+        // Garantizar siempre Tarifa general (PVP) bloqueada y activa en primera posición
+        let genIdx = st.tariffs.findIndex(t => t && (t.id === TARIFF_GENERAL_ID || t.isDefault));
+        if (genIdx < 0) {
+          st.tariffs.unshift(defaultTariff);
+        } else {
+          const gen = st.tariffs[genIdx];
+          gen.id = TARIFF_GENERAL_ID;
+          gen.name = 'Tarifa general (PVP)';
+          gen.isDefault = true;
+          gen.active = true;
+          gen.areaRules = [];
+          gen.itemRules = [];
+          if (genIdx > 0) {
+            st.tariffs.splice(genIdx, 1);
+            st.tariffs.unshift(gen);
+          }
+        }
+        st.tariffs.forEach(t => {
+          if (!t) return;
+          if (t.id !== TARIFF_GENERAL_ID) t.isDefault = false;
+          if (t.active === undefined) t.active = true;
+          if (!Array.isArray(t.areaRules)) t.areaRules = [];
+          if (!Array.isArray(t.itemRules)) t.itemRules = [];
+          if (t.notes === undefined) t.notes = '';
+        });
+        const hasProt = st.tariffs.some(t => t.id === 'tariff-protectoras');
+        (st.clients || []).forEach(c => {
+          if (!c) return;
+          if (!c.tariffId) {
+            const isSh = c.type === 'Refugio / Protectora' || c.type === 'Protectora' || c.id === 'cli-shelter';
+            c.tariffId = (isSh && hasProt) ? 'tariff-protectoras' : TARIFF_GENERAL_ID;
+          }
+        });
+        (st.services || []).forEach(s => { if (s && 'shelterPvp' in s) delete s.shelterPvp; });
+      }
+
+      function getTariffs() {
+        ensureTariffsSeed(state);
+        return state.tariffs || [];
+      }
+
+      function getTariffById(tariffId) {
+        const list = getTariffs();
+        return list.find(t => t.id === tariffId) || list.find(t => t.id === TARIFF_GENERAL_ID) || list[0];
+      }
+
+      function getClientTariff(clientOrId) {
+        const cli = typeof clientOrId === 'string' ? getClientById(clientOrId) : clientOrId;
+        const general = getTariffById(TARIFF_GENERAL_ID);
+        if (!cli || !cli.tariffId || cli.tariffId === TARIFF_GENERAL_ID) {
+          return { tariff: general, assignedTariff: general, isSpecial: false, isInactiveAssigned: false };
+        }
+        const assigned = getTariffs().find(t => t.id === cli.tariffId);
+        if (!assigned || assigned.isDefault) {
+          return { tariff: general, assignedTariff: general, isSpecial: false, isInactiveAssigned: false };
+        }
+        if (!assigned.active) {
+          return { tariff: general, assignedTariff: assigned, isSpecial: false, isInactiveAssigned: true };
+        }
+        return { tariff: assigned, assignedTariff: assigned, isSpecial: true, isInactiveAssigned: false };
+      }
+
+      function resolveServiceArea(srv) {
+        if (!srv) return 'vet';
+        const st = (state.serviceTypes || []).find(t => t.name === srv.type);
+        if (st && st.activityId === 'grooming') return 'grooming';
+        return /peluquer/i.test(String(srv.type || '')) ? 'grooming' : 'vet';
+      }
+
+      function applyTariffRule(basePvp, rule) {
+        const pvp = Math.max(0, Number(basePvp) || 0);
+        if (!rule) return Math.round(pvp * 100) / 100;
+        const val = Math.max(0, Number(rule.value) || 0);
+        let out = pvp;
+        if (rule.mode === 'percent') out = pvp * (1 - Math.min(100, val) / 100);
+        else if (rule.mode === 'fixed_discount') out = Math.max(0, pvp - val);
+        else if (rule.mode === 'fixed_price') out = Math.max(0, val);
+        return Math.round(out * 100) / 100;
+      }
+
+      function resolveTariffPrice({ tariff, kind = 'service', itemId = '', area = 'vet', catalogPvp = 0 }) {
+        const base = Math.round(Math.max(0, Number(catalogPvp) || 0) * 100) / 100;
+        if (!tariff || tariff.isDefault || !tariff.active) {
+          return { price: base, catalogPvp: base, applied: false, tariffId: TARIFF_GENERAL_ID, tariffName: 'Tarifa general (PVP)', ruleSource: null, rule: null, saved: 0 };
+        }
+        const itemRule = itemId ? (tariff.itemRules || []).find(r => r.kind === kind && r.itemId === itemId) : null;
+        const areaRule = (tariff.areaRules || []).find(r => r.area === area) || null;
+        const rule = itemRule || areaRule;
+        if (!rule) {
+          return { price: base, catalogPvp: base, applied: false, tariffId: tariff.id, tariffName: tariff.name, ruleSource: null, rule: null, saved: 0 };
+        }
+        const price = applyTariffRule(base, rule);
+        const applied = Math.abs(price - base) > 0.004 || rule.mode === 'fixed_price';
+        return {
+          price,
+          catalogPvp: base,
+          applied,
+          tariffId: applied ? tariff.id : TARIFF_GENERAL_ID,
+          tariffName: applied ? tariff.name : 'Tarifa general (PVP)',
+          ruleSource: itemRule ? 'item' : 'area',
+          rule,
+          saved: Math.round((base - price) * 100) / 100,
+        };
+      }
+
+      function resolveClientItemPrice(clientOrId, { kind = 'service', itemId = '', area = 'vet', catalogPvp = 0, ignoreTariff = false } = {}) {
+        const base = Math.round(Math.max(0, Number(catalogPvp) || 0) * 100) / 100;
+        if (ignoreTariff) {
+          return { price: base, catalogPvp: base, applied: false, tariffId: TARIFF_GENERAL_ID, tariffName: 'Tarifa general (PVP)', ruleSource: null, rule: null, saved: 0 };
+        }
+        const { tariff, isSpecial } = getClientTariff(clientOrId);
+        if (!isSpecial) {
+          return { price: base, catalogPvp: base, applied: false, tariffId: TARIFF_GENERAL_ID, tariffName: 'Tarifa general (PVP)', ruleSource: null, rule: null, saved: 0 };
+        }
+        return resolveTariffPrice({ tariff, kind, itemId, area, catalogPvp: base });
+      }
+
+      function getInvoiceAppliedTariffNames(inv) {
+        if (!inv) return [];
+        const names = [];
+        const add = n => { const s = String(n || '').trim(); if (s && s !== 'Tarifa general (PVP)' && !names.includes(s)) names.push(s); };
+        if (inv.appliedTariffName) add(inv.appliedTariffName);
+        for (const it of (inv.items || [])) {
+          if (it && it.tariffName) add(it.tariffName);
+        }
+        return names;
       }
 
       function ensureExpensesSeed(st) {
@@ -4767,11 +4969,13 @@ export function renderCoreRuntimeJs() {
       function getDefaultHospitalDailyRate(clientId) {
         const hospSrv = getActiveServices('Hospitalización')[0];
         if (!hospSrv) return 58;
-        const cli = clientId ? getClientById(clientId) : null;
-        if (cli && cli.type === 'Refugio / Protectora' && hospSrv.shelterPvp != null) {
-          return Number(hospSrv.shelterPvp);
-        }
-        return Number(hospSrv.pvp || 58);
+        const res = resolveClientItemPrice(clientId, {
+          kind: 'service',
+          itemId: hospSrv.id,
+          area: 'vet',
+          catalogPvp: Number(hospSrv.pvp || 58),
+        });
+        return Number(res.price);
       }
 
       function parseSpanishShortDate(str) {
@@ -4979,7 +5183,14 @@ export function renderCoreRuntimeJs() {
 
         if (days > 0) {
           targetVisit.concepts = targetVisit.concepts || [];
-          targetVisit.concepts.push({
+          const hospSrv = getActiveServices('Hospitalización')[0];
+          const hospTp = resolveClientItemPrice(targetVisit.payerClientId || stay.clientId, {
+            kind: 'service',
+            itemId: hospSrv ? hospSrv.id : 'srv17',
+            area: 'vet',
+            catalogPvp: hospSrv ? Number(hospSrv.pvp || 58) : 58,
+          });
+          const hospConcept = {
             id: 'con-hosp-' + stay.id + '-' + Date.now(),
             kind: 'Servicio',
             name: 'Estancia hospitalización · ' + stay.id + (cage ? ' (' + cage.code + ')' : ''),
@@ -4987,7 +5198,13 @@ export function renderCoreRuntimeJs() {
             unitPrice: dailyRate,
             iva: 21,
             hospitalStayId: stay.id,
-          });
+          };
+          if (hospTp.applied && Math.abs(dailyRate - hospTp.price) < 0.005) {
+            hospConcept.tariffId = hospTp.tariffId;
+            hospConcept.tariffName = hospTp.tariffName;
+            hospConcept.catalogPvp = hospTp.catalogPvp;
+          }
+          targetVisit.concepts.push(hospConcept);
           draftsApi.sync(targetVisit);
         }
 

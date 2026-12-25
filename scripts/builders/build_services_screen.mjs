@@ -126,16 +126,12 @@ ${renderHeader()}
                 </select>
               </div>
               <div>
-                <label for="sv-shelter-pvp" class="block text-label-md text-light-on-surface mb-1">Tarifa protectora (€)</label>
-                <input id="sv-shelter-pvp" type="number" step="0.01" min="0" placeholder="Opcional" class="w-full h-9 px-gutter-md rounded bg-light-surface-container-low border border-light-outline-variant font-mono text-body-sm text-light-on-surface" />
-              </div>
-              <div class="sm:col-span-2 flex items-center justify-between px-gutter-md py-1.5 rounded bg-light-surface-container-low border border-light-outline-variant text-body-sm">
-                <span class="text-light-outline">Base imponible estimada:</span>
-                <strong id="sv-base-preview" class="font-mono text-light-on-surface">0,00 €</strong>
-              </div>
-              <div>
                 <label for="sv-duration" class="block text-label-md text-light-on-surface mb-1">Duración (min)</label>
                 <input id="sv-duration" type="number" step="5" min="0" value="30" placeholder="0 = estancia/sin cita" class="w-full h-9 px-gutter-md rounded bg-light-surface-container-low border border-light-outline-variant font-mono text-body-sm text-light-on-surface" />
+              </div>
+              <div class="sm:col-span-3 flex items-center justify-between px-gutter-md py-1.5 rounded bg-light-surface-container-low border border-light-outline-variant text-body-sm">
+                <span class="text-light-outline">Base imponible estimada:</span>
+                <strong id="sv-base-preview" class="font-mono text-light-on-surface">0,00 €</strong>
               </div>
             </div>
 
@@ -336,7 +332,7 @@ ${renderCoreRuntimeJs()}
                   <p class="text-body-md font-medium text-light-on-surface truncate">\${escHtml(s.name)}</p>
                   \${s.requiresConsent ? '<span class="px-1.5 py-0.5 rounded-sm bg-status-waiting-bg text-status-waiting-fg text-[10px] font-medium shrink-0" title="Requiere consentimiento informado">Consent.</span>' : ''}
                 </div>
-                <p class="text-label-sm text-light-outline truncate">\${s.shelterPvp != null ? 'Protectora: ' + fmtEuro(s.shelterPvp) : (s.requiresVet ? 'Acto veterinario' : 'Veterinario / ATV')}</p>
+                <p class="text-label-sm text-light-outline truncate">\${s.requiresVet ? 'Acto veterinario' : 'Veterinario / ATV / Peluquería'}</p>
               </div>
               <div class="min-w-0">
                 <span class="inline-flex px-2 py-0.5 rounded-sm text-[11px] font-medium truncate max-w-full \${serviceTypeBadgeClass(s.type)}">\${escHtml(s.type)}</span>
@@ -386,9 +382,6 @@ ${renderCoreRuntimeJs()}
         const ivaRate = Number(srv.iva ?? 21);
         const baseAmt = (Number(srv.pvp) || 0) / (1 + ivaRate / 100);
         const ivaAmt = (Number(srv.pvp) || 0) - baseAmt;
-        const shelterDisc = srv.shelterPvp != null && srv.pvp > 0
-          ? Math.round((1 - srv.shelterPvp / srv.pvp) * 100)
-          : null;
 
         panel.innerHTML = \`
           <div class="space-y-1.5">
@@ -407,10 +400,10 @@ ${renderCoreRuntimeJs()}
             </div>
             <p class="flex justify-between text-label-md text-light-on-surface-variant"><span>Base imponible:</span><span class="font-mono">\${fmtEuro(baseAmt)}</span></p>
             <p class="flex justify-between text-label-md text-light-on-surface-variant"><span>IVA (\${ivaRate}%):</span><span class="font-mono">\${fmtEuro(ivaAmt)}</span></p>
-            \${srv.shelterPvp != null ? \`<div class="pt-1.5 mt-1 border-t border-light-outline-variant flex items-center justify-between gap-2">
-              <span class="text-label-md text-light-on-surface">Tarifa convenio / protectora:</span>
-              <span class="font-mono font-semibold text-status-confirmed-fg">\${fmtEuro(srv.shelterPvp)}\${shelterDisc > 0 ? ' (−' + shelterDisc + '%)' : ''}</span>
-            </div>\` : '<p class="pt-1 mt-1 border-t border-light-outline-variant text-label-sm text-light-outline">Sin tarifa especial de protectora configurada.</p>'}
+            <div class="pt-1.5 mt-1 border-t border-light-outline-variant flex items-center justify-between gap-2 text-label-sm">
+              <span class="text-light-outline">Tarifas especiales y convenios:</span>
+              <a href="../tarifas/Tarifas.html" class="text-light-primary font-semibold hover:underline">Configurar en Tarifas →</a>
+            </div>
           </div>
 
           <div class="space-y-1.5 text-body-sm">
@@ -561,7 +554,6 @@ ${renderCoreRuntimeJs()}
         document.getElementById('sv-name').value = srv ? (asDuplicate ? (srv.name + ' (variante)') : srv.name) : '';
         svPvpInp.value = srv ? Number(srv.pvp || 0).toFixed(2) : '';
         svIvaSel.value = srv ? String(srv.iva ?? 21) : '21';
-        document.getElementById('sv-shelter-pvp').value = (srv && srv.shelterPvp != null) ? Number(srv.shelterPvp).toFixed(2) : '';
         document.getElementById('sv-duration').value = srv ? String(srv.duration ?? 30) : (defaultType === 'Hospitalización' ? '0' : '30');
         document.getElementById('sv-req-vet').checked = srv ? !!srv.requiresVet : !['Curas y procedimientos', 'Peluquería y bienestar'].includes(defaultType);
         document.getElementById('sv-req-consent').checked = srv ? !!srv.requiresConsent : ['Cirugía y anestesia', 'Hospitalización'].includes(defaultType);
@@ -595,16 +587,12 @@ ${renderCoreRuntimeJs()}
           svError.hidden = false;
           return;
         }
-        const rawShelter = document.getElementById('sv-shelter-pvp').value.trim();
-        const shelterPvp = rawShelter === '' ? null : Math.max(0, Number((parseFloat(rawShelter) || 0).toFixed(2)));
-
         const payload = {
           code,
           name,
           type: svTypeSel.value,
           pvp: Number(pvp.toFixed(2)),
           iva: Number(svIvaSel.value) || 0,
-          shelterPvp,
           duration: Math.max(0, parseInt(document.getElementById('sv-duration').value, 10) || 0),
           requiresVet: document.getElementById('sv-req-vet').checked,
           requiresConsent: document.getElementById('sv-req-consent').checked,

@@ -96,7 +96,10 @@ ${billingList("grooming")}
                 <!-- Bloque 2: Servicios de peluquería y conceptos -->
                 <section class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-xl space-y-gutter-lg">
                   <div class="flex flex-wrap items-center justify-between gap-2">
-                    <h2 class="font-headline text-headline-md text-light-on-surface">2. Servicios de peluquería y conceptos (<span id="ge-lines-count">0</span>)</h2>
+                    <div class="flex flex-wrap items-center gap-2">
+                      <h2 class="font-headline text-headline-md text-light-on-surface">2. Servicios de peluquería y conceptos (<span id="ge-lines-count">0</span>)</h2>
+                      <span id="ge-tariff-pill" hidden class="inline-flex items-center gap-1 px-2 py-0.5 rounded-sm bg-light-secondary-container text-light-on-secondary-container text-label-sm font-medium"></span>
+                    </div>
                     <div class="flex flex-wrap items-center gap-2">
                       <span id="ge-global-disc-slot"></span>
                       <a href="../servicios/Servicios.html" class="text-label-sm text-light-primary hover:underline inline-flex items-center gap-1">
@@ -160,6 +163,7 @@ ${billingList("grooming")}
                   <div class="space-y-1 text-body-sm">
                     <div class="flex justify-between gap-2"><span class="text-light-outline">Cliente</span><span id="ge-sum-client" class="font-medium text-right truncate">—</span></div>
                     <div class="flex justify-between gap-2"><span class="text-light-outline">Pagador</span><span id="ge-sum-payer" class="text-right truncate">—</span></div>
+                    <div class="flex justify-between gap-2"><span class="text-light-outline">Tarifa</span><span id="ge-sum-tariff" class="text-right truncate">Tarifa general (PVP)</span></div>
                     <div class="flex justify-between gap-2"><span class="text-light-outline">Mascota</span><span id="ge-sum-pet" class="text-right truncate">—</span></div>
                     <div class="flex justify-between gap-2"><span class="text-light-outline">Profesional</span><span id="ge-sum-staff" class="text-right truncate">—</span></div>
                     <div class="flex justify-between gap-2"><span class="text-light-outline">Servicios / Duración</span><span id="ge-sum-units" class="font-mono text-right">0 / 0 min</span></div>
@@ -283,12 +287,18 @@ ${groomingRow.toString()}
         });
       }
 
+      function resolveGroomingServiceTariff(srv) {
+        const payerId = editingGrooming ? (editingGrooming.payerClientId || editingGrooming.clientId) : null;
+        return resolveClientItemPrice(payerId, {
+          kind: 'service',
+          itemId: srv.id,
+          area: resolveServiceArea(srv),
+          catalogPvp: Number(srv.pvp) || 0,
+        });
+      }
+
       function effectiveServicePrice(srv) {
-        const cli = editingGrooming ? getClientById(editingGrooming.clientId) : null;
-        if (cli && cli.type === 'Refugio / Protectora' && srv.shelterPvp != null) {
-          return Number(srv.shelterPvp);
-        }
-        return Number(srv.pvp) || 0;
+        return resolveGroomingServiceTariff(srv).price;
       }
 
       function populateEditorTypesAndServices() {
@@ -306,9 +316,10 @@ ${groomingRow.toString()}
         const sel = document.getElementById('ge-srv-select');
         const prev = preserveSelection ? sel.value : null;
         sel.innerHTML = activeServices.map(s => {
-          const price = effectiveServicePrice(s);
+          const tp = resolveGroomingServiceTariff(s);
           const dur = Number(s.duration) > 0 ? ' · ' + s.duration + ' min' : '';
-          return \`<option value="\${escHtml(s.id)}" data-pvp="\${price}" data-iva="\${s.iva ?? 21}">\${escHtml(s.code)} · \${escHtml(s.name)} · \${fmtEuro(price)}\${dur}</option>\`;
+          const priceTxt = tp.applied ? fmtEuro(tp.price) + ' (PVP ' + fmtEuro(s.pvp) + ')' : fmtEuro(tp.price);
+          return \`<option value="\${escHtml(s.id)}" data-pvp="\${tp.price}" data-catalog-pvp="\${s.pvp}" data-tariff-applied="\${tp.applied ? '1' : '0'}" data-tariff-id="\${escHtml(tp.tariffId || '')}" data-tariff-name="\${escHtml(tp.tariffName || '')}" data-iva="\${s.iva ?? 21}">\${escHtml(s.code)} · \${escHtml(s.name)} · \${priceTxt}\${dur}</option>\`;
         }).join('');
         const target = (prev && activeServices.find(s => s.id === prev)) || activeServices[0];
         if (target) {
@@ -346,8 +357,8 @@ ${groomingRow.toString()}
             const pets = state.pets.filter(p => p.clientId === cid);
             editingGrooming.petId = pets.length === 1 ? pets[0].id : null;
             populateEditorPets();
-            populateEditorServices(false);
             persistEditingGrooming();
+            populateEditorServices(false);
           }
         );
         bindGroomingClientSearch(
@@ -357,6 +368,7 @@ ${groomingRow.toString()}
           (cid) => {
             editingGrooming.payerClientId = cid;
             persistEditingGrooming();
+            populateEditorServices(false);
           }
         );
         populateEditorPets();
@@ -432,7 +444,7 @@ ${groomingRow.toString()}
             const srv = (state.services || []).find(s => s.id === it.srvId);
             const dur = Number(srv?.duration || 0);
             totalMinutes += dur * it.qty;
-            const meta = [it.code || srv?.code, srv?.type || 'Peluquería', dur > 0 ? dur + ' min' : ''].filter(Boolean).join(' · ');
+            const meta = [it.code || srv?.code, srv?.type || 'Peluquería', dur > 0 ? dur + ' min' : '', it.tariffName && it.tariffName !== 'Tarifa general (PVP)' ? 'Tarifa: ' + it.tariffName : ''].filter(Boolean).join(' · ');
             const pr = calcLinePricing(it);
             const discMetaHtml = pr.hasDiscount
               ? \`<p class="text-[11px] text-status-confirmed-fg truncate flex items-center gap-1 mt-0.5"><span class="px-1.5 py-0 rounded-sm bg-status-confirmed-bg font-mono font-semibold">\${pr.discountPct >= 100 ? 'Gratis' : ('−' + fmtDiscountPct(pr.discountPct))}</span>\${pr.discountReason ? \`<span class="text-light-outline truncate">· \${escHtml(pr.discountReason)}</span>\` : ''}</p>\`
@@ -505,6 +517,21 @@ ${groomingRow.toString()}
         const br = calcInvoiceBreakdown(editingGrooming.items);
         document.getElementById('ge-sum-client').textContent = cli.name;
         document.getElementById('ge-sum-payer').textContent = payer.name;
+        const payerTariff = getClientTariff(editingGrooming.payerClientId || editingGrooming.clientId);
+        const sumTariffEl = document.getElementById('ge-sum-tariff');
+        if (sumTariffEl) {
+          sumTariffEl.textContent = payerTariff.isInactiveAssigned ? payerTariff.assignedTariff.name + ' (inactiva · PVP)' : payerTariff.tariff.name;
+          sumTariffEl.className = payerTariff.isSpecial ? 'text-right truncate text-light-primary font-medium' : 'text-right truncate';
+        }
+        const gPill = document.getElementById('ge-tariff-pill');
+        if (gPill) {
+          if (payerTariff.isSpecial) {
+            gPill.hidden = false;
+            gPill.innerHTML = '<span class="material-symbols-outlined text-[14px]">sell</span><span>Tarifa: ' + escHtml(payerTariff.tariff.name) + '</span>';
+          } else {
+            gPill.hidden = true;
+          }
+        }
         document.getElementById('ge-sum-pet').textContent = pet ? pet.name : '—';
         const staffSumEl = document.getElementById('ge-sum-staff');
         if (staffSumEl) {
@@ -566,13 +593,23 @@ ${groomingRow.toString()}
         const srv = (state.services || []).find(s => s.id === document.getElementById('ge-srv-select').value);
         if (!srv) return;
         const qty = Math.max(1, parseInt(document.getElementById('ge-qty').value, 10) || 1);
+        const tp = resolveGroomingServiceTariff(srv);
         const pvp = Math.max(0, parseFloat(document.getElementById('ge-pvp').value));
-        const finalPvp = Number.isFinite(pvp) ? pvp : effectiveServicePrice(srv);
+        const finalPvp = Number.isFinite(pvp) ? pvp : tp.price;
         const ivaVal = Number(document.getElementById('ge-iva').value);
         const iva = [0, 10, 21].includes(ivaVal) ? ivaVal : 21;
-        const existing = editingGrooming.items.find(i => i.srvId === srv.id && Math.abs(i.pvp - finalPvp) < 0.005 && i.iva === iva && !(Number(i.discountPct) > 0));
+        const applyTariffMeta = tp.applied && Math.abs(finalPvp - tp.price) < 0.005;
+        const existing = editingGrooming.items.find(i => i.srvId === srv.id && Math.abs(i.pvp - finalPvp) < 0.005 && i.iva === iva && !(Number(i.discountPct) > 0) && (i.tariffId || '') === (applyTariffMeta ? tp.tariffId : ''));
         if (existing) existing.qty += qty;
-        else editingGrooming.items.push({ srvId: srv.id, code: srv.code, name: srv.name, qty, pvp: finalPvp, iva });
+        else {
+          const line = { srvId: srv.id, code: srv.code, name: srv.name, qty, pvp: finalPvp, iva };
+          if (applyTariffMeta) {
+            line.tariffId = tp.tariffId;
+            line.tariffName = tp.tariffName;
+            line.catalogPvp = tp.catalogPvp;
+          }
+          editingGrooming.items.push(line);
+        }
         document.getElementById('ge-qty').value = '1';
         persistEditingGrooming();
       });

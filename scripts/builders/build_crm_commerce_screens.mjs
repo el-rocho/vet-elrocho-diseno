@@ -143,6 +143,11 @@ ${renderHeader()}
                     <span id="cm-dni-error-text"></span>
                   </p>
                 </div>
+                <div class="sm:col-span-2">
+                  <label for="cm-tariff" class="block text-label-md mb-1">Tarifa</label>
+                  <select id="cm-tariff" name="tariffId" class="w-full h-9 px-gutter-md rounded bg-light-surface-container-low border border-light-outline-variant text-body-sm text-light-on-surface"></select>
+                  <p id="cm-tariff-note" class="text-[11px] leading-[15px] text-light-outline mt-1">Se aplicará automáticamente en consultas, ventas, peluquería, hospitalización, lotes y presupuestos donde este cliente sea el pagador.</p>
+                </div>
                 <div class="sm:col-span-2 p-gutter-sm rounded border border-light-outline-variant bg-light-surface-container-low/60 space-y-1.5">
                   <div class="flex flex-wrap items-center gap-x-gutter-xl gap-y-1.5">
                     <label for="cm-apply-irpf" class="inline-flex items-center gap-2 text-body-sm text-light-on-surface cursor-pointer select-none">
@@ -352,11 +357,13 @@ ${renderCoreRuntimeJs()}
           const pets = state.pets.filter(p => p.clientId === c.id);
           const debt = getClientPendingDebt(c.id);
           const sel = c.id === selectedClientId;
+          const cliTariff = getClientTariff(c);
           return \`<button type="button" data-cid="\${c.id}" class="cli-row w-full text-left grid grid-cols-1 xl:grid-cols-[minmax(0,1.2fr)_120px_minmax(0,1fr)_96px_110px] gap-gutter-sm px-gutter-md py-gutter-sm items-center transition-colors \${sel ? 'bg-light-secondary-container/45' : 'hover:bg-light-surface-container-low/70'}">
             <div class="min-w-0">
               <div class="flex items-center gap-1.5">
                 <p class="text-title-md text-light-on-surface truncate">\${escHtml(c.name)}</p>
                 \${clientTypeBadgeHtml(c.type, true)}
+                \${cliTariff.isSpecial ? '<span class="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-sm text-[11px] font-medium bg-light-secondary-container text-light-on-secondary-container shrink-0" title="Tarifa especial asignada"><span class="material-symbols-outlined text-[12px]">sell</span><span>' + escHtml(cliTariff.tariff.name) + '</span></span>' : ''}
               </div>
               <p class="text-label-sm font-mono text-light-outline truncate">\${escHtml(c.dni)}\${c.foreignId ? ' · Ext.' : ''}</p>
             </div>
@@ -407,6 +414,12 @@ ${renderCoreRuntimeJs()}
         const fullAddr = formatClientAddress(c);
         const dobTxt = formatDobDisplay(c.dob);
         const demoParts = [dobTxt ? 'Nac.: ' + dobTxt : '', (c.sex && c.sex !== 'Sin especificar') ? c.sex : ''].filter(Boolean);
+        const cliTariff = getClientTariff(c);
+        const tariffHtml = cliTariff.isInactiveAssigned
+          ? '<span class="font-medium text-light-on-surface">' + escHtml(cliTariff.assignedTariff.name) + '</span> <span class="inline-flex items-center px-1.5 py-0.5 rounded-sm text-[11px] bg-status-waiting-bg text-status-waiting-fg font-medium">Desactivada · aplica PVP general</span>'
+          : (cliTariff.isSpecial
+            ? '<span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-sm text-[11px] font-semibold bg-light-secondary-container text-light-on-secondary-container"><span class="material-symbols-outlined text-[12px]">sell</span><span>' + escHtml(cliTariff.tariff.name) + '</span></span>'
+            : '<span class="text-light-on-surface">' + escHtml(cliTariff.tariff.name) + '</span>');
 
         const panel = document.getElementById('client-detail-panel');
         panel.innerHTML = \`
@@ -425,6 +438,7 @@ ${renderCoreRuntimeJs()}
 
           <!-- Datos de contacto y ficha -->
           <div class="space-y-1 text-body-sm border-t border-light-outline-variant pt-gutter-md">
+            <p><span class="text-light-outline">Tarifa:</span> \${tariffHtml}</p>
             <p><span class="text-light-outline">Teléfono:</span> <strong class="font-mono">\${escHtml(c.phone)}</strong>\${c.phone2 ? ' <span class="text-light-outline">· Alt.:</span> <span class="font-mono">' + escHtml(c.phone2) + '</span>' : ''}</p>
             <p><span class="text-light-outline">Email:</span> \${escHtml(c.email || '—')}</p>
             <p><span class="text-light-outline">Dirección:</span> \${escHtml(fullAddr || '—')}</p>
@@ -718,6 +732,15 @@ ${renderCoreRuntimeJs()}
         document.getElementById('cm-id').value = client ? client.id : '';
         document.getElementById('cm-name').value = client ? client.name : '';
         document.getElementById('cm-type').value = resolvedType;
+        const tariffSel = document.getElementById('cm-tariff');
+        const currentTariffId = (client && client.tariffId) ? client.tariffId : TARIFF_GENERAL_ID;
+        const allTariffs = getTariffs();
+        const visibleTariffs = allTariffs.filter(t => t.isDefault || t.active || t.id === currentTariffId);
+        tariffSel.innerHTML = visibleTariffs.map(t => {
+          const suffix = (!t.isDefault && !t.active) ? ' (Desactivada · aplica PVP general)' : '';
+          return '<option value="' + escHtml(t.id) + '">' + escHtml(t.name + suffix) + '</option>';
+        }).join('');
+        tariffSel.value = visibleTariffs.some(t => t.id === currentTariffId) ? currentTariffId : TARIFF_GENERAL_ID;
         document.getElementById('cm-dni').value = client ? (client.dni || '') : '';
         document.getElementById('cm-foreign-id').checked = client ? !!client.foreignId : false;
         document.getElementById('cm-apply-irpf').checked = client ? (client.applyIrpf !== undefined ? !!client.applyIrpf : isEntity) : false;
@@ -785,6 +808,7 @@ ${renderCoreRuntimeJs()}
         const payload = {
           name: document.getElementById('cm-name').value.trim(),
           type: document.getElementById('cm-type').value,
+          tariffId: document.getElementById('cm-tariff').value || TARIFF_GENERAL_ID,
           dni: normalizedDni,
           foreignId,
           dob: document.getElementById('cm-dob').value,
@@ -1192,7 +1216,10 @@ ${billingList(true)}
                 <!-- Bloque 2: Conceptos y líneas de venta (multi-línea) -->
                 <section class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-xl space-y-gutter-lg">
                   <div class="flex flex-wrap items-center justify-between gap-2">
-                    <h2 class="font-headline text-headline-md text-light-on-surface">2. Conceptos y líneas de venta (<span id="se-lines-count">0</span>)</h2>
+                    <div class="flex flex-wrap items-center gap-2">
+                      <h2 class="font-headline text-headline-md text-light-on-surface">2. Conceptos y líneas de venta (<span id="se-lines-count">0</span>)</h2>
+                      <span id="se-tariff-pill" hidden class="inline-flex items-center gap-1 px-2 py-0.5 rounded-sm bg-light-secondary-container text-light-on-secondary-container text-label-sm font-medium"></span>
+                    </div>
                     <div class="flex flex-wrap items-center gap-2">
                       <span id="se-global-disc-slot"></span>
                       <span class="text-label-sm text-light-outline">Añade tantos productos distintos como necesites</span>
@@ -1254,6 +1281,7 @@ ${billingList(true)}
                   <div class="space-y-1 text-body-sm">
                     <div class="flex justify-between gap-2"><span class="text-light-outline">Cliente</span><span id="se-sum-client" class="font-medium text-right truncate">—</span></div>
                     <div class="flex justify-between gap-2"><span class="text-light-outline">Pagador</span><span id="se-sum-payer" class="text-right truncate">—</span></div>
+                    <div class="flex justify-between gap-2"><span class="text-light-outline">Tarifa</span><span id="se-sum-tariff" class="text-right truncate">Tarifa general (PVP)</span></div>
                     <div class="flex justify-between gap-2"><span class="text-light-outline">Mascota</span><span id="se-sum-pet" class="text-right truncate">—</span></div>
                     <div class="flex justify-between gap-2"><span class="text-light-outline">Profesional</span><span id="se-sum-staff" class="text-right truncate">—</span></div>
                     <div class="flex justify-between gap-2"><span class="text-light-outline">Líneas / Unidades</span><span id="se-sum-units" class="font-mono text-right">0 / 0</span></div>
@@ -1387,12 +1415,18 @@ ${saleRow.toString()}
         const prods = state.products.filter(p => cat === 'all' || p.category === cat);
         const sel = document.getElementById('se-prod-select');
         const prev = preserveSelection ? sel.value : null;
-        sel.innerHTML = prods.map(p => \`<option value="\${p.id}" data-pvp="\${p.pvp}" data-iva="\${p.iva}">\${escHtml(p.name)} · \${fmtEuro(p.pvp)} (stock: \${p.stock})</option>\`).join('');
+        const payerId = editingSale ? (editingSale.payerClientId || editingSale.clientId) : null;
+        sel.innerHTML = prods.map(p => {
+          const tp = resolveClientItemPrice(payerId, { kind: 'prod', itemId: p.id, area: 'prod', catalogPvp: p.pvp });
+          const priceTxt = tp.applied ? fmtEuro(tp.price) + ' (PVP ' + fmtEuro(p.pvp) + ')' : fmtEuro(tp.price);
+          return \`<option value="\${p.id}" data-pvp="\${tp.price}" data-catalog-pvp="\${p.pvp}" data-tariff-applied="\${tp.applied ? '1' : '0'}" data-tariff-id="\${escHtml(tp.tariffId || '')}" data-tariff-name="\${escHtml(tp.tariffName || '')}" data-iva="\${p.iva}">\${escHtml(p.name)} · \${priceTxt} (stock: \${p.stock})</option>\`;
+        }).join('');
         const target = (prev && prods.find(p => p.id === prev)) || prods[0];
         if (target) {
           sel.value = target.id;
           if (!preserveSelection) {
-            document.getElementById('se-pvp').value = target.pvp.toFixed(2);
+            const opt = sel.selectedOptions[0];
+            document.getElementById('se-pvp').value = Number(opt?.dataset.pvp ?? target.pvp).toFixed(2);
             document.getElementById('se-iva').value = String(target.iva);
           }
         }
@@ -1422,6 +1456,7 @@ ${saleRow.toString()}
             editingSale.petId = null;
             populateEditorPets();
             persistEditingSale();
+            populateEditorProducts(false);
           }
         );
         bindSaleClientSearch(
@@ -1431,6 +1466,7 @@ ${saleRow.toString()}
           (cid) => {
             editingSale.payerClientId = cid;
             persistEditingSale();
+            populateEditorProducts(false);
           }
         );
         populateEditorPets();
@@ -1511,7 +1547,7 @@ ${saleRow.toString()}
             return \`<div class="grid grid-cols-1 xl:grid-cols-[minmax(0,1.5fr)_100px_86px_54px_108px_68px] gap-gutter-sm px-gutter-md py-gutter-sm items-center text-body-sm">
               <div class="min-w-0">
                 <p class="font-medium text-light-on-surface truncate">\${escHtml(it.name)}</p>
-                <p class="text-label-sm text-light-outline truncate">\${prod ? escHtml(prod.category) + ' · Stock: ' + prod.stock : 'Producto'}</p>
+                <p class="text-label-sm text-light-outline truncate">\${prod ? escHtml(prod.category) + ' · Stock: ' + prod.stock : 'Producto'}\${it.tariffName && it.tariffName !== 'Tarifa general (PVP)' ? ' · Tarifa: ' + escHtml(it.tariffName) : ''}</p>
                 \${discMetaHtml}
               </div>
               <div class="flex items-center justify-center gap-1">
@@ -1586,6 +1622,21 @@ ${saleRow.toString()}
         const br = calcInvoiceBreakdown(editingSale.items);
         document.getElementById('se-sum-client').textContent = cli.name;
         document.getElementById('se-sum-payer').textContent = payer.name;
+        const payerTariff = getClientTariff(editingSale.payerClientId || editingSale.clientId);
+        const sumTariffEl = document.getElementById('se-sum-tariff');
+        if (sumTariffEl) {
+          sumTariffEl.textContent = payerTariff.isInactiveAssigned ? payerTariff.assignedTariff.name + ' (inactiva · PVP)' : payerTariff.tariff.name;
+          sumTariffEl.className = payerTariff.isSpecial ? 'text-right truncate text-light-primary font-medium' : 'text-right truncate';
+        }
+        const tPill = document.getElementById('se-tariff-pill');
+        if (tPill) {
+          if (payerTariff.isSpecial) {
+            tPill.hidden = false;
+            tPill.innerHTML = '<span class="material-symbols-outlined text-[14px]">sell</span><span>Tarifa: ' + escHtml(payerTariff.tariff.name) + '</span>';
+          } else {
+            tPill.hidden = true;
+          }
+        }
         document.getElementById('se-sum-pet').textContent = pet ? pet.name : '—';
         const staffSumEl = document.getElementById('se-sum-staff');
         if (staffSumEl) {
@@ -1643,11 +1694,22 @@ ${saleRow.toString()}
         const prod = state.products.find(p => p.id === document.getElementById('se-prod-select').value);
         if (!prod) return;
         const qty = Math.max(1, parseInt(document.getElementById('se-qty').value, 10) || 1);
-        const pvp = Math.max(0, parseFloat(document.getElementById('se-pvp').value) || prod.pvp);
+        const payerId = editingSale.payerClientId || editingSale.clientId;
+        const tp = resolveClientItemPrice(payerId, { kind: 'prod', itemId: prod.id, area: 'prod', catalogPvp: prod.pvp });
+        const pvp = Math.max(0, parseFloat(document.getElementById('se-pvp').value) || tp.price);
         const iva = Number(document.getElementById('se-iva').value) === 10 ? 10 : 21;
-        const existing = editingSale.items.find(i => i.prodId === prod.id && Math.abs(i.pvp - pvp) < 0.005 && i.iva === iva && !(Number(i.discountPct) > 0));
+        const applyTariffMeta = tp.applied && Math.abs(pvp - tp.price) < 0.005;
+        const existing = editingSale.items.find(i => i.prodId === prod.id && Math.abs(i.pvp - pvp) < 0.005 && i.iva === iva && !(Number(i.discountPct) > 0) && (i.tariffId || '') === (applyTariffMeta ? tp.tariffId : ''));
         if (existing) existing.qty += qty;
-        else editingSale.items.push({ prodId: prod.id, name: prod.name, qty, pvp, iva });
+        else {
+          const line = { prodId: prod.id, name: prod.name, qty, pvp, iva };
+          if (applyTariffMeta) {
+            line.tariffId = tp.tariffId;
+            line.tariffName = tp.tariffName;
+            line.catalogPvp = tp.catalogPvp;
+          }
+          editingSale.items.push(line);
+        }
         document.getElementById('se-qty').value = '1';
         persistEditingSale();
       });

@@ -119,13 +119,13 @@ try {
   await testRunnerDownload('mgmt-expenses-list', /^Listado_Facturas_Gastos_.*\.pdf$/, /^Listado_Facturas_Gastos_.*\.csv$/, /Proveedor/);
   await testRunnerDownload('mgmt-stock-list', /^Listado_Stock_Disponible_.*\.pdf$/, /^Listado_Stock_Disponible_.*\.csv$/, /Stock mínimo/);
   await testRunnerDownload('price-public', /^Lista_Precios_PVP_.*\.pdf$/, /^Lista_Precios_PVP_.*\.csv$/, /PVP Público/);
-  await testRunnerDownload('price-shelter', /^Tarifa_Protectoras_Convenios_.*\.pdf$/, /^Tarifa_Protectoras_Convenios_.*\.csv$/, /Tarifa Convenio/);
+  await testRunnerDownload('price-shelter', /^Lista_Precios_Tarifa_.*\.pdf$/, /^Lista_Precios_Tarifa_.*\.csv$/, /Tarifa Protectoras/);
 
   // 7. Pestaña 4 · Directorios (4 directorios maestros)
   await p.click('#rtab-directorios');
   await p.waitForSelector('#rpanel-directorios:not([hidden])');
   assert.equal(await p.locator('#rpanel-directorios [data-report-card]').count(), 4, '4 directorios maestros en Directorios');
-  await testRunnerDownload('dir-clients', /^Listado_Clientes_.*\.pdf$/, /^Listado_Clientes_.*\.csv$/, /Protectora Huellas del Sur/);
+  await testRunnerDownload('dir-clients', /^Listado_Clientes_.*\.pdf$/, /^Listado_Clientes_.*\.csv$/, /Tarifa;NIF \/ CIF[\s\S]*Protectora Huellas del Sur/);
   await testRunnerDownload('dir-pets', /^Listado_Mascotas_.*\.pdf$/, /^Listado_Mascotas_.*\.csv$/, /Microchip/);
   await testRunnerDownload('dir-suppliers', /^Listado_Proveedores_.*\.pdf$/, /^Listado_Proveedores_.*\.csv$/, /CIF \/ VAT/);
   await testRunnerDownload('dir-users', /^Listado_Usuarios_Personal_.*\.pdf$/, /^Listado_Usuarios_Personal_.*\.csv$/, /administrador/);
@@ -135,7 +135,7 @@ try {
   await p.waitForSelector('#reports-search-view:not([hidden])');
   assert.match(await p.innerText('#reports-search-grid'), /Modelo 347/);
   await p.fill('#reports-search-input', 'protectora');
-  assert.match(await p.innerText('#reports-search-grid'), /Tarifa para Protectoras/);
+  assert.match(await p.innerText('#reports-search-grid'), /Lista de precios por Tarifa/);
   await p.click('#reports-search-clear');
   await p.waitForSelector('#reports-search-view', { state: 'hidden' });
 
@@ -172,7 +172,7 @@ try {
   await testRunnerDownload('ops-cash', /^Resumen_Cierres_Caja_.*\.pdf$/, /^Resumen_Cierres_Caja_.*\.csv$/, /ID Cierre;Responsable/);
   await testRunnerDownload('ops-productivity', /^Productividad_Equipo_.*\.pdf$/, /^Productividad_Equipo_.*\.csv$/, /Ticket medio/);
   await testRunnerDownload('ops-quotes', /^Presupuestos_Conversion_.*\.pdf$/, /^Presupuestos_Conversion_.*\.csv$/, /Presupuesto;Fecha/);
-  await testRunnerDownload('ops-discounts', /^Descuentos_Tarifa_Protectora_.*\.pdf$/, /^Descuentos_Tarifa_Protectora_.*\.csv$/, /Motivo interno/);
+  await testRunnerDownload('ops-discounts', /^Descuentos_y_Tarifas_.*\.pdf$/, /^Descuentos_y_Tarifas_.*\.csv$/, /Motivo interno/);
   await testRunnerDownload('ops-preventive', /^Control_Preventivo_Reactivacion_.*\.pdf$/, /^Control_Preventivo_Reactivacion_.*\.csv$/, /Acepta recordatorios/);
   await testRunnerDownload('ops-margins', /^Compras_Proveedores_Margenes_.*\.pdf$/, /^Compras_Proveedores_Margenes_.*\.csv$/, /Margen catálogo/);
 

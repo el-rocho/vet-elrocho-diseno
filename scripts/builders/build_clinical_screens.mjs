@@ -2012,6 +2012,7 @@ ${renderHeader()}
                   <div>
                     <label for="v-payer-select" class="block text-label-sm text-light-outline mb-1">Cliente pagador de la factura (puede diferir del propietario)</label>
                     <select id="v-payer-select" class="w-full h-9 px-gutter-sm rounded bg-light-surface-container-lowest border border-light-outline-variant text-body-sm text-light-on-surface"></select>
+                    <p id="v-payer-tariff-hint" class="text-[11px] leading-[15px] mt-1 text-light-outline"></p>
                   </div>
                   <div class="flex flex-col justify-center">
                     <span class="text-label-sm text-light-outline">Organización de borradores y series</span>
@@ -2345,13 +2346,30 @@ ${consultationPdf.toString()}
 
       function createVisitFor({ pet, apt, followupId }) {
         const chosenPet = pet || state.pets[0];
+        const payerId = apt ? apt.clientId : chosenPet.clientId;
+        const baseSrv = (state.services || []).find(s => s.id === 'srv1') || { id: 'srv1', name: 'Consulta clínica general', pvp: 38.0, iva: 21 };
+        const baseTp = resolveClientItemPrice(payerId, { kind: 'service', itemId: baseSrv.id, area: resolveServiceArea(baseSrv), catalogPvp: Number(baseSrv.pvp || 38.0) });
+        const initConcept = {
+          id: 'con-' + Date.now(),
+          kind: 'Servicio',
+          name: baseSrv.name || 'Consulta clínica general',
+          qty: 1,
+          unitPrice: baseTp.price,
+          iva: Number(baseSrv.iva ?? 21),
+          refId: baseSrv.id || null,
+        };
+        if (baseTp.applied) {
+          initConcept.tariffId = baseTp.tariffId;
+          initConcept.tariffName = baseTp.tariffName;
+          initConcept.catalogPvp = baseTp.catalogPvp;
+        }
         const newVisit = {
           id: nextClinicalId('visits','V-2026-',413),
           appointmentId: apt ? apt.id : null,
           followupId: followupId || null,
           petId: chosenPet.id,
           clientId: apt ? apt.clientId : chosenPet.clientId,
-          payerClientId: apt ? apt.clientId : chosenPet.clientId,
+          payerClientId: payerId,
           date: apt ? formatIsoToEsShort(apt.date) : getTodayEsShort(),
           time: apt ? apt.time : new Date().toTimeString().slice(0,5),
           ...catalog.fields(apt && catalog.byId(apt.typeId)?.active ? catalog.byId(apt.typeId) : undefined),
@@ -2368,10 +2386,10 @@ ${consultationPdf.toString()}
           rxText: '',
           prescriptions: [],
           tests: [],
-          concepts: [{ id: 'con-' + Date.now(), kind: 'Servicio', name: 'Consulta clínica general', qty: 1, unitPrice: 38.0, iva: 21, refId: null }],
+          concepts: [initConcept],
           invoiceId: null,
           billingStatus: 'Borrador',
-          total: 38.0,
+          total: baseTp.price,
         };
         return newVisit;
       }
@@ -2489,8 +2507,18 @@ ${consultationPdf.toString()}
       function populateConceptPreset() {
         const kind = document.getElementById('c-kind').value;
         const sel = document.getElementById('c-preset');
-        const ownerCli = getClientById(visit.clientId);
-        const isShelter = ownerCli && ownerCli.type === 'Refugio / Protectora';
+        const payerId = visit.payerClientId || visit.clientId;
+        const payerTariff = getClientTariff(payerId);
+        const tariffHintEl = document.getElementById('v-payer-tariff-hint');
+        if (tariffHintEl) {
+          if (payerTariff.isSpecial) {
+            tariffHintEl.innerHTML = '<span class="inline-flex items-center gap-1 text-light-primary font-medium"><span class="material-symbols-outlined text-[13px]">sell</span><span>Tarifa activa del pagador: ' + escHtml(payerTariff.tariff.name) + '</span></span>';
+          } else if (payerTariff.isInactiveAssigned) {
+            tariffHintEl.innerHTML = '<span class="text-status-waiting-fg">Tarifa «' + escHtml(payerTariff.assignedTariff.name) + '» desactivada · aplica Tarifa general (PVP)</span>';
+          } else {
+            tariffHintEl.textContent = 'Tarifa aplicada: Tarifa general (PVP)';
+          }
+        }
         const shopOn = isActivityEnabled('shop');
         const groomingOn = isActivityEnabled('grooming');
         let list = [];
@@ -2498,13 +2526,16 @@ ${consultationPdf.toString()}
           list = getActiveServices()
             .filter(s => !groomingOn || getServiceActivityId(s) !== 'grooming')
             .map(s => {
-              const useShelter = isShelter && s.shelterPvp != null;
-              const price = useShelter ? Number(s.shelterPvp) : Number(s.pvp || 0);
+              const tp = resolveClientItemPrice(payerId, { kind: 'service', itemId: s.id, area: resolveServiceArea(s), catalogPvp: Number(s.pvp || 0) });
               return {
                 val: s.id,
                 name: s.name,
-                label: '[' + s.type + '] ' + s.name + (useShelter ? ' · convenio' : ''),
-                price,
+                label: '[' + s.type + '] ' + s.name + (tp.applied ? ' · ' + tp.tariffName : ''),
+                price: tp.price,
+                catalogPvp: tp.catalogPvp,
+                tariffApplied: tp.applied,
+                tariffId: tp.applied ? tp.tariffId : '',
+                tariffName: tp.applied ? tp.tariffName : '',
                 iva: Number(s.iva ?? 21),
                 refId: s.id,
                 activityId: 'vet',
@@ -2514,29 +2545,60 @@ ${consultationPdf.toString()}
           list = getActiveServices()
             .filter(s => getServiceActivityId(s) === 'grooming')
             .map(s => {
-              const useShelter = isShelter && s.shelterPvp != null;
-              const price = useShelter ? Number(s.shelterPvp) : Number(s.pvp || 0);
+              const tp = resolveClientItemPrice(payerId, { kind: 'service', itemId: s.id, area: 'grooming', catalogPvp: Number(s.pvp || 0) });
               return {
                 val: s.id,
                 name: s.name,
-                label: '[' + s.type + '] ' + s.name + (useShelter ? ' · convenio' : ''),
-                price,
+                label: '[' + s.type + '] ' + s.name + (tp.applied ? ' · ' + tp.tariffName : ''),
+                price: tp.price,
+                catalogPvp: tp.catalogPvp,
+                tariffApplied: tp.applied,
+                tariffId: tp.applied ? tp.tariffId : '',
+                tariffName: tp.applied ? tp.tariffName : '',
                 iva: Number(s.iva ?? 21),
                 refId: s.id,
                 activityId: 'grooming',
               };
             });
         } else if (kind === 'Medicamento') {
-          list = state.medications.map(m => ({ val: m.id, name: m.name + ' (aplicación clínica)', label: m.name + ' (aplicación clínica)', price: m.pvp, iva: m.iva || 10, refId: m.id, activityId: 'vet' }));
+          list = state.medications.map(m => {
+            const tp = resolveClientItemPrice(payerId, { kind: 'med', itemId: m.id, area: 'med', catalogPvp: Number(m.pvp || 0) });
+            return {
+              val: m.id,
+              name: m.name + ' (aplicación clínica)',
+              label: m.name + ' (aplicación clínica)' + (tp.applied ? ' · ' + tp.tariffName : ''),
+              price: tp.price,
+              catalogPvp: tp.catalogPvp,
+              tariffApplied: tp.applied,
+              tariffId: tp.applied ? tp.tariffId : '',
+              tariffName: tp.applied ? tp.tariffName : '',
+              iva: m.iva || 10,
+              refId: m.id,
+              activityId: 'vet',
+            };
+          });
         } else {
           const prods = shopOn ? state.products : state.products.filter(p => p.category === 'Material clínico');
           list = prods.map(p => {
             const act = getProductActivityId(p);
             const tag = act === 'vet' ? '[Mat. clínico · Vet] ' : '[Tienda] ';
-            return { val: p.id, name: p.name, label: tag + p.name + ' · Stock: ' + p.stock, price: p.pvp, iva: p.iva, refId: p.id, activityId: act };
+            const tp = resolveClientItemPrice(payerId, { kind: 'prod', itemId: p.id, area: 'prod', catalogPvp: Number(p.pvp || 0) });
+            return {
+              val: p.id,
+              name: p.name,
+              label: tag + p.name + ' · Stock: ' + p.stock + (tp.applied ? ' · ' + tp.tariffName : ''),
+              price: tp.price,
+              catalogPvp: tp.catalogPvp,
+              tariffApplied: tp.applied,
+              tariffId: tp.applied ? tp.tariffId : '',
+              tariffName: tp.applied ? tp.tariffName : '',
+              iva: p.iva,
+              refId: p.id,
+              activityId: act,
+            };
           });
         }
-        sel.innerHTML = list.map(x => \`<option value="\${x.val}" data-name="\${escHtml(x.name)}" data-price="\${x.price}" data-iva="\${x.iva}" data-ref="\${x.refId || ''}" data-act="\${x.activityId || 'vet'}">\${escHtml(x.label)} (\${fmtEuro(x.price)} · \${x.iva}%)</option>\`).join('');
+        sel.innerHTML = list.map(x => \`<option value="\${x.val}" data-name="\${escHtml(x.name)}" data-price="\${x.price}" data-catalog-pvp="\${x.catalogPvp}" data-tariff-applied="\${x.tariffApplied ? '1' : '0'}" data-tariff-id="\${escHtml(x.tariffId || '')}" data-tariff-name="\${escHtml(x.tariffName || '')}" data-iva="\${x.iva}" data-ref="\${x.refId || ''}" data-act="\${x.activityId || 'vet'}">\${escHtml(x.label)} (\${fmtEuro(x.price)} · \${x.iva}%)</option>\`).join('');
         if (list[0]) document.getElementById('c-price').value = list[0].price.toFixed(2);
         else document.getElementById('c-price').value = '';
       }
@@ -3179,6 +3241,7 @@ ${consultationPdf.toString()}
         drafts.sync(visit);
         drafts.syncVisitLinks(visit);
         saveState(state);
+        populateConceptPreset();
         renderConcepts();
       });
 
@@ -3196,6 +3259,12 @@ ${consultationPdf.toString()}
         const refId = opt.dataset.ref || null;
         const targetAct = opt.dataset.act || (kind === 'Peluqueria' ? 'grooming' : 'vet');
         const separate = isSeparateSeriesMode();
+        const applyTariffMeta = opt.dataset.tariffApplied === '1' && Math.abs(price - Number(opt.dataset.price || 0)) < 0.005;
+        const tariffMeta = applyTariffMeta ? {
+          tariffId: opt.dataset.tariffId || undefined,
+          tariffName: opt.dataset.tariffName || undefined,
+          catalogPvp: Number(opt.dataset.catalogPvp || price),
+        } : {};
 
         if (separate && targetAct === 'shop' && isActivityEnabled('shop')) {
           const existingSale = drafts.findLinkedSale(visit);
@@ -3207,9 +3276,9 @@ ${consultationPdf.toString()}
             return window.showGlobalToast('No hay suficientes unidades disponibles en almacén.');
           }
           const sale = drafts.ensureLinkedSale(visit);
-          const match = sale.items.find(i => i.prodId === refId && Math.abs(i.pvp - price) < 0.005 && i.iva === iva && !(Number(i.discountPct) > 0));
+          const match = sale.items.find(i => i.prodId === refId && Math.abs(i.pvp - price) < 0.005 && i.iva === iva && !(Number(i.discountPct) > 0) && (i.tariffId || '') === (tariffMeta.tariffId || ''));
           if (match) match.qty += qty;
-          else sale.items.push({ prodId: refId, name: opt.dataset.name || 'Producto', qty, pvp: price, iva });
+          else sale.items.push({ prodId: refId, name: opt.dataset.name || 'Producto', qty, pvp: price, iva, ...tariffMeta });
           if (prod) prod.stock = Math.max(0, prod.stock - qty);
           drafts.sync(sale, true);
           document.getElementById('c-qty').value = '1';
@@ -3226,9 +3295,9 @@ ${consultationPdf.toString()}
           }
           const srv = (state.services || []).find(s => s.id === refId);
           const gr = drafts.ensureLinkedGrooming(visit);
-          const match = gr.items.find(i => i.srvId === refId && Math.abs(i.pvp - price) < 0.005 && i.iva === iva && !(Number(i.discountPct) > 0));
+          const match = gr.items.find(i => i.srvId === refId && Math.abs(i.pvp - price) < 0.005 && i.iva === iva && !(Number(i.discountPct) > 0) && (i.tariffId || '') === (tariffMeta.tariffId || ''));
           if (match) match.qty += qty;
-          else gr.items.push({ srvId: refId, code: srv?.code || '', name: opt.dataset.name || 'Peluquería', qty, pvp: price, iva });
+          else gr.items.push({ srvId: refId, code: srv?.code || '', name: opt.dataset.name || 'Peluquería', qty, pvp: price, iva, ...tariffMeta });
           drafts.sync(gr, 'grooming');
           document.getElementById('c-qty').value = '1';
           saveState(state);
@@ -3241,7 +3310,7 @@ ${consultationPdf.toString()}
         }
         const stockItem = (kind === 'Medicamento' ? state.medications : kind === 'Venta' ? state.products : []).find(p => p.id === refId);
         const lineKind = kind === 'Peluqueria' ? 'Peluquería' : kind;
-        visit.concepts.push({ id: 'con-' + Date.now(), kind: lineKind, name: opt.dataset.name || 'Concepto', qty, unitPrice: price, iva, refId, stockTaken: Math.min(qty, stockItem?.stock || 0) });
+        visit.concepts.push({ id: 'con-' + Date.now(), kind: lineKind, name: opt.dataset.name || 'Concepto', qty, unitPrice: price, iva, refId, stockTaken: Math.min(qty, stockItem?.stock || 0), ...tariffMeta });
         drafts.sync(visit);
 
         if (kind === 'Medicamento' && refId) {
@@ -4140,7 +4209,7 @@ ${consultationPdf.toString()}
 
         const linkedCage = linkedStay ? (state.hospitalCages || []).find(c => c.id === linkedStay.cageId) : null;
         const availCages = (state.hospitalCages || []).filter(c => c.status === 'Disponible');
-        const defaultRate = getDefaultHospitalDailyRate(visit.clientId);
+        const defaultRate = getDefaultHospitalDailyRate(visit.payerClientId || visit.clientId);
 
         panel.innerHTML = \`
           \${linkedStay ? \`<div class="p-gutter-md rounded-md border border-light-outline-variant bg-light-surface-container-low/50 space-y-2">

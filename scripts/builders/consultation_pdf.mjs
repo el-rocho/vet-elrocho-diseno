@@ -61,7 +61,14 @@ export function consultationPdf(billing, notice) {
       doc.setFont('helvetica','bold'); text(label); doc.setFont('helvetica','normal');
       lines.filter(Boolean).forEach(line=>text(line)); y+=3;
     }
-    text('Paciente: '+(inv.petLabel || '—'));y+=5;heading();
+    text('Paciente: '+(inv.petLabel || '—'));
+    const appliedTariffs = typeof getInvoiceAppliedTariffNames === 'function' ? getInvoiceAppliedTariffNames(inv) : [];
+    if (appliedTariffs.length) {
+      doc.setFont('helvetica', 'bold');
+      text('Tarifa aplicada: ' + appliedTariffs.join(', '));
+      doc.setFont('helvetica', 'normal');
+    }
+    y+=5;heading();
     for(const it of (inv.items||[])) {
       const desc=doc.splitTextToSize(String(it.desc || it.name || '—'),82);
       const p=typeof calcLinePricing==='function'?calcLinePricing(it):{qty:Number(it.qty||1),unitBase:(Number(it.unitPrice??it.pvp??it.total)||0)/(1+(Number(it.iva??21))/100),iva:Number(it.iva??21),hasDiscount:false,discountPct:0,netBase:(Number(it.qty||1)*(Number(it.unitPrice??it.pvp??it.total)||0))/(1+(Number(it.iva??21))/100)};
