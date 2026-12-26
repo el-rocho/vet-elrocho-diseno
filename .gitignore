@@ -13,3 +13,6 @@ npm-debug.log*
 # Environment & Local Secrets
 .env
 .env.*
+
+# Documentación y copias locales de Wakyma (no publicar en el repo público del prototipo)
+docs/wakyma/

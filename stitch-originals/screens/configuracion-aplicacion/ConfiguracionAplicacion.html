@@ -7433,7 +7433,7 @@ const legalDocs = (function getLegalDocsRuntime() {
           heading: '1.d) Componentes físicos y lógicos, descripción del sistema y principales funcionalidades',
           paragraphs: [
             'VetElRocho es una aplicación de gestión integral veterinaria desarrollada como proyecto de software libre y de código abierto, cuya finalidad es facilitar el acceso a herramientas informáticas de gestión profesional, especialmente a pequeñas clínicas veterinarias y profesionales que inician su actividad.',
-            'La aplicación se distribuye gratuitamente bajo licencia GNU General Public License versión 3 (GPLv3), permitiendo su utilización, estudio, modificación y redistribución conforme a las condiciones de dicha licencia.',
+            'La aplicación se distribuye gratuitamente bajo licencia GNU Affero General Public License versión 3 (AGPL-3.0), permitiendo su utilización, estudio, modificación y redistribución conforme a las condiciones de dicha licencia.',
             'El sistema dispone de una arquitectura cliente-servidor, diseñada para su instalación en infraestructura propia del usuario (autoalojada) y accesible mediante navegadores web modernos.',
             'Principales componentes del sistema:'
           ],
@@ -7523,7 +7523,7 @@ const legalDocs = (function getLegalDocsRuntime() {
           ],
           bullets: [
             'Repositorio oficial: [URL del repositorio oficial]',
-            'Licencia: GNU General Public License versión 3 (GPLv3)',
+            'Licencia: GNU Affero General Public License versión 3 (AGPL-3.0)',
             'Identificador del código fuente de la versión: [Hash del commit de publicación]',
             'Contacto del productor: [Correo electrónico de contacto]'
           ]
@@ -7536,12 +7536,12 @@ const legalDocs = (function getLegalDocsRuntime() {
       filename: `Aviso_Responsabilidad_VetElRocho_v${ver.replace(/[^\w.-]/g, '_')}.pdf`,
       shortTitle: 'Aviso de exención y limitación de responsabilidad',
       title: 'AVISO DE EXENCIÓN Y LIMITACIÓN DE RESPONSABILIDAD',
-      subtitle: `VetElRocho · Versión ${ver} · Licencia GNU GPLv3`,
+      subtitle: `VetElRocho · Versión ${ver} · Licencia GNU AGPL-3.0`,
       sections: [
         {
           heading: '1. Naturaleza del software',
           paragraphs: [
-            'Esta aplicación es un proyecto de software libre distribuido bajo licencia GNU General Public License versión 3 (GPLv3).'
+            'Esta aplicación es un proyecto de software libre distribuido bajo licencia GNU Affero General Public License versión 3 (AGPL-3.0).'
           ]
         },
         {
@@ -8296,7 +8296,7 @@ const createSetupWizard = (function getSetupWizardRuntime() {
                   </div>
                 </div>
                 <div class="rounded border border-light-outline-variant bg-white p-3 space-y-2">
-                  <strong class="block text-body-sm text-light-on-surface">Aviso de responsabilidad (GNU GPL v3)</strong>
+                  <strong class="block text-body-sm text-light-on-surface">Aviso de responsabilidad (GNU AGPL-3.0)</strong>
                   <div class="flex flex-wrap gap-2">
                     <button type="button" data-wiz-submodal="aviso" class="text-label-md font-semibold text-light-primary hover:underline">Consultar</button>
                     <span class="text-light-outline-variant">·</span>
@@ -9316,7 +9316,7 @@ initShell();
       : { subtitle: 'Revisar la configuración inicial sin empezar de cero.', badge: '', tone: 'slate' };
     const legalGroup = ['Información legal y cumplimiento', [
       ['declaracion', 'verified', 'Declaración responsable (VERI*FACTU)', `Sistema Informático de Facturación · Versión ${escHtml(app.version)}`, 'AEAT', 'sky'],
-      ['aviso', 'gavel', 'Aviso de exención y limitación de responsabilidad', 'Licencia GNU GPL v3 y condiciones de uso profesional.', '', '']]];
+      ['aviso', 'gavel', 'Aviso de exención y limitación de responsabilidad', 'Licencia GNU AGPL-3.0 y condiciones de uso profesional.', '', '']]];
     if (legalOnlyMode) return [legalGroup];
     return [
       ['Mantenimiento', [
@@ -9347,8 +9347,8 @@ initShell();
       pres: renderPresvetPanel(),
       setup: setupWizard ? setupWizard.renderPanelSummary() : `<p>Revisa los datos de la clínica, el acceso del equipo y las copias de seguridad. Puedes salir en cualquier momento sin borrar lo que ya tienes.</p>${btn('step1', 'Abrir asistente', true)}`,
       import: renderImportPanel(),
-      declaracion: `<p>Declaración responsable del Sistema Informático de Facturación exigida por el artículo 13 del Real Decreto 1007/2023 y el artículo 15 de la Orden HAC/1177/2024.</p><dl class="rounded bg-light-surface-container-low p-4 space-y-2.5">${[['Sistema informático', 'VetElRocho (Código: VR)'], ['Versión declarada', escHtml(app.version)], ['Modalidad', 'Exclusivamente VERI*FACTU'], ['Multiempresa', 'No (un único obligado tributario)'], ['Licencia', 'GNU GPL v3']].map(([a, b]) => `<div><dt class="text-light-outline text-label-sm">${a}</dt><dd class="font-semibold text-body-sm">${b}</dd></div>`).join('')}</dl><div class="flex flex-wrap gap-2">${btn('openDeclaracion', 'Consultar declaración completa', true)}${btn('downloadDeclaracionPdf', 'Descargar PDF')}</div><hr><p class="text-light-on-surface-variant">Cubre únicamente la versión oficial <b>${escHtml(app.version)}</b> sin modificaciones en el módulo de facturación. También puedes consultar el <button type="button" data-action="goAviso" class="text-light-primary underline font-medium">aviso de exención y limitación de responsabilidad</button>.</p>`,
-      aviso: `<p>Condiciones generales de uso profesional, licencia de software libre y alcance de responsabilidad de VetElRocho.</p><ul class="rounded bg-light-surface-container-low p-4 space-y-2 list-disc pl-8 text-light-on-surface-variant"><li>Distribuido como software libre bajo licencia <b>GNU GPL v3</b>, sin garantías expresas ni implícitas.</li><li>Herramienta de apoyo que no sustituye el criterio veterinario ni el asesoramiento fiscal, contable o jurídico.</li><li>El centro es responsable de sus copias de seguridad, actualizaciones y permisos de acceso.</li><li>No limita ni sustituye las obligaciones legales de la declaración responsable VERI*FACTU.</li></ul><div class="flex flex-wrap gap-2">${btn('openAviso', 'Leer aviso completo', true)}${btn('downloadAvisoPdf', 'Descargar PDF')}</div><hr><p class="text-light-on-surface-variant">Para consultar el cumplimiento fiscal del sistema, accede a la <button type="button" data-action="goDeclaracion" class="text-light-primary underline font-medium">declaración responsable (VERI*FACTU)</button>.</p>`
+      declaracion: `<p>Declaración responsable del Sistema Informático de Facturación exigida por el artículo 13 del Real Decreto 1007/2023 y el artículo 15 de la Orden HAC/1177/2024.</p><dl class="rounded bg-light-surface-container-low p-4 space-y-2.5">${[['Sistema informático', 'VetElRocho (Código: VR)'], ['Versión declarada', escHtml(app.version)], ['Modalidad', 'Exclusivamente VERI*FACTU'], ['Multiempresa', 'No (un único obligado tributario)'], ['Licencia', 'GNU AGPL-3.0']].map(([a, b]) => `<div><dt class="text-light-outline text-label-sm">${a}</dt><dd class="font-semibold text-body-sm">${b}</dd></div>`).join('')}</dl><div class="flex flex-wrap gap-2">${btn('openDeclaracion', 'Consultar declaración completa', true)}${btn('downloadDeclaracionPdf', 'Descargar PDF')}</div><hr><p class="text-light-on-surface-variant">Cubre únicamente la versión oficial <b>${escHtml(app.version)}</b> sin modificaciones en el módulo de facturación. También puedes consultar el <button type="button" data-action="goAviso" class="text-light-primary underline font-medium">aviso de exención y limitación de responsabilidad</button>.</p>`,
+      aviso: `<p>Condiciones generales de uso profesional, licencia de software libre y alcance de responsabilidad de VetElRocho.</p><ul class="rounded bg-light-surface-container-low p-4 space-y-2 list-disc pl-8 text-light-on-surface-variant"><li>Distribuido como software libre bajo licencia <b>GNU AGPL-3.0</b>, sin garantías expresas ni implícitas.</li><li>Herramienta de apoyo que no sustituye el criterio veterinario ni el asesoramiento fiscal, contable o jurídico.</li><li>El centro es responsable de sus copias de seguridad, actualizaciones y permisos de acceso.</li><li>No limita ni sustituye las obligaciones legales de la declaración responsable VERI*FACTU.</li></ul><div class="flex flex-wrap gap-2">${btn('openAviso', 'Leer aviso completo', true)}${btn('downloadAvisoPdf', 'Descargar PDF')}</div><hr><p class="text-light-on-surface-variant">Para consultar el cumplimiento fiscal del sistema, accede a la <button type="button" data-action="goDeclaracion" class="text-light-primary underline font-medium">declaración responsable (VERI*FACTU)</button>.</p>`
     };
     $('app-panel').innerHTML = `<h2 class="flex gap-2 items-center text-title-md font-headline">${icon(symbol)}${name}</h2>${panels[selected]}<button type="button" data-action="back" class="block lg:hidden text-light-primary">Volver a la lista</button>`;
     if (focus) { $('app-panel').focus({ preventScroll: true }); $('app-panel').scrollIntoView({ block: 'nearest' }); }

@@ -21,8 +21,14 @@ try {
 
   const base = 'http://localhost:4179/';
 
+  // 0. Autenticar como administrador para acceder al menú lateral completo
+  await page.goto(base + 'screens/inicio-sesion/IniciarSesion.html');
+  await page.click('[data-account-id="principal"]');
+  await page.fill('#login-password', 'AdminDemo2026!');
+  await page.click('#login-submit-btn');
+  await page.waitForURL(/AgendaPrincipal\.html/);
+
   // 1. Acceso desde pie del menú lateral en Agenda -> ConfiguracionAplicacion?section=declaracion
-  await page.goto(base + 'screens/agenda-principal/AgendaPrincipal.html');
   assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'Sin desbordamiento en Agenda');
   const legalLink = page.locator('#sidebar-legal-link');
   assert(await legalLink.isVisible(), 'Enlace Legal · VERI*FACTU visible en sidebar');
@@ -44,7 +50,8 @@ try {
     assert(declText.includes(code), `Falta apartado ${code}`);
   }
   assert(declText.includes('1.4.0'), 'Debe reflejar versión 1.4.0');
-  assert(declText.includes('GPLv3'), 'Debe reflejar licencia GNU GPLv3');
+  assert(declText.includes('AGPL-3.0'), 'Debe reflejar licencia GNU AGPL-3.0');
+  assert(!/\bGPLv3\b/.test(declText), 'No debe contener GPLv3');
   assert(!/VetCore/i.test(declText), 'No debe contener VetCore');
 
   // 4. Descargar PDF de Declaración responsable
@@ -64,7 +71,8 @@ try {
   for (const sec of ['1. Naturaleza del software', '2. Ausencia de garantía', '3. Uso profesional', '4. Limitación de responsabilidad', '5. Seguridad y conservación de los datos', '6. Cumplimiento normativo']) {
     assert(avisoText.includes(sec), `Falta sección en aviso: ${sec}`);
   }
-  assert(avisoText.includes('GPLv3'));
+  assert(avisoText.includes('AGPL-3.0'), 'Debe reflejar licencia GNU AGPL-3.0');
+  assert(!/\bGPLv3\b/.test(avisoText), 'No debe contener GPLv3');
   const [avisoDownload] = await Promise.all([
     page.waitForEvent('download'),
     page.click('#app-dialog [data-action="downloadAvisoPdf"]'),

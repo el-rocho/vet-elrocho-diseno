@@ -708,7 +708,7 @@ export function getSetupWizardRuntime() {
                   </div>
                 </div>
                 <div class="rounded border border-light-outline-variant bg-white p-3 space-y-2">
-                  <strong class="block text-body-sm text-light-on-surface">Aviso de responsabilidad (GNU GPL v3)</strong>
+                  <strong class="block text-body-sm text-light-on-surface">Aviso de responsabilidad (GNU AGPL-3.0)</strong>
                   <div class="flex flex-wrap gap-2">
                     <button type="button" data-wiz-submodal="aviso" class="text-label-md font-semibold text-light-primary hover:underline">Consultar</button>
                     <span class="text-light-outline-variant">·</span>

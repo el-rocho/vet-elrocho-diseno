@@ -1,5 +1,10 @@
 # Registro de Decisiones de Diseño y Plan de Evolución — VetElRocho
 
+## Unificación de licencia a GNU AGPL-3.0 en documentación legal · 26 dic 2026
+
+- **Coherencia con `LICENSE`, `README.md`, `AGENTS.md` y la dependencia `mdiago/VeriFactu`:** se corrigen las referencias residuales a *GNU GPL v3 / GPLv3* en la Declaración responsable VERI\*FACTU, el Aviso de exención y limitación de responsabilidad, los paneles de `Configuración → Aplicación` y el Paso 6 del Asistente de instalación (`scripts/builders/legal_docs.mjs`, `build_config_app_screen.mjs`, `setup_wizard.mjs`), unificando todo el proyecto bajo **GNU Affero General Public License versión 3 (`GNU AGPL-3.0`)**.
+- **Verificación:** `node scripts/test-legal-docs.mjs` y `node scripts/test-setup-wizard.mjs` (Playwright + Edge a `1440×900`, 0 errores de consola y 0 desbordamiento horizontal).
+
 ## Configuración independiente de Impuestos (IVA, RE e IRPF) y retención IRPF real en facturación · 25 dic 2026
 
 - **Nueva pantalla `Configuración → Impuestos` (`ConfiguracionImpuestos.html`, 31ª pantalla, `scripts/builders/build_config_taxes_screen.mjs`):** situada en el menú lateral bajo `Configuración` justo debajo de `Avisos`, con 3 pestañas superiores unificadas (`Tipos de IVA` | `Recargo de equivalencia (RE)` | `Retenciones IRPF`) y panel derecho de `380px`.
