@@ -750,7 +750,7 @@ ${renderCoreRuntimeJs()}
         }
         if (holiday) {
           banner.className = 'p-gutter-md rounded-md border border-status-cancelled-fg/35 bg-status-cancelled-bg text-status-cancelled-fg text-body-sm flex flex-wrap items-center justify-between gap-gutter-sm';
-          banner.innerHTML = \`<div class="flex items-center gap-2 min-w-0"><span class="material-symbols-outlined text-[20px] shrink-0">event_busy</span><div><p class="font-semibold">\${escHtml(holiday.label)}</p><p class="text-label-md opacity-90">Agenda bloqueada para nuevas citas en este día festivo.</p></div></div><a href="../equipo-descanso/EquipoDescanso.html" class="text-label-md underline shrink-0">Ver en Descanso</a>\`;
+          banner.innerHTML = \`<div class="flex items-center gap-2 min-w-0"><span class="material-symbols-outlined text-[20px] shrink-0">event_busy</span><div><p class="font-semibold">\${escHtml(holiday.label)}</p><p class="text-label-md opacity-90">Agenda bloqueada para nuevas citas en este día festivo.</p></div></div><a href="../equipo-descanso/EquipoDescanso.html" target="_blank" rel="noopener noreferrer" class="text-label-md underline shrink-0">Ver en Descanso</a>\`;
           banner.hidden = false;
           return;
         }
@@ -759,13 +759,13 @@ ${renderCoreRuntimeJs()}
           if (!avail.ok) {
             if (emptyNewBtn) emptyNewBtn.hidden = true;
             banner.className = 'p-gutter-md rounded-md border border-status-cancelled-fg/35 bg-status-cancelled-bg text-status-cancelled-fg text-body-sm flex flex-wrap items-center justify-between gap-gutter-sm';
-            banner.innerHTML = \`<div class="flex items-center gap-2 min-w-0"><span class="material-symbols-outlined text-[20px] shrink-0">\${avail.code === 'rest' ? 'event_busy' : 'schedule'}</span><div><p class="font-semibold">Profesional no disponible este día</p><p class="text-label-md opacity-90">\${escHtml(avail.reason)}</p></div></div><div class="flex items-center gap-2 shrink-0"><a href="../equipo-horario/EquipoHorario.html" class="text-label-md underline">Horario</a><a href="../equipo-descanso/EquipoDescanso.html" class="text-label-md underline">Descanso</a></div>\`;
+            banner.innerHTML = \`<div class="flex items-center gap-2 min-w-0"><span class="material-symbols-outlined text-[20px] shrink-0">\${avail.code === 'rest' ? 'event_busy' : 'schedule'}</span><div><p class="font-semibold">Profesional no disponible este día</p><p class="text-label-md opacity-90">\${escHtml(avail.reason)}</p></div></div><div class="flex items-center gap-2 shrink-0"><a href="../equipo-horario/EquipoHorario.html" target="_blank" rel="noopener noreferrer" class="text-label-md underline">Horario</a><a href="../equipo-descanso/EquipoDescanso.html" target="_blank" rel="noopener noreferrer" class="text-label-md underline">Descanso</a></div>\`;
             banner.hidden = false;
             return;
           }
           const hours = avail.slots.map(s => s.start + '–' + s.end).join(' y ');
           banner.className = 'px-gutter-md py-gutter-sm rounded-md border border-light-outline-variant bg-light-surface-container-low text-light-on-surface-variant text-label-md flex flex-wrap items-center justify-between gap-gutter-sm';
-          banner.innerHTML = \`<div class="flex items-center gap-1.5"><span class="material-symbols-outlined text-[16px] text-light-primary">schedule</span><span>Horario de <strong>\${escHtml(prof)}</strong>: <span class="font-mono text-light-on-surface">\${escHtml(hours)}</span></span></div><a href="../equipo-horario/EquipoHorario.html" class="text-light-primary hover:underline">Editar horario</a>\`;
+          banner.innerHTML = \`<div class="flex items-center gap-1.5"><span class="material-symbols-outlined text-[16px] text-light-primary">schedule</span><span>Horario de <strong>\${escHtml(prof)}</strong>: <span class="font-mono text-light-on-surface">\${escHtml(hours)}</span></span></div><a href="../equipo-horario/EquipoHorario.html" target="_blank" rel="noopener noreferrer" class="text-light-primary hover:underline">Editar horario</a>\`;
           banner.hidden = false;
           return;
         }
@@ -781,7 +781,7 @@ ${renderCoreRuntimeJs()}
           return;
         }
         banner.className = 'px-gutter-md py-gutter-sm rounded-md border border-status-waiting-fg/30 bg-status-waiting-bg/55 text-status-waiting-fg text-label-md flex flex-wrap items-center justify-between gap-gutter-sm';
-        banner.innerHTML = \`<div class="flex flex-wrap items-center gap-1.5"><span class="material-symbols-outlined text-[16px] shrink-0">event_busy</span><span class="font-medium">Bloqueos de equipo hoy:</span>\${blocked.map(b => \`<span class="px-2 py-0.5 rounded-sm bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface text-[11px]">\${escHtml(b.name)} · <strong>\${escHtml(b.tag)}</strong></span>\`).join('')}</div><div class="flex items-center gap-2 shrink-0"><a href="../equipo-horario/EquipoHorario.html" class="underline">Horario</a><a href="../equipo-descanso/EquipoDescanso.html" class="underline">Descanso</a></div>\`;
+        banner.innerHTML = \`<div class="flex flex-wrap items-center gap-1.5"><span class="material-symbols-outlined text-[16px] shrink-0">event_busy</span><span class="font-medium">Bloqueos de equipo hoy:</span>\${blocked.map(b => \`<span class="px-2 py-0.5 rounded-sm bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface text-[11px]">\${escHtml(b.name)} · <strong>\${escHtml(b.tag)}</strong></span>\`).join('')}</div><div class="flex items-center gap-2 shrink-0"><a href="../equipo-horario/EquipoHorario.html" target="_blank" rel="noopener noreferrer" class="underline">Horario</a><a href="../equipo-descanso/EquipoDescanso.html" target="_blank" rel="noopener noreferrer" class="underline">Descanso</a></div>\`;
         banner.hidden = false;
       }
 
@@ -1405,7 +1405,7 @@ ${renderHeader()}
                   <div>
                     <div class="flex items-center justify-between gap-2 mb-1">
                       <label for="c-room" class="text-label-md text-light-on-surface">Consulta / Sala</label>
-                      <a href="../configuracion-clinica/ConfiguracionClinica.html?tab=salas" class="text-label-sm text-light-primary hover:underline inline-flex items-center gap-0.5"><span>Configurar salas</span><span class="material-symbols-outlined text-[13px]">open_in_new</span></a>
+                      <a href="../configuracion-clinica/ConfiguracionClinica.html?tab=salas" target="_blank" rel="noopener noreferrer" class="text-label-sm text-light-primary hover:underline inline-flex items-center gap-0.5"><span>Configurar salas</span><span class="material-symbols-outlined text-[13px]">open_in_new</span></a>
                     </div>
                     <select id="c-room" class="w-full h-9 px-gutter-md rounded bg-light-surface-container-low border border-light-outline-variant text-body-sm text-light-on-surface"></select>
                   </div>
@@ -1453,14 +1453,14 @@ ${renderHeader()}
                     <span class="material-symbols-outlined text-[15px]">open_in_new</span>
                     <span>Abrir WhatsApp Web (asistido)</span>
                   </a>
-                  <a id="cita-reminder-log-link" href="../configuracion-avisos/ConfiguracionAvisos.html?tab=registro" class="block text-label-sm text-light-primary hover:underline">Ver registro de avisos →</a>
+                  <a id="cita-reminder-log-link" href="../configuracion-avisos/ConfiguracionAvisos.html?tab=registro" target="_blank" rel="noopener noreferrer" class="block text-label-sm text-light-primary hover:underline">Ver registro de avisos →</a>
                 </div>
                 <div class="pt-gutter-sm border-t border-light-outline-variant space-y-1 text-body-sm">
                   <div class="flex items-center justify-between">
                     <span class="text-light-outline">Deuda pendiente del cliente</span>
                     <span id="cita-debt-amount" class="font-mono text-label-lg text-status-confirmed-fg">0,00 €</span>
                   </div>
-                  <a id="cita-invoices-link" href="../facturacion/Facturacion.html" class="text-label-sm text-light-primary hover:underline">Ver facturación del cliente</a>
+                  <a id="cita-invoices-link" href="../facturacion/Facturacion.html" target="_blank" rel="noopener noreferrer" class="text-label-sm text-light-primary hover:underline">Ver facturación del cliente</a>
                 </div>
                 <div id="cita-feedback" hidden class="p-gutter-sm rounded bg-status-confirmed-bg text-status-confirmed-fg text-label-md"></div>
                 <div class="pt-gutter-sm border-t border-light-outline-variant">
@@ -1747,7 +1747,7 @@ ${typeRuntime(true)}
         const avail = checkStaffAvailability(selectedVet, dateVal, timeVal, durVal);
         if (!avail.ok) {
           box.className = 'p-gutter-md rounded border border-status-cancelled-fg/35 bg-status-cancelled-bg text-status-cancelled-fg text-body-sm flex flex-wrap items-center justify-between gap-gutter-sm';
-          box.innerHTML = \`<div class="flex items-start gap-2 min-w-0"><span class="material-symbols-outlined text-[18px] shrink-0 mt-0.5">\${avail.code === 'rest' ? 'event_busy' : 'schedule'}</span><div><p class="font-semibold">Asignación bloqueada</p><p class="text-label-md">\${escHtml(avail.reason)}</p></div></div><div class="flex items-center gap-2 shrink-0 text-label-md"><a href="../equipo-horario/EquipoHorario.html" class="underline">Horario</a><a href="../equipo-descanso/EquipoDescanso.html" class="underline">Descanso</a></div>\`;
+          box.innerHTML = \`<div class="flex items-start gap-2 min-w-0"><span class="material-symbols-outlined text-[18px] shrink-0 mt-0.5">\${avail.code === 'rest' ? 'event_busy' : 'schedule'}</span><div><p class="font-semibold">Asignación bloqueada</p><p class="text-label-md">\${escHtml(avail.reason)}</p></div></div><div class="flex items-center gap-2 shrink-0 text-label-md"><a href="../equipo-horario/EquipoHorario.html" target="_blank" rel="noopener noreferrer" class="underline">Horario</a><a href="../equipo-descanso/EquipoDescanso.html" target="_blank" rel="noopener noreferrer" class="underline">Descanso</a></div>\`;
           box.hidden = false;
           if (saveBtn) {
             saveBtn.disabled = true;
@@ -1757,7 +1757,7 @@ ${typeRuntime(true)}
         } else {
           const hours = avail.slots.map(s => s.start + '–' + s.end).join(' y ');
           box.className = 'px-gutter-md py-gutter-sm rounded border border-light-outline-variant bg-light-surface-container-low text-light-on-surface-variant text-label-md flex flex-wrap items-center justify-between gap-gutter-sm';
-          box.innerHTML = \`<div class="flex items-center gap-1.5"><span class="material-symbols-outlined text-[16px] text-status-confirmed-fg">check_circle</span><span>Horario disponible de <strong>\${escHtml(selectedVet)}</strong>: <span class="font-mono text-light-on-surface">\${escHtml(hours || '—')}</span></span></div><a href="../equipo-horario/EquipoHorario.html" class="text-light-primary hover:underline">Configurar horario</a>\`;
+          box.innerHTML = \`<div class="flex items-center gap-1.5"><span class="material-symbols-outlined text-[16px] text-status-confirmed-fg">check_circle</span><span>Horario disponible de <strong>\${escHtml(selectedVet)}</strong>: <span class="font-mono text-light-on-surface">\${escHtml(hours || '—')}</span></span></div><a href="../equipo-horario/EquipoHorario.html" target="_blank" rel="noopener noreferrer" class="text-light-primary hover:underline">Configurar horario</a>\`;
           box.hidden = !hours;
           if (saveBtn) {
             saveBtn.disabled = false;
@@ -3063,7 +3063,7 @@ ${consultationPdf.toString()}
                 <div class="flex flex-wrap items-center gap-2 min-w-0">
                   <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-sm text-label-sm font-medium \${meta.cls}"><span class="material-symbols-outlined text-[15px]">\${meta.icon}</span><span>\${escHtml(meta.fullLabel)}</span></span>
                   <span class="px-2 py-0.5 rounded-sm text-label-sm font-mono \${statusCls}">\${escHtml(statusText)}</span>
-                  \${linkHref ? \`<a href="\${linkHref}" class="text-label-sm text-light-primary hover:underline inline-flex items-center gap-0.5"><span>\${escHtml(linkLabel)}</span><span class="material-symbols-outlined text-[13px]">open_in_new</span></a>\` : ''}
+                  \${linkHref ? \`<a href="\${linkHref}" target="_blank" rel="noopener noreferrer" class="text-label-sm text-light-primary hover:underline inline-flex items-center gap-0.5"><span>\${escHtml(linkLabel)}</span><span class="material-symbols-outlined text-[13px]">open_in_new</span></a>\` : ''}
                   \${paidInfo ? \`<span class="text-label-sm text-status-confirmed-fg font-mono">\${escHtml(paidInfo)}</span>\` : ''}
                 </div>
                 <div class="flex items-center gap-1.5 shrink-0">
@@ -4374,7 +4374,7 @@ ${consultationPdf.toString()}
                 <span class="px-2 py-0.5 rounded-sm text-label-sm font-semibold \${hospitalStayPillClass(linkedStay.status)}">\${escHtml(linkedStay.status)}</span>
                 <h2 class="font-headline text-title-md text-light-on-surface">Estancia incorporada · \${escHtml(linkedStay.id)}</h2>
               </div>
-              <a href="../hospitalizacion/Hospitalizacion.html?stayId=\${encodeURIComponent(linkedStay.id)}" class="text-label-md text-light-primary hover:underline inline-flex items-center gap-1">
+              <a href="../hospitalizacion/Hospitalizacion.html?stayId=\${encodeURIComponent(linkedStay.id)}" target="_blank" rel="noopener noreferrer" class="text-label-md text-light-primary hover:underline inline-flex items-center gap-1">
                 <span>Ver registro en Hospitalización</span><span class="material-symbols-outlined text-[15px]">open_in_new</span>
               </a>
             </div>
@@ -4386,7 +4386,7 @@ ${consultationPdf.toString()}
           \${!visitLocked ? \`<form id="vh-admit-form" class="p-gutter-md rounded-md border border-light-outline-variant bg-light-surface-container-lowest space-y-gutter-md">
             <div class="flex items-center justify-between gap-2">
               <h3 class="font-headline text-title-md text-light-on-surface">\${linkedStay ? 'Registrar nuevo ingreso en hospitalización' : 'Ingresar paciente en hospitalización'}</h3>
-              <a href="../hospitalizacion/Hospitalizacion.html" class="text-label-sm text-light-primary hover:underline">Abrir mapa de jaulas</a>
+              <a href="../hospitalizacion/Hospitalizacion.html" target="_blank" rel="noopener noreferrer" class="text-label-sm text-light-primary hover:underline inline-flex items-center gap-0.5"><span>Abrir mapa de jaulas</span><span aria-hidden="true" class="material-symbols-outlined text-[13px]">open_in_new</span></a>
             </div>
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-gutter-md">
               <div>

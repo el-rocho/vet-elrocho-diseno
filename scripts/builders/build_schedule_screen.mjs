@@ -18,7 +18,7 @@ ${renderHeader()}
             </section>
             <aside class="space-y-gutter-md min-w-0">
               <div class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-lg space-y-gutter-md">
-                <div class="flex items-center justify-between gap-2"><h2 class="font-headline text-title-md text-light-on-surface">Personal</h2><a href="../equipo-personal/EquipoPersonal.html" class="text-label-md text-light-primary">Gestionar</a></div>
+                <div class="flex items-center justify-between gap-2"><h2 class="font-headline text-title-md text-light-on-surface">Personal</h2><a href="../equipo-personal/EquipoPersonal.html" target="_blank" rel="noopener noreferrer" class="text-label-md text-light-primary hover:underline inline-flex items-center gap-0.5"><span>Gestionar</span><span aria-hidden="true" class="material-symbols-outlined text-[13px]">open_in_new</span></a></div>
                 <input id="schedule-search" type="search" placeholder="Buscar empleado..." aria-label="Buscar empleado" class="w-full h-9 px-gutter-sm rounded border border-light-outline-variant bg-light-surface-container-low text-body-sm" />
                 <select id="schedule-status" aria-label="Filtrar personal" class="w-full h-9 px-gutter-sm rounded border border-light-outline-variant bg-light-surface-container-lowest text-body-sm"><option value="active">Personal activo</option><option value="all">Todo el personal</option></select>
                 <div id="schedule-staff-list" class="space-y-1"></div>

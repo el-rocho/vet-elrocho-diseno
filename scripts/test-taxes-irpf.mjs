@@ -52,7 +52,9 @@ try {
   await checkNoOverflow('ConfiguracionImpuestos');
   assert.equal(await page.textContent('#tax-count-iva'), '4');
   assert.equal(await page.textContent('#tax-count-re'), '4');
-  assert.equal(await page.textContent('#tax-count-irpf'), '6');
+  assert.equal(await page.textContent('#tax-count-irpf'), '4');
+  // Comprobar que el enlace a Reglas fiscales de la clínica abre en nueva pestaña
+  assert.equal(await page.getAttribute('a[href*="ConfiguracionClinica.html?tab=actividades"]', 'target'), '_blank', 'Enlace Reglas fiscales abre en nueva pestaña');
 
   // Crear IVA 5%
   await page.click('#tax-new-btn');
@@ -79,9 +81,28 @@ try {
   await page.waitForTimeout(150);
   assert.equal(await page.textContent('#tax-count-re'), '5', 'Nuevo RE 0,62% añadido');
 
-  // Comprobar pestaña IRPF y motor calcLinePricing (4% y 5% ya NO se convierten en 21%)
+  // Comprobar pestaña IRPF: Agrícolas/ganaderas y Módulos desactivados por defecto, y motor calcLinePricing
   await page.click('#tax-tab-irpf');
   await checkNoOverflow('ConfiguracionImpuestos (IRPF)');
+  const defaultIrpfInactive = await page.evaluate(() => {
+    const rates = JSON.parse(localStorage.getItem('vetelrocho_state_v2')).taxConfig.irpfRates;
+    return {
+      agrActive: rates.find(r => r.id === 'irpf-agr-2')?.active,
+      modActive: rates.find(r => r.id === 'irpf-mod-1')?.active,
+      prof15Active: rates.find(r => r.id === 'irpf-prof-15')?.active,
+      prof7Active: rates.find(r => r.id === 'irpf-prof-7')?.active,
+      rent19Active: rates.find(r => r.id === 'irpf-rent-19')?.active,
+      zeroActive: rates.find(r => r.id === 'irpf-0')?.active,
+    };
+  });
+  assert.deepEqual(defaultIrpfInactive, {
+    agrActive: false,
+    modActive: false,
+    prof15Active: true,
+    prof7Active: true,
+    rent19Active: true,
+    zeroActive: true,
+  }, 'Agrícolas/ganaderas (2%) y Módulos (1%) deben venir desactivados por defecto');
   const engineCheck = await page.evaluate(() => {
     const p4 = calcLinePricing({ qty: 1, unitPrice: 104, iva: 4 });
     const p5 = calcLinePricing({ qty: 1, unitPrice: 105, iva: 5 });

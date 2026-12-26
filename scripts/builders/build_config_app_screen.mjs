@@ -395,7 +395,7 @@ function applicationView() {
         ${btn('configVerifactu', info.configured ? 'Editar configuración' : 'Configurar VERI*FACTU', true)}
         ${btn('testVerifactuPanel', 'Probar conexión')}
       </div>
-      <p class="text-label-sm text-light-outline">Los datos del obligado tributario se toman de <a class="text-light-primary underline" href="../configuracion-clinica/ConfiguracionClinica.html">Configuración → Clínica</a>.</p>
+      <p class="text-label-sm text-light-outline">Los datos del obligado tributario se toman de <a class="text-light-primary underline" href="../configuracion-clinica/ConfiguracionClinica.html" target="_blank" rel="noopener noreferrer">Configuración → Clínica</a>.</p>
       <hr>
       <div class="space-y-2">
         <h3 class="font-semibold">Cumplimiento normativo</h3>
@@ -440,7 +440,7 @@ function applicationView() {
       <dl class="rounded bg-light-surface-container-low p-4 space-y-2.5">
         ${rows.map(([k, v]) => `<div><dt class="text-light-outline text-label-sm">${escHtml(k)}</dt><dd class="font-semibold text-body-sm break-all">${escHtml(v)}</dd></div>`).join('')}
       </dl>
-      ${completeVets.length < vets.length ? `<p class="rounded bg-amber-50 text-amber-900 p-2.5 text-label-sm">Hay veterinarios sin DNI o n.º de colegiado completo. Revísalo en <a class="underline font-medium" href="../equipo-personal/EquipoPersonal.html">Equipo → Personal</a>.</p>` : ''}
+      ${completeVets.length < vets.length ? `<p class="rounded bg-amber-50 text-amber-900 p-2.5 text-label-sm">Hay veterinarios sin DNI o n.º de colegiado completo. Revísalo en <a class="underline font-medium" href="../equipo-personal/EquipoPersonal.html" target="_blank" rel="noopener noreferrer">Equipo → Personal</a>.</p>` : ''}
       <div class="flex flex-wrap gap-2">
         ${btn('configPresvet', info.configured ? 'Editar configuración' : 'Configurar PRESVET', true)}
         ${btn('testPresvetPanel', 'Probar conexión')}
@@ -622,7 +622,7 @@ function applicationView() {
       <form id="vf-form" class="space-y-5" novalidate>
         <div class="rounded-md border border-light-outline-variant bg-light-surface-container-low/60 px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2 text-label-md">
           <span><strong>Obligado tributario:</strong> ${escHtml(fiscal.legalName)} (${escHtml(fiscal.cif)}) · Sistema <b>VetElRocho (VR · v${escHtml(app.version)})</b></span>
-          <a href="../configuracion-clinica/ConfiguracionClinica.html" class="text-light-primary underline font-medium">Editar en Clínica</a>
+          <a href="../configuracion-clinica/ConfiguracionClinica.html" target="_blank" rel="noopener noreferrer" class="text-light-primary underline font-medium inline-flex items-center gap-0.5"><span>Editar en Clínica</span><span aria-hidden="true" class="material-symbols-outlined text-[14px]">open_in_new</span></a>
         </div>
 
         <fieldset class="space-y-2">
@@ -979,7 +979,7 @@ function applicationView() {
         <section class="rounded-md border border-light-outline-variant p-3.5 space-y-2">
           <div class="flex items-center justify-between gap-2 flex-wrap">
             <h3 class="font-semibold text-body-sm text-light-on-surface">Veterinarios prescriptores en plantilla</h3>
-            <a href="../equipo-personal/EquipoPersonal.html" class="text-light-primary underline text-label-md font-medium">Gestionar en Equipo → Personal</a>
+            <a href="../equipo-personal/EquipoPersonal.html" target="_blank" rel="noopener noreferrer" class="text-light-primary underline text-label-md font-medium inline-flex items-center gap-0.5"><span>Gestionar en Equipo → Personal</span><span aria-hidden="true" class="material-symbols-outlined text-[14px]">open_in_new</span></a>
           </div>
           <p class="text-label-sm text-light-outline">Cada comunicación incluye el DNI/NIE y el número de colegiado PRESVET (5 dígitos: provincia INE + colegiado) del profesional que firma.</p>
           <ul class="divide-y divide-light-outline-variant/60 text-label-md">
@@ -1288,6 +1288,7 @@ function applicationView() {
         _petExitFieldsMigrated: true,
         _cashOtherCheckV1Migrated: true,
         _taxConfigV1Migrated: true,
+        _taxConfigIrpfClinicsV1Migrated: true,
         _groomingServicesV1Migrated: true,
         _groomingSeedV1Migrated: true,
         _supplierMultiTypesV1Migrated: true,

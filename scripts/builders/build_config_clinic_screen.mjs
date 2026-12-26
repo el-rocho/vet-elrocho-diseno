@@ -773,7 +773,7 @@ ${typeRuntime(true)}
                 <div>
                   <div class="flex items-center justify-between gap-1 mb-1">
                     <label for="act-\${act.id}-irpf" class="block text-label-sm text-light-on-surface" title="Solo aplica en facturas de actividades profesionales emitidas a empresas, profesionales o entidades (nunca a particulares).">Retención IRPF (solo empresas / ent.)</label>
-                    <a href="../configuracion-impuestos/ConfiguracionImpuestos.html?tab=irpf" class="text-[11px] text-light-primary hover:underline shrink-0">Impuestos</a>
+                    <a href="../configuracion-impuestos/ConfiguracionImpuestos.html?tab=irpf" target="_blank" rel="noopener noreferrer" class="text-[11px] text-light-primary hover:underline shrink-0 inline-flex items-center gap-0.5"><span>Impuestos</span><span aria-hidden="true" class="material-symbols-outlined text-[12px]">open_in_new</span></a>
                   </div>
                   <select id="act-\${act.id}-irpf" \${irpfDisabled ? 'disabled title="Las sociedades mercantiles no aplican retención de IRPF en sus facturas emitidas"' : ''} class="w-full h-9 px-gutter-sm rounded bg-light-surface-container-low border border-light-outline-variant text-body-sm text-light-on-surface disabled:opacity-70 disabled:cursor-not-allowed">
                     \${irpfOptionsHtml}

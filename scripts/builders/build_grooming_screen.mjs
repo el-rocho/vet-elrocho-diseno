@@ -102,8 +102,8 @@ ${billingList("grooming")}
                     </div>
                     <div class="flex flex-wrap items-center gap-2">
                       <span id="ge-global-disc-slot"></span>
-                      <a href="../servicios/Servicios.html" class="text-label-sm text-light-primary hover:underline inline-flex items-center gap-1">
-                        <span class="material-symbols-outlined text-[15px]">medical_services</span><span>Gestionar catálogo en Servicios</span>
+                      <a href="../servicios/Servicios.html" target="_blank" rel="noopener noreferrer" class="text-label-sm text-light-primary hover:underline inline-flex items-center gap-1">
+                        <span class="material-symbols-outlined text-[15px]">medical_services</span><span>Gestionar catálogo en Servicios</span><span aria-hidden="true" class="material-symbols-outlined text-[13px]">open_in_new</span>
                       </a>
                     </div>
                   </div>

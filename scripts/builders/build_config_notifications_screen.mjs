@@ -349,7 +349,7 @@ function notificationsView() {
             <p class="text-label-sm text-light-outline">Telegram vinculado</p>
           </div>
         </div>
-        <p class="text-label-sm text-light-outline">${withEmail} de ${totalCli} clientes tienen correo electrónico registrado. <a href="../clientes/Clientes.html" class="text-light-primary hover:underline">Gestionar en Clientes</a></p>
+        <p class="text-label-sm text-light-outline">${withEmail} de ${totalCli} clientes tienen correo electrónico registrado. <a href="../clientes/Clientes.html" target="_blank" rel="noopener noreferrer" class="text-light-primary hover:underline">Gestionar en Clientes</a></p>
       </div>
     `;
     $('rail-edit-channel-btn').onclick = () => openChannelModal(chId);
@@ -1229,8 +1229,8 @@ function notificationsView() {
         <p><span class="text-light-outline">Destino:</span> <span class="font-mono">${escHtml(item.destination || '—')}</span></p>
         <p><span class="text-light-outline">Tipo:</span> ${escHtml(item.type)}${item.petName ? ' · ' + escHtml(item.petName) : ''}</p>
         <div class="flex flex-wrap gap-3 pt-1 text-label-sm">
-          ${item.clientId ? `<a href="../clientes/Clientes.html?clientId=${encodeURIComponent(item.clientId)}" class="text-light-primary hover:underline">Abrir ficha cliente</a>` : ''}
-          ${item.originUrl ? `<a href="${escHtml(item.originUrl)}" class="text-light-primary hover:underline">Ir al origen (${escHtml(item.originId || item.type)})</a>` : ''}
+          ${item.clientId ? `<a href="../clientes/Clientes.html?clientId=${encodeURIComponent(item.clientId)}" target="_blank" rel="noopener noreferrer" class="text-light-primary hover:underline">Abrir ficha cliente</a>` : ''}
+          ${item.originUrl ? `<a href="${escHtml(item.originUrl)}" target="_blank" rel="noopener noreferrer" class="text-light-primary hover:underline">Ir al origen (${escHtml(item.originId || item.type)})</a>` : ''}
         </div>
       </div>
       ${item.replyText ? `<div class="p-gutter-sm rounded border border-status-confirmed-fg/25 bg-status-confirmed-bg text-status-confirmed-fg text-body-sm"><strong>Respuesta recibida:</strong> ${escHtml(item.replyText)}</div>` : ''}
@@ -1425,7 +1425,7 @@ function notificationsView() {
         <button type="button" id="bell-mark-read-btn" class="w-full h-9 rounded border border-light-outline-variant bg-white text-label-lg text-light-on-surface hover:bg-light-surface-container-low">Marcar notificaciones actuales leídas</button>
       </div>
       <div class="p-gutter-sm rounded border border-light-outline-variant bg-light-surface-container-low/50 text-label-md text-light-on-surface-variant leading-relaxed">
-        Estas reglas definen la política global de la clínica por perfil de usuario (<a href="../configuracion-usuarios/ConfiguracionUsuarios.html" class="text-light-primary hover:underline">Configuración → Usuarios</a>). Las respuestas de clientes y los fallos de entrega aparecen aquí automáticamente.
+        Estas reglas definen la política global de la clínica por perfil de usuario (<a href="../configuracion-usuarios/ConfiguracionUsuarios.html" target="_blank" rel="noopener noreferrer" class="text-light-primary hover:underline">Configuración → Usuarios</a>). Las respuestas de clientes y los fallos de entrega aparecen aquí automáticamente.
       </div>
     `;
     $('bell-send-test-btn').onclick = () => {

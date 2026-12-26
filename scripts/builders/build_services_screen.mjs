@@ -402,7 +402,7 @@ ${renderCoreRuntimeJs()}
             <p class="flex justify-between text-label-md text-light-on-surface-variant"><span>IVA (\${ivaRate}%):</span><span class="font-mono">\${fmtEuro(ivaAmt)}</span></p>
             <div class="pt-1.5 mt-1 border-t border-light-outline-variant flex items-center justify-between gap-2 text-label-sm">
               <span class="text-light-outline">Tarifas especiales y convenios:</span>
-              <a href="../tarifas/Tarifas.html" class="text-light-primary font-semibold hover:underline">Configurar en Tarifas →</a>
+              <a href="../tarifas/Tarifas.html" target="_blank" rel="noopener noreferrer" class="text-light-primary font-semibold hover:underline inline-flex items-center gap-0.5"><span>Configurar en Tarifas</span><span aria-hidden="true" class="material-symbols-outlined text-[13px]">open_in_new</span></a>
             </div>
           </div>
 

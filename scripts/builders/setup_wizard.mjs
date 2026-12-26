@@ -399,7 +399,7 @@ export function getSetupWizardRuntime() {
                 <span aria-hidden="true" class="material-symbols-outlined text-light-primary">${hasLogo ? 'image' : 'add_photo_alternate'}</span>
                 <span><strong>Logotipo del centro:</strong> ${hasLogo ? 'Subido y visible en documentos' : 'Opcional · aún sin subir (se muestra el nombre de la clínica)'}</span>
               </div>
-              <a href="../configuracion-clinica/ConfiguracionClinica.html?tab=fiscal" data-wiz-leave="clinic" class="text-light-primary font-medium underline shrink-0">Subir o cambiar logotipo</a>
+              <a href="../configuracion-clinica/ConfiguracionClinica.html?tab=fiscal" target="_blank" rel="noopener noreferrer" data-wiz-leave="clinic" class="text-light-primary font-medium underline shrink-0 inline-flex items-center gap-0.5"><span>Subir o cambiar logotipo</span><span aria-hidden="true" class="material-symbols-outlined text-[14px]">open_in_new</span></a>
             </div>
 
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
@@ -511,7 +511,7 @@ export function getSetupWizardRuntime() {
               ${field('Cuenta bancaria (IBAN) para facturas <span class="font-normal text-light-outline">(opcional)</span>', `<input id="wiz-cl-iban" name="iban" type="text" value="${escHtml(c.iban || '')}" placeholder="ES00 0000 0000 0000 0000 0000" class="${box} font-mono uppercase">`, 'Se muestra si cobras por transferencia o a protectoras.', 'wiz-cl-iban')}
               <div class="rounded-md border border-light-outline-variant bg-light-surface-container-low/50 p-3 text-label-sm text-light-on-surface-variant">
                 ¿Necesitas cambiar epígrafes IAE, CNAE o textos legales del pie de factura?
-                <a href="../configuracion-clinica/ConfiguracionClinica.html?tab=facturacion" data-wiz-leave="activities" class="block text-light-primary font-semibold underline mt-1">Abrir ajustes avanzados de Facturación →</a>
+                <a href="../configuracion-clinica/ConfiguracionClinica.html?tab=facturacion" target="_blank" rel="noopener noreferrer" data-wiz-leave="activities" class="inline-flex items-center gap-1 text-light-primary font-semibold underline mt-1"><span>Abrir ajustes avanzados de Facturación</span><span aria-hidden="true" class="material-symbols-outlined text-[14px]">open_in_new</span></a>
               </div>
             </div>
 
@@ -536,9 +536,9 @@ export function getSetupWizardRuntime() {
               <p class="text-label-sm text-light-on-surface-variant leading-snug">${desc}</p>
             </div>
             <div>
-              <a href="${href}" data-wiz-leave="team" class="inline-flex items-center gap-1 text-label-md font-semibold text-light-primary hover:underline">
+              <a href="${href}" target="_blank" rel="noopener noreferrer" data-wiz-leave="team" class="inline-flex items-center gap-1 text-label-md font-semibold text-light-primary hover:underline">
                 <span>${escHtml(linkText)}</span>
-                <span aria-hidden="true" class="material-symbols-outlined text-[15px]">arrow_forward</span>
+                <span aria-hidden="true" class="material-symbols-outlined text-[15px]">open_in_new</span>
               </a>
             </div>
           </div>`;
@@ -588,7 +588,7 @@ export function getSetupWizardRuntime() {
                 <p class="text-label-sm text-light-on-surface-variant mt-0.5 leading-snug">${escHtml(desc)}</p>
               </div>
             </div>
-            <a href="${href}" data-wiz-leave="catalog" class="rounded border border-light-outline-variant px-3 py-1.5 text-label-md font-medium text-light-primary hover:bg-light-surface-container-low shrink-0">${escHtml(linkLabel)}</a>
+            <a href="${href}" target="_blank" rel="noopener noreferrer" data-wiz-leave="catalog" class="rounded border border-light-outline-variant px-3 py-1.5 text-label-md font-medium text-light-primary hover:bg-light-surface-container-low shrink-0 inline-flex items-center gap-1"><span>${escHtml(linkLabel)}</span><span aria-hidden="true" class="material-symbols-outlined text-[14px]">open_in_new</span></a>
           </div>`;
 
         return `
@@ -791,9 +791,9 @@ export function getSetupWizardRuntime() {
             <p class="text-body-sm text-light-on-surface-variant leading-snug">Reduce ausencias enviando recordatorios de citas y vacunas por <strong>WhatsApp</strong> (incluye modo asistido sin configuraciones técnicas de Meta), <strong>Telegram</strong> o <strong>correo electrónico</strong>.</p>
             <p class="text-label-sm text-light-on-surface-variant">Estado actual: ${notif.activeChannels.length ? escHtml(notif.activeChannels.join(', ')) : 'Ningún canal activo'} · <strong>${notif.activeRules}</strong> reglas activas · Franja: ${escHtml(notif.quietWindow)}.</p>
             <div>
-              <a href="../configuracion-avisos/ConfiguracionAvisos.html" data-wiz-leave="finish" class="inline-flex items-center gap-1.5 rounded border border-light-outline-variant px-3.5 py-2 text-label-md font-medium text-light-primary hover:bg-light-surface-container-low">
+              <a href="../configuracion-avisos/ConfiguracionAvisos.html" target="_blank" rel="noopener noreferrer" data-wiz-leave="finish" class="inline-flex items-center gap-1.5 rounded border border-light-outline-variant px-3.5 py-2 text-label-md font-medium text-light-primary hover:bg-light-surface-container-low">
                 <span>Abrir Configuración → Avisos</span>
-                <span aria-hidden="true" class="material-symbols-outlined text-[16px]">arrow_forward</span>
+                <span aria-hidden="true" class="material-symbols-outlined text-[15px]">open_in_new</span>
               </a>
             </div>
           </div>
@@ -806,7 +806,7 @@ export function getSetupWizardRuntime() {
               </p>
               <p class="text-label-sm text-light-on-surface-variant leading-snug">Al empezar la jornada, indica en <strong>Caja</strong> el cambio en efectivo que hay en el cajón. Así todos los cobros del día cuadrarán solos al cerrar.</p>
             </div>
-            <a href="../caja/Caja.html" data-wiz-leave="finish" class="text-label-md font-semibold text-light-primary hover:underline shrink-0">Ver Caja →</a>
+            <a href="../caja/Caja.html" target="_blank" rel="noopener noreferrer" data-wiz-leave="finish" class="inline-flex items-center gap-1 text-label-md font-semibold text-light-primary hover:underline shrink-0"><span>Ver Caja</span><span aria-hidden="true" class="material-symbols-outlined text-[15px]">open_in_new</span></a>
           </div>
 
           <div class="rounded-md border border-light-outline-variant bg-white p-4 space-y-2.5">

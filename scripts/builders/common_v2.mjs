@@ -138,8 +138,8 @@ export const CANONICAL_SEED = {
       { id: "irpf-prof-15", code: "IRPF15", name: "Profesional general", rate: 15, scope: "both", aeatModel: "111", isDefaultSales: true, isDefaultPurchases: true, active: true, validFrom: "2015-07-12", notes: "Retención general de actividades profesionales (Sección 2ª IAE)." },
       { id: "irpf-prof-7", code: "IRPF7", name: "Nuevo autónomo profesional", rate: 7, scope: "both", aeatModel: "111", isDefaultSales: false, isDefaultPurchases: false, active: true, validFrom: "2015-07-12", notes: "Año de inicio de la actividad profesional y los dos ejercicios siguientes." },
       { id: "irpf-rent-19", code: "IRPF19", name: "Arrendamientos de inmuebles", rate: 19, scope: "purchases", aeatModel: "115", isDefaultSales: false, isDefaultPurchases: false, active: true, validFrom: "2016-01-01", notes: "Retención en alquiler de local comercial o clínica (Modelo 115 / 180)." },
-      { id: "irpf-agr-2", code: "IRPF2", name: "Actividades agrícolas / ganaderas", rate: 2, scope: "purchases", aeatModel: "111", isDefaultSales: false, isDefaultPurchases: false, active: true, validFrom: "2015-07-12", notes: "Retención reducida en determinados proveedores agrarios o ganaderos." },
-      { id: "irpf-mod-1", code: "IRPF1", name: "Actividades en módulos", rate: 1, scope: "purchases", aeatModel: "111", isDefaultSales: false, isDefaultPurchases: false, active: true, validFrom: "2015-07-12", notes: "Determinadas actividades empresariales en estimación objetiva." },
+      { id: "irpf-agr-2", code: "IRPF2", name: "Actividades agrícolas / ganaderas", rate: 2, scope: "purchases", aeatModel: "111", isDefaultSales: false, isDefaultPurchases: false, active: false, validFrom: "2015-07-12", notes: "Retención reducida en determinados proveedores agrarios o ganaderos (desactivado por defecto en clínicas)." },
+      { id: "irpf-mod-1", code: "IRPF1", name: "Actividades en módulos", rate: 1, scope: "purchases", aeatModel: "111", isDefaultSales: false, isDefaultPurchases: false, active: false, validFrom: "2015-07-12", notes: "Determinadas actividades empresariales en estimación objetiva (desactivado por defecto en clínicas)." },
       { id: "irpf-0", code: "IRPF0", name: "Sin retención (0 %)", rate: 0, scope: "both", aeatModel: "none", isDefaultSales: false, isDefaultPurchases: false, active: true, validFrom: "2015-07-12", notes: "Actividades empresariales (Sección 1ª IAE), sociedades o facturas sin retención." },
     ],
   },
@@ -3525,11 +3525,11 @@ export function renderHeader() {
                 </div>
                 <ul id="notifications-list" class="divide-y divide-light-outline-variant max-h-80 overflow-y-auto"></ul>
                 <div class="px-gutter-lg py-2 border-t border-light-outline-variant bg-light-surface-container-low/50 flex items-center justify-between gap-2">
-                  <a href="../configuracion-avisos/ConfiguracionAvisos.html?tab=internos" class="text-label-sm text-light-primary hover:underline inline-flex items-center gap-1">
+                  <a href="../configuracion-avisos/ConfiguracionAvisos.html?tab=internos" target="_blank" rel="noopener noreferrer" class="text-label-sm text-light-primary hover:underline inline-flex items-center gap-1">
                     <span class="material-symbols-outlined text-[15px]">tune</span>
                     <span>Configurar avisos</span>
                   </a>
-                  <a href="../configuracion-avisos/ConfiguracionAvisos.html?tab=registro" class="text-label-sm text-light-outline hover:text-light-primary hover:underline">Registro de envíos</a>
+                  <a href="../configuracion-avisos/ConfiguracionAvisos.html?tab=registro" target="_blank" rel="noopener noreferrer" class="text-label-sm text-light-outline hover:text-light-primary hover:underline">Registro de envíos</a>
                 </div>
               </div>
             </div>
@@ -3797,7 +3797,7 @@ export function renderPetModalHtml() {
                 <div>
                   <div class="flex items-center justify-between gap-2 mb-1">
                     <label for="pm-breed" class="text-label-md text-light-on-surface">Raza</label>
-                    <a href="../configuracion-razas/ConfiguracionRazas.html" class="text-label-sm text-light-primary hover:underline inline-flex items-center gap-0.5">
+                    <a href="../configuracion-razas/ConfiguracionRazas.html" target="_blank" rel="noopener noreferrer" class="text-label-sm text-light-primary hover:underline inline-flex items-center gap-0.5">
                       <span>Configurar especies-razas</span>
                       <span class="material-symbols-outlined text-[13px]">open_in_new</span>
                     </a>
@@ -4768,6 +4768,7 @@ export function renderCoreRuntimeJs() {
         fresh._tariffsV1Migrated = true;
         fresh._notificationsV1Migrated = true;
         fresh._taxConfigV1Migrated = true;
+        fresh._taxConfigIrpfClinicsV1Migrated = true;
         fresh._staffRec2V1Migrated = true;
         rebaseSeedDates(fresh);
         normalizeCashStateInPlace(fresh);
@@ -6027,6 +6028,27 @@ ${renderAuthRuntimeJs()}
             }
           });
           st._taxConfigV1Migrated = true;
+          dirty = true;
+        }
+        // Desactivar por defecto retenciones IRPF ajenas a clínicas veterinarias (agrícolas/ganaderas y módulos) si no están en uso
+        if (!st._taxConfigIrpfClinicsV1Migrated) {
+          const unusedIds = ['irpf-agr-2', 'irpf-mod-1'];
+          unusedIds.forEach(taxId => {
+            const item = st.taxConfig.irpfRates.find(r => r && r.id === taxId);
+            if (!item || item.active === false) return;
+            const rate = Number(item.rate);
+            const inUse = (st.expenses || []).some(e => e && Math.abs(Number(e.retRate || 0) - rate) < 1e-6)
+              || (st.suppliers || []).some(s => s && s.hasIrpf && Math.abs(Number(s.irpfRate || 0) - rate) < 1e-6)
+              || (st.invoices || []).some(i => i && i.irpfTaxId === taxId)
+              || (st.clinic?.economicActivities || []).some(a => a && a.irpfTaxId === taxId);
+            if (!inUse) {
+              item.active = false;
+              const seedItem = SEED_DATA.taxConfig.irpfRates.find(r => r.id === taxId);
+              if (seedItem && seedItem.notes) item.notes = seedItem.notes;
+              dirty = true;
+            }
+          });
+          st._taxConfigIrpfClinicsV1Migrated = true;
           dirty = true;
         }
         return dirty;
@@ -8447,7 +8469,7 @@ ${renderAuthRuntimeJs()}
                     <p class="text-label-sm text-light-on-surface-variant">Puedes cobrar con normalidad (por ejemplo, si es una urgencia nocturna tras las 00:00 o hay espera en mostrador). El movimiento se guardará con la fecha de hoy (\${escHtml(info.todayLabel)}) para que luego en Caja elijas si incluirlo en ese cierre o pasarlo a la caja de hoy.</p>
                   </div>
                 </div>
-                <a href="../caja/Caja.html" class="h-7 px-2.5 rounded border border-status-waiting-fg/40 bg-light-surface-container-lowest text-label-sm text-status-waiting-fg hover:bg-light-surface-container-low inline-flex items-center gap-1 shrink-0">Ir a Caja</a>
+                <a href="../caja/Caja.html" target="_blank" rel="noopener noreferrer" class="h-7 px-2.5 rounded border border-status-waiting-fg/40 bg-light-surface-container-lowest text-label-sm text-status-waiting-fg hover:bg-light-surface-container-low inline-flex items-center gap-1 shrink-0">Ir a Caja</a>
               </div>
             \`;
             return;

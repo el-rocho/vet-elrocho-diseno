@@ -108,7 +108,7 @@ ${renderHeader()}
               <div>
                 <div class="flex items-center justify-between gap-2 mb-1">
                   <label for="sm-room" class="text-label-md text-light-on-surface">Sala / Puesto habitual</label>
-                  <a href="../configuracion-clinica/ConfiguracionClinica.html?tab=salas" class="text-label-sm text-light-primary hover:underline inline-flex items-center gap-0.5"><span>Configurar salas</span><span class="material-symbols-outlined text-[13px]">open_in_new</span></a>
+                  <a href="../configuracion-clinica/ConfiguracionClinica.html?tab=salas" target="_blank" rel="noopener noreferrer" class="text-label-sm text-light-primary hover:underline inline-flex items-center gap-0.5"><span>Configurar salas</span><span class="material-symbols-outlined text-[13px]">open_in_new</span></a>
                 </div>
                 <select id="sm-room" class="w-full h-9 px-gutter-md rounded bg-light-surface-container-low border border-light-outline-variant text-body-sm text-light-on-surface"></select>
               </div>

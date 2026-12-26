@@ -45,6 +45,7 @@ try {
   await checkNoOverflow('Asistente Paso 1 (Bienvenida)');
 
   // 2. Paso 1: Editar nombre comercial y dirección inline -> valida y sincroniza marca lateral
+  assert.equal(await page.getAttribute('#setup-wizard-dialog a[data-wiz-leave="clinic"]', 'target'), '_blank', 'Enlace de logotipo en Paso 1 abre en nueva pestaña');
   await page.fill('#wiz-cl-name', 'Clínica Veterinaria El Roble');
   await page.fill('#wiz-cl-phone', '911 222 333');
   await page.click('#wiz-next-btn');
@@ -80,6 +81,11 @@ try {
 
   // 5. Paso 4: Salas, tipos de cita, precios, tarifas, jaulas y razas
   assert.match(await page.innerText('#wiz-step-heading'), /4\.\s*Salas, tipos de cita/);
+  const wizCatalogBlankOk = await page.evaluate(() => {
+    const links = [...document.querySelectorAll('#setup-wizard-dialog a[data-wiz-leave="catalog"]')];
+    return links.length >= 7 && links.every(a => a.target === '_blank' && /noopener/.test(a.rel));
+  });
+  assert.equal(wizCatalogBlankOk, true, 'Todos los enlaces de ajuste del Paso 4 abren en nueva pestaña');
   const catText = await page.innerText('#wiz-step-content');
   for (const piece of ['Salas y zonas', 'Tipos de cita y visita', 'Servicios y precios', 'Tarifas especiales', 'Jaulas de hospitalización', 'Especies, razas']) {
     assert.ok(catText.includes(piece), `Paso 4 incluye bloque "${piece}"`);

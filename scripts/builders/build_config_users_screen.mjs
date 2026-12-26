@@ -877,7 +877,7 @@ ${renderHeader()}
                   <div id="user-header"><span>Usuario</span><span>Nivel de acceso</span><span>Acceso</span><span>Doble factor</span><span>Último acceso</span></div>
                   <div id="users-list" class="divide-y divide-light-outline-variant"></div>
                 </div>
-                <a href="../equipo-personal/EquipoPersonal.html" class="inline-flex items-center gap-1 text-label-lg text-light-primary hover:underline"><span class="material-symbols-outlined text-[18px]">badge</span>Gestionar personal</a>
+                <a href="../equipo-personal/EquipoPersonal.html" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 text-label-lg text-light-primary hover:underline"><span class="material-symbols-outlined text-[18px]">badge</span><span>Gestionar personal</span><span aria-hidden="true" class="material-symbols-outlined text-[14px]">open_in_new</span></a>
               </section>
               <aside id="users-detail" tabindex="-1" class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-lg space-y-gutter-md"></aside>
             </div>

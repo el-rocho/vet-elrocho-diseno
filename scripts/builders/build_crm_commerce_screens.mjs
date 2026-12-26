@@ -584,11 +584,11 @@ ${renderCoreRuntimeJs()}
             return \`<div class="space-y-gutter-sm border-t border-light-outline-variant pt-gutter-md">
               <div class="flex items-center justify-between gap-2">
                 <h3 class="text-title-md text-light-on-surface">Últimos avisos</h3>
-                <a href="../configuracion-avisos/ConfiguracionAvisos.html?tab=registro&clientId=\${encodeURIComponent(c.id)}" class="text-label-sm text-light-primary hover:underline">Ver historial →</a>
+                <a href="../configuracion-avisos/ConfiguracionAvisos.html?tab=registro&clientId=\${encodeURIComponent(c.id)}" target="_blank" rel="noopener noreferrer" class="text-label-sm text-light-primary hover:underline">Ver historial →</a>
               </div>
               \${logs.length ? '<div class="space-y-1.5">' + logs.map(l => {
                 const stCls = (l.status === 'Confirmado' || l.status === 'Entregado' || l.status === 'Leído') ? 'bg-status-confirmed-bg text-status-confirmed-fg' : (l.status === 'Fallido' ? 'bg-status-cancelled-bg text-status-cancelled-fg' : (l.status === 'Omitido' ? 'bg-status-waiting-bg text-status-waiting-fg' : 'bg-status-consulting-bg text-status-consulting-fg'));
-                return '<a href="../configuracion-avisos/ConfiguracionAvisos.html?tab=registro&logId=' + encodeURIComponent(l.id) + '" class="block p-2 rounded border border-light-outline-variant hover:border-light-primary text-label-md"><div class="flex items-center justify-between gap-2"><span class="font-mono text-label-sm text-light-outline">' + escHtml(fmtNotifDateEs(l.dateIso)) + ' · ' + escHtml(notifChannelLabel(l.channel)) + '</span><span class="px-1.5 py-0.5 rounded-sm text-[11px] font-medium ' + stCls + '">' + escHtml(l.status) + '</span></div><p class="text-body-sm text-light-on-surface truncate mt-0.5">' + escHtml(l.type) + (l.petName ? ' · ' + escHtml(l.petName) : '') + '</p></a>';
+                return '<a href="../configuracion-avisos/ConfiguracionAvisos.html?tab=registro&logId=' + encodeURIComponent(l.id) + '" target="_blank" rel="noopener noreferrer" class="block p-2 rounded border border-light-outline-variant hover:border-light-primary text-label-md"><div class="flex items-center justify-between gap-2"><span class="font-mono text-label-sm text-light-outline">' + escHtml(fmtNotifDateEs(l.dateIso)) + ' · ' + escHtml(notifChannelLabel(l.channel)) + '</span><span class="px-1.5 py-0.5 rounded-sm text-[11px] font-medium ' + stCls + '">' + escHtml(l.status) + '</span></div><p class="text-body-sm text-light-on-surface truncate mt-0.5">' + escHtml(l.type) + (l.petName ? ' · ' + escHtml(l.petName) : '') + '</p></a>';
               }).join('') + '</div>' : '<p class="text-body-sm text-light-outline">Sin avisos registrados todavía.</p>'}
             </div>\`;
           })()}
@@ -2152,7 +2152,7 @@ ${renderHeader()}
             <div class="sm:col-span-2">
               <div class="flex items-center justify-between gap-2 mb-1">
                 <label for="mm-supplier" class="text-label-md text-light-on-surface">Proveedor habitual</label>
-                <a href="../proveedores/Proveedores.html" class="text-label-sm text-light-primary hover:underline inline-flex items-center gap-0.5"><span>Gestionar proveedores</span><span class="material-symbols-outlined text-[13px]">open_in_new</span></a>
+                <a href="../proveedores/Proveedores.html" target="_blank" rel="noopener noreferrer" class="text-label-sm text-light-primary hover:underline inline-flex items-center gap-0.5"><span>Gestionar proveedores</span><span class="material-symbols-outlined text-[13px]">open_in_new</span></a>
               </div>
               <select id="mm-supplier" class="w-full h-9 px-gutter-md rounded bg-light-surface-container-low border border-light-outline-variant text-body-sm text-light-on-surface"></select>
             </div>
@@ -2364,7 +2364,7 @@ ${renderCoreRuntimeJs()}
           <div class="space-y-1 text-body-sm">
             <p><span class="text-light-outline">Principio activo:</span> \${escHtml(m.active || '—')}</p>
             <p><span class="text-light-outline">Presentación:</span> \${escHtml(m.presentation)}</p>
-            <p><span class="text-light-outline">Proveedor habitual:</span> \${(() => { const sup = getSupplierById(m.supplierId); return sup ? '<a href="../proveedores/Proveedores.html?supplierId=' + encodeURIComponent(sup.id) + '" class="text-light-primary hover:underline font-medium">' + escHtml(sup.name) + '</a>' : '<span class="text-light-outline">Sin asignar</span>'; })()}</p>
+            <p><span class="text-light-outline">Proveedor habitual:</span> \${(() => { const sup = getSupplierById(m.supplierId); return sup ? '<a href="../proveedores/Proveedores.html?supplierId=' + encodeURIComponent(sup.id) + '" target="_blank" rel="noopener noreferrer" class="text-light-primary hover:underline font-medium">' + escHtml(sup.name) + '</a>' : '<span class="text-light-outline">Sin asignar</span>'; })()}</p>
             <p><span class="text-light-outline">Ubicación:</span> \${escHtml(m.location)}</p>
           </div>
 
@@ -2867,7 +2867,7 @@ ${renderHeader()}
             <div class="sm:col-span-2">
               <div class="flex items-center justify-between gap-2 mb-1">
                 <label for="prm-supplier" class="text-label-md text-light-on-surface">Proveedor habitual</label>
-                <a href="../proveedores/Proveedores.html" class="text-label-sm text-light-primary hover:underline inline-flex items-center gap-0.5"><span>Gestionar proveedores</span><span class="material-symbols-outlined text-[13px]">open_in_new</span></a>
+                <a href="../proveedores/Proveedores.html" target="_blank" rel="noopener noreferrer" class="text-label-sm text-light-primary hover:underline inline-flex items-center gap-0.5"><span>Gestionar proveedores</span><span class="material-symbols-outlined text-[13px]">open_in_new</span></a>
               </div>
               <select id="prm-supplier" class="w-full h-9 px-gutter-md rounded bg-light-surface-container-low border border-light-outline-variant text-body-sm text-light-on-surface"></select>
             </div>
@@ -3014,7 +3014,7 @@ ${renderCoreRuntimeJs()}
           <div class="space-y-1 text-body-sm">
             <p><span class="text-light-outline">Formato:</span> \${escHtml(p.format)}</p>
             <p><span class="text-light-outline">EAN:</span> <span class="font-mono">\${escHtml(p.ean || '—')}</span></p>
-            <p><span class="text-light-outline">Proveedor habitual:</span> \${(() => { const sup = getSupplierById(p.supplierId); return sup ? '<a href="../proveedores/Proveedores.html?supplierId=' + encodeURIComponent(sup.id) + '" class="text-light-primary hover:underline font-medium">' + escHtml(sup.name) + '</a>' : '<span class="text-light-outline">Sin asignar</span>'; })()}</p>
+            <p><span class="text-light-outline">Proveedor habitual:</span> \${(() => { const sup = getSupplierById(p.supplierId); return sup ? '<a href="../proveedores/Proveedores.html?supplierId=' + encodeURIComponent(sup.id) + '" target="_blank" rel="noopener noreferrer" class="text-light-primary hover:underline font-medium">' + escHtml(sup.name) + '</a>' : '<span class="text-light-outline">Sin asignar</span>'; })()}</p>
             <p><span class="text-light-outline">Ubicación:</span> \${escHtml(p.location)}</p>
           </div>
 

@@ -54,7 +54,7 @@ ${renderHeader()}
                   <option value="active">Solo activadas</option>
                   <option value="inactive">Solo desactivadas</option>
                 </select>
-                <a href="../informes/Informes.html?tab=gestion" class="ml-auto h-9 px-gutter-md rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-primary hover:bg-light-surface-container-low text-label-md inline-flex items-center gap-1.5">
+                <a href="../informes/Informes.html?tab=gestion" target="_blank" rel="noopener noreferrer" class="ml-auto h-9 px-gutter-md rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-primary hover:bg-light-surface-container-low text-label-md inline-flex items-center gap-1.5">
                   <span class="material-symbols-outlined text-[17px]">print</span>
                   <span>Imprimir lista de precios</span>
                 </a>
@@ -370,7 +370,7 @@ ${renderCoreRuntimeJs()}
 
           <div class="pt-gutter-sm border-t border-light-outline-variant flex flex-col gap-gutter-xs">
             \${t.isDefault ? \`
-              <a href="../clientes/Clientes.html" class="w-full h-9 rounded border border-light-outline-variant text-light-primary text-label-lg hover:bg-light-surface-container-low inline-flex items-center justify-center gap-1.5">
+              <a href="../clientes/Clientes.html" target="_blank" rel="noopener noreferrer" class="w-full h-9 rounded border border-light-outline-variant text-light-primary text-label-lg hover:bg-light-surface-container-low inline-flex items-center justify-center gap-1.5">
                 <span class="material-symbols-outlined text-[18px]">group</span>
                 <span>Gestionar tarifas en Clientes</span>
               </a>

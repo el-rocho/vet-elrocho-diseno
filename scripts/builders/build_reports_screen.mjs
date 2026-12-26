@@ -520,7 +520,7 @@ ${buildAnalyticsModule.toString()}
           const shortForm = isCompany ? 'Sociedad mercantil (IS)' : (isCB ? 'Comunidad de bienes (IRPF)' : 'Autónomo (IRPF)');
           const sectorsTxt = clinicCfg.differentiatedSectors ? \`Sectores diferenciados · Prorrata comunes \${prorrataPct} %\` : 'Actividad unificada';
           const seriesTxt = clinicCfg.separateSeriesByActivity ? 'Series por actividad' : 'Serie única';
-          $('reports-fiscal-scope').innerHTML = \`<span class="fiscal-pill"><span class="material-symbols-outlined text-[15px]">account_balance</span>\${esc(shortForm)} · \${esc(sectorsTxt)} · \${esc(seriesTxt)}</span><a href="../configuracion-clinica/ConfiguracionClinica.html?tab=facturacion" class="text-xs font-semibold text-light-primary hover:underline">Configurar facturación</a>\`;
+          $('reports-fiscal-scope').innerHTML = \`<span class="fiscal-pill"><span class="material-symbols-outlined text-[15px]">account_balance</span>\${esc(shortForm)} · \${esc(sectorsTxt)} · \${esc(seriesTxt)}</span><a href="../configuracion-clinica/ConfiguracionClinica.html?tab=facturacion" target="_blank" rel="noopener noreferrer" class="text-xs font-semibold text-light-primary hover:underline inline-flex items-center gap-0.5"><span>Configurar facturación</span><span aria-hidden="true" class="material-symbols-outlined text-[13px]">open_in_new</span></a>\`;
         })();
 
         // ================= NORMALIZACIÓN DE DATOS COMPARTIDOS =================
@@ -1114,7 +1114,7 @@ ${buildAnalyticsModule.toString()}
             </div>
             <p class="text-[12.5px] leading-relaxed text-light-on-surface-variant flex-1">\${esc(item.desc)}</p>
             <div class="flex items-center justify-between gap-2 pt-2 border-t border-light-outline-variant/60">
-              \${item.originHref ? \`<a href="\${esc(item.originHref)}" class="text-xs text-light-outline hover:text-light-primary inline-flex items-center gap-1"><span>Ver en \${esc(item.originLabel)}</span><span class="material-symbols-outlined" style="font-size:14px">open_in_new</span></a>\` : \`<span class="text-[11.5px] text-light-outline">\${isUp ? 'Disponible próximamente' : 'Vista previa + PDF / CSV'}</span>\`}
+              \${item.originHref ? \`<a href="\${esc(item.originHref)}" target="_blank" rel="noopener noreferrer" class="text-xs text-light-outline hover:text-light-primary inline-flex items-center gap-1"><span>Ver en \${esc(item.originLabel)}</span><span class="material-symbols-outlined" style="font-size:14px">open_in_new</span></a>\` : \`<span class="text-[11.5px] text-light-outline">\${isUp ? 'Disponible próximamente' : 'Vista previa + PDF / CSV'}</span>\`}
               \${isUp ? '' : \`<button type="button" data-open-report="\${esc(item.aliasOf || item.id)}" class="btn" style="min-height:30px;padding:0 10px;font-size:12.5px"><span class="material-symbols-outlined" style="font-size:16px">open_in_full</span><span>Abrir informe</span></button>\`}
             </div>
           </article>\`;

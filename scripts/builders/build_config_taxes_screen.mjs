@@ -189,7 +189,7 @@ ${renderHeader()}
               <div class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-lg space-y-gutter-sm">
                 <div class="flex items-center justify-between gap-2">
                   <h3 class="font-headline text-title-sm text-light-on-surface">Reglas fiscales de la clínica</h3>
-                  <a href="../configuracion-clinica/ConfiguracionClinica.html?tab=actividades" class="text-label-sm text-light-primary hover:underline">Configurar →</a>
+                  <a href="../configuracion-clinica/ConfiguracionClinica.html?tab=actividades" target="_blank" rel="noopener noreferrer" class="text-label-sm text-light-primary hover:underline inline-flex items-center gap-0.5"><span>Configurar</span><span aria-hidden="true" class="material-symbols-outlined text-[13px]">open_in_new</span></a>
                 </div>
                 <div id="tax-clinic-summary" class="space-y-1.5 text-[12px] leading-[17px] text-light-on-surface-variant"></div>
               </div>

@@ -71,9 +71,9 @@ ${renderHeader()}
               <div class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-lg space-y-gutter-md">
                 <div class="flex items-center justify-between gap-2">
                   <h2 class="font-headline text-title-md text-light-on-surface">Especies registradas</h2>
-                  <a href="../mascotas/Mascotas.html" class="text-label-sm text-light-primary hover:underline inline-flex items-center gap-0.5">
+                  <a href="../mascotas/Mascotas.html" target="_blank" rel="noopener noreferrer" class="text-label-sm text-light-primary hover:underline inline-flex items-center gap-0.5">
                     <span>Ir a Mascotas</span>
-                    <span class="material-symbols-outlined text-[14px]">arrow_forward</span>
+                    <span aria-hidden="true" class="material-symbols-outlined text-[14px]">open_in_new</span>
                   </a>
                 </div>
                 <div id="species-manage-list" class="divide-y divide-light-outline-variant border border-light-outline-variant rounded overflow-hidden"></div>

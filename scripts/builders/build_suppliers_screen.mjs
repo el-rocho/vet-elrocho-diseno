@@ -528,7 +528,7 @@ ${renderCoreRuntimeJs()}
           \${sampleRefs.length ? \`<div class="space-y-1">
             <p class="text-label-sm uppercase tracking-wide text-light-outline">Referencias vinculadas (\${links.totalRefs})</p>
             <div class="divide-y divide-light-outline-variant border border-light-outline-variant rounded overflow-hidden">
-              \${sampleRefs.map(r => \`<a href="\${r.href}" class="px-gutter-sm py-1.5 flex items-center justify-between gap-2 text-label-md hover:bg-light-surface-container-low">
+              \${sampleRefs.map(r => \`<a href="\${r.href}" target="_blank" rel="noopener noreferrer" class="px-gutter-sm py-1.5 flex items-center justify-between gap-2 text-label-md hover:bg-light-surface-container-low">
                 <span class="truncate text-light-on-surface">\${escHtml(r.label)}</span>
                 <span class="text-[11px] shrink-0 \${r.low ? 'text-status-waiting-fg font-semibold' : 'text-light-outline'}">\${escHtml(r.kind)}\${r.low ? ' · bajo' : ''}</span>
               </a>\`).join('')}

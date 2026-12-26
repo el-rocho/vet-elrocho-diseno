@@ -631,7 +631,7 @@ function expenses(){
       : 'Actividad unificada';
     const seriesTxt = clinicCfg.separateSeriesByActivity ? 'Series por actividad' : 'Serie única';
     const periodTxt = clinicCfg.seriesPeriodicity === 'monthly' ? 'Periodicidad mensual' : 'Periodicidad anual';
-    el('fiscalScope').innerHTML = `<span class="fiscal-pill"><span class="material-symbols-outlined text-[15px]">account_balance</span>${esc(shortForm)} · ${esc(sectorsTxt)} · ${esc(seriesTxt)} · ${esc(periodTxt)}</span><a href="../configuracion-clinica/ConfiguracionClinica.html?tab=facturacion" class="text-xs font-semibold text-light-primary hover:underline">Configurar facturación</a>`;
+    el('fiscalScope').innerHTML = `<span class="fiscal-pill"><span class="material-symbols-outlined text-[15px]">account_balance</span>${esc(shortForm)} · ${esc(sectorsTxt)} · ${esc(seriesTxt)} · ${esc(periodTxt)}</span><a href="../configuracion-clinica/ConfiguracionClinica.html?tab=facturacion" target="_blank" rel="noopener noreferrer" class="text-xs font-semibold text-light-primary hover:underline inline-flex items-center gap-0.5"><span>Configurar facturación</span><span aria-hidden="true" class="material-symbols-outlined text-[13px]">open_in_new</span></a>`;
   }
   renderFiscalScope();
 

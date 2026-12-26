@@ -576,7 +576,7 @@ ${exportReplenishment.toString()}
           ? \`<span class="px-2 py-0.5 rounded-sm text-[11px] font-semibold \${item.expiryAlert.level === 'expired' ? 'bg-status-cancelled-bg text-status-cancelled-fg' : 'bg-status-waiting-bg text-status-waiting-fg'}">\${item.expiryAlert.label}</span>\`
           : '';
         const supHtml = item.supplierId && item.supplierName
-          ? \`<a href="../proveedores/Proveedores.html?supplierId=\${encodeURIComponent(item.supplierId)}" class="text-light-primary hover:underline font-medium text-right truncate">\${escHtml(item.supplierName)}</a>\`
+          ? \`<a href="../proveedores/Proveedores.html?supplierId=\${encodeURIComponent(item.supplierId)}" target="_blank" rel="noopener noreferrer" class="text-light-primary hover:underline font-medium text-right truncate">\${escHtml(item.supplierName)}</a>\`
           : '<span class="text-light-outline">Sin asignar</span>';
         const recentMovs = (state.stockMovements || []).filter(m => m.itemId === item.id).slice(0, 4);
 
@@ -648,7 +648,7 @@ ${exportReplenishment.toString()}
             \`).join('')}</ul>\` : '<p class="text-label-sm text-light-outline">Sin movimientos registrados para este artículo.</p>'}
           </div>
 
-          <a href="\${escHtml(item.href)}" class="block pt-gutter-xs border-t border-light-outline-variant text-label-md text-light-primary hover:underline">Ver ficha completa →</a>
+          <a href="\${escHtml(item.href)}" target="_blank" rel="noopener noreferrer" class="block pt-gutter-xs border-t border-light-outline-variant text-label-md text-light-primary hover:underline">Ver ficha completa →</a>
         \`;
 
         const inputEl = document.getElementById('stock-adjust-input');
@@ -1191,7 +1191,7 @@ ${exportReplenishment.toString()}
           ].filter(Boolean).join(' · ');
           const belowMinOrder = g.minOrder > 0 && g.totalEst > 0 && g.totalEst < g.minOrder;
           const supTitleHtml = g.supplierId
-            ? \`<a href="../proveedores/Proveedores.html?supplierId=\${encodeURIComponent(g.supplierId)}" class="font-headline text-title-md text-light-primary hover:underline">\${escHtml(g.supplierName)}</a>\`
+            ? \`<a href="../proveedores/Proveedores.html?supplierId=\${encodeURIComponent(g.supplierId)}" target="_blank" rel="noopener noreferrer" class="font-headline text-title-md text-light-primary hover:underline">\${escHtml(g.supplierName)}</a>\`
             : \`<span class="font-headline text-title-md text-light-on-surface">\${escHtml(g.supplierName)}</span>\`;
 
           return \`
